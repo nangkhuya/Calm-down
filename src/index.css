@@ -550,3 +550,68 @@
   animation: nowClockBreathe 6s ease-in-out infinite;
   will-change: transform;
 }
+
+@keyframes welcomeOrbitSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes welcomeOrbitEnvelope {
+  0% {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  12% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  78% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.02);
+  }
+}
+
+@keyframes welcomeUnlockRing {
+  0% {
+    stroke-dashoffset: 868;
+    opacity: 0.25;
+  }
+  20% {
+    opacity: 0.72;
+  }
+  82% {
+    stroke-dashoffset: 0;
+    opacity: 0.72;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+.animate-welcome-orbit-spin {
+  animation: welcomeOrbitSpin 3000ms cubic-bezier(0.32, 0.04, 0.22, 1) forwards;
+  transform-box: view-box;
+  transform-origin: 160px 160px;
+  will-change: transform;
+}
+
+.animate-welcome-orbit-envelope {
+  animation: welcomeOrbitEnvelope 3000ms ease-in-out forwards;
+  will-change: transform, opacity;
+}
+
+.animate-welcome-unlock-ring {
+  stroke-dasharray: 868;
+  stroke-dashoffset: 868;
+  animation: welcomeUnlockRing 3000ms cubic-bezier(0.32, 0.04, 0.22, 1) forwards;
+}
+
