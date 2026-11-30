@@ -25,7 +25,7 @@ export const VI_COPY = {
       'Hít vào một hơi vừa đủ, thở ra buông lỏng đôi vai.',
       'Khoảng lặng này thuộc về riêng bạn, không có điều gì cần vội vã.',
     ],
-    checkInTitle: 'Ngay lúc này, lòng bạn đang thế nào?',
+    checkInTitle: 'Ngay lúc này, lòng bạn đang thế nào? Người ổn không?',
     checkInSubtitle: 'Chỉ cần nhận diện nhẹ nhàng, không cần đánh giá đúng hay sai.',
     cards: [
       {
