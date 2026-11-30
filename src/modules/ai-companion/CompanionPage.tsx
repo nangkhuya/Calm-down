@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -21,6 +21,8 @@ import type {
   RequestedCompanionMode,
   SafetyLevel,
 } from '../../types/index.ts';
+import { CareToolCard } from '../self-care/CareToolCard.tsx';
+import { CARE_TOOLS } from '../self-care/careToolsData.ts';
 
 function createMsgId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -38,6 +40,11 @@ const MODE_LABELS: Record<CompanionMode, string> = {
 export const CompanionPage: React.FC = () => {
   const isOnline = useOnlineStatus();
   const { preferences, updatePreferences } = usePreferences();
+
+  const companionTools = useMemo(
+    () => CARE_TOOLS.filter((tool) => tool.enabled && tool.hub === 'companion'),
+    []
+  );
 
   // Strictly in-memory session state (never persisted)
   const [messages, setMessages] = useState<CompanionMessage[]>([]);
@@ -118,113 +125,132 @@ export const CompanionPage: React.FC = () => {
     }
   };
 
-  // Explicit Privacy Notice Gate before first AI interaction
-  if (!preferences.aiNoticeAccepted) {
-    return (
-      <div className="mx-auto max-w-2xl space-y-6">
-        <header>
-          <h1 className="font-serif-zen text-4xl font-medium text-[var(--text-primary)]">
-            {VI_COPY.companion.title}
-          </h1>
-          <p className="mt-2 text-base text-[var(--text-secondary)]">
-            {VI_COPY.companion.subtitle}
-          </p>
-        </header>
-
-        <section className="rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 sm:p-8">
-          <div className="flex items-center gap-2.5 text-[var(--accent-primary)]">
-            <ShieldAlert className="h-5 w-5" aria-hidden="true" />
-            <h2 className="font-serif-zen text-2xl font-medium text-[var(--text-primary)]">
-              {VI_COPY.companion.privacyGateTitle}
-            </h2>
-          </div>
-
-          <p className="mt-4 text-sm leading-relaxed text-[var(--text-secondary)]">
-            {VI_COPY.companion.privacyGateBody}
-          </p>
-
-          <ul className="mt-4 space-y-2.5 border-t border-[var(--border-hairline)] pt-4 text-sm text-[var(--text-secondary)]">
-            {VI_COPY.companion.privacyGateNotes.map((item) => (
-              <li key={item} className="leading-relaxed">
-                · {item}
-              </li>
-            ))}
-          </ul>
-
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-            <Link
-              to="/privacy"
-              className="text-xs font-medium text-[var(--accent-primary)] underline-offset-4 hover:underline"
-            >
-              Đọc chi tiết về quyền riêng tư
-            </Link>
-            <button
-              type="button"
-              onClick={handleAcceptNotice}
-              className="min-h-[44px] rounded-xl bg-[var(--accent-primary)] px-6 py-2.5 text-sm font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-hover)]"
-            >
-              {VI_COPY.companion.privacyGateAccept}
-            </button>
-          </div>
-        </section>
-      </div>
-    );
-  }
-
   const lastAssistant = [...messages].reverse().find((m) => m.role === 'assistant');
 
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-6">
-      {/* Header & Session Controls */}
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="font-serif-zen text-4xl font-medium text-[var(--text-primary)]">
-            {VI_COPY.companion.title}
-          </h1>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Cuộc trò chuyện chỉ giữ tạm trong phiên này và không lưu vào cơ sở dữ liệu.
-          </p>
-        </div>
-        {messages.length > 0 && (
-          <button
-            type="button"
-            onClick={handleClearSession}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-elevated)]"
-          >
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Làm mới phiên</span>
-          </button>
-        )}
+    <div className="animate-view-enter mx-auto flex max-w-4xl flex-col gap-8">
+      <header>
+        <h1 className="font-serif-zen text-4xl font-medium text-[var(--text-primary)]">
+          {VI_COPY.companion.title}
+        </h1>
+        <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+          Các công cụ hỗ trợ trực tiếp trên thiết bị và không gian trò chuyện lắng nghe khi bạn muốn chia sẻ thêm.
+        </p>
       </header>
 
-      {/* Mode Switcher */}
-      <section aria-label="Chọn chế độ đồng hành" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {VI_COPY.companion.modes.map((m) => {
-          const active = selectedMode === m.id;
-          return (
-            <button
-              key={m.id}
-              type="button"
-              aria-pressed={active}
-              onClick={() => setSelectedMode(m.id)}
-              className={`min-h-[52px] rounded-2xl border p-3 text-left transition-colors ${
-                active
-                  ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-text)]'
-                  : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)]'
-              }`}
-            >
-              <div className="text-sm font-medium">{m.label}</div>
-              <div
-                className={`mt-0.5 line-clamp-2 text-[11px] leading-snug ${
-                  active ? 'opacity-85' : 'text-[var(--text-secondary)]'
-                }`}
-              >
-                {m.description}
-              </div>
-            </button>
-          );
-        })}
+      {/* On-Device Companion Tools (Moved from Vườn Tâm) */}
+      <section aria-labelledby="companion-tools-heading" className="space-y-3.5">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2
+            id="companion-tools-heading"
+            className="font-serif-zen text-2xl font-medium text-[var(--text-primary)]"
+          >
+            Hỗ trợ tức thì & Chăm sóc nền tảng
+          </h2>
+          <span className="text-xs text-[var(--text-muted)]">
+            Lưu hoàn toàn trên thiết bị · Không gửi AI
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {companionTools.map((tool) => (
+            <CareToolCard key={tool.id} tool={tool} />
+          ))}
+        </div>
       </section>
+
+      {/* AI Companion Chat Section */}
+      <div className="space-y-6 border-t border-[var(--border-hairline)] pt-6">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2 className="font-serif-zen text-2xl font-medium text-[var(--text-primary)]">
+              Trò chuyện cùng AI
+            </h2>
+            <p className="mt-1 text-sm text-[var(--text-secondary)]">
+              {preferences.aiNoticeAccepted
+                ? 'Cuộc trò chuyện chỉ giữ tạm trong phiên này và không lưu vào cơ sở dữ liệu.'
+                : VI_COPY.companion.subtitle}
+            </p>
+          </div>
+          {preferences.aiNoticeAccepted && messages.length > 0 && (
+            <button
+              type="button"
+              onClick={handleClearSession}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-elevated)]"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Làm mới phiên</span>
+            </button>
+          )}
+        </div>
+
+        {!preferences.aiNoticeAccepted ? (
+          <section className="rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 sm:p-8">
+            <div className="flex items-center gap-2.5 text-[var(--accent-primary)]">
+              <ShieldAlert className="h-5 w-5" aria-hidden="true" />
+              <h3 className="font-serif-zen text-2xl font-medium text-[var(--text-primary)]">
+                {VI_COPY.companion.privacyGateTitle}
+              </h3>
+            </div>
+
+            <p className="mt-4 text-sm leading-relaxed text-[var(--text-secondary)]">
+              {VI_COPY.companion.privacyGateBody}
+            </p>
+
+            <ul className="mt-4 space-y-2.5 border-t border-[var(--border-hairline)] pt-4 text-sm text-[var(--text-secondary)]">
+              {VI_COPY.companion.privacyGateNotes.map((item) => (
+                <li key={item} className="leading-relaxed">
+                  · {item}
+                </li>
+              ))}
+            </ul>
+
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+              <Link
+                to="/privacy"
+                className="text-xs font-medium text-[var(--accent-primary)] underline-offset-4 hover:underline"
+              >
+                Đọc chi tiết về quyền riêng tư
+              </Link>
+              <button
+                type="button"
+                onClick={handleAcceptNotice}
+                className="min-h-[44px] rounded-xl bg-[var(--accent-primary)] px-6 py-2.5 text-sm font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-hover)]"
+              >
+                {VI_COPY.companion.privacyGateAccept}
+              </button>
+            </div>
+          </section>
+        ) : (
+          <>
+            {/* Mode Switcher */}
+            <section aria-label="Chọn chế độ đồng hành" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {VI_COPY.companion.modes.map((m) => {
+                const active = selectedMode === m.id;
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setSelectedMode(m.id)}
+                    className={`min-h-[52px] rounded-2xl border p-3 text-left transition-colors ${
+                      active
+                        ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-text)]'
+                        : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)]'
+                    }`}
+                  >
+                    <div className="text-sm font-medium">{m.label}</div>
+                    <div
+                      className={`mt-0.5 line-clamp-2 text-[11px] leading-snug ${
+                        active ? 'opacity-85' : 'text-[var(--text-secondary)]'
+                      }`}
+                    >
+                      {m.description}
+                    </div>
+                  </button>
+                );
+              })}
+            </section>
 
       {/* Layered Safety Support Banner */}
       {latestSafety !== 'none' && (
@@ -415,6 +441,9 @@ export const CompanionPage: React.FC = () => {
           </button>
         </form>
       </section>
+          </>
+        )}
+      </div>
     </div>
   );
 };

@@ -1,8 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import {
-  ArrowRight,
-  BarChart3,
   Download,
   HeartHandshake,
   ShieldCheck,
@@ -15,6 +12,7 @@ import {
   listEmotionCheckIns,
   THERAPY_STORAGE_SCHEMA_VERSION,
 } from '../../services/storage/therapyStorage.ts';
+import { CareToolCard } from './CareToolCard.tsx';
 import { CARE_TOOLS } from './careToolsData.ts';
 
 export const CareHubPage: React.FC = () => {
@@ -23,7 +21,10 @@ export const CareHubPage: React.FC = () => {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  const enabledTools = useMemo(() => CARE_TOOLS.filter((tool) => tool.enabled), []);
+  const enabledTools = useMemo(
+    () => CARE_TOOLS.filter((tool) => tool.enabled && (tool.hub ?? 'care') === 'care'),
+    []
+  );
 
   const refreshSummary = useCallback(async () => {
     try {
@@ -95,121 +96,14 @@ export const CareHubPage: React.FC = () => {
         </p>
       </header>
 
-      {/* Enabled Tools Grid (unbuilt tools remain hidden) */}
+      {/* Enabled Tools Grid */}
       <section aria-labelledby="care-tools-heading">
         <h2 id="care-tools-heading" className="sr-only">
           Danh sách công cụ chăm sóc tâm
         </h2>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {enabledTools.map((tool) => (
-            <div
-              key={tool.id}
-              className="flex flex-col justify-between rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 transition-colors hover:bg-[var(--bg-surface-elevated)]"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="rounded-lg bg-[var(--accent-primary)]/12 px-2.5 py-1 font-medium text-[var(--accent-primary)]">
-                    {tool.approach}
-                  </span>
-                  <span className="font-mono-tabular text-[var(--text-muted)]">
-                    {tool.durationHint}
-                  </span>
-                </div>
-                <h3 className="mt-4 font-serif-zen text-2xl font-medium text-[var(--text-primary)]">
-                  {tool.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
-                  {tool.subtitle}
-                </p>
-                {tool.id === 'quick-checkin' && (
-                  <p className="mt-3 font-mono-tabular text-xs text-[var(--text-muted)]">
-                    Đã lưu trên máy: {checkInCount} lượt check-in
-                  </p>
-                )}
-              </div>
-
-              <div className="mt-5 flex flex-wrap items-center gap-2.5">
-                <Link
-                  to={tool.to}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-hover)]"
-                >
-                  <span>Bắt đầu</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </Link>
-                {tool.id === 'quick-checkin' && (
-                  <Link
-                    to="/care/check-in?tab=trends"
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-elevated)]"
-                  >
-                    <BarChart3 className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
-                    <span>Xem xu hướng</span>
-                  </Link>
-                )}
-                {tool.id === 'stabilize-now' && (
-                  <Link
-                    to="/care/stabilize?tab=efficacy"
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-elevated)]"
-                  >
-                    <BarChart3 className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
-                    <span>Xem hiệu quả</span>
-                  </Link>
-                )}
-                {tool.id === 'cbt-thought-record' && (
-                  <Link
-                    to="/care/cbt?tab=history"
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-elevated)]"
-                  >
-                    <BarChart3 className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
-                    <span>Lịch sử & nháp</span>
-                  </Link>
-                )}
-                {tool.id === 'cbt-worry-time' && (
-                  <Link
-                    to="/care/worry-time?tab=history"
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-elevated)]"
-                  >
-                    <BarChart3 className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
-                    <span>Lịch sử đóng hộp</span>
-                  </Link>
-                )}
-                {tool.id === 'behavioral-activation' && (
-                  <Link
-                    to="/care/behavioral-activation?tab=insights"
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-elevated)]"
-                  >
-                    <BarChart3 className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
-                    <span>Việc nâng tâm trạng</span>
-                  </Link>
-                )}
-                {tool.id === 'act-values' && (
-                  <Link
-                    to="/care/act?tab=defusion"
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-elevated)]"
-                  >
-                    <BarChart3 className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
-                    <span>Tách khỏi suy nghĩ</span>
-                  </Link>
-                )}
-                {tool.id === 'self-compassion' && (
-                  <Link
-                    to="/care/self-compassion?tab=gratitude"
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-elevated)]"
-                  >
-                    <BarChart3 className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
-                    <span>3 điều biết ơn</span>
-                  </Link>
-                )}
-                {tool.id === 'sleep-care' && (
-                  <Link
-                    to="/care/sleep?tab=meditation"
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-elevated)]"
-                  >
-                    <BarChart3 className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
-                    <span>Thiền ngủ</span>
-                  </Link>
-                )}
-              </div>
-            </div>
+            <CareToolCard key={tool.id} tool={tool} checkInCount={checkInCount} />
           ))}
         </div>
       </section>

@@ -18,6 +18,8 @@ export const CARE_TOOLS: CareToolDefinition[] = [
     durationHint: '30 giây',
     to: '/care/check-in',
     enabled: true,
+    hub: 'care',
+    secondaryLink: { to: '/care/check-in?tab=trends', label: 'Xem xu hướng' },
   },
   {
     id: 'cbt-worry-time',
@@ -28,16 +30,8 @@ export const CARE_TOOLS: CareToolDefinition[] = [
     durationHint: '10–20 phút',
     to: '/care/worry-time',
     enabled: true,
-  },
-  {
-    id: 'stabilize-now',
-    title: 'Ổn định ngay & Hiệu quả',
-    subtitle:
-      '5 bài tập xoa dịu tức thì (Grounding 5-4-3-2-1, Thở dài, Thư giãn cơ, TIPP, STOP) kèm theo dõi mức dịu lại.',
-    approach: 'DBT',
-    durationHint: '1–10 phút',
-    to: '/care/stabilize',
-    enabled: true,
+    hub: 'care',
+    secondaryLink: { to: '/care/worry-time?tab=history', label: 'Lịch sử đóng hộp' },
   },
   {
     id: 'cbt-thought-record',
@@ -48,6 +42,8 @@ export const CARE_TOOLS: CareToolDefinition[] = [
     durationHint: '3–7 phút',
     to: '/care/cbt',
     enabled: true,
+    hub: 'care',
+    secondaryLink: { to: '/care/cbt?tab=history', label: 'Lịch sử & nháp' },
   },
   {
     id: 'cbt-cognitive-traps',
@@ -58,6 +54,7 @@ export const CARE_TOOLS: CareToolDefinition[] = [
     durationHint: '2 phút',
     to: '/care/cognitive-traps',
     enabled: true,
+    hub: 'care',
   },
   {
     id: 'behavioral-activation',
@@ -68,16 +65,8 @@ export const CARE_TOOLS: CareToolDefinition[] = [
     durationHint: '5–15 phút',
     to: '/care/behavioral-activation',
     enabled: true,
-  },
-  {
-    id: 'act-values',
-    title: 'Giá trị sống & Tách khỏi suy nghĩ (ACT)',
-    subtitle:
-      'Xác định điều bạn coi trọng để thêm bước nhỏ, kèm kỹ thuật Lá trôi trên suối và Đặt tên câu chuyện.',
-    approach: 'ACT',
-    durationHint: '3–7 phút',
-    to: '/care/act',
-    enabled: true,
+    hub: 'care',
+    secondaryLink: { to: '/care/behavioral-activation?tab=insights', label: 'Việc nâng tâm trạng' },
   },
   {
     id: 'self-compassion',
@@ -88,16 +77,32 @@ export const CARE_TOOLS: CareToolDefinition[] = [
     durationHint: '3–5 phút',
     to: '/care/self-compassion',
     enabled: true,
+    hub: 'care',
+    secondaryLink: { to: '/care/self-compassion?tab=gratitude', label: '3 điều biết ơn' },
   },
   {
-    id: 'safety-plan',
-    title: 'Hộp đồ cứu hộ cá nhân',
+    id: 'stabilize-now',
+    title: 'Ổn định ngay & Hiệu quả',
     subtitle:
-      'Kế hoạch an toàn 7 phần soạn lúc bình tĩnh cùng kho bài hát, ảnh, câu nói dịu dàng và nút gọi người tin cậy khi khó khăn.',
-    approach: 'An toàn',
-    durationHint: '5–10 phút',
-    to: '/care/safety-plan',
+      '5 bài tập xoa dịu tức thì (Grounding 5-4-3-2-1, Thở dài, Thư giãn cơ, TIPP, STOP) kèm theo dõi mức dịu lại.',
+    approach: 'DBT',
+    durationHint: '1–10 phút',
+    to: '/care/stabilize',
     enabled: true,
+    hub: 'companion',
+    secondaryLink: { to: '/care/stabilize?tab=efficacy', label: 'Xem hiệu quả' },
+  },
+  {
+    id: 'act-values',
+    title: 'Giá trị sống & Tách khỏi suy nghĩ (ACT)',
+    subtitle:
+      'Xác định điều bạn coi trọng để thêm bước nhỏ, kèm kỹ thuật Lá trôi trên suối và Đặt tên câu chuyện.',
+    approach: 'ACT',
+    durationHint: '3–7 phút',
+    to: '/care/act',
+    enabled: true,
+    hub: 'companion',
+    secondaryLink: { to: '/care/act?tab=defusion', label: 'Tách khỏi suy nghĩ' },
   },
   {
     id: 'sleep-care',
@@ -108,6 +113,19 @@ export const CARE_TOOLS: CareToolDefinition[] = [
     durationHint: '5–45 phút',
     to: '/care/sleep',
     enabled: true,
+    hub: 'companion',
+    secondaryLink: { to: '/care/sleep?tab=meditation', label: 'Thiền ngủ' },
+  },
+  {
+    id: 'safety-plan',
+    title: 'Hộp đồ cứu hộ cá nhân',
+    subtitle:
+      'Kế hoạch an toàn 7 phần soạn lúc bình tĩnh cùng kho bài hát, ảnh, câu nói dịu dàng và nút gọi người tin cậy khi khó khăn.',
+    approach: 'An toàn',
+    durationHint: '5–10 phút',
+    to: '/care/safety-plan',
+    enabled: true,
+    hub: 'companion',
   },
   {
     id: 'dbt-skills',
@@ -117,6 +135,7 @@ export const CARE_TOOLS: CareToolDefinition[] = [
     durationHint: '2–4 phút',
     to: '/care/dbt',
     enabled: false,
+    hub: 'care',
   },
   {
     id: 'mbsr-body',
@@ -126,6 +145,7 @@ export const CARE_TOOLS: CareToolDefinition[] = [
     durationHint: '3–10 phút',
     to: '/care/mbsr',
     enabled: false,
+    hub: 'care',
   },
 ];
 

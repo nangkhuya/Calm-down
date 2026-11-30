@@ -280,11 +280,11 @@ export const SafetyPlanPage: React.FC = () => {
       {/* Top Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
-          to="/care"
+          to="/companion"
           className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-2 py-1 text-sm text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          <span>Vườn Tâm</span>
+          <span>Đồng hành</span>
         </Link>
 
         <div className="flex flex-wrap items-center gap-2">

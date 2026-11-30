@@ -152,6 +152,11 @@ export interface CareToolDefinition {
   durationHint: string;
   to: string;
   enabled: boolean;
+  hub?: 'care' | 'companion';
+  secondaryLink?: {
+    to: string;
+    label: string;
+  };
 }
 
 export type DayOfWeekKey = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
