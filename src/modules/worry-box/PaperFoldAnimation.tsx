@@ -131,7 +131,7 @@ export const PaperFoldAnimation: React.FC<PaperFoldAnimationProps> = ({
       <button
         type="button"
         onClick={onComplete}
-        className="mt-4 inline-flex min-h-[44px] items-center rounded-full px-4 py-1.5 text-xs text-ink-faint transition-colors hover:bg-mist hover:text-ink"
+        className="zen-btn-glass mt-4 min-h-[44px] px-4 py-1.5 text-xs text-ink-faint hover:text-ink"
       >
         Bỏ qua hoạt ảnh
       </button>

@@ -441,7 +441,7 @@ export const SleepPage: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           to="/companion"
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-2 py-1 text-sm text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+          className="zen-btn-link px-2 py-1 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>Đồng hành</span>
@@ -450,16 +450,16 @@ export const SleepPage: React.FC = () => {
         <div
           role="tablist"
           aria-label="Chọn chức năng Giấc ngủ"
-          className="inline-flex flex-wrap rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-1"
+          className="zen-btn-glass inline-flex flex-wrap gap-1 p-1"
         >
           <button
             type="button"
             role="tab"
             aria-selected={activeTab === 'diary'}
             onClick={() => switchTab('diary')}
-            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3.5 text-xs font-medium transition-colors ${
+            className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-3.5 text-xs font-medium transition-all ${
               activeTab === 'diary'
-                ? 'bg-[var(--accent-primary)] text-[var(--accent-text)]'
+                ? 'zen-btn-glass-active'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
@@ -471,9 +471,9 @@ export const SleepPage: React.FC = () => {
             role="tab"
             aria-selected={activeTab === 'routine'}
             onClick={() => switchTab('routine')}
-            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3.5 text-xs font-medium transition-colors ${
+            className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-3.5 text-xs font-medium transition-all ${
               activeTab === 'routine'
-                ? 'bg-[var(--accent-primary)] text-[var(--accent-text)]'
+                ? 'zen-btn-glass-active'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
@@ -485,9 +485,9 @@ export const SleepPage: React.FC = () => {
             role="tab"
             aria-selected={activeTab === 'meditation'}
             onClick={() => switchTab('meditation')}
-            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3.5 text-xs font-medium transition-colors ${
+            className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-3.5 text-xs font-medium transition-all ${
               activeTab === 'meditation'
-                ? 'bg-[var(--accent-primary)] text-[var(--accent-text)]'
+                ? 'zen-btn-glass-active'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
@@ -530,7 +530,7 @@ export const SleepPage: React.FC = () => {
                     setFactors([]);
                     setDurationManualOverride(false);
                   }}
-                  className="min-h-[40px] rounded-xl px-3 text-xs text-[var(--text-secondary)] underline"
+                  className="zen-btn-glass min-h-[40px] px-3.5 text-xs text-[var(--text-secondary)]"
                 >
                   Hủy chỉnh sửa
                 </button>
@@ -635,10 +635,10 @@ export const SleepPage: React.FC = () => {
                       type="button"
                       aria-pressed={quality === score}
                       onClick={() => setQuality(score)}
-                      className={`min-h-[44px] flex-1 rounded-xl border font-mono-tabular text-sm font-medium transition-colors ${
+                      className={`min-h-[44px] flex-1 font-mono-tabular text-sm font-medium ${
                         quality === score
-                          ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-text)]'
-                          : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'
+                          ? 'zen-btn-glass-active'
+                          : 'zen-btn-glass text-[var(--text-secondary)]'
                       }`}
                     >
                       {score}
@@ -667,10 +667,10 @@ export const SleepPage: React.FC = () => {
                             : [...prev, opt.label]
                         )
                       }
-                      className={`min-h-[40px] rounded-xl border px-3 py-1.5 text-xs transition-colors ${
+                      className={`min-h-[40px] px-3.5 py-1.5 text-xs ${
                         selected
-                          ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-text)]'
-                          : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]'
+                          ? 'zen-btn-glass-active font-medium'
+                          : 'zen-btn-glass text-[var(--text-secondary)]'
                       }`}
                     >
                       {opt.label}
@@ -695,7 +695,7 @@ export const SleepPage: React.FC = () => {
                     setFactors((prev) => (prev.includes(clean) ? prev : [...prev, clean]));
                     setCustomFactor('');
                   }}
-                  className="inline-flex min-h-[44px] items-center gap-1 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 text-xs font-medium text-[var(--text-primary)] disabled:opacity-50"
+                  className="zen-btn-secondary px-4 text-xs disabled:opacity-50"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Thêm</span>
@@ -732,7 +732,7 @@ export const SleepPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={savingLog}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[var(--accent-primary)] px-6 py-2.5 text-sm font-medium text-[var(--accent-text)] hover:bg-[var(--accent-hover)] disabled:opacity-60"
+                className="zen-btn-primary px-6 py-2.5 text-sm disabled:opacity-60"
               >
                 <Check className="h-4 w-4" aria-hidden="true" />
                 <span>{savingLog ? 'Đang lưu...' : editingId ? 'Cập nhật' : 'Lưu nhật ký'}</span>
@@ -751,16 +751,16 @@ export const SleepPage: React.FC = () => {
                   Tự động kết hợp dữ liệu từ Nhật ký giấc ngủ và phần Giấc ngủ trong Check-in 30 giây.
                 </p>
               </div>
-              <div className="inline-flex rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-1">
+              <div className="zen-btn-glass inline-flex gap-1 p-1">
                 {([14, 30] as const).map((days) => (
                   <button
                     key={days}
                     type="button"
                     aria-pressed={rangeDays === days}
                     onClick={() => setRangeDays(days)}
-                    className={`min-h-[38px] rounded-lg px-3 text-xs font-medium transition-colors ${
+                    className={`min-h-[38px] rounded-full px-3.5 text-xs font-medium transition-all ${
                       rangeDays === days
-                        ? 'bg-[var(--accent-primary)] text-[var(--accent-text)]'
+                        ? 'zen-btn-glass-active'
                         : 'text-[var(--text-secondary)]'
                     }`}
                   >
@@ -902,7 +902,7 @@ export const SleepPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => handleEditSleepLog(item)}
-                        className="min-h-[40px] rounded-xl border border-[var(--border-hairline)] px-3 text-xs font-medium text-[var(--text-primary)]"
+                        className="zen-btn-glass min-h-[40px] px-3.5 text-xs font-medium"
                       >
                         Sửa
                       </button>
@@ -910,7 +910,7 @@ export const SleepPage: React.FC = () => {
                         type="button"
                         onClick={() => void handleDeleteSleepLog(item.id)}
                         aria-label={`Xóa nhật ký ngày ${item.dateKey}`}
-                        className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full text-[var(--text-muted)] hover:bg-[var(--seal-tint)] hover:text-seal-text"
+                        className="zen-btn-glass h-10 w-10 min-h-[40px] min-w-[40px] text-[var(--text-muted)] hover:bg-[var(--seal-tint)] hover:text-seal-text"
                       >
                         <Trash2 className="h-4 w-4" aria-hidden="true" />
                       </button>
@@ -935,7 +935,7 @@ export const SleepPage: React.FC = () => {
                     setRoutineRunning(false);
                     setRoutinePaused(false);
                   }}
-                  className="min-h-[44px] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 text-xs font-medium text-[var(--text-secondary)]"
+                  className="zen-btn-glass min-h-[44px] px-4 text-xs font-medium text-[var(--text-secondary)]"
                 >
                   Dừng quy trình
                 </button>
@@ -951,7 +951,7 @@ export const SleepPage: React.FC = () => {
                 {selectedSteps[routineStepIndex].linkTo && (
                   <Link
                     to={selectedSteps[routineStepIndex].linkTo!}
-                    className="inline-flex min-h-[40px] items-center rounded-xl border border-[var(--accent-primary)]/40 bg-[var(--bg-canvas)] px-3.5 text-xs font-medium text-[var(--accent-primary)]"
+                    className="zen-btn-glass min-h-[40px] px-3.5 text-xs font-medium text-[var(--accent-primary)]"
                   >
                     {selectedSteps[routineStepIndex].linkLabel}
                   </Link>
@@ -966,7 +966,7 @@ export const SleepPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setRoutinePaused((p) => !p)}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 text-xs font-medium text-[var(--text-primary)]"
+                    className="zen-btn-secondary px-4 text-xs"
                   >
                     {routinePaused ? (
                       <>
@@ -983,14 +983,14 @@ export const SleepPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => advanceRoutineStep(false)}
-                    className="min-h-[44px] rounded-xl px-4 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    className="zen-btn-glass min-h-[44px] px-4 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   >
                     Bỏ qua bước này
                   </button>
                   <button
                     type="button"
                     onClick={() => advanceRoutineStep(true)}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-5 text-xs font-medium text-[var(--accent-text)]"
+                    className="zen-btn-primary px-5 text-xs"
                   >
                     <Check className="h-4 w-4" aria-hidden="true" />
                     <span>
@@ -1038,7 +1038,7 @@ export const SleepPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={startRoutine}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[var(--accent-primary)] px-5 text-xs font-medium text-[var(--accent-text)] hover:bg-[var(--accent-hover)]"
+                  className="zen-btn-primary px-5 text-xs"
                 >
                   <Play className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Bắt đầu checklist ({selectedSteps.length} bước)</span>
@@ -1101,7 +1101,7 @@ export const SleepPage: React.FC = () => {
                         {step.linkTo && (
                           <Link
                             to={step.linkTo}
-                            className="min-h-[38px] rounded-lg border border-[var(--border-hairline)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--accent-primary)]"
+                            className="zen-btn-glass min-h-[38px] px-3 py-1.5 text-[11px] font-medium text-[var(--accent-primary)]"
                           >
                             {step.linkLabel}
                           </Link>
@@ -1139,7 +1139,7 @@ export const SleepPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => void handleSaveRoutineConfig()}
-                  className="min-h-[44px] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)]"
+                  className="zen-btn-secondary px-4 text-xs"
                 >
                   Lưu lựa chọn bước
                 </button>
@@ -1182,10 +1182,10 @@ export const SleepPage: React.FC = () => {
                     setSoundType(opt.id);
                     if (soundPlaying) stopAudio();
                   }}
-                  className={`min-h-[44px] rounded-xl border px-3.5 text-xs font-medium transition-colors ${
+                  className={`min-h-[44px] px-4 text-xs font-medium ${
                     soundType === opt.id
-                      ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-text)]'
-                      : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]'
+                      ? 'zen-btn-glass-active'
+                      : 'zen-btn-glass text-[var(--text-secondary)]'
                   }`}
                 >
                   {opt.label}
@@ -1222,10 +1222,10 @@ export const SleepPage: React.FC = () => {
                       type="button"
                       aria-pressed={fadeMinutes === m}
                       onClick={() => setFadeMinutes(m)}
-                      className={`min-h-[38px] flex-1 rounded-lg border font-mono-tabular text-xs ${
+                      className={`min-h-[38px] flex-1 font-mono-tabular text-xs font-medium ${
                         fadeMinutes === m
-                          ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-text)]'
-                          : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'
+                          ? 'zen-btn-glass-active'
+                          : 'zen-btn-glass text-[var(--text-secondary)]'
                       }`}
                     >
                       {m}p
@@ -1242,7 +1242,7 @@ export const SleepPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={stopAudio}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-5 text-xs font-medium text-[var(--text-primary)]"
+                  className="zen-btn-secondary px-5 text-xs"
                 >
                   <Square className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Dừng âm nền</span>
@@ -1251,7 +1251,7 @@ export const SleepPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={startAudio}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[var(--accent-primary)] px-5 text-xs font-medium text-[var(--accent-text)] hover:bg-[var(--accent-hover)]"
+                  className="zen-btn-primary px-5 text-xs"
                 >
                   <Volume2 className="h-4 w-4" aria-hidden="true" />
                   <span>Bật âm nền ({fadeMinutes} phút tự tắt dần)</span>
@@ -1279,10 +1279,8 @@ export const SleepPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setTextScrolling((s) => !s)}
-                    className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3.5 text-xs font-medium ${
-                      textScrolling
-                        ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-text)]'
-                        : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-primary)]'
+                    className={`min-h-[44px] gap-1.5 px-4 text-xs font-medium ${
+                      textScrolling ? 'zen-btn-glass-active' : 'zen-btn-glass'
                     }`}
                   >
                     {textScrolling ? (
@@ -1311,10 +1309,8 @@ export const SleepPage: React.FC = () => {
                       startMeditationAudio();
                     }
                   }}
-                  className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3.5 text-xs font-medium disabled:opacity-45 ${
-                    speechEnabled && speechPlaying
-                      ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-text)]'
-                      : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-primary)]'
+                  className={`min-h-[44px] gap-1.5 px-4 text-xs font-medium disabled:opacity-45 ${
+                    speechEnabled && speechPlaying ? 'zen-btn-glass-active' : 'zen-btn-glass'
                   }`}
                 >
                   {speechPlaying ? (
@@ -1375,7 +1371,7 @@ export const SleepPage: React.FC = () => {
                   type="button"
                   disabled={activeScriptIndex === 0}
                   onClick={() => setActiveScriptIndex((i) => Math.max(0, i - 1))}
-                  className="min-h-[40px] rounded-xl border border-[var(--border-hairline)] px-3 disabled:opacity-40"
+                  className="zen-btn-glass min-h-[40px] px-3.5 disabled:opacity-40"
                 >
                   Đoạn trước
                 </button>
@@ -1387,7 +1383,7 @@ export const SleepPage: React.FC = () => {
                       Math.min(SLEEP_MEDITATION_SCRIPT.length - 1, i + 1)
                     )
                   }
-                  className="min-h-[40px] rounded-xl border border-[var(--border-hairline)] px-3 disabled:opacity-40"
+                  className="zen-btn-glass min-h-[40px] px-3.5 disabled:opacity-40"
                 >
                   Đoạn sau
                 </button>

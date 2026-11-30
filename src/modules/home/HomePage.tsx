@@ -2,12 +2,15 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Cloud, Feather, Heart, Wind, type LucideIcon } from 'lucide-react';
 import { NowClock, Seal } from '../../components/artwork/index.ts';
+import { DhammapadaModal } from '../../components/dhammapada/DhammapadaModal.tsx';
+import { getDailyDhammapadaVerse } from '../../data/dhammapada.ts';
 import { listEmotionCheckIns } from '../../services/storage/therapyStorage.ts';
 import { PRACTICE_EXERCISES } from '../mindful-practice/practiceEngine.ts';
 import {
   formatLatestCheckInLine,
   getHomeDateMeta,
   getHomeGreetingByHour,
+  getHomeMonkByHour,
 } from './homeHelpers.ts';
 
 const PRACTICE_VISUALS: Record<
@@ -38,10 +41,13 @@ function staggerStyle(step: number): React.CSSProperties {
 
 export const HomePage: React.FC = () => {
   const [latestCheckInLine, setLatestCheckInLine] = useState<string | null>(null);
+  const [dhammapadaOpen, setDhammapadaOpen] = useState(false);
 
   const now = useMemo(() => new Date(), []);
   const dateMeta = useMemo(() => getHomeDateMeta(now), [now]);
   const greeting = useMemo(() => getHomeGreetingByHour(now.getHours()), [now]);
+  const monkVisual = useMemo(() => getHomeMonkByHour(now.getHours()), [now]);
+  const dailyVerse = useMemo(() => getDailyDhammapadaVerse(now), [now]);
 
   const heroExercise = useMemo(
     () =>
@@ -71,29 +77,64 @@ export const HomePage: React.FC = () => {
     <div className="relative overflow-x-clip pb-10 sm:pb-14">
       {/* Left-aligned main column within max-w-[960px] container */}
       <div className="relative z-10 max-w-[740px] space-y-10 sm:space-y-14">
-        {/* 1. Lời chào theo giờ */}
+        {/* 1. Lời chào theo giờ + Chú tiểu đồng hành + Kinh Pháp Cú mỗi ngày */}
         <header
           style={staggerStyle(0)}
-          className="animate-stagger-enter pt-1"
+          className="animate-stagger-enter flex flex-wrap items-center justify-between gap-x-4 gap-y-3 pt-1 sm:flex-nowrap sm:gap-6"
         >
-          <p className="zen-label flex flex-wrap items-baseline gap-x-1.5">
-            <span>{dateMeta.solarLabel}</span>
-            <span className="normal-case tracking-[0.04em]">
-              {dateMeta.lunarLabel}
+          <div className="flex min-w-[235px] flex-1 items-center gap-4 sm:gap-7">
+            <div className="w-24 shrink-0 select-none sm:w-32 md:w-36">
+              <img
+                src={monkVisual.src}
+                alt={monkVisual.alt}
+                referrerPolicy="no-referrer"
+                draggable={false}
+                className="h-auto w-full object-contain transition-[filter] duration-300 dark:drop-shadow-[0_0_12px_rgba(237,230,216,0.14)]"
+              />
+            </div>
+
+            <div className="min-w-0 flex-1">
+              <p className="zen-label flex flex-wrap items-baseline gap-x-1.5">
+                <span>{dateMeta.solarLabel}</span>
+                <span className="normal-case tracking-[0.04em]">
+                  {dateMeta.lunarLabel}
+                </span>
+              </p>
+              {dateMeta.buddhistEvent && (
+                <p className="mt-1 text-[11px] italic text-ink-faint/70">
+                  {dateMeta.buddhistEvent}
+                </p>
+              )}
+              <h1 className="mt-2 font-serif-zen text-3xl font-medium tracking-tight text-ink sm:mt-2.5 sm:text-[3.1rem]">
+                {greeting}
+              </h1>
+              <p className="mt-2 flex items-center gap-2.5 text-sm text-ink-soft sm:mt-2.5 sm:text-base">
+                <Seal size="sm" />
+                <span>Thở vào, thở ra.</span>
+              </p>
+            </div>
+          </div>
+
+          {/* Kinh Pháp Cú (đọc ngay) + Logo tách nền bên phải phần đầu */}
+          <button
+            type="button"
+            onClick={() => setDhammapadaOpen(true)}
+            aria-label="Kinh Pháp Cú (đọc ngay) — mở bài kệ hôm nay"
+            className="group ml-auto flex shrink-0 cursor-pointer flex-col items-center rounded-2xl px-2 py-1 text-center transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-0"
+          >
+            <span className="font-script-zen whitespace-nowrap text-xl font-bold leading-none text-[#DF5146] transition-colors group-hover:text-[#C83D32] dark:text-[#EE786E] dark:group-hover:text-[#F59289] sm:text-[1.45rem]">
+              Kinh Pháp Cú
             </span>
-          </p>
-          {dateMeta.buddhistEvent && (
-            <p className="mt-1 text-[11px] italic text-ink-faint/70">
-              {dateMeta.buddhistEvent}
-            </p>
-          )}
-          <h1 className="mt-2.5 font-serif-zen text-4xl font-medium tracking-tight text-ink sm:text-[3.1rem]">
-            {greeting}
-          </h1>
-          <p className="mt-2.5 flex items-center gap-2.5 text-base text-ink-soft">
-            <Seal size="sm" />
-            <span>Thở vào, thở ra.</span>
-          </p>
+            <span className="mt-0.5 self-end pr-0.5 font-mono-tabular text-[10px] font-medium tracking-[0.02em] text-ink-soft transition-colors group-hover:text-ink group-hover:underline underline-offset-2 sm:text-[10.5px]">
+              (đọc ngay)
+            </span>
+            <img
+              src="/assets/dhammapada/scroll-logo.png"
+              alt="Cuộn Kinh Pháp Cú"
+              draggable={false}
+              className="mt-0.5 h-auto w-20 select-none object-contain transition-transform duration-200 group-hover:scale-[1.04] dark:brightness-125 dark:drop-shadow-[0_0_10px_rgba(226,130,114,0.20)] sm:w-24 md:w-[6.5rem]"
+            />
+          </button>
         </header>
 
         {/* 2. Thẻ tiêu điểm lớn "Điều nhỏ cho lúc này" (thẻ DUY NHẤT có nền khác) */}
@@ -246,6 +287,13 @@ export const HomePage: React.FC = () => {
           </div>
         </section>
       </div>
+
+      <DhammapadaModal
+        open={dhammapadaOpen}
+        verse={dailyVerse}
+        dateLabel={`${dateMeta.solarLabel} ${dateMeta.lunarLabel}`}
+        onClose={() => setDhammapadaOpen(false)}
+      />
     </div>
   );
 };

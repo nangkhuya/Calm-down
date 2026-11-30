@@ -158,7 +158,7 @@ export const EmotionSelectorPanel: React.FC<EmotionSelectorPanelProps> = ({
         <div
           role="group"
           aria-label="Chế độ chọn cảm xúc"
-          className="inline-flex shrink-0 self-start rounded-full border border-hairline bg-paper p-1"
+          className="zen-btn-glass inline-flex shrink-0 self-start p-1"
         >
           {CHECKIN_MODES.map((m) => {
             const active = mode === m.id;
@@ -169,10 +169,10 @@ export const EmotionSelectorPanel: React.FC<EmotionSelectorPanelProps> = ({
                 aria-pressed={active}
                 title={m.description}
                 onClick={() => onModeChange(m.id)}
-                className={`min-h-[44px] rounded-full px-4 py-2 text-xs font-medium transition-colors ${
+                className={`min-h-[44px] rounded-full px-4 py-2 text-xs font-medium transition-all ${
                   active
-                    ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
-                    : 'text-ink-soft hover:text-ink'
+                    ? 'zen-btn-glass-active'
+                    : 'text-ink-soft hover:bg-mist/40 hover:text-ink'
                 }`}
               >
                 {m.label}
@@ -196,11 +196,11 @@ export const EmotionSelectorPanel: React.FC<EmotionSelectorPanelProps> = ({
                 type="button"
                 onClick={() => handleRemoveFromTray('emotion', id)}
                 aria-label={`Bỏ chọn ${getEmotionLabel(id)}`}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-sage/50 bg-mist px-3.5 py-1.5 text-xs font-medium text-ink transition-colors hover:border-sage"
+                className="zen-btn-glass-active min-h-[44px] px-3.5 py-1.5 text-xs font-medium"
               >
-                <span className="h-1.5 w-1.5 rounded-full bg-leaf" aria-hidden="true" />
+                <span className="h-1.5 w-1.5 rounded-full bg-current opacity-70" aria-hidden="true" />
                 <span>{getEmotionLabel(id)}</span>
-                <X className="h-3.5 w-3.5 text-ink-faint" strokeWidth={1.5} aria-hidden="true" />
+                <X className="h-3.5 w-3.5 opacity-75" strokeWidth={1.5} aria-hidden="true" />
               </button>
             ))}
             {practiceIds.map((id) => {
@@ -211,14 +211,14 @@ export const EmotionSelectorPanel: React.FC<EmotionSelectorPanelProps> = ({
                   type="button"
                   onClick={() => handleRemoveFromTray('practice', id)}
                   aria-label={`Bỏ chọn ${info?.label ?? id}`}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-sage/50 bg-mist px-3.5 py-1.5 text-xs font-medium text-ink transition-colors hover:border-sage"
+                  className="zen-btn-glass-active min-h-[44px] px-3.5 py-1.5 text-xs font-medium"
                 >
-                  <span className="h-1.5 w-1.5 rounded-full bg-leaf" aria-hidden="true" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-current opacity-70" aria-hidden="true" />
                   <span>{info?.label ?? id}</span>
                   {mode === 'practitioner' && info?.sub && (
-                    <span className="text-[11px] text-ink-soft">· {info.sub}</span>
+                    <span className="text-[11px] opacity-80">· {info.sub}</span>
                   )}
-                  <X className="h-3.5 w-3.5 text-ink-faint" strokeWidth={1.5} aria-hidden="true" />
+                  <X className="h-3.5 w-3.5 opacity-75" strokeWidth={1.5} aria-hidden="true" />
                 </button>
               );
             })}
@@ -328,14 +328,14 @@ export const EmotionSelectorPanel: React.FC<EmotionSelectorPanelProps> = ({
               aria-pressed={emotions.includes(expandedFamily.id)}
               disabled={!emotions.includes(expandedFamily.id) && totalSelectedCount >= 3}
               onClick={() => handleToggleMainSelection(expandedFamily.id)}
-              className={`inline-flex min-h-[44px] items-center gap-2 rounded-full border px-4 py-2 text-xs font-medium transition-colors ${
+              className={`min-h-[44px] px-4 py-2 text-xs font-medium disabled:opacity-45 ${
                 emotions.includes(expandedFamily.id)
-                  ? 'border-sage/50 bg-mist text-ink'
-                  : 'border-hairline bg-surface text-ink hover:border-sage/35 disabled:opacity-45'
+                  ? 'zen-btn-glass-active'
+                  : 'zen-btn-glass'
               }`}
             >
               {emotions.includes(expandedFamily.id) && (
-                <span className="h-1.5 w-1.5 rounded-full bg-leaf" aria-hidden="true" />
+                <span className="h-1.5 w-1.5 rounded-full bg-current opacity-70" aria-hidden="true" />
               )}
               <span>
                 {emotions.includes(expandedFamily.id)
@@ -429,13 +429,11 @@ export const EmotionSelectorPanel: React.FC<EmotionSelectorPanelProps> = ({
           aria-pressed={hasUnnamed}
           disabled={!hasUnnamed && totalSelectedCount >= 3}
           onClick={handleToggleUnnamed}
-          className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 py-2 text-xs font-medium transition-colors ${
-            hasUnnamed
-              ? 'border border-sage/50 bg-mist text-ink'
-              : 'text-tea-deep underline-offset-4 hover:underline disabled:opacity-45'
+          className={`min-h-[44px] px-4 py-2 text-xs font-medium disabled:opacity-45 ${
+            hasUnnamed ? 'zen-btn-glass-active' : 'zen-btn-glass text-tea-deep'
           }`}
         >
-          {hasUnnamed && <span className="h-1.5 w-1.5 rounded-full bg-leaf" aria-hidden="true" />}
+          {hasUnnamed && <span className="h-1.5 w-1.5 rounded-full bg-current opacity-70" aria-hidden="true" />}
           <span>{UNNAMED_EMOTION.label}</span>
         </button>
 
@@ -485,14 +483,12 @@ export const EmotionSelectorPanel: React.FC<EmotionSelectorPanelProps> = ({
                       aria-pressed={active}
                       disabled={disabled}
                       onClick={() => handleToggleBodySensation(s.id)}
-                      className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs transition-colors ${
-                        active
-                          ? 'border-sage/50 bg-mist font-medium text-ink'
-                          : 'border-hairline bg-surface text-ink hover:border-sage/35 disabled:opacity-45'
+                      className={`min-h-[44px] px-3.5 py-2 text-xs font-medium disabled:opacity-45 ${
+                        active ? 'zen-btn-glass-active' : 'zen-btn-glass'
                       }`}
                     >
                       {active && (
-                        <span className="h-1.5 w-1.5 rounded-full bg-leaf" aria-hidden="true" />
+                        <span className="h-1.5 w-1.5 rounded-full bg-current opacity-70" aria-hidden="true" />
                       )}
                       <span>{s.label}</span>
                     </button>
@@ -598,14 +594,12 @@ export const EmotionSelectorPanel: React.FC<EmotionSelectorPanelProps> = ({
                           prev === family.id ? undefined : family.id
                         )
                       }
-                      className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs transition-colors ${
-                        active
-                          ? 'border-sage/50 bg-mist font-medium text-ink'
-                          : 'border-hairline bg-surface text-ink hover:border-sage/35'
+                      className={`min-h-[44px] px-3.5 py-2 text-xs font-medium ${
+                        active ? 'zen-btn-glass-active' : 'zen-btn-glass'
                       }`}
                     >
                       {active && (
-                        <span className="h-1.5 w-1.5 rounded-full bg-leaf" aria-hidden="true" />
+                        <span className="h-1.5 w-1.5 rounded-full bg-current opacity-70" aria-hidden="true" />
                       )}
                       <EmotionIcon name={family.iconName} className="h-3.5 w-3.5 shrink-0" />
                       <span>{family.label}</span>

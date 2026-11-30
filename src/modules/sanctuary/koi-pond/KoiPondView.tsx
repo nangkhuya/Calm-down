@@ -226,16 +226,18 @@ const KoiPondView: React.FC<KoiPondViewProps> = ({ onClose }) => {
 
   const remainingPellets = Math.max(0, CONFIG.feeding.maxPelletsPerSession - pelletsUsed);
 
-  // Translucent washi-paper pill style (avoids heavy CSS backdrop-blur over WebGL)
+  // Frosted liquid-glass pill style harmonized for day & evening pond water
   const pillSurfaceClass = isNight
-    ? 'border border-[#EDE6D8]/16 bg-[#1C1B18]/86 text-[#EDE6D8] shadow-[0_8px_28px_rgba(0,0,0,0.42)]'
-    : 'border border-[#5A4B32]/16 bg-[#F6F1E7]/88 text-[#2B2A26] shadow-[0_8px_28px_rgba(43,42,38,0.14)]';
+    ? 'border border-[#EDE6D8]/20 [background-image:linear-gradient(155deg,rgba(44,42,37,0.78)_0%,rgba(24,23,20,0.68)_100%)] text-[#EDE6D8] shadow-[inset_0_1.5px_2px_rgba(255,255,255,0.16),inset_0_-2px_5px_rgba(0,0,0,0.35),0_8px_24px_rgba(0,0,0,0.45)] backdrop-blur-md'
+    : 'border border-white/70 [background-image:linear-gradient(155deg,rgba(255,255,255,0.86)_0%,rgba(244,238,226,0.66)_100%)] text-[#2B2A26] shadow-[inset_0_1.5px_2.5px_rgba(255,255,255,0.95),inset_0_-2px_5px_rgba(90,75,50,0.10),0_8px_24px_rgba(25,38,32,0.18)] backdrop-blur-md';
 
   const subtleBtnHoverClass = isNight
-    ? 'hover:bg-[#EDE6D8]/10'
-    : 'hover:bg-[#55695A]/10';
+    ? 'hover:brightness-110'
+    : 'hover:brightness-[1.03]';
 
-  const activePillItemClass = 'bg-[#55695A] text-[#F6F1E7]';
+  const activePillItemClass = isNight
+    ? 'border border-[#B6D6BC]/30 [background-image:linear-gradient(155deg,rgba(152,190,160,0.45)_0%,rgba(74,104,82,0.58)_100%)] text-[#F6F1E7] shadow-[inset_0_1.5px_2px_rgba(255,255,255,0.25),inset_0_-2px_5px_rgba(0,0,0,0.38),0_6px_18px_rgba(0,0,0,0.40)] backdrop-blur-md'
+    : 'border border-[#86AC91]/55 [background-image:linear-gradient(155deg,rgba(214,236,221,0.88)_0%,rgba(138,176,150,0.72)_100%)] text-[#1B241E] shadow-[inset_0_1.5px_2px_rgba(255,255,255,0.90),inset_0_-2px_5px_rgba(64,94,72,0.20),0_8px_20px_rgba(45,70,52,0.24)] backdrop-blur-md';
 
   const viewContent = (
     <section
@@ -271,7 +273,7 @@ const KoiPondView: React.FC<KoiPondViewProps> = ({ onClose }) => {
             <button
               type="button"
               onClick={onClose}
-              className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#55695A] px-5 py-2.5 text-sm font-medium text-[#F6F1E7] transition-colors hover:bg-[#46584A]"
+              className="zen-btn-primary mt-5 text-sm"
             >
               <ArrowLeft className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
               <span>Quay lại Bình yên</span>

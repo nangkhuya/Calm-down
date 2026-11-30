@@ -175,17 +175,17 @@ export const SanctuaryPage: React.FC = () => {
         <div
           role="tablist"
           aria-label="Không gian Bình yên"
-          className="inline-flex w-fit items-center gap-1 rounded-full border border-hairline bg-surface p-1"
+          className="zen-btn-glass inline-flex w-fit items-center gap-1 p-1"
         >
           <button
             type="button"
             role="tab"
             aria-selected={sanctuaryTab === 'sounds'}
             onClick={() => setSanctuaryTab('sounds')}
-            className={`min-h-[40px] whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-medium transition-colors ${
+            className={`min-h-[40px] whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-medium transition-all ${
               sanctuaryTab === 'sounds'
-                ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
-                : 'text-ink-soft hover:bg-mist/60 hover:text-ink'
+                ? 'zen-btn-glass-active'
+                : 'text-ink-soft hover:bg-mist/40 hover:text-ink'
             }`}
           >
             Âm thanh tĩnh lặng
@@ -195,10 +195,10 @@ export const SanctuaryPage: React.FC = () => {
             role="tab"
             aria-selected={sanctuaryTab === 'koi'}
             onClick={() => setSanctuaryTab('koi')}
-            className={`inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-medium transition-colors ${
+            className={`inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-medium transition-all ${
               sanctuaryTab === 'koi'
-                ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
-                : 'text-ink-soft hover:bg-mist/60 hover:text-ink'
+                ? 'zen-btn-glass-active'
+                : 'text-ink-soft hover:bg-mist/40 hover:text-ink'
             }`}
           >
             <Sparkles className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
@@ -264,14 +264,12 @@ export const SanctuaryPage: React.FC = () => {
                   type="button"
                   aria-pressed={selected}
                   onClick={() => handleSelectSleepTimer(mins)}
-                  className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-3.5 py-1 text-xs transition-colors ${
-                    selected
-                      ? 'border-sage/50 bg-mist font-medium text-ink'
-                      : 'border-hairline bg-paper text-ink hover:bg-mist/60'
+                  className={`min-h-[40px] px-3.5 py-1 text-xs font-medium ${
+                    selected ? 'zen-btn-glass-active' : 'zen-btn-glass'
                   }`}
                 >
                   {selected && (
-                    <span className="h-1.5 w-1.5 rounded-full bg-leaf" aria-hidden="true" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-current opacity-70" aria-hidden="true" />
                   )}
                   <span>{mins === 0 ? 'Tắt' : `${mins}p`}</span>
                 </button>
@@ -352,7 +350,7 @@ export const SanctuaryPage: React.FC = () => {
                     disabled={isLoading}
                     onClick={() => handleToggleTrack(track.id)}
                     aria-label={isPlaying ? `Tạm dừng ${track.title}` : `Phát ${track.title}`}
-                    className="inline-flex min-h-[48px] min-w-[48px] shrink-0 items-center justify-center rounded-full bg-[var(--medallion-paper)] text-[var(--media-bg)] shadow-md transition-transform hover:scale-105 active:scale-95 disabled:opacity-60"
+                    className="zen-btn-glass min-h-[48px] min-w-[48px] shrink-0 !border-white/80 !text-[#1D261F] [background-image:linear-gradient(155deg,rgba(255,255,255,0.92)_0%,rgba(242,235,224,0.78)_100%)] hover:[background-image:linear-gradient(155deg,rgba(255,255,255,0.98)_0%,rgba(246,241,231,0.90)_100%)] disabled:opacity-60"
                   >
                     {isPlaying ? (
                       <Pause className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
@@ -410,7 +408,7 @@ export const SanctuaryPage: React.FC = () => {
                             return !prev;
                           });
                         }}
-                        className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-full border border-hairline bg-paper px-4 py-2 text-xs text-ink transition-colors hover:bg-mist/60"
+                        className="zen-btn-glass min-h-[44px] w-full !justify-between px-4 py-2 text-xs"
                       >
                         <span className="text-ink-soft">Sắc thái mưa</span>
                         <span className="inline-flex items-center gap-1.5 font-medium text-sage-deep">
@@ -485,7 +483,7 @@ export const SanctuaryPage: React.FC = () => {
                             return !prev;
                           });
                         }}
-                        className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-full border border-hairline bg-paper px-4 py-2 text-xs text-ink transition-colors hover:bg-mist/60"
+                        className="zen-btn-glass min-h-[44px] w-full !justify-between px-4 py-2 text-xs"
                       >
                         <span className="text-ink-soft">Sắc thái rừng trúc</span>
                         <span className="inline-flex items-center gap-1.5 font-medium text-sage-deep">

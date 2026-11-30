@@ -54,14 +54,14 @@ const SensoryControlsBar: React.FC<{
         type="button"
         aria-pressed={chimeEnabled}
         onClick={onToggleChime}
-        className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition-colors ${
+        className={`min-h-[44px] px-3.5 py-2 text-xs font-medium ${
           chimeEnabled
-            ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/15 text-[var(--text-primary)]'
-            : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]'
+            ? 'zen-btn-glass-active'
+            : 'zen-btn-glass text-[var(--text-secondary)]'
         }`}
       >
         {chimeEnabled ? (
-          <Bell className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+          <Bell className="h-3.5 w-3.5 text-current" aria-hidden="true" />
         ) : (
           <BellOff className="h-3.5 w-3.5" aria-hidden="true" />
         )}
@@ -72,10 +72,10 @@ const SensoryControlsBar: React.FC<{
         type="button"
         aria-pressed={vibrateEnabled}
         onClick={onToggleVibrate}
-        className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition-colors ${
+        className={`min-h-[44px] px-3.5 py-2 text-xs font-medium ${
           vibrateEnabled
-            ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/15 text-[var(--text-primary)]'
-            : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]'
+            ? 'zen-btn-glass-active'
+            : 'zen-btn-glass text-[var(--text-secondary)]'
         }`}
       >
         <Vibrate className="h-3.5 w-3.5" aria-hidden="true" />
@@ -86,7 +86,7 @@ const SensoryControlsBar: React.FC<{
     <button
       type="button"
       onClick={onStop}
-      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+      className="zen-btn-glass min-h-[44px] px-4 py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
     >
       <Square className="h-3.5 w-3.5" aria-hidden="true" />
       <span>Dừng</span>
@@ -216,10 +216,10 @@ const Grounding54321Runner: React.FC<
               type="button"
               aria-pressed={done}
               onClick={() => handleMarkItem(num)}
-              className={`flex min-h-[56px] items-center justify-between rounded-2xl border px-4 py-3 text-left transition-colors ${
+              className={`min-h-[52px] !justify-between px-4 py-3 text-left ${
                 done
-                  ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-text)]'
-                  : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)]'
+                  ? 'zen-btn-glass-active'
+                  : 'zen-btn-glass'
               }`}
             >
               <span className={minimalText ? 'text-base font-medium' : 'text-sm font-medium'}>
@@ -235,7 +235,7 @@ const Grounding54321Runner: React.FC<
         <button
           type="button"
           onClick={handleAdvance}
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] px-4 py-2 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+          className="zen-btn-secondary min-h-[44px] px-4 py-2 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
         >
           <SkipForward className="h-4 w-4" aria-hidden="true" />
           <span>Bỏ qua bước</span>
@@ -245,7 +245,7 @@ const Grounding54321Runner: React.FC<
           <button
             type="button"
             onClick={handleMarkNextUndone}
-            className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[var(--accent-primary)] px-6 py-2.5 text-sm font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-hover)]"
+            className="zen-btn-primary min-h-[48px] px-6 py-2.5 text-sm"
           >
             <Check className="h-4 w-4" aria-hidden="true" />
             <span>Xong mục tiếp theo</span>
@@ -254,7 +254,7 @@ const Grounding54321Runner: React.FC<
           <button
             type="button"
             onClick={handleAdvance}
-            className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[var(--accent-primary)] px-6 py-2.5 text-sm font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-hover)]"
+            className="zen-btn-primary min-h-[48px] px-6 py-2.5 text-sm"
           >
             <span>
               {stepIdx < GROUNDING_54321_STEPS.length - 1
@@ -354,10 +354,10 @@ const LongExhaleBreathingRunner: React.FC<ExerciseRunnerProps> = ({
                   elapsedRef.current = 0;
                   setElapsed(0);
                 }}
-                className={`min-h-[44px] flex-1 rounded-xl border px-3 py-2 font-mono-tabular text-sm font-medium transition-colors disabled:opacity-60 ${
+                className={`min-h-[44px] flex-1 px-3 py-2 font-mono-tabular text-sm font-medium disabled:opacity-60 ${
                   ratio === opt
-                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-text)]'
-                    : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-primary)]'
+                    ? 'zen-btn-glass-active'
+                    : 'zen-btn-glass'
                 }`}
               >
                 {opt === '4-6' ? '4-6 (dịu nhẹ)' : '4-8 (thở sâu)'}
@@ -379,10 +379,10 @@ const LongExhaleBreathingRunner: React.FC<ExerciseRunnerProps> = ({
                   elapsedRef.current = 0;
                   setElapsed(0);
                 }}
-                className={`min-h-[44px] flex-1 rounded-xl border px-3 py-2 font-mono-tabular text-sm font-medium transition-colors disabled:opacity-60 ${
+                className={`min-h-[44px] flex-1 px-3 py-2 font-mono-tabular text-sm font-medium disabled:opacity-60 ${
                   durationMinutes === mins
-                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-text)]'
-                    : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-primary)]'
+                    ? 'zen-btn-glass-active'
+                    : 'zen-btn-glass'
                 }`}
               >
                 {mins} phút
@@ -441,7 +441,7 @@ const LongExhaleBreathingRunner: React.FC<ExerciseRunnerProps> = ({
         <button
           type="button"
           onClick={() => onComplete(Math.max(1, elapsed))}
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] px-4 py-2 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+          className="zen-btn-secondary min-h-[44px] px-4 py-2 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
         >
           <SkipForward className="h-4 w-4" aria-hidden="true" />
           <span>Kết thúc sớm & lưu</span>
@@ -450,7 +450,7 @@ const LongExhaleBreathingRunner: React.FC<ExerciseRunnerProps> = ({
         <button
           type="button"
           onClick={handleStartOrToggle}
-          className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[var(--accent-primary)] px-6 py-2.5 text-sm font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-hover)]"
+          className="zen-btn-primary min-h-[48px] px-6 py-2.5 text-sm"
         >
           {running ? (
             <>
@@ -637,10 +637,10 @@ const PMRRunner: React.FC<ExerciseRunnerProps> = ({
           type="button"
           disabled={running}
           onClick={() => resetTimerState('quick')}
-          className={`min-h-[44px] flex-1 rounded-xl border px-4 py-2 text-sm font-medium transition-colors disabled:opacity-60 ${
+          className={`min-h-[44px] flex-1 px-4 py-2 text-sm font-medium disabled:opacity-60 ${
             variant === 'quick'
-              ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-text)]'
-              : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-primary)]'
+              ? 'zen-btn-glass-active'
+              : 'zen-btn-glass'
           }`}
         >
           Nhanh · 3 phút
@@ -649,10 +649,10 @@ const PMRRunner: React.FC<ExerciseRunnerProps> = ({
           type="button"
           disabled={running}
           onClick={() => resetTimerState('full')}
-          className={`min-h-[44px] flex-1 rounded-xl border px-4 py-2 text-sm font-medium transition-colors disabled:opacity-60 ${
+          className={`min-h-[44px] flex-1 px-4 py-2 text-sm font-medium disabled:opacity-60 ${
             variant === 'full'
-              ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-text)]'
-              : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-primary)]'
+              ? 'zen-btn-glass-active'
+              : 'zen-btn-glass'
           }`}
         >
           Đầy đủ · 10 phút
@@ -698,7 +698,7 @@ const PMRRunner: React.FC<ExerciseRunnerProps> = ({
         <button
           type="button"
           onClick={handleSkipGroup}
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] px-4 py-2 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+          className="zen-btn-secondary min-h-[44px] px-4 py-2 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
         >
           <SkipForward className="h-4 w-4" aria-hidden="true" />
           <span>Bỏ qua nhóm cơ này</span>
@@ -707,7 +707,7 @@ const PMRRunner: React.FC<ExerciseRunnerProps> = ({
         <button
           type="button"
           onClick={() => setRunning((r) => !r)}
-          className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[var(--accent-primary)] px-6 py-2.5 text-sm font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-hover)]"
+          className="zen-btn-primary min-h-[48px] px-6 py-2.5 text-sm"
         >
           {running ? (
             <>
@@ -829,7 +829,7 @@ const TippRunner: React.FC<
                 }
                 setMoveRunning((r) => !r);
               }}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2 text-xs font-medium text-[var(--text-primary)]"
+              className="zen-btn-glass min-h-[44px] px-4 py-2 text-xs font-medium"
             >
               {moveRunning ? (
                 <>
@@ -851,7 +851,7 @@ const TippRunner: React.FC<
         <button
           type="button"
           onClick={handleNext}
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] px-4 py-2 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+          className="zen-btn-secondary min-h-[44px] px-4 py-2 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
         >
           <SkipForward className="h-4 w-4" aria-hidden="true" />
           <span>Bỏ qua thẻ này</span>
@@ -860,7 +860,7 @@ const TippRunner: React.FC<
         <button
           type="button"
           onClick={handleNext}
-          className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[var(--accent-primary)] px-6 py-2.5 text-sm font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-hover)]"
+          className="zen-btn-primary min-h-[48px] px-6 py-2.5 text-sm"
         >
           <Check className="h-4 w-4" aria-hidden="true" />
           <span>
@@ -915,10 +915,10 @@ const StopRunner: React.FC<
             key={c.letter}
             type="button"
             onClick={() => setCardIdx(idx)}
-            className={`min-h-[44px] rounded-xl border font-serif-zen text-lg font-semibold transition-colors ${
+            className={`min-h-[44px] font-serif-zen text-lg font-semibold ${
               idx === cardIdx
-                ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-text)]'
-                : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]'
+                ? 'zen-btn-glass-active'
+                : 'zen-btn-glass text-[var(--text-secondary)]'
             }`}
           >
             {c.letter}
@@ -946,7 +946,7 @@ const StopRunner: React.FC<
         <button
           type="button"
           onClick={handleNext}
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] px-4 py-2 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+          className="zen-btn-secondary min-h-[44px] px-4 py-2 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
         >
           <SkipForward className="h-4 w-4" aria-hidden="true" />
           <span>Bỏ qua</span>
@@ -955,7 +955,7 @@ const StopRunner: React.FC<
         <button
           type="button"
           onClick={handleNext}
-          className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[var(--accent-primary)] px-6 py-2.5 text-sm font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-hover)]"
+          className="zen-btn-primary min-h-[48px] px-6 py-2.5 text-sm"
         >
           <Check className="h-4 w-4" aria-hidden="true" />
           <span>

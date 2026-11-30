@@ -279,7 +279,7 @@ export const ThoughtRecordPage: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           to="/care"
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-2 py-1 text-sm text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+          className="zen-btn-link px-2 py-1 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>Vườn Tâm</span>
@@ -288,7 +288,7 @@ export const ThoughtRecordPage: React.FC = () => {
         <div className="flex flex-wrap items-center gap-2">
           <Link
             to="/care/cognitive-traps"
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-elevated)]"
+            className="zen-btn-glass min-h-[44px] gap-1.5 px-4 py-2 text-xs font-medium"
           >
             <BookOpen className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
             <span>Tra cứu bẫy tư duy</span>
@@ -297,16 +297,16 @@ export const ThoughtRecordPage: React.FC = () => {
           <div
             role="tablist"
             aria-label="Chế độ Ghi chép suy nghĩ hoặc Lịch sử"
-            className="inline-flex rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-1"
+            className="zen-btn-glass inline-flex gap-1 p-1"
           >
             <button
               type="button"
               role="tab"
               aria-selected={activeTab === 'wizard'}
               onClick={() => switchTab('wizard')}
-              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-4 text-xs font-medium transition-colors ${
+              className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4 text-xs font-medium transition-all ${
                 activeTab === 'wizard'
-                  ? 'bg-[var(--accent-primary)] text-[var(--accent-text)]'
+                  ? 'zen-btn-glass-active'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
@@ -318,9 +318,9 @@ export const ThoughtRecordPage: React.FC = () => {
               role="tab"
               aria-selected={activeTab === 'history'}
               onClick={() => switchTab('history')}
-              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-4 text-xs font-medium transition-colors ${
+              className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4 text-xs font-medium transition-all ${
                 activeTab === 'history'
-                  ? 'bg-[var(--accent-primary)] text-[var(--accent-text)]'
+                  ? 'zen-btn-glass-active'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
@@ -389,14 +389,14 @@ export const ThoughtRecordPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => switchTab('history')}
-                className="min-h-[44px] rounded-xl bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-hover)]"
+                className="zen-btn-primary px-5 py-2.5 text-sm"
               >
                 Xem lịch sử & thay đổi
               </button>
               <button
                 type="button"
                 onClick={handleResetNew}
-                className="min-h-[44px] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-5 py-2.5 text-sm font-medium text-[var(--text-primary)]"
+                className="zen-btn-secondary px-5 py-2.5 text-sm"
               >
                 Viết bản ghi mới
               </button>
@@ -416,7 +416,7 @@ export const ThoughtRecordPage: React.FC = () => {
                     type="button"
                     disabled={saving}
                     onClick={() => void handleSaveDraft()}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)] disabled:opacity-50"
+                    className="zen-btn-glass min-h-[44px] gap-1.5 px-3.5 py-2 text-xs font-medium disabled:opacity-50"
                   >
                     <Save className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
                     <span>{saving ? 'Đang lưu...' : 'Lưu nháp'}</span>
@@ -424,7 +424,7 @@ export const ThoughtRecordPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => navigate('/care')}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    className="zen-btn-glass min-h-[44px] gap-1.5 px-3.5 py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   >
                     <Square className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Dừng</span>
@@ -452,10 +452,10 @@ export const ThoughtRecordPage: React.FC = () => {
                     key={s.step}
                     type="button"
                     onClick={() => setForm((prev) => ({ ...prev, step: s.step }))}
-                    className={`min-h-[44px] rounded-xl border px-3 py-1 text-xs transition-colors ${
+                    className={`min-h-[44px] px-3.5 py-1 text-xs ${
                       s.step === form.step
-                        ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] font-medium text-[var(--accent-text)]'
-                        : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                        ? 'zen-btn-glass-active font-medium'
+                        : 'zen-btn-glass text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                     }`}
                   >
                     {s.step}. {s.shortTitle}
@@ -519,10 +519,8 @@ export const ThoughtRecordPage: React.FC = () => {
                           aria-pressed={active}
                           disabled={disabled}
                           onClick={() => handleToggleEmotion(item.id)}
-                          className={`flex min-h-[48px] items-center gap-2 rounded-2xl border px-3.5 py-2 text-left text-sm transition-colors ${
-                            active
-                              ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] font-medium text-[var(--accent-text)]'
-                              : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)] disabled:opacity-45'
+                          className={`min-h-[48px] !justify-start gap-2 px-4 py-2 text-left text-sm disabled:opacity-45 ${
+                            active ? 'zen-btn-glass-active font-medium' : 'zen-btn-glass'
                           }`}
                         >
                           <EmotionIcon name={item.iconName} className="h-4 w-4 shrink-0" />
@@ -584,10 +582,10 @@ export const ThoughtRecordPage: React.FC = () => {
                             type="button"
                             aria-pressed={item.isHot}
                             onClick={() => handleMarkHotThought(item.id)}
-                            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors ${
+                            className={`min-h-[44px] gap-1.5 px-3.5 py-1.5 text-xs font-medium ${
                               item.isHot
-                                ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-text)]'
-                                : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                                ? 'zen-btn-glass-active'
+                                : 'zen-btn-glass text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                             }`}
                           >
                             <Flame className="h-3.5 w-3.5" aria-hidden="true" />
@@ -599,7 +597,7 @@ export const ThoughtRecordPage: React.FC = () => {
                               type="button"
                               aria-label={`Xóa suy nghĩ #${idx + 1}`}
                               onClick={() => handleRemoveThoughtField(item.id)}
-                              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-seal-text hover:bg-[var(--seal-tint)]"
+                              className="zen-btn-glass h-11 w-11 min-h-[44px] min-w-[44px] text-seal-text hover:bg-[var(--seal-tint)]"
                             >
                               <Trash2 className="h-4 w-4" aria-hidden="true" />
                             </button>
@@ -622,7 +620,7 @@ export const ThoughtRecordPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleAddThoughtField}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)]"
+                    className="zen-btn-secondary px-4 py-2 text-xs"
                   >
                     <Plus className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
                     <span>Thêm suy nghĩ khác</span>
@@ -701,7 +699,7 @@ export const ThoughtRecordPage: React.FC = () => {
                     onClick={() =>
                       setPromptIndex((idx) => (idx + 1) % COUNTER_EVIDENCE_PROMPTS.length)
                     }
-                    className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)]"
+                    className="zen-btn-secondary shrink-0 px-4 py-2 text-xs"
                   >
                     <RefreshCw className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
                     <span>Đổi câu hỏi gợi ý</span>
@@ -837,7 +835,7 @@ export const ThoughtRecordPage: React.FC = () => {
                     onClick={() =>
                       setForm((prev) => ({ ...prev, step: Math.max(1, prev.step - 1) }))
                     }
-                    className="min-h-[44px] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2 text-sm text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)]"
+                    className="zen-btn-secondary px-4 py-2 text-sm"
                   >
                     Quay lại
                   </button>
@@ -848,7 +846,7 @@ export const ThoughtRecordPage: React.FC = () => {
                     onClick={() =>
                       setForm((prev) => ({ ...prev, step: Math.min(TOTAL_STEPS, prev.step + 1) }))
                     }
-                    className="min-h-[44px] rounded-xl px-4 py-2 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    className="zen-btn-glass min-h-[44px] px-4 py-2 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   >
                     Bỏ qua bước này
                   </button>
@@ -861,7 +859,7 @@ export const ThoughtRecordPage: React.FC = () => {
                   onClick={() =>
                     setForm((prev) => ({ ...prev, step: Math.min(TOTAL_STEPS, prev.step + 1) }))
                   }
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-6 py-2.5 text-sm font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-hover)]"
+                  className="zen-btn-primary px-6 py-2.5 text-sm"
                 >
                   <span>Tiếp tục</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -871,7 +869,7 @@ export const ThoughtRecordPage: React.FC = () => {
                   type="button"
                   disabled={saving}
                   onClick={() => void handleComplete()}
-                  className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[var(--accent-primary)] px-6 py-2.5 text-sm font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-50"
+                  className="zen-btn-primary min-h-[48px] px-6 py-2.5 text-sm disabled:opacity-50"
                 >
                   <Check className="h-4 w-4" aria-hidden="true" />
                   <span>{saving ? 'Đang lưu...' : 'Hoàn tất & Lưu'}</span>

@@ -352,7 +352,7 @@ export const PrivacyPage: React.FC = () => {
           <div
             role="group"
             aria-label="Chọn giao diện Ngày, Đêm hoặc Theo thiết bị"
-            className="inline-flex rounded-full border border-hairline bg-paper p-1"
+            className="zen-btn-glass inline-flex p-1"
           >
             {(
               [
@@ -368,10 +368,10 @@ export const PrivacyPage: React.FC = () => {
                   type="button"
                   aria-pressed={active}
                   onClick={() => void updatePreferences({ theme: option.value })}
-                  className={`min-h-[40px] whitespace-nowrap rounded-full px-4 text-xs font-medium transition-colors ${
+                  className={`min-h-[40px] whitespace-nowrap rounded-full px-4 text-xs font-medium transition-all ${
                     active
-                      ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
-                      : 'text-ink-soft hover:text-ink'
+                      ? 'zen-btn-glass-active'
+                      : 'text-ink-soft hover:bg-mist/40 hover:text-ink'
                   }`}
                 >
                   {option.label}

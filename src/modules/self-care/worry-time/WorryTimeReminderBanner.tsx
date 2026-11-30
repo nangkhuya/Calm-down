@@ -124,7 +124,7 @@ export const WorryTimeReminderBanner: React.FC = () => {
               setShowBanner(false);
               navigate('/care/worry-time');
             }}
-            className="min-h-[44px] rounded-xl bg-[var(--accent-primary)] px-3.5 py-1.5 text-xs font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-hover)]"
+            className="zen-btn-primary !min-h-[40px] px-4 py-1.5 text-xs"
           >
             Mở Giờ lo âu
           </button>
@@ -132,7 +132,7 @@ export const WorryTimeReminderBanner: React.FC = () => {
             type="button"
             onClick={() => void handleDismissToday()}
             aria-label="Để sau"
-            className="inline-flex min-h-[44px] items-center gap-1 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            className="zen-btn-secondary !min-h-[40px] gap-1 px-3.5 py-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
           >
             <X className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Để sau</span>

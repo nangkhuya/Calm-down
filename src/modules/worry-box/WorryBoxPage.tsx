@@ -414,7 +414,7 @@ export const WorryBoxWorkspace: React.FC<WorryBoxWorkspaceProps> = ({
                         <span className="font-mono-tabular text-xs text-ink-faint">
                           {formatDateTime(note.updatedAt)}
                         </span>
-                        <div className="flex items-center gap-1">
+                        <div className="flex items-center gap-2">
                           <button
                             type="button"
                             onClick={() => {
@@ -423,7 +423,7 @@ export const WorryBoxWorkspace: React.FC<WorryBoxWorkspaceProps> = ({
                               setEditError(null);
                             }}
                             aria-label={`Mở lại và sửa ghi chú ngày ${formatDateTime(note.createdAt)}`}
-                            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs text-ink-soft transition-colors hover:bg-mist hover:text-ink"
+                            className="zen-btn-glass min-h-[44px] px-3.5 py-1.5 text-xs text-ink-soft hover:text-ink"
                           >
                             <Edit3 className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
                             <span>Mở / Sửa</span>
@@ -432,7 +432,7 @@ export const WorryBoxWorkspace: React.FC<WorryBoxWorkspaceProps> = ({
                             type="button"
                             onClick={() => setNoteToDelete(note)}
                             aria-label={`Xóa ghi chú ngày ${formatDateTime(note.createdAt)}`}
-                            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs text-seal-text transition-colors hover:bg-[var(--seal-tint)]"
+                            className="zen-btn-glass min-h-[44px] px-3.5 py-1.5 text-xs text-seal-text"
                           >
                             <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
                             <span>Xóa</span>

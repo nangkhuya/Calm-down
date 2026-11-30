@@ -359,7 +359,7 @@ export const WorryTimePage: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           to="/care"
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-2 py-1 text-sm text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+          className="zen-btn-link px-2 py-1 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>Vườn Tâm</span>
@@ -368,16 +368,16 @@ export const WorryTimePage: React.FC = () => {
         <div
           role="tablist"
           aria-label="Chọn Hộp Giờ lo âu hoặc Lịch sử"
-          className="inline-flex rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-1"
+          className="zen-btn-glass inline-flex gap-1 p-1"
         >
           <button
             type="button"
             role="tab"
             aria-selected={activeTab === 'box'}
             onClick={() => switchTab('box')}
-            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-4 text-xs font-medium transition-colors ${
+            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 text-xs font-medium transition-all ${
               activeTab === 'box'
-                ? 'bg-[var(--accent-primary)] text-[var(--accent-text)]'
+                ? 'zen-btn-glass-active'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
@@ -389,9 +389,9 @@ export const WorryTimePage: React.FC = () => {
             role="tab"
             aria-selected={activeTab === 'history'}
             onClick={() => switchTab('history')}
-            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-4 text-xs font-medium transition-colors ${
+            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 text-xs font-medium transition-all ${
               activeTab === 'history'
-                ? 'bg-[var(--accent-primary)] text-[var(--accent-text)]'
+                ? 'zen-btn-glass-active'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
@@ -427,7 +427,7 @@ export const WorryTimePage: React.FC = () => {
                   type="button"
                   onClick={() => setTimerRunning((r) => !r)}
                   disabled={secondsLeft === 0}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] disabled:opacity-50"
+                  className="zen-btn-glass min-h-[44px] px-3.5 py-2 text-xs font-medium disabled:opacity-50"
                 >
                   {timerRunning ? (
                     <>
@@ -450,7 +450,7 @@ export const WorryTimePage: React.FC = () => {
                     setTimerRunning(false);
                     setSessionPhase('idle');
                   }}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  className="zen-btn-glass min-h-[44px] px-3.5 py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 >
                   <Square className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Dừng</span>
@@ -458,7 +458,7 @@ export const WorryTimePage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => void handleCloseBoxSession()}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-hover)]"
+                  className="zen-btn-primary min-h-[44px] px-4 py-2 text-xs"
                 >
                   <Archive className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Đóng hộp & Lưu</span>
@@ -477,7 +477,7 @@ export const WorryTimePage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => void handleCloseBoxSession()}
-                  className="min-h-[44px] rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-medium text-[var(--accent-text)]"
+                  className="zen-btn-primary min-h-[44px] px-4 py-2 text-xs"
                 >
                   Đóng hộp ngay
                 </button>
@@ -495,7 +495,7 @@ export const WorryTimePage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => void handleCloseBoxSession()}
-                  className="min-h-[44px] rounded-xl bg-[var(--accent-primary)] px-6 py-2.5 text-sm font-medium text-[var(--accent-text)]"
+                  className="zen-btn-primary min-h-[44px] px-6 py-2.5 text-sm"
                 >
                   Đóng hộp
                 </button>
@@ -588,7 +588,7 @@ export const WorryTimePage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setReleaseBreathCount((c) => c + 1)}
-                        className="min-h-[44px] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)]"
+                        className="zen-btn-glass min-h-[44px] px-3.5 py-2 text-xs font-medium"
                       >
                         {releaseBreathCount === 0
                           ? 'Thở ra 1 nhịp thả lỏng'
@@ -596,7 +596,7 @@ export const WorryTimePage: React.FC = () => {
                       </button>
                       <Link
                         to="/care/stabilize"
-                        className="inline-flex min-h-[44px] items-center rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--accent-primary)]"
+                        className="zen-btn-glass min-h-[44px] px-3.5 py-2 text-xs font-medium text-[var(--accent-primary)]"
                       >
                         Mở bài thở ổn định
                       </Link>
@@ -616,7 +616,7 @@ export const WorryTimePage: React.FC = () => {
                         void handleCloseBoxSession();
                       }
                     }}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-4 py-2 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    className="zen-btn-secondary min-h-[44px] px-4 py-2 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   >
                     <SkipForward className="h-4 w-4" aria-hidden="true" />
                     <span>Bỏ qua mục này</span>
@@ -626,7 +626,7 @@ export const WorryTimePage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setReviewIdx((i) => i + 1)}
-                      className="min-h-[48px] rounded-xl bg-[var(--accent-primary)] px-6 py-2.5 text-sm font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-hover)]"
+                      className="zen-btn-primary min-h-[48px] px-6 py-2.5 text-sm"
                     >
                       Sang mục tiếp theo
                     </button>
@@ -634,7 +634,7 @@ export const WorryTimePage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => void handleCloseBoxSession()}
-                      className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[var(--accent-primary)] px-6 py-2.5 text-sm font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-hover)]"
+                      className="zen-btn-primary min-h-[48px] px-6 py-2.5 text-sm"
                     >
                       <Archive className="h-4 w-4" aria-hidden="true" />
                       <span>Đóng hộp & Lưu phiên</span>
@@ -660,7 +660,7 @@ export const WorryTimePage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSessionPhase('idle')}
-                className="min-h-[44px] rounded-xl bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-medium text-[var(--accent-text)]"
+                className="zen-btn-primary min-h-[44px] px-5 py-2.5 text-sm"
               >
                 Quay lại Hộp lo âu
               </button>
@@ -670,7 +670,7 @@ export const WorryTimePage: React.FC = () => {
                   setSessionPhase('idle');
                   switchTab('history');
                 }}
-                className="min-h-[44px] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-5 py-2.5 text-sm font-medium text-[var(--text-primary)]"
+                className="zen-btn-secondary min-h-[44px] px-5 py-2.5 text-sm"
               >
                 Xem lịch sử đóng hộp
               </button>
@@ -698,10 +698,10 @@ export const WorryTimePage: React.FC = () => {
                   type="button"
                   aria-pressed={settings.enabled}
                   onClick={() => void updateSettings({ enabled: !settings.enabled })}
-                  className={`min-h-[44px] rounded-xl border px-4 py-2 text-xs font-medium transition-colors ${
+                  className={`min-h-[44px] px-4 py-2 text-xs font-medium ${
                     settings.enabled
-                      ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-text)]'
-                      : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-primary)]'
+                      ? 'zen-btn-glass-active'
+                      : 'zen-btn-glass'
                   }`}
                 >
                   {settings.enabled ? 'Đang bật khung giờ' : 'Bật lịch hằng ngày'}
@@ -745,10 +745,10 @@ export const WorryTimePage: React.FC = () => {
                         type="button"
                         aria-pressed={settings.durationMinutes === mins}
                         onClick={() => void updateSettings({ durationMinutes: mins })}
-                        className={`min-h-[44px] flex-1 rounded-xl border px-3 py-2 font-mono-tabular text-xs font-medium transition-colors ${
+                        className={`min-h-[44px] flex-1 px-3 py-2 font-mono-tabular text-xs font-medium ${
                           settings.durationMinutes === mins
-                            ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-text)]'
-                            : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)]'
+                            ? 'zen-btn-glass-active'
+                            : 'zen-btn-glass'
                         }`}
                       >
                         {mins} phút
@@ -775,14 +775,14 @@ export const WorryTimePage: React.FC = () => {
                     type="button"
                     aria-pressed={settings.browserNotificationEnabled}
                     onClick={() => void handleToggleBrowserNotification()}
-                    className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-medium ${
+                    className={`min-h-[44px] px-3.5 py-2 text-xs font-medium ${
                       settings.browserNotificationEnabled
-                        ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/15 text-[var(--text-primary)]'
-                        : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)]'
+                        ? 'zen-btn-glass-active'
+                        : 'zen-btn-glass'
                     }`}
                   >
                     {settings.browserNotificationEnabled ? (
-                      <Bell className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+                      <Bell className="h-3.5 w-3.5 text-current" aria-hidden="true" />
                     ) : (
                       <BellOff className="h-3.5 w-3.5" aria-hidden="true" />
                     )}
@@ -795,7 +795,7 @@ export const WorryTimePage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => void handleSendTestNotif()}
-                      className="min-h-[44px] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)]"
+                      className="zen-btn-secondary min-h-[44px] px-3.5 py-2 text-xs"
                     >
                       Gửi thử
                     </button>
@@ -827,7 +827,7 @@ export const WorryTimePage: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleStartWorryTimeSession}
-                  className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-hover)]"
+                  className="zen-btn-primary min-h-[48px] px-5 py-2.5 text-sm"
                 >
                   <Sparkles className="h-4 w-4" aria-hidden="true" />
                   <span>Bắt đầu Giờ lo âu ({settings.durationMinutes} phút)</span>
@@ -855,7 +855,7 @@ export const WorryTimePage: React.FC = () => {
                         type="button"
                         onClick={() => setItemToDelete(item)}
                         aria-label="Xóa mục lo âu"
-                        className="inline-flex min-h-[44px] items-center gap-1 rounded-full px-3 py-1.5 text-xs text-seal-text hover:bg-[var(--seal-tint)]"
+                        className="zen-btn-glass min-h-[44px] px-3.5 py-1.5 text-xs text-seal-text"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Xóa</span>
@@ -879,7 +879,7 @@ export const WorryTimePage: React.FC = () => {
             <button
               type="button"
               onClick={() => switchTab('box')}
-              className="min-h-[44px] rounded-xl bg-[var(--accent-primary)] px-6 py-2.5 text-sm font-medium text-[var(--accent-text)]"
+              className="zen-btn-primary min-h-[44px] px-6 py-2.5 text-sm"
             >
               Về Hộp & Giờ lo âu
             </button>
@@ -914,7 +914,7 @@ export const WorryTimePage: React.FC = () => {
                   type="button"
                   onClick={() => setSessionToDelete(s)}
                   aria-label="Xóa lịch sử phiên Giờ lo âu"
-                  className="inline-flex min-h-[44px] items-center gap-1 rounded-full px-3 py-2 text-xs text-seal-text hover:bg-[var(--seal-tint)]"
+                  className="zen-btn-glass min-h-[44px] px-3.5 py-2 text-xs text-seal-text"
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Xóa</span>

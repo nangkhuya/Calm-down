@@ -51,7 +51,7 @@ export const StabilizeEfficacyView: React.FC<StabilizeEfficacyViewProps> = ({
           <button
             type="button"
             onClick={onStartExercise}
-            className="min-h-[44px] rounded-xl bg-[var(--accent-primary)] px-6 py-2.5 text-sm font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-hover)]"
+            className="zen-btn-primary px-6 py-2.5 text-sm"
           >
             Chọn một bài ổn định
           </button>
@@ -154,7 +154,7 @@ export const StabilizeEfficacyView: React.FC<StabilizeEfficacyViewProps> = ({
                 type="button"
                 onClick={() => setSessionToDelete(s)}
                 aria-label={`Xóa lượt tập ${s.exerciseTitle}`}
-                className="inline-flex min-h-[44px] items-center gap-1 rounded-full px-3 py-2 text-xs text-seal-text hover:bg-[var(--seal-tint)]"
+                className="zen-btn-glass min-h-[44px] px-3.5 py-2 text-xs text-seal-text"
               >
                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Xóa</span>

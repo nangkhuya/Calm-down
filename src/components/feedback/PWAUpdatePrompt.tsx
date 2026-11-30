@@ -45,7 +45,7 @@ export const PWAUpdatePrompt: React.FC = () => {
           type="button"
           onClick={() => setNeedRefresh(false)}
           aria-label="Đóng thông báo cập nhật"
-          className="inline-flex min-h-[36px] min-w-[36px] shrink-0 items-center justify-center rounded-full text-ink-faint transition-colors hover:text-ink"
+          className="zen-btn-glass min-h-[36px] min-w-[36px] shrink-0 text-ink-faint hover:text-ink"
         >
           <X className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
         </button>

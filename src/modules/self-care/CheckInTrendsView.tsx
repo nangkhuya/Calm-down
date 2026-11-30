@@ -257,7 +257,7 @@ export const CheckInTrendsView: React.FC<CheckInTrendsViewProps> = ({
           <button
             type="button"
             onClick={onStartNewCheckIn}
-            className="min-h-[44px] rounded-xl bg-[var(--accent-primary)] px-6 py-2.5 text-sm font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-hover)]"
+            className="zen-btn-primary text-sm"
           >
             Bắt đầu check-in 30 giây
           </button>
@@ -283,7 +283,7 @@ export const CheckInTrendsView: React.FC<CheckInTrendsViewProps> = ({
           <div
             role="group"
             aria-label="Chọn khoảng thời gian"
-            className="inline-flex rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-1"
+            className="zen-btn-glass inline-flex p-1"
           >
             <button
               type="button"
@@ -292,10 +292,10 @@ export const CheckInTrendsView: React.FC<CheckInTrendsViewProps> = ({
                 setRange('week');
                 setSelectedPointKey(null);
               }}
-              className={`min-h-[44px] rounded-lg px-4 text-xs font-medium transition-colors ${
+              className={`min-h-[44px] rounded-full px-4 text-xs font-medium transition-all ${
                 range === 'week'
-                  ? 'bg-[var(--accent-primary)] text-[var(--accent-text)]'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  ? 'zen-btn-glass-active'
+                  : 'text-ink-soft hover:bg-mist/40 hover:text-ink'
               }`}
             >
               Tuần (7 ngày)
@@ -307,10 +307,10 @@ export const CheckInTrendsView: React.FC<CheckInTrendsViewProps> = ({
                 setRange('month');
                 setSelectedPointKey(null);
               }}
-              className={`min-h-[44px] rounded-lg px-4 text-xs font-medium transition-colors ${
+              className={`min-h-[44px] rounded-full px-4 text-xs font-medium transition-all ${
                 range === 'month'
-                  ? 'bg-[var(--accent-primary)] text-[var(--accent-text)]'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  ? 'zen-btn-glass-active'
+                  : 'text-ink-soft hover:bg-mist/40 hover:text-ink'
               }`}
             >
               Tháng (30 ngày)
@@ -441,7 +441,7 @@ export const CheckInTrendsView: React.FC<CheckInTrendsViewProps> = ({
                 type="button"
                 onClick={() => handleShiftMonth(-1)}
                 aria-label="Tháng trước"
-                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                className="zen-btn-glass min-h-[44px] min-w-[44px] text-ink-soft hover:text-ink"
               >
                 <ChevronLeft className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -452,7 +452,7 @@ export const CheckInTrendsView: React.FC<CheckInTrendsViewProps> = ({
                 type="button"
                 onClick={() => handleShiftMonth(1)}
                 aria-label="Tháng sau"
-                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                className="zen-btn-glass min-h-[44px] min-w-[44px] text-ink-soft hover:text-ink"
               >
                 <ChevronRight className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -677,10 +677,8 @@ export const CheckInTrendsView: React.FC<CheckInTrendsViewProps> = ({
                               type="button"
                               aria-pressed={active}
                               onClick={() => handleToggleEditEmotion(em.id)}
-                              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs transition-colors ${
-                                active
-                                  ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] font-medium text-[var(--accent-text)]'
-                                  : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-primary)]'
+                              className={`min-h-[44px] px-3 py-1.5 text-xs font-medium ${
+                                active ? 'zen-btn-glass-active' : 'zen-btn-glass'
                               }`}
                             >
                               <EmotionIcon name={em.iconName} className="h-3.5 w-3.5" />
@@ -692,10 +690,10 @@ export const CheckInTrendsView: React.FC<CheckInTrendsViewProps> = ({
                           type="button"
                           aria-pressed={editEmotions.includes(UNNAMED_EMOTION.id)}
                           onClick={() => handleToggleEditEmotion(UNNAMED_EMOTION.id)}
-                          className={`inline-flex min-h-[44px] items-center rounded-xl border px-3 py-1.5 text-xs transition-colors ${
+                          className={`min-h-[44px] px-3 py-1.5 text-xs font-medium ${
                             editEmotions.includes(UNNAMED_EMOTION.id)
-                              ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] font-medium text-[var(--accent-text)]'
-                              : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-primary)]'
+                              ? 'zen-btn-glass-active'
+                              : 'zen-btn-glass'
                           }`}
                         >
                           {UNNAMED_EMOTION.label}
@@ -714,7 +712,7 @@ export const CheckInTrendsView: React.FC<CheckInTrendsViewProps> = ({
                             type="button"
                             aria-pressed={true}
                             onClick={() => handleToggleEditEmotion(nuanceId)}
-                            className="mr-2 mt-2 inline-flex min-h-[44px] items-center rounded-xl border border-[var(--accent-primary)] bg-[var(--accent-primary)] px-3 py-1.5 text-xs font-medium text-[var(--accent-text)]"
+                            className="zen-btn-glass-active mr-2 mt-2 min-h-[44px] px-3 py-1.5 text-xs font-medium"
                           >
                             {getEmotionLabel(nuanceId)} ×
                           </button>
@@ -735,10 +733,8 @@ export const CheckInTrendsView: React.FC<CheckInTrendsViewProps> = ({
                                 type="button"
                                 aria-pressed={active}
                                 onClick={() => handleToggleEditPractice(p.id)}
-                                className={`min-h-[44px] rounded-xl border px-3 py-1.5 text-xs transition-colors ${
-                                  active
-                                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] font-medium text-[var(--accent-text)]'
-                                    : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-primary)]'
+                                className={`min-h-[44px] px-3 py-1.5 text-xs font-medium ${
+                                  active ? 'zen-btn-glass-active' : 'zen-btn-glass'
                                 }`}
                               >
                                 {p.label}
@@ -781,10 +777,8 @@ export const CheckInTrendsView: React.FC<CheckInTrendsViewProps> = ({
                               type="button"
                               aria-pressed={active}
                               onClick={() => handleToggleEditContext(ctx)}
-                              className={`min-h-[44px] rounded-xl border px-3 py-1.5 text-xs transition-colors ${
-                                active
-                                  ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/15 font-medium text-[var(--text-primary)]'
-                                  : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]'
+                              className={`min-h-[44px] px-3 py-1.5 text-xs font-medium ${
+                                active ? 'zen-btn-glass-active' : 'zen-btn-glass text-ink-soft'
                               }`}
                             >
                               {ctx}
@@ -820,10 +814,8 @@ export const CheckInTrendsView: React.FC<CheckInTrendsViewProps> = ({
                               key={q}
                               type="button"
                               onClick={() => setEditSleepQuality(q)}
-                              className={`min-h-[44px] flex-1 rounded-xl border font-mono-tabular text-xs font-medium ${
-                                editSleepQuality === q
-                                  ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-text)]'
-                                  : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-primary)]'
+                              className={`min-h-[44px] flex-1 font-mono-tabular text-xs font-medium ${
+                                editSleepQuality === q ? 'zen-btn-glass-active' : 'zen-btn-glass'
                               }`}
                             >
                               {q}
@@ -863,10 +855,8 @@ export const CheckInTrendsView: React.FC<CheckInTrendsViewProps> = ({
                                 type="button"
                                 aria-pressed={active}
                                 onClick={() => handleToggleEditBodySensation(b.id)}
-                                className={`min-h-[44px] rounded-xl border px-3 py-1.5 text-xs transition-colors ${
-                                  active
-                                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/15 font-medium text-[var(--text-primary)]'
-                                    : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]'
+                                className={`min-h-[44px] px-3 py-1.5 text-xs font-medium ${
+                                  active ? 'zen-btn-glass-active' : 'zen-btn-glass text-ink-soft'
                                 }`}
                               >
                                 {b.label}
@@ -893,10 +883,8 @@ export const CheckInTrendsView: React.FC<CheckInTrendsViewProps> = ({
                                 onClick={() =>
                                   setEditVedana((prev) => (prev === v.id ? undefined : v.id))
                                 }
-                                className={`min-h-[44px] rounded-xl border px-3 py-1.5 text-xs transition-colors ${
-                                  active
-                                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/15 font-medium text-[var(--text-primary)]'
-                                    : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]'
+                                className={`min-h-[44px] px-3 py-1.5 text-xs font-medium ${
+                                  active ? 'zen-btn-glass-active' : 'zen-btn-glass text-ink-soft'
                                 }`}
                               >
                                 {v.label} ({v.sub})
@@ -925,10 +913,8 @@ export const CheckInTrendsView: React.FC<CheckInTrendsViewProps> = ({
                                     prev === f.id ? undefined : f.id
                                   )
                                 }
-                                className={`min-h-[44px] rounded-xl border px-3 py-1.5 text-xs transition-colors ${
-                                  active
-                                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/15 font-medium text-[var(--text-primary)]'
-                                    : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]'
+                                className={`min-h-[44px] px-3 py-1.5 text-xs font-medium ${
+                                  active ? 'zen-btn-glass-active' : 'zen-btn-glass text-ink-soft'
                                 }`}
                               >
                                 {f.label}
@@ -943,14 +929,14 @@ export const CheckInTrendsView: React.FC<CheckInTrendsViewProps> = ({
                       <button
                         type="button"
                         onClick={() => setEditingEntry(null)}
-                        className="min-h-[44px] rounded-xl border border-[var(--border-hairline)] px-4 py-2 text-xs text-[var(--text-secondary)]"
+                        className="zen-btn-secondary px-4 py-2 text-xs text-ink-soft"
                       >
                         Hủy
                       </button>
                       <button
                         type="submit"
                         disabled={editEmotions.length + editPracticeIds.length === 0}
-                        className="min-h-[44px] rounded-xl bg-[var(--accent-primary)] px-5 py-2 text-xs font-medium text-[var(--accent-text)] disabled:opacity-45"
+                        className="zen-btn-primary px-5 py-2 text-xs disabled:opacity-45"
                       >
                         Lưu thay đổi
                       </button>
@@ -996,7 +982,7 @@ export const CheckInTrendsView: React.FC<CheckInTrendsViewProps> = ({
                         <button
                           type="button"
                           onClick={() => setViewingEntry(isViewing ? null : entry)}
-                          className="inline-flex min-h-[44px] items-center gap-1 rounded-xl px-3 py-2 text-xs text-[var(--text-secondary)] hover:bg-black/5 hover:text-[var(--text-primary)] dark:hover:bg-white/5"
+                          className="zen-btn-glass min-h-[44px] px-3 py-2 text-xs text-ink-soft hover:text-ink"
                         >
                           <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>{isViewing ? 'Thu gọn' : 'Xem'}</span>
@@ -1004,7 +990,7 @@ export const CheckInTrendsView: React.FC<CheckInTrendsViewProps> = ({
                         <button
                           type="button"
                           onClick={() => openEdit(entry)}
-                          className="inline-flex min-h-[44px] items-center gap-1 rounded-xl px-3 py-2 text-xs text-[var(--text-secondary)] hover:bg-black/5 hover:text-[var(--text-primary)] dark:hover:bg-white/5"
+                          className="zen-btn-glass min-h-[44px] px-3 py-2 text-xs text-ink-soft hover:text-ink"
                         >
                           <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>Sửa</span>

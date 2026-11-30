@@ -97,10 +97,10 @@ export const TopNavigation: React.FC = () => {
                 narrationSettings.muted ? 'Bật tiếng đọc và âm thanh' : 'Tắt tiếng đọc và âm thanh'
               }
               title={narrationSettings.muted ? 'Bật tiếng' : 'Tắt tiếng'}
-              className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border transition-colors ${
+              className={`min-h-[44px] min-w-[44px] ${
                 narrationSettings.muted
-                  ? 'border-hairline bg-paper text-ink-faint hover:text-ink'
-                  : 'border-sage/35 bg-mist text-sage-deep hover:border-sage'
+                  ? 'zen-btn-glass text-ink-faint hover:text-ink'
+                  : 'zen-btn-glass-active'
               }`}
             >
               {narrationSettings.muted ? (
@@ -115,7 +115,7 @@ export const TopNavigation: React.FC = () => {
               onClick={toggleTheme}
               aria-label={isDark ? 'Chuyển sang giao diện Ngày' : 'Chuyển sang giao diện Đêm'}
               title={isDark ? 'Chuyển sang Ngày' : 'Chuyển sang Đêm'}
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-hairline bg-paper text-ink-soft transition-colors hover:border-sage/40 hover:text-ink"
+              className="zen-btn-glass min-h-[44px] min-w-[44px] text-ink-soft hover:text-ink"
             >
               {isDark ? (
                 <Sun className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
@@ -127,7 +127,7 @@ export const TopNavigation: React.FC = () => {
             <Link
               to="/privacy"
               aria-label="Riêng tư và Cài đặt"
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-hairline bg-paper px-2.5 py-2 text-xs font-medium text-ink transition-colors hover:border-sage/40 hover:bg-mist sm:px-3.5"
+              className="zen-btn-glass min-h-[44px] shrink-0 whitespace-nowrap px-2.5 py-2 text-xs font-medium text-ink sm:px-3.5"
             >
               <Settings2 className="h-3.5 w-3.5 text-sage-deep" strokeWidth={1.5} aria-hidden="true" />
               <span>{VI_COPY.nav.privacy}</span>

@@ -126,8 +126,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onEnter, onPrepare
           type="button"
           onClick={handleEnterClick}
           disabled={isExiting}
-          style={{ boxShadow: 'var(--card-shadow)' }}
-          className="mt-8 inline-flex min-h-[52px] max-w-xl items-center justify-center rounded-full border border-sand bg-surface px-7 py-3.5 text-center text-[15px] font-medium leading-relaxed text-ink transition-all duration-200 hover:-translate-y-0.5 hover:border-sage-deep hover:bg-[var(--btn-primary-bg)] hover:text-[var(--btn-primary-text)] active:translate-y-0 sm:px-9 sm:text-base"
+          className="zen-btn-secondary mt-8 min-h-[52px] max-w-xl px-7 py-3.5 text-center text-[15px] leading-relaxed sm:px-9 sm:text-base"
         >
           Chào mừng Bạn đến vương quốc của hiện tại nhiệm mầu.
         </button>

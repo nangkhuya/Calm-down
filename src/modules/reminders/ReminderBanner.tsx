@@ -60,7 +60,7 @@ export const ReminderBanner: React.FC = () => {
           <button
             type="button"
             onClick={() => snooze10Minutes(activity.id)}
-            className="inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-full border border-hairline bg-paper px-3.5 py-1.5 text-xs text-ink-soft transition-colors hover:text-ink"
+            className="zen-btn-glass min-h-[40px] whitespace-nowrap px-3.5 py-1.5 text-xs text-ink-soft hover:text-ink"
           >
             <Clock className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
             <span>Nhắc lại sau 10 phút</span>
@@ -70,7 +70,7 @@ export const ReminderBanner: React.FC = () => {
             type="button"
             onClick={dismissAlert}
             aria-label="Đóng lời nhắc"
-            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full text-ink-faint transition-colors hover:bg-mist hover:text-ink"
+            className="zen-btn-glass min-h-[40px] min-w-[40px] text-ink-faint hover:text-ink"
           >
             <X className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
           </button>

@@ -281,7 +281,7 @@ export const SafetyPlanPage: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           to="/companion"
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-2 py-1 text-sm text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+          className="zen-btn-link px-2 py-1 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>Đồng hành</span>
@@ -291,7 +291,7 @@ export const SafetyPlanPage: React.FC = () => {
           <button
             type="button"
             onClick={() => void handleExportBackup()}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-elevated)]"
+            className="zen-btn-glass min-h-[44px] gap-1.5 px-4 py-2 text-xs font-medium"
           >
             <Download className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
             <span>Xuất sao lưu JSON</span>
@@ -300,16 +300,16 @@ export const SafetyPlanPage: React.FC = () => {
           <div
             role="tablist"
             aria-label="Chế độ xem hoặc soạn Hộp đồ cứu hộ"
-            className="inline-flex rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-1"
+            className="zen-btn-glass inline-flex gap-1 p-1"
           >
             <button
               type="button"
               role="tab"
               aria-selected={mode === 'view'}
               onClick={() => setMode('view')}
-              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3.5 text-xs font-medium transition-colors ${
+              className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4 text-xs font-medium transition-all ${
                 mode === 'view'
-                  ? 'bg-[var(--accent-primary)] text-[var(--accent-text)]'
+                  ? 'zen-btn-glass-active'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
@@ -321,9 +321,9 @@ export const SafetyPlanPage: React.FC = () => {
               role="tab"
               aria-selected={mode === 'edit'}
               onClick={() => setMode('edit')}
-              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3.5 text-xs font-medium transition-colors ${
+              className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4 text-xs font-medium transition-all ${
                 mode === 'edit'
-                  ? 'bg-[var(--accent-primary)] text-[var(--accent-text)]'
+                  ? 'zen-btn-glass-active'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
@@ -383,7 +383,7 @@ export const SafetyPlanPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setMode('edit')}
-                className="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-medium text-[var(--accent-text)]"
+                className="zen-btn-primary mt-4 px-4 py-2 text-xs"
               >
                 <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Bắt đầu soạn khi bình tĩnh</span>
@@ -422,14 +422,14 @@ export const SafetyPlanPage: React.FC = () => {
                         <div className="mt-3 flex flex-wrap gap-2">
                           <a
                             href={`tel:${cleanTel}`}
-                            className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-3 py-2 text-xs font-medium text-[var(--accent-text)] hover:bg-[var(--accent-hover)]"
+                            className="zen-btn-primary flex-1 px-3 py-2 text-xs"
                           >
                             <Phone className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>Gọi ngay</span>
                           </a>
                           <a
                             href={`sms:${cleanTel}`}
-                            className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)]"
+                            className="zen-btn-secondary flex-1 px-3 py-2 text-xs"
                           >
                             <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>Nhắn tin</span>
@@ -532,7 +532,7 @@ export const SafetyPlanPage: React.FC = () => {
                     <Link
                       key={ex.id}
                       to={`/care/stabilize?exercise=${ex.id}`}
-                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--accent-primary)]/40 bg-[var(--bg-canvas)] px-3 py-2 text-xs font-medium text-[var(--accent-primary)] hover:bg-[var(--bg-surface-elevated)]"
+                      className="zen-btn-glass min-h-[44px] gap-1.5 px-3.5 py-2 text-xs font-medium text-[var(--accent-primary)]"
                     >
                       <span>{ex.shortTitle}</span>
                       <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -626,7 +626,7 @@ export const SafetyPlanPage: React.FC = () => {
                           href={safeHref}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2 text-xs font-medium text-[var(--accent-primary)] underline"
+                          className="zen-btn-glass min-h-[44px] px-4 py-2 text-xs font-medium text-[var(--accent-primary)] underline"
                         >
                           <Music className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>{song.title}</span>
@@ -708,10 +708,10 @@ export const SafetyPlanPage: React.FC = () => {
                     type="button"
                     aria-pressed={selected}
                     onClick={() => toggleStringInList('warningSigns', item)}
-                    className={`min-h-[40px] rounded-xl border px-3 py-1.5 text-xs transition-colors ${
+                    className={`min-h-[40px] px-3.5 py-1.5 text-xs ${
                       selected
-                        ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-text)]'
-                        : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]'
+                        ? 'zen-btn-glass-active font-medium'
+                        : 'zen-btn-glass text-[var(--text-secondary)]'
                     }`}
                   >
                     {item}
@@ -738,7 +738,7 @@ export const SafetyPlanPage: React.FC = () => {
                 onClick={() =>
                   addStringToList('warningSigns', newWarningSign, () => setNewWarningSign(''))
                 }
-                className="inline-flex min-h-[44px] items-center gap-1 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 text-xs font-medium text-[var(--text-primary)]"
+                className="zen-btn-secondary px-4 text-xs"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Thêm</span>
@@ -780,10 +780,10 @@ export const SafetyPlanPage: React.FC = () => {
                     type="button"
                     aria-pressed={selected}
                     onClick={() => toggleStringInList('selfSoothingActions', item)}
-                    className={`min-h-[40px] rounded-xl border px-3 py-1.5 text-xs transition-colors ${
+                    className={`min-h-[40px] px-3.5 py-1.5 text-xs ${
                       selected
-                        ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-text)]'
-                        : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]'
+                        ? 'zen-btn-glass-active font-medium'
+                        : 'zen-btn-glass text-[var(--text-secondary)]'
                     }`}
                   >
                     {item}
@@ -814,7 +814,7 @@ export const SafetyPlanPage: React.FC = () => {
                     setNewSelfSoothing('')
                   )
                 }
-                className="inline-flex min-h-[44px] items-center gap-1 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 text-xs font-medium text-[var(--text-primary)]"
+                className="zen-btn-secondary px-4 text-xs"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Thêm</span>
@@ -854,10 +854,10 @@ export const SafetyPlanPage: React.FC = () => {
                       type="button"
                       aria-pressed={selected}
                       onClick={() => toggleStabilizeLink(ex.id)}
-                      className={`min-h-[40px] rounded-xl border px-3 py-1.5 text-xs transition-colors ${
+                      className={`min-h-[40px] px-3.5 py-1.5 text-xs ${
                         selected
-                          ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-text)]'
-                          : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]'
+                          ? 'zen-btn-glass-active font-medium'
+                          : 'zen-btn-glass text-[var(--text-secondary)]'
                       }`}
                     >
                       {ex.shortTitle}
@@ -882,10 +882,10 @@ export const SafetyPlanPage: React.FC = () => {
                     type="button"
                     aria-pressed={selected}
                     onClick={() => toggleStringInList('distractions', item)}
-                    className={`min-h-[40px] rounded-xl border px-3 py-1.5 text-xs transition-colors ${
+                    className={`min-h-[40px] px-3.5 py-1.5 text-xs ${
                       selected
-                        ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-text)]'
-                        : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]'
+                        ? 'zen-btn-glass-active font-medium'
+                        : 'zen-btn-glass text-[var(--text-secondary)]'
                     }`}
                   >
                     {item}
@@ -912,7 +912,7 @@ export const SafetyPlanPage: React.FC = () => {
                 onClick={() =>
                   addStringToList('distractions', newDistraction, () => setNewDistraction(''))
                 }
-                className="inline-flex min-h-[44px] items-center gap-1 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 text-xs font-medium text-[var(--text-primary)]"
+                className="zen-btn-secondary px-4 text-xs"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Thêm</span>
@@ -975,7 +975,7 @@ export const SafetyPlanPage: React.FC = () => {
               type="button"
               disabled={!contactName.trim() || !contactPhone.trim()}
               onClick={handleAddContact}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 text-xs font-medium text-[var(--text-primary)] disabled:opacity-50"
+              className="zen-btn-secondary px-4 text-xs disabled:opacity-50"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Thêm người liên hệ</span>
@@ -1002,7 +1002,7 @@ export const SafetyPlanPage: React.FC = () => {
                         }))
                       }
                       aria-label={`Xóa ${c.name}`}
-                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-[var(--text-muted)] hover:text-seal-text"
+                      className="zen-btn-glass h-10 w-10 min-h-[40px] min-w-[40px] text-[var(--text-muted)] hover:text-seal-text"
                     >
                       <Trash2 className="h-4 w-4" aria-hidden="true" />
                     </button>
@@ -1058,7 +1058,7 @@ export const SafetyPlanPage: React.FC = () => {
               type="button"
               disabled={!hotlineName.trim() || !hotlinePhone.trim()}
               onClick={handleAddCustomHotline}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 text-xs font-medium text-[var(--text-primary)] disabled:opacity-50"
+              className="zen-btn-secondary px-4 text-xs disabled:opacity-50"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Thêm chuyên gia / đường dây riêng</span>
@@ -1087,7 +1087,7 @@ export const SafetyPlanPage: React.FC = () => {
                         }))
                       }
                       aria-label={`Xóa ${h.name}`}
-                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-[var(--text-muted)] hover:text-seal-text"
+                      className="zen-btn-glass h-10 w-10 min-h-[40px] min-w-[40px] text-[var(--text-muted)] hover:text-seal-text"
                     >
                       <Trash2 className="h-4 w-4" aria-hidden="true" />
                     </button>
@@ -1130,10 +1130,10 @@ export const SafetyPlanPage: React.FC = () => {
                     type="button"
                     aria-pressed={selected}
                     onClick={() => toggleStringInList('reasonsToStay', item)}
-                    className={`min-h-[40px] rounded-xl border px-3 py-1.5 text-xs transition-colors ${
+                    className={`min-h-[40px] px-3.5 py-1.5 text-xs ${
                       selected
-                        ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-text)]'
-                        : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]'
+                        ? 'zen-btn-glass-active font-medium'
+                        : 'zen-btn-glass text-[var(--text-secondary)]'
                     }`}
                   >
                     {item}
@@ -1160,7 +1160,7 @@ export const SafetyPlanPage: React.FC = () => {
                 onClick={() =>
                   addStringToList('reasonsToStay', newReason, () => setNewReason(''))
                 }
-                className="inline-flex min-h-[44px] items-center gap-1 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 text-xs font-medium text-[var(--text-primary)]"
+                className="zen-btn-secondary px-4 text-xs"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Thêm</span>
@@ -1225,7 +1225,7 @@ export const SafetyPlanPage: React.FC = () => {
                 type="button"
                 disabled={!songTitle.trim()}
                 onClick={handleAddSong}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 text-xs font-medium text-[var(--text-primary)] disabled:opacity-50"
+                className="zen-btn-secondary px-4 text-xs disabled:opacity-50"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Thêm bài hát</span>
@@ -1291,7 +1291,7 @@ export const SafetyPlanPage: React.FC = () => {
                     }));
                     setQuoteDraft('');
                   }}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 text-xs font-medium text-[var(--text-primary)] disabled:opacity-50"
+                  className="zen-btn-secondary px-4 text-xs disabled:opacity-50"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Thêm câu nói</span>
@@ -1353,7 +1353,7 @@ export const SafetyPlanPage: React.FC = () => {
                   type="button"
                   disabled={compressingImage}
                   onClick={() => imageInputRef.current?.click()}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 text-xs font-medium text-[var(--text-primary)] disabled:opacity-50"
+                  className="zen-btn-secondary px-4 text-xs disabled:opacity-50"
                 >
                   <ImagePlus className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
                   <span>{compressingImage ? 'Đang nén ảnh...' : 'Chọn ảnh trên máy'}</span>
@@ -1383,7 +1383,7 @@ export const SafetyPlanPage: React.FC = () => {
                           }))
                         }
                         aria-label="Xóa ảnh"
-                        className="absolute right-1.5 top-1.5 inline-flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white"
+                        className="zen-btn-glass absolute right-1.5 top-1.5 h-8 w-8 min-h-[32px] min-w-[32px] text-seal-text"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -1428,7 +1428,7 @@ export const SafetyPlanPage: React.FC = () => {
                     }));
                     setActivityDraft('');
                   }}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 text-xs font-medium text-[var(--text-primary)] disabled:opacity-50"
+                  className="zen-btn-secondary px-4 text-xs disabled:opacity-50"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Thêm</span>
@@ -1474,7 +1474,7 @@ export const SafetyPlanPage: React.FC = () => {
                   setMode('view')
                 )
               }
-              className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[var(--accent-primary)] px-6 py-2.5 text-sm font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60"
+              className="zen-btn-primary min-h-[48px] px-6 py-2.5 text-sm disabled:opacity-60"
             >
               <ShieldAlert className="h-4 w-4" aria-hidden="true" />
               <span>{saving ? 'Đang lưu...' : 'Lưu Hộp đồ cứu hộ'}</span>

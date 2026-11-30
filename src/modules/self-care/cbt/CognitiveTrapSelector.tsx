@@ -28,7 +28,7 @@ export const CognitiveTrapSelector: React.FC<CognitiveTrapSelectorProps> = ({
         </div>
         <Link
           to="/care/cognitive-traps"
-          className="inline-flex min-h-[44px] items-center gap-1 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--accent-primary)] hover:bg-[var(--bg-surface-elevated)]"
+          className="zen-btn-glass min-h-[44px] gap-1 px-3.5 py-1.5 text-xs font-medium text-[var(--accent-primary)]"
         >
           <span>Tra cứu chi tiết</span>
           <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -45,10 +45,8 @@ export const CognitiveTrapSelector: React.FC<CognitiveTrapSelectorProps> = ({
                 type="button"
                 aria-pressed={active}
                 onClick={() => onToggle(trap.id)}
-                className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-l-xl border px-3 py-2 text-xs transition-colors ${
-                  active
-                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] font-medium text-[var(--accent-text)]'
-                    : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)]'
+                className={`min-h-[44px] gap-1.5 !rounded-l-full !rounded-r-none px-3.5 py-2 text-xs ${
+                  active ? 'zen-btn-glass-active font-medium' : 'zen-btn-glass'
                 }`}
               >
                 {active && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
@@ -59,10 +57,10 @@ export const CognitiveTrapSelector: React.FC<CognitiveTrapSelectorProps> = ({
                 aria-expanded={expanded}
                 aria-label={`Xem mô tả bẫy tư duy ${trap.name}`}
                 onClick={() => setExpandedId(expanded ? null : trap.id)}
-                className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-r-xl border border-l-0 px-2 transition-colors ${
+                className={`min-h-[44px] min-w-[44px] !rounded-l-none !rounded-r-full border-l-0 px-2.5 ${
                   expanded
-                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/15 text-[var(--accent-primary)]'
-                    : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                    ? 'zen-btn-glass-active'
+                    : 'zen-btn-glass text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 {expanded ? (

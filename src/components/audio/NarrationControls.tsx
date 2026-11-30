@@ -54,16 +54,16 @@ export const NarrationControls: React.FC<NarrationControlsProps> = ({
               ? 'Đang tắt tiếng — bấm để bật tiếng'
               : 'Đang bật tiếng — bấm để tắt tiếng'
           }
-          className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-medium transition-colors ${
+          className={`min-h-[44px] px-4 py-2 text-xs font-medium ${
             settings.muted
-              ? 'border-hairline bg-paper text-ink-soft hover:text-ink'
-              : 'border-sage/45 bg-mist text-ink hover:border-sage'
+              ? 'zen-btn-glass text-ink-soft hover:text-ink'
+              : 'zen-btn-glass-active'
           }`}
         >
           {settings.muted ? (
             <VolumeX className="h-3.5 w-3.5 text-ink-faint" strokeWidth={1.5} aria-hidden="true" />
           ) : (
-            <Volume2 className="h-3.5 w-3.5 text-sage-deep" strokeWidth={1.5} aria-hidden="true" />
+            <Volume2 className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
           )}
           <span>{settings.muted ? 'Đã tắt tiếng' : 'Bật tiếng'}</span>
         </button>
@@ -73,10 +73,8 @@ export const NarrationControls: React.FC<NarrationControlsProps> = ({
             type="button"
             onClick={() => setPanelOpen((prev) => !prev)}
             aria-expanded={panelOpen}
-            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-medium transition-colors ${
-              panelOpen
-                ? 'border-sage-deep bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
-                : 'border-hairline bg-paper text-ink hover:border-sage/45'
+            className={`min-h-[44px] px-4 py-2 text-xs font-medium ${
+              panelOpen ? 'zen-btn-glass-active' : 'zen-btn-glass'
             }`}
           >
             <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
@@ -156,10 +154,8 @@ export const NarrationControls: React.FC<NarrationControlsProps> = ({
                     type="button"
                     aria-pressed={active}
                     onClick={() => updateSettings({ rate: preset.value })}
-                    className={`min-h-[40px] flex-1 rounded-full border px-3 text-xs font-medium transition-colors ${
-                      active
-                        ? 'border-sage/50 bg-mist text-ink'
-                        : 'border-hairline bg-surface text-ink-soft hover:border-sage/40 hover:text-ink'
+                    className={`min-h-[40px] flex-1 px-3 text-xs font-medium ${
+                      active ? 'zen-btn-glass-active' : 'zen-btn-glass text-ink-soft hover:text-ink'
                     }`}
                   >
                     {preset.label} ({preset.value}x)

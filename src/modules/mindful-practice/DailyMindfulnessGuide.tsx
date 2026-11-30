@@ -186,7 +186,7 @@ export const DailyMindfulnessGuide: React.FC<DailyMindfulnessGuideProps> = ({
           stopSpeech();
           onBack();
         }}
-        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-2 py-1 text-sm text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+        className="zen-btn-link px-1 text-sm text-ink-soft"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         <span>Chọn bài tập khác</span>
@@ -230,13 +230,11 @@ export const DailyMindfulnessGuide: React.FC<DailyMindfulnessGuideProps> = ({
               type="button"
               onClick={() => setTimerEnabled((prev) => !prev)}
               aria-pressed={timerEnabled}
-              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-medium transition-colors ${
-                timerEnabled
-                  ? 'border-[var(--accent-primary)]/40 bg-[var(--accent-primary)]/12 text-[var(--text-primary)]'
-                  : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]'
+              className={`min-h-[44px] px-3.5 py-2 text-xs font-medium ${
+                timerEnabled ? 'zen-btn-glass-active' : 'zen-btn-glass text-ink-soft'
               }`}
             >
-              <Clock className="h-3.5 w-3.5 text-sage-deep" aria-hidden="true" />
+              <Clock className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Đồng hồ ({exercise.duration}): {timerEnabled ? 'Bật' : 'Tắt'}</span>
             </button>
 
@@ -244,14 +242,12 @@ export const DailyMindfulnessGuide: React.FC<DailyMindfulnessGuideProps> = ({
               type="button"
               onClick={() => setChimeEnabled((prev) => !prev)}
               aria-pressed={chimeEnabled}
-              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-medium transition-colors ${
-                chimeEnabled
-                  ? 'border-[var(--accent-primary)]/40 bg-[var(--accent-primary)]/12 text-[var(--text-primary)]'
-                  : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]'
+              className={`min-h-[44px] px-3.5 py-2 text-xs font-medium ${
+                chimeEnabled ? 'zen-btn-glass-active' : 'zen-btn-glass text-ink-soft'
               }`}
             >
               {chimeEnabled ? (
-                <Bell className="h-3.5 w-3.5 text-sage-deep" aria-hidden="true" />
+                <Bell className="h-3.5 w-3.5" aria-hidden="true" />
               ) : (
                 <BellOff className="h-3.5 w-3.5 text-[var(--text-muted)]" aria-hidden="true" />
               )}
@@ -264,16 +260,14 @@ export const DailyMindfulnessGuide: React.FC<DailyMindfulnessGuideProps> = ({
                 onClick={handleToggleSpeech}
                 disabled={narrationSettings.muted}
                 aria-pressed={isSpeaking}
-                className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-medium transition-colors disabled:opacity-45 ${
-                  isSpeaking
-                    ? 'border-[var(--accent-primary)]/40 bg-[var(--accent-primary)]/12 text-[var(--text-primary)]'
-                    : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]'
+                className={`min-h-[44px] px-3.5 py-2 text-xs font-medium disabled:opacity-45 ${
+                  isSpeaking ? 'zen-btn-glass-active' : 'zen-btn-glass text-ink-soft'
                 }`}
               >
                 {isSpeaking ? (
-                  <VolumeX className="h-3.5 w-3.5 text-sage-deep" aria-hidden="true" />
+                  <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />
                 ) : (
-                  <Volume2 className="h-3.5 w-3.5 text-sage-deep" aria-hidden="true" />
+                  <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
                 )}
                 <span>{isSpeaking ? 'Dừng đọc' : 'Đọc to'}</span>
               </button>
@@ -310,7 +304,7 @@ export const DailyMindfulnessGuide: React.FC<DailyMindfulnessGuideProps> = ({
               <button
                 type="button"
                 onClick={handleStart}
-                className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[var(--accent-primary)] px-6 py-3 text-sm font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-hover)]"
+                className="zen-btn-primary min-h-[48px] px-6 text-sm"
               >
                 <Play className="h-4 w-4" aria-hidden="true" />
                 <span>Bắt đầu</span>
@@ -364,7 +358,7 @@ export const DailyMindfulnessGuide: React.FC<DailyMindfulnessGuideProps> = ({
                   type="button"
                   onClick={handlePrevStep}
                   disabled={stepIndex === 0}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-elevated)] disabled:cursor-not-allowed disabled:opacity-40"
+                  className="zen-btn-secondary text-sm disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                   <span>Quay lại</span>
@@ -373,7 +367,7 @@ export const DailyMindfulnessGuide: React.FC<DailyMindfulnessGuideProps> = ({
                 <button
                   type="button"
                   onClick={handleNextStep}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-hover)]"
+                  className="zen-btn-primary text-sm"
                 >
                   <span>Tiếp</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -383,7 +377,7 @@ export const DailyMindfulnessGuide: React.FC<DailyMindfulnessGuideProps> = ({
               <button
                 type="button"
                 onClick={handleStop}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--border-hairline)] px-4 py-2.5 text-sm text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+                className="zen-btn-secondary text-sm text-ink-soft"
               >
                 <Square className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Dừng</span>
@@ -411,7 +405,7 @@ export const DailyMindfulnessGuide: React.FC<DailyMindfulnessGuideProps> = ({
               <button
                 type="button"
                 onClick={handleStart}
-                className="min-h-[44px] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-5 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-elevated)]"
+                className="zen-btn-secondary text-sm"
               >
                 Thực tập lại
               </button>
@@ -421,7 +415,7 @@ export const DailyMindfulnessGuide: React.FC<DailyMindfulnessGuideProps> = ({
                   stopSpeech();
                   onBack();
                 }}
-                className="min-h-[44px] rounded-xl bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-hover)]"
+                className="zen-btn-primary text-sm"
               >
                 Quay lại danh sách
               </button>
@@ -436,7 +430,7 @@ export const DailyMindfulnessGuide: React.FC<DailyMindfulnessGuideProps> = ({
               type="button"
               onClick={() => setSensesExpanded((prev) => !prev)}
               aria-expanded={sensesExpanded}
-              className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/70 px-4 py-2.5 text-left text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-elevated)]"
+              className="zen-btn-glass min-h-[44px] w-full !justify-between px-4 py-2.5 text-left text-sm font-medium"
             >
               <span>Ứng dụng 6 nội ngoại xứ</span>
               {sensesExpanded ? (

@@ -50,7 +50,7 @@ export const SelfKindnessReminderBanner: React.FC = () => {
           type="button"
           onClick={() => setDismissed(true)}
           aria-label="Đóng lời nhắc"
-          className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+          className="zen-btn-glass h-9 w-9 min-h-[36px] min-w-[36px] shrink-0 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>

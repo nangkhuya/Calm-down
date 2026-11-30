@@ -192,7 +192,7 @@ export const ActPage: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           to="/companion"
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-2 py-1 text-sm text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+          className="zen-btn-link px-2 py-1 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>Đồng hành</span>
@@ -201,16 +201,16 @@ export const ActPage: React.FC = () => {
         <div
           role="tablist"
           aria-label="Chọn Giá trị sống hoặc Tách khỏi suy nghĩ"
-          className="inline-flex rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-1"
+          className="zen-btn-glass inline-flex gap-1 p-1"
         >
           <button
             type="button"
             role="tab"
             aria-selected={activeTab === 'values'}
             onClick={() => switchTab('values')}
-            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-4 text-xs font-medium transition-colors ${
+            className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4 text-xs font-medium transition-all ${
               activeTab === 'values'
-                ? 'bg-[var(--accent-primary)] text-[var(--accent-text)]'
+                ? 'zen-btn-glass-active'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
@@ -222,9 +222,9 @@ export const ActPage: React.FC = () => {
             role="tab"
             aria-selected={activeTab === 'defusion'}
             onClick={() => switchTab('defusion')}
-            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-4 text-xs font-medium transition-colors ${
+            className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4 text-xs font-medium transition-all ${
               activeTab === 'defusion'
-                ? 'bg-[var(--accent-primary)] text-[var(--accent-text)]'
+                ? 'zen-btn-glass-active'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
@@ -393,7 +393,7 @@ export const ActPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => void handleAddActionToBA()}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-hover)]"
+                  className="zen-btn-primary px-4 py-2 text-xs"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Thêm vào Kích hoạt hành vi</span>
@@ -423,7 +423,7 @@ export const ActPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => void handleSaveValue()}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-5 py-2 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)]"
+                className="zen-btn-secondary px-5 py-2 text-xs"
               >
                 <Check className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
                 <span>Lưu lĩnh vực này</span>
@@ -474,10 +474,10 @@ export const ActPage: React.FC = () => {
                         key={step}
                         type="button"
                         onClick={() => setDefusionStep(step as 1 | 2 | 3)}
-                        className={`min-h-[44px] rounded-xl border px-3 text-xs font-medium ${
+                        className={`min-h-[44px] px-3.5 text-xs font-medium ${
                           defusionStep === step
-                            ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-text)]'
-                            : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'
+                            ? 'zen-btn-glass-active'
+                            : 'zen-btn-glass text-[var(--text-secondary)]'
                         }`}
                       >
                         Bước {step}
@@ -497,7 +497,7 @@ export const ActPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setDefusionStep(2)}
-                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-5 py-2 text-xs font-medium text-[var(--accent-text)]"
+                      className="zen-btn-primary px-5 py-2 text-xs"
                     >
                       <span>Sang bước 2</span>
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -516,7 +516,7 @@ export const ActPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setDefusionStep(3)}
-                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-5 py-2 text-xs font-medium text-[var(--accent-text)]"
+                      className="zen-btn-primary px-5 py-2 text-xs"
                     >
                       <span>Thực hành thả lá trôi & đặt tên</span>
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -557,7 +557,7 @@ export const ActPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setStreamStep((s) => (s === 3 ? 1 : ((s + 1) as 1 | 2 | 3)))}
-                    className="min-h-[44px] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2 text-xs font-medium text-[var(--text-primary)]"
+                    className="zen-btn-secondary px-4 py-2 text-xs"
                   >
                     {streamStep === 3 ? 'Bắt đầu lại' : 'Nhịp tiếp theo'}
                   </button>
@@ -606,7 +606,9 @@ export const ActPage: React.FC = () => {
                     key={ex}
                     type="button"
                     onClick={() => setStoryName(ex)}
-                    className="min-h-[44px] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs text-[var(--text-primary)]"
+                    className={`min-h-[44px] px-4 py-2 text-xs ${
+                      storyName === ex ? 'zen-btn-glass-active font-medium' : 'zen-btn-glass'
+                    }`}
                   >
                     {ex}
                   </button>
@@ -634,7 +636,7 @@ export const ActPage: React.FC = () => {
                   type="button"
                   disabled={!cleanThoughtText}
                   onClick={() => void handleSaveDefusionLog()}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-5 py-2 text-xs font-medium text-[var(--accent-text)] disabled:opacity-45"
+                  className="zen-btn-primary px-5 py-2 text-xs disabled:opacity-45"
                 >
                   <Check className="h-4 w-4" aria-hidden="true" />
                   <span>Lưu thực hành tách suy nghĩ</span>
@@ -661,7 +663,7 @@ export const ActPage: React.FC = () => {
                       type="button"
                       onClick={() => setLogToDelete(log)}
                       aria-label="Xóa nhật ký tách suy nghĩ"
-                      className="inline-flex min-h-[44px] items-center gap-1 rounded-full px-3 py-1.5 text-xs text-seal-text hover:bg-[var(--seal-tint)]"
+                      className="zen-btn-glass min-h-[44px] gap-1 px-3.5 py-1.5 text-xs text-seal-text hover:bg-[var(--seal-tint)]"
                     >
                       <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Xóa</span>

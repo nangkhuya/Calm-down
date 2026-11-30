@@ -160,7 +160,7 @@ export const StabilizeNowPage: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           to="/companion"
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-2 py-1 text-sm text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+          className="zen-btn-link px-2 py-1 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>Đồng hành</span>
@@ -169,7 +169,7 @@ export const StabilizeNowPage: React.FC = () => {
         <div className="flex flex-wrap items-center gap-2">
           <Link
             to="/care/safety-plan"
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-elevated)]"
+            className="zen-btn-glass min-h-[44px] px-3.5 py-2 text-xs font-medium"
           >
             <ShieldCheck className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
             <span>Hộp đồ cứu hộ</span>
@@ -179,10 +179,10 @@ export const StabilizeNowPage: React.FC = () => {
             type="button"
             aria-pressed={minimalText}
             onClick={() => setMinimalText((m) => !m)}
-            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-medium transition-colors ${
+            className={`min-h-[44px] px-3.5 py-2 text-xs font-medium ${
               minimalText
-                ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-text)]'
-                : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)]'
+                ? 'zen-btn-glass-active'
+                : 'zen-btn-glass'
             }`}
           >
             <Eye className="h-3.5 w-3.5" aria-hidden="true" />
@@ -192,16 +192,16 @@ export const StabilizeNowPage: React.FC = () => {
           <div
             role="tablist"
             aria-label="Chọn Ổn định ngay hoặc Hiệu quả"
-            className="inline-flex rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-1"
+            className="zen-btn-glass inline-flex gap-1 p-1"
           >
             <button
               type="button"
               role="tab"
               aria-selected={activeTab === 'exercises'}
               onClick={() => switchTab('exercises')}
-              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-4 text-xs font-medium transition-colors ${
+              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 text-xs font-medium transition-all ${
                 activeTab === 'exercises'
-                  ? 'bg-[var(--accent-primary)] text-[var(--accent-text)]'
+                  ? 'zen-btn-glass-active'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
@@ -213,9 +213,9 @@ export const StabilizeNowPage: React.FC = () => {
               role="tab"
               aria-selected={activeTab === 'efficacy'}
               onClick={() => switchTab('efficacy')}
-              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-4 text-xs font-medium transition-colors ${
+              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 text-xs font-medium transition-all ${
                 activeTab === 'efficacy'
-                  ? 'bg-[var(--accent-primary)] text-[var(--accent-text)]'
+                  ? 'zen-btn-glass-active'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
@@ -256,14 +256,14 @@ export const StabilizeNowPage: React.FC = () => {
           <div className="flex items-center gap-2">
             <Link
               to="/care/safety-plan"
-              className="inline-flex min-h-[40px] items-center rounded-xl border border-[var(--accent-primary)]/40 bg-[var(--bg-canvas)] px-3 py-1.5 font-medium text-[var(--accent-primary)]"
+              className="zen-btn-glass min-h-[40px] px-3 py-1.5 text-xs font-medium text-[var(--accent-primary)]"
             >
               Xem hộp cứu hộ
             </Link>
             <button
               type="button"
               onClick={() => setShowSafetyPlanGentleReminder(false)}
-              className="inline-flex min-h-[40px] items-center rounded-xl px-2.5 py-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+              className="zen-btn-glass min-h-[40px] px-3 py-1.5 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]"
             >
               Ẩn
             </button>
@@ -387,7 +387,7 @@ export const StabilizeNowPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleStopToList}
-                className="min-h-[44px] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                className="zen-btn-glass min-h-[44px] px-4 py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               >
                 Dừng
               </button>
@@ -424,14 +424,14 @@ export const StabilizeNowPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleStartExercise}
-                className="min-h-[44px] rounded-xl px-4 py-2 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                className="zen-btn-secondary min-h-[44px] px-4 py-2 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               >
                 Bỏ qua đánh giá
               </button>
               <button
                 type="button"
                 onClick={handleStartExercise}
-                className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[var(--accent-primary)] px-6 py-2.5 text-sm font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-hover)]"
+                className="zen-btn-primary min-h-[48px] px-6 py-2.5 text-sm"
               >
                 <span>Bắt đầu bài tập</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -461,7 +461,7 @@ export const StabilizeNowPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleStopToList}
-                className="min-h-[44px] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                className="zen-btn-glass min-h-[44px] px-4 py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               >
                 Dừng
               </button>
@@ -501,7 +501,7 @@ export const StabilizeNowPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleStopToList}
-                className="min-h-[44px] rounded-xl px-4 py-2 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                className="zen-btn-secondary min-h-[44px] px-4 py-2 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               >
                 Bỏ qua không lưu
               </button>
@@ -509,7 +509,7 @@ export const StabilizeNowPage: React.FC = () => {
                 type="button"
                 disabled={savingSession}
                 onClick={() => void handleSaveResult()}
-                className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[var(--accent-primary)] px-6 py-2.5 text-sm font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60"
+                className="zen-btn-primary min-h-[48px] px-6 py-2.5 text-sm disabled:opacity-60"
               >
                 <Check className="h-4 w-4" aria-hidden="true" />
                 <span>{savingSession ? 'Đang lưu...' : 'Lưu vào thiết bị'}</span>
@@ -536,14 +536,14 @@ export const StabilizeNowPage: React.FC = () => {
                   setStage('list');
                   switchTab('efficacy');
                 }}
-                className="min-h-[44px] rounded-xl bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-hover)]"
+                className="zen-btn-primary min-h-[44px] px-5 py-2.5 text-sm"
               >
                 Xem trang Hiệu quả
               </button>
               <button
                 type="button"
                 onClick={handleStopToList}
-                className="min-h-[44px] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-5 py-2.5 text-sm font-medium text-[var(--text-primary)]"
+                className="zen-btn-secondary min-h-[44px] px-5 py-2.5 text-sm"
               >
                 Quay lại Ổn định ngay
               </button>

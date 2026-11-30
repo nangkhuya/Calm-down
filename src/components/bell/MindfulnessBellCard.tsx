@@ -68,13 +68,11 @@ export const MindfulnessBellCard: React.FC = () => {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setIntervalMinutes(minutes)}
-                className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border px-3 py-2 text-xs font-medium transition-colors ${
-                  active
-                    ? 'border-sage/50 bg-mist text-ink'
-                    : 'border-hairline bg-paper text-ink-soft hover:border-sage/35 hover:text-ink'
+                className={`min-h-[44px] px-3 py-2 text-xs font-medium ${
+                  active ? 'zen-btn-glass-active' : 'zen-btn-glass text-ink-soft hover:text-ink'
                 }`}
               >
-                {active && <span className="h-1.5 w-1.5 rounded-full bg-leaf" aria-hidden="true" />}
+                {active && <span className="h-1.5 w-1.5 rounded-full bg-current opacity-70" aria-hidden="true" />}
                 <span>{minutes} phút</span>
               </button>
             );
@@ -98,13 +96,13 @@ export const MindfulnessBellCard: React.FC = () => {
             aria-checked={settings.soundEnabled}
             aria-label="Phát tiếng chuông"
             onClick={() => setSoundEnabled(!settings.soundEnabled)}
-            className={`inline-flex min-h-[44px] items-center gap-2 rounded-full border px-4 py-2 text-xs font-medium transition-colors ${
+            className={`min-h-[44px] px-4 py-2 text-xs font-medium ${
               settings.soundEnabled
-                ? 'border-sage/50 bg-mist text-ink'
-                : 'border-hairline bg-paper text-ink-soft hover:text-ink'
+                ? 'zen-btn-glass-active'
+                : 'zen-btn-glass text-ink-soft hover:text-ink'
             }`}
           >
-            <Volume2 className="h-3.5 w-3.5 text-sage-deep" strokeWidth={1.5} aria-hidden="true" />
+            <Volume2 className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
             <span>{settings.soundEnabled ? 'Bật tiếng' : 'Im lặng'}</span>
           </button>
         </div>

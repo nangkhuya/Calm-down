@@ -93,7 +93,7 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({
           <button
             type="button"
             onClick={() => setShowHotlines((v) => !v)}
-            className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 text-xs text-ink-soft transition-colors hover:text-ink"
+            className="zen-btn-glass min-h-[44px] w-full text-xs text-ink-soft hover:text-ink"
           >
             <ShieldAlert className="h-3.5 w-3.5 text-sage-deep" strokeWidth={1.5} aria-hidden="true" />
             <span>{showHotlines ? 'Ẩn đường dây hỗ trợ' : 'Cần số hỗ trợ ngay?'}</span>

@@ -52,7 +52,7 @@ export const SafetyNotice: React.FC<SafetyNoticeProps> = ({
             type="button"
             onClick={() => setDismissedText(text)}
             aria-label={SAFETY_NOTICE_COPY.dismissLabel}
-            className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full text-ink-faint transition-colors hover:bg-mist hover:text-ink"
+            className="zen-btn-glass min-h-[44px] min-w-[44px] shrink-0 text-ink-faint hover:text-ink"
           >
             <X className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
           </button>

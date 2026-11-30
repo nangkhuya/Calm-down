@@ -217,7 +217,7 @@ export const SelfCompassionPage: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           to="/care"
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-2 py-1 text-sm text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+          className="zen-btn-link px-2 py-1 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>Vườn Tâm</span>
@@ -226,16 +226,16 @@ export const SelfCompassionPage: React.FC = () => {
         <div
           role="tablist"
           aria-label="Chọn Thư gửi chính mình hoặc 3 điều biết ơn"
-          className="inline-flex rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-1"
+          className="zen-btn-glass inline-flex gap-1 p-1"
         >
           <button
             type="button"
             role="tab"
             aria-selected={activeTab === 'letter'}
             onClick={() => switchTab('letter')}
-            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-4 text-xs font-medium transition-colors ${
+            className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4 text-xs font-medium transition-all ${
               activeTab === 'letter'
-                ? 'bg-[var(--accent-primary)] text-[var(--accent-text)]'
+                ? 'zen-btn-glass-active'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
@@ -247,9 +247,9 @@ export const SelfCompassionPage: React.FC = () => {
             role="tab"
             aria-selected={activeTab === 'gratitude'}
             onClick={() => switchTab('gratitude')}
-            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-4 text-xs font-medium transition-colors ${
+            className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4 text-xs font-medium transition-all ${
               activeTab === 'gratitude'
-                ? 'bg-[var(--accent-primary)] text-[var(--accent-text)]'
+                ? 'zen-btn-glass-active'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
@@ -299,7 +299,7 @@ export const SelfCompassionPage: React.FC = () => {
                         const cur = letterValues[part.key];
                         setLetterPart(part.key, cur ? `${cur}\n${prompt}` : prompt);
                       }}
-                      className="min-h-[44px] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-1.5 text-left text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                      className="zen-btn-glass min-h-[40px] px-3.5 py-1.5 text-left text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                     >
                       + “{prompt}”
                     </button>
@@ -336,14 +336,14 @@ export const SelfCompassionPage: React.FC = () => {
                     setCommonHumanityPart('');
                     setFriendKindnessPart('');
                   }}
-                  className="min-h-[44px] rounded-xl px-4 py-2 text-xs text-[var(--text-secondary)]"
+                  className="zen-btn-glass min-h-[44px] px-4 py-2 text-xs text-[var(--text-secondary)]"
                 >
                   Hủy sửa
                 </button>
               )}
               <button
                 type="submit"
-                className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[var(--accent-primary)] px-6 py-2.5 text-sm font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-hover)]"
+                className="zen-btn-primary min-h-[48px] px-6 py-2.5 text-sm"
               >
                 <Check className="h-4 w-4" aria-hidden="true" />
                 <span>{editingLetterId ? 'Cập nhật thư' : 'Lưu thư gửi chính mình'}</span>
@@ -379,7 +379,7 @@ export const SelfCompassionPage: React.FC = () => {
                             setFriendKindnessPart(letter.friendKindnessPart);
                             setLetterNotice(null);
                           }}
-                          className="min-h-[44px] rounded-xl px-3 py-1 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                          className="zen-btn-glass min-h-[44px] px-3.5 py-1 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                         >
                           Sửa
                         </button>
@@ -387,7 +387,7 @@ export const SelfCompassionPage: React.FC = () => {
                           type="button"
                           onClick={() => setLetterToDelete(letter)}
                           aria-label="Xóa bức thư"
-                          className="inline-flex min-h-[44px] items-center gap-1 rounded-full px-3 py-1 text-xs text-seal-text hover:bg-[var(--seal-tint)]"
+                          className="zen-btn-glass min-h-[44px] gap-1 px-3.5 py-1 text-xs text-seal-text hover:bg-[var(--seal-tint)]"
                         >
                           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>Xóa</span>
@@ -437,10 +437,10 @@ export const SelfCompassionPage: React.FC = () => {
               type="button"
               aria-pressed={settings.selfKindnessReminderEnabled}
               onClick={() => void handleToggleReminder()}
-              className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl border px-4 py-2 text-xs font-medium transition-colors ${
+              className={`min-h-[44px] gap-2 px-4 py-2 text-xs font-medium ${
                 settings.selfKindnessReminderEnabled
-                  ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-text)]'
-                  : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-primary)]'
+                  ? 'zen-btn-glass-active'
+                  : 'zen-btn-glass'
               }`}
             >
               {settings.selfKindnessReminderEnabled ? (
@@ -538,13 +538,13 @@ export const SelfCompassionPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => void handleSkipToday()}
-                className="min-h-[44px] rounded-xl px-4 py-2 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                className="zen-btn-glass min-h-[44px] px-4 py-2 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               >
                 Hôm nay chưa viết được · Bỏ qua nhẹ nhàng
               </button>
               <button
                 type="submit"
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-6 py-2 text-sm font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-hover)]"
+                className="zen-btn-primary px-6 py-2 text-sm"
               >
                 <Check className="h-4 w-4" aria-hidden="true" />
                 <span>Lưu ngày hôm nay</span>
@@ -576,7 +576,7 @@ export const SelfCompassionPage: React.FC = () => {
                         type="button"
                         onClick={() => setEntryToDelete(entry)}
                         aria-label={`Xóa bản ghi ngày ${entry.dateKey}`}
-                        className="inline-flex min-h-[44px] items-center gap-1 rounded-full px-3 py-1 text-xs text-seal-text hover:bg-[var(--seal-tint)]"
+                        className="zen-btn-glass min-h-[44px] gap-1 px-3.5 py-1 text-xs text-seal-text hover:bg-[var(--seal-tint)]"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Xóa</span>

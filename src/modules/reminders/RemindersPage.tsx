@@ -174,7 +174,7 @@ export const RemindersPage: React.FC = () => {
             type="button"
             onClick={() => setStatusMessage(null)}
             aria-label="Đóng thông báo trạng thái"
-            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full text-ink-soft transition-colors hover:bg-surface hover:text-ink"
+            className="zen-btn-glass min-h-[40px] min-w-[40px] text-ink-soft hover:text-ink"
           >
             <X className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
           </button>
@@ -250,14 +250,14 @@ export const RemindersPage: React.FC = () => {
               type="button"
               onClick={() => void handleToggleBrowserNotification()}
               disabled={notificationPermission === 'unsupported'}
-              className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-medium transition-colors disabled:opacity-50 ${
+              className={`min-h-[40px] px-4 py-1.5 text-xs font-medium disabled:opacity-50 ${
                 state.browserNotificationEnabled && notificationPermission === 'granted'
-                  ? 'border-sage/50 bg-mist text-ink'
-                  : 'border-hairline bg-paper text-ink hover:border-sage/40 hover:bg-mist/60'
+                  ? 'zen-btn-glass-active'
+                  : 'zen-btn-glass'
               }`}
             >
               {state.browserNotificationEnabled && notificationPermission === 'granted' && (
-                <span className="h-1.5 w-1.5 rounded-full bg-leaf" aria-hidden="true" />
+                <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
               )}
               <span>
                 {state.browserNotificationEnabled && notificationPermission === 'granted'
@@ -590,7 +590,7 @@ export const RemindersPage: React.FC = () => {
                               type="button"
                               onClick={() => setAddingTimeForId(null)}
                               aria-label="Hủy thêm giờ"
-                              className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-full text-ink-faint hover:text-ink"
+                              className="zen-btn-glass min-h-[36px] min-w-[36px] text-ink-faint hover:text-ink"
                             >
                               <X className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
                             </button>
@@ -602,7 +602,7 @@ export const RemindersPage: React.FC = () => {
                               setAddingTimeForId(activity.id);
                               setPendingTimeValue('12:00');
                             }}
-                            className="inline-flex min-h-[36px] items-center gap-1 rounded-full border border-dashed border-sand px-3 py-1 text-xs text-ink-soft transition-colors hover:border-sage hover:text-ink"
+                            className="zen-btn-glass min-h-[36px] px-3 py-1 text-xs text-ink-soft hover:text-ink"
                           >
                             <Plus className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" />
                             <span>Thêm giờ</span>
@@ -630,14 +630,14 @@ export const RemindersPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => toggleCompletedToday(activity.id)}
-                          className={`inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                          className={`min-h-[40px] whitespace-nowrap px-3.5 py-1.5 text-xs font-medium ${
                             isCompleted
-                              ? 'border-sage/50 bg-mist text-ink'
-                              : 'border-hairline bg-paper text-ink hover:border-sage/40 hover:bg-mist/60'
+                              ? 'zen-btn-glass-active'
+                              : 'zen-btn-glass'
                           }`}
                         >
                           <Check
-                            className={`h-3.5 w-3.5 ${isCompleted ? 'text-leaf' : ''}`}
+                            className={`h-3.5 w-3.5 ${isCompleted ? 'text-current' : ''}`}
                             strokeWidth={1.75}
                             aria-hidden="true"
                           />
@@ -662,7 +662,7 @@ export const RemindersPage: React.FC = () => {
                                 `Đã hẹn nhắc lại "${activity.title}" sau 10 phút.`
                               );
                             }}
-                            className="inline-flex min-h-[40px] items-center gap-1 whitespace-nowrap rounded-full px-3 py-1.5 text-xs text-ink-soft transition-colors hover:bg-mist/60 hover:text-ink"
+                            className="zen-btn-glass min-h-[40px] whitespace-nowrap px-3 py-1.5 text-xs text-ink-soft hover:text-ink"
                           >
                             <Clock className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
                             <span>+10 phút</span>
@@ -670,12 +670,12 @@ export const RemindersPage: React.FC = () => {
                         )}
                       </div>
 
-                      <div className="flex items-center gap-1">
+                      <div className="flex items-center gap-1.5">
                         <button
                           type="button"
                           onClick={() => startEditing(activity)}
                           aria-label={`Chỉnh sửa ${activity.title}`}
-                          className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full text-ink-soft transition-colors hover:bg-mist/60 hover:text-ink"
+                          className="zen-btn-glass min-h-[40px] min-w-[40px] text-ink-soft hover:text-ink"
                         >
                           <Edit3 className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
                         </button>
@@ -685,7 +685,7 @@ export const RemindersPage: React.FC = () => {
                             type="button"
                             onClick={() => setActivityToDelete(activity)}
                             aria-label={`Xóa ${activity.title}`}
-                            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full text-seal-text transition-colors hover:bg-[var(--seal-tint)]"
+                            className="zen-btn-glass min-h-[40px] min-w-[40px] text-seal-text"
                           >
                             <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
                           </button>

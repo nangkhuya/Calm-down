@@ -273,22 +273,19 @@ export const QuickCheckInPage: React.FC = () => {
         <div
           role="tablist"
           aria-label="Chế độ Check-in và Xu hướng"
-          className="inline-flex rounded-full border border-hairline bg-surface p-1"
+          className="zen-btn-glass inline-flex p-1"
         >
           <button
             type="button"
             role="tab"
             aria-selected={activeTab === 'checkin'}
             onClick={() => switchTab('checkin')}
-            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 text-xs font-medium transition-colors ${
+            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 text-xs font-medium transition-all ${
               activeTab === 'checkin'
-                ? 'bg-mist text-ink'
-                : 'text-ink-soft hover:text-ink'
+                ? 'zen-btn-glass-active'
+                : 'text-ink-soft hover:bg-mist/40 hover:text-ink'
             }`}
           >
-            {activeTab === 'checkin' && (
-              <span className="h-1.5 w-1.5 rounded-full bg-leaf" aria-hidden="true" />
-            )}
             <Sparkles className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
             <span>Check-in 30 giây</span>
           </button>
@@ -297,15 +294,12 @@ export const QuickCheckInPage: React.FC = () => {
             role="tab"
             aria-selected={activeTab === 'trends'}
             onClick={() => switchTab('trends')}
-            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 text-xs font-medium transition-colors ${
+            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 text-xs font-medium transition-all ${
               activeTab === 'trends'
-                ? 'bg-mist text-ink'
-                : 'text-ink-soft hover:text-ink'
+                ? 'zen-btn-glass-active'
+                : 'text-ink-soft hover:bg-mist/40 hover:text-ink'
             }`}
           >
-            {activeTab === 'trends' && (
-              <span className="h-1.5 w-1.5 rounded-full bg-leaf" aria-hidden="true" />
-            )}
             <BarChart3 className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
             <span>Xu hướng & Lịch sử</span>
           </button>
@@ -532,14 +526,12 @@ export const QuickCheckInPage: React.FC = () => {
                         type="button"
                         aria-pressed={active}
                         onClick={() => handleToggleContext(tag)}
-                        className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-4 py-2 text-sm transition-colors ${
-                          active
-                            ? 'border-sage/50 bg-mist font-medium text-ink'
-                            : 'border-hairline bg-paper text-ink hover:bg-mist/60'
+                        className={`min-h-[44px] px-4 py-2 text-sm font-medium ${
+                          active ? 'zen-btn-glass-active' : 'zen-btn-glass'
                         }`}
                       >
                         {active && (
-                          <span className="h-1.5 w-1.5 rounded-full bg-leaf" aria-hidden="true" />
+                          <span className="h-1.5 w-1.5 rounded-full bg-current opacity-70" aria-hidden="true" />
                         )}
                         <span>{tag}</span>
                       </button>

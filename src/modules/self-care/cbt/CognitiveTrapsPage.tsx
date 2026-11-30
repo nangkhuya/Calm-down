@@ -23,7 +23,7 @@ export const CognitiveTrapsPage: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           to="/care"
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-2 py-1 text-sm text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+          className="zen-btn-link px-2 py-1 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>Vườn Tâm</span>
@@ -31,7 +31,7 @@ export const CognitiveTrapsPage: React.FC = () => {
 
         <Link
           to="/care/cbt"
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-hover)]"
+          className="zen-btn-primary px-4 py-2 text-xs"
         >
           <span>Mở Gỡ rối suy nghĩ (CBT)</span>
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -78,7 +78,7 @@ export const CognitiveTrapsPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setQuery('')}
-            className="mt-4 min-h-[44px] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2 text-xs font-medium text-[var(--text-primary)]"
+            className="zen-btn-secondary mt-4 px-4 py-2 text-xs"
           >
             Xem lại cả 10 mục
           </button>

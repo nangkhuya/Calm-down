@@ -47,6 +47,68 @@ export function getHomeGreetingByHour(hour: number): string {
   return 'Đêm yên';
 }
 
+export interface HomeMonkIllustration {
+  src: string;
+  alt: string;
+  period: 'morning' | 'noon' | 'afternoon' | 'evening' | 'night' | 'late-night';
+}
+
+export function getHomeMonkByHour(hour: number): HomeMonkIllustration {
+  const normalized = ((Math.floor(hour) % 24) + 24) % 24;
+
+  // Sáng (05:00 - 10:59): hình 3 (quét lá)
+  if (normalized >= 5 && normalized < 11) {
+    return {
+      src: '/assets/monks/monk-morning.png',
+      alt: 'Chú tiểu quét lá buổi sáng',
+      period: 'morning',
+    };
+  }
+
+  // Trưa (11:00 - 13:59): hình 1 (nghỉ trưa yên tĩnh)
+  if (normalized >= 11 && normalized < 14) {
+    return {
+      src: '/assets/monks/monk-night.png',
+      alt: 'Chú tiểu nghỉ trưa yên bình',
+      period: 'noon',
+    };
+  }
+
+  // Chiều (14:00 - 17:59): hình 4 (ngồi thiền tĩnh tại)
+  if (normalized >= 14 && normalized < 18) {
+    return {
+      src: '/assets/monks/monk-meditate.png',
+      alt: 'Chú tiểu ngồi thiền buổi chiều',
+      period: 'afternoon',
+    };
+  }
+
+  // Tối (18:00 - 21:59): hình 4 (ngồi thiền buổi tối)
+  if (normalized >= 18 && normalized < 22) {
+    return {
+      src: '/assets/monks/monk-meditate.png',
+      alt: 'Chú tiểu ngồi thiền buổi tối',
+      period: 'evening',
+    };
+  }
+
+  // Đêm (22:00 - 23:59): hình 1 (chú tiểu gục đầu nghỉ yên)
+  if (normalized >= 22) {
+    return {
+      src: '/assets/monks/monk-night.png',
+      alt: 'Chú tiểu nghỉ ngơi đêm yên',
+      period: 'night',
+    };
+  }
+
+  // Khuya (00:00 - 04:59): hình 4 (tĩnh tọa đêm khuya)
+  return {
+    src: '/assets/monks/monk-meditate.png',
+    alt: 'Chú tiểu tĩnh tọa đêm khuya',
+    period: 'late-night',
+  };
+}
+
 export function formatRelativeTimeVi(timestampMs: number, nowMs = Date.now()): string {
   const diffMs = Math.max(0, nowMs - timestampMs);
   const diffMinutes = Math.floor(diffMs / 60_000);

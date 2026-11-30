@@ -7,6 +7,7 @@ import {
   formatVietnameseDateLabel,
   getHomeDateMeta,
   getHomeGreetingByHour,
+  getHomeMonkByHour,
 } from './homeHelpers.ts';
 
 test('formatVietnameseDateLabel formats weekday and DD.MM in uppercase Vietnamese', () => {
@@ -52,6 +53,15 @@ test('getHomeGreetingByHour matches every requested time window', () => {
   assert.equal(getHomeGreetingByHour(22), 'Đêm yên');
   assert.equal(getHomeGreetingByHour(0), 'Đêm yên');
   assert.equal(getHomeGreetingByHour(4), 'Đêm yên');
+});
+
+test('getHomeMonkByHour maps morning, noon, afternoon, evening, night, and late-night correctly', () => {
+  assert.equal(getHomeMonkByHour(7).src, '/assets/monks/monk-morning.png');
+  assert.equal(getHomeMonkByHour(12).src, '/assets/monks/monk-night.png');
+  assert.equal(getHomeMonkByHour(15).src, '/assets/monks/monk-meditate.png');
+  assert.equal(getHomeMonkByHour(19).src, '/assets/monks/monk-meditate.png');
+  assert.equal(getHomeMonkByHour(22).src, '/assets/monks/monk-night.png');
+  assert.equal(getHomeMonkByHour(2).src, '/assets/monks/monk-meditate.png');
 });
 
 test('formatRelativeTimeVi returns gentle relative time phrases in Vietnamese', () => {

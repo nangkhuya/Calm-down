@@ -54,7 +54,7 @@ export const ThoughtRecordHistoryView: React.FC<ThoughtRecordHistoryViewProps> =
           <button
             type="button"
             onClick={onStartNew}
-            className="min-h-[44px] rounded-xl bg-[var(--accent-primary)] px-6 py-2.5 text-sm font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-hover)]"
+            className="zen-btn-primary px-6 py-2.5 text-sm"
           >
             Bắt đầu ghi chép mới
           </button>
@@ -102,7 +102,7 @@ export const ThoughtRecordHistoryView: React.FC<ThoughtRecordHistoryViewProps> =
                     <button
                       type="button"
                       onClick={() => onEditOrResume(draft)}
-                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-hover)]"
+                      className="zen-btn-primary px-4 py-2 text-xs"
                     >
                       <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Tiếp tục viết</span>
@@ -111,7 +111,7 @@ export const ThoughtRecordHistoryView: React.FC<ThoughtRecordHistoryViewProps> =
                       type="button"
                       onClick={() => setRecordToDelete(draft)}
                       aria-label="Xóa bản nháp"
-                      className="inline-flex min-h-[44px] items-center gap-1 rounded-full px-3 py-2 text-xs text-seal-text hover:bg-[var(--seal-tint)]"
+                      className="zen-btn-glass min-h-[44px] gap-1 px-3.5 py-2 text-xs text-seal-text hover:bg-[var(--seal-tint)]"
                     >
                       <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Xóa</span>
@@ -197,7 +197,7 @@ export const ThoughtRecordHistoryView: React.FC<ThoughtRecordHistoryViewProps> =
                         type="button"
                         aria-expanded={expanded}
                         onClick={() => setExpandedId(expanded ? null : rec.id)}
-                        className="inline-flex min-h-[44px] items-center gap-1 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-2 text-xs font-medium text-[var(--text-primary)]"
+                        className="zen-btn-glass min-h-[44px] gap-1 px-3.5 py-2 text-xs font-medium"
                       >
                         {expanded ? (
                           <>
@@ -214,7 +214,7 @@ export const ThoughtRecordHistoryView: React.FC<ThoughtRecordHistoryViewProps> =
                       <button
                         type="button"
                         onClick={() => onEditOrResume(rec)}
-                        className="inline-flex min-h-[44px] items-center gap-1 rounded-xl px-3 py-2 text-xs text-[var(--text-secondary)] hover:bg-black/5 hover:text-[var(--text-primary)] dark:hover:bg-white/5"
+                        className="zen-btn-glass min-h-[44px] gap-1 px-3.5 py-2 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                       >
                         <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Sửa</span>
@@ -223,7 +223,7 @@ export const ThoughtRecordHistoryView: React.FC<ThoughtRecordHistoryViewProps> =
                         type="button"
                         onClick={() => setRecordToDelete(rec)}
                         aria-label="Xóa ghi chép suy nghĩ"
-                        className="inline-flex min-h-[44px] items-center gap-1 rounded-full px-3 py-2 text-xs text-seal-text hover:bg-[var(--seal-tint)]"
+                        className="zen-btn-glass min-h-[44px] gap-1 px-3.5 py-2 text-xs text-seal-text hover:bg-[var(--seal-tint)]"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Xóa</span>

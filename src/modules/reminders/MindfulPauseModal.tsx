@@ -103,7 +103,7 @@ export const MindfulPauseModal: React.FC = () => {
             type="button"
             onClick={closePracticeModal}
             aria-label="Đóng cửa sổ thực hành"
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-ink-faint transition-colors hover:bg-mist hover:text-ink"
+            className="zen-btn-glass min-h-[44px] min-w-[44px] text-ink-faint hover:text-ink"
           >
             <X className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
           </button>
@@ -117,7 +117,7 @@ export const MindfulPauseModal: React.FC = () => {
         <div
           role="group"
           aria-label="Chọn thời lượng dừng lại"
-          className="mt-5 inline-flex items-center gap-1 rounded-full border border-hairline bg-paper p-1"
+          className="zen-btn-glass mt-5 inline-flex items-center gap-1 p-1"
         >
           {DURATION_OPTIONS.map((opt) => {
             const active = durationSeconds === opt.seconds;
@@ -127,10 +127,10 @@ export const MindfulPauseModal: React.FC = () => {
                 type="button"
                 aria-pressed={active}
                 onClick={() => handleSelectDuration(opt.seconds)}
-                className={`min-h-[38px] whitespace-nowrap rounded-full px-3.5 py-1 text-xs font-medium transition-colors ${
+                className={`min-h-[38px] whitespace-nowrap rounded-full px-3.5 py-1 text-xs font-medium transition-all ${
                   active
-                    ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
-                    : 'text-ink-soft hover:text-ink'
+                    ? 'zen-btn-glass-active'
+                    : 'text-ink-soft hover:bg-mist/40 hover:text-ink'
                 }`}
               >
                 {opt.label}
@@ -181,7 +181,7 @@ export const MindfulPauseModal: React.FC = () => {
                 setRemainingSeconds(durationSeconds);
                 setRunning(false);
               }}
-              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-hairline px-4 py-2 text-xs text-ink-soft transition-colors hover:border-sage/35 hover:text-ink"
+              className="zen-btn-secondary !min-h-[42px] px-4 py-2 text-xs text-ink-soft hover:text-ink"
             >
               <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
               <span>Đặt lại</span>

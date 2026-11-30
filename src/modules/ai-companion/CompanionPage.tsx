@@ -319,7 +319,7 @@ export const CompanionPage: React.FC = () => {
                         key={starter}
                         type="button"
                         onClick={() => setInput(starter)}
-                        className="min-h-[44px] rounded-full border border-hairline bg-paper px-4 py-2 text-xs text-ink-soft transition-colors hover:border-sage/40 hover:bg-mist/60 hover:text-ink"
+                        className="zen-btn-glass min-h-[44px] px-4 py-2 text-xs text-ink-soft hover:text-ink"
                       >
                         {starter}
                       </button>

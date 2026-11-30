@@ -250,7 +250,7 @@ export const BehavioralActivationPage: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           to="/care"
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-2 py-1 text-sm text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+          className="zen-btn-link px-2 py-1 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>Vườn Tâm</span>
@@ -259,16 +259,16 @@ export const BehavioralActivationPage: React.FC = () => {
         <div
           role="tablist"
           aria-label="Chế độ Kích hoạt hành vi"
-          className="inline-flex rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-1"
+          className="zen-btn-glass inline-flex gap-1 p-1"
         >
           <button
             type="button"
             role="tab"
             aria-selected={activeTab === 'weekly'}
             onClick={() => switchTab('weekly')}
-            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-4 text-xs font-medium transition-colors ${
+            className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4 text-xs font-medium transition-all ${
               activeTab === 'weekly'
-                ? 'bg-[var(--accent-primary)] text-[var(--accent-text)]'
+                ? 'zen-btn-glass-active'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
@@ -280,9 +280,9 @@ export const BehavioralActivationPage: React.FC = () => {
             role="tab"
             aria-selected={activeTab === 'insights'}
             onClick={() => switchTab('insights')}
-            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-4 text-xs font-medium transition-colors ${
+            className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4 text-xs font-medium transition-all ${
               activeTab === 'insights'
-                ? 'bg-[var(--accent-primary)] text-[var(--accent-text)]'
+                ? 'zen-btn-glass-active'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
@@ -344,7 +344,7 @@ export const BehavioralActivationPage: React.FC = () => {
                 type="button"
                 onClick={() => setFiveMinRunning((r) => !r)}
                 disabled={fiveMinLeft === 0}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2 text-xs font-medium text-[var(--text-primary)] disabled:opacity-50"
+                className="zen-btn-secondary px-4 py-2 text-xs disabled:opacity-50"
               >
                 {fiveMinRunning ? (
                   <>
@@ -364,7 +364,7 @@ export const BehavioralActivationPage: React.FC = () => {
                   setFiveMinRunning(false);
                   setFiveMinTask(null);
                 }}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2 text-xs font-medium text-[var(--text-secondary)]"
+                className="zen-btn-glass min-h-[44px] gap-1.5 px-4 py-2 text-xs font-medium text-[var(--text-secondary)]"
               >
                 <Square className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Dừng nghỉ</span>
@@ -374,7 +374,7 @@ export const BehavioralActivationPage: React.FC = () => {
             <button
               type="button"
               onClick={() => handleOpenRating(fiveMinTask)}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-5 py-2 text-xs font-medium text-[var(--accent-text)]"
+              className="zen-btn-primary px-5 py-2 text-xs"
             >
               <Check className="h-4 w-4" aria-hidden="true" />
               <span>Đã thử xong · Chấm lại mức vui</span>
@@ -398,7 +398,7 @@ export const BehavioralActivationPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setRatingTask(null)}
-              className="min-h-[44px] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2 text-xs text-[var(--text-secondary)]"
+              className="zen-btn-glass min-h-[44px] px-4 py-2 text-xs text-[var(--text-secondary)]"
             >
               Đóng
             </button>
@@ -454,7 +454,7 @@ export const BehavioralActivationPage: React.FC = () => {
             <button
               type="button"
               onClick={() => void handleSaveRating()}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-6 py-2 text-xs font-medium text-[var(--accent-text)]"
+              className="zen-btn-primary px-6 py-2 text-xs"
             >
               <Check className="h-4 w-4" aria-hidden="true" />
               <span>Lưu ghi nhận</span>
@@ -490,7 +490,9 @@ export const BehavioralActivationPage: React.FC = () => {
                     key={sug.id}
                     type="button"
                     onClick={() => handlePickSuggestion(sug)}
-                    className="min-h-[44px] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 py-2 text-xs text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-elevated)]"
+                    className={`min-h-[44px] px-4 py-2 text-xs ${
+                      title === sug.title ? 'zen-btn-glass-active font-medium' : 'zen-btn-glass'
+                    }`}
                   >
                     {sug.title} ({sug.durationMinutes}p)
                   </button>
@@ -622,7 +624,7 @@ export const BehavioralActivationPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={!title.trim() || saving}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-5 py-2 text-xs font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-45"
+                  className="zen-btn-primary px-5 py-2 text-xs disabled:opacity-45"
                 >
                   <Plus className="h-4 w-4" aria-hidden="true" />
                   <span>Thêm vào lịch tuần</span>
@@ -643,10 +645,10 @@ export const BehavioralActivationPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setSelectedDay('all')}
-                  className={`min-h-[44px] rounded-xl border px-3 text-xs font-medium transition-colors ${
+                  className={`min-h-[44px] px-3.5 text-xs font-medium ${
                     selectedDay === 'all'
-                      ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-text)]'
-                      : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'
+                      ? 'zen-btn-glass-active'
+                      : 'zen-btn-glass text-[var(--text-secondary)]'
                   }`}
                 >
                   Cả tuần
@@ -656,10 +658,10 @@ export const BehavioralActivationPage: React.FC = () => {
                     key={d.key}
                     type="button"
                     onClick={() => setSelectedDay(d.key)}
-                    className={`min-h-[44px] rounded-xl border px-3 text-xs font-medium transition-colors ${
+                    className={`min-h-[44px] px-3.5 text-xs font-medium ${
                       selectedDay === d.key
-                        ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-text)]'
-                        : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'
+                        ? 'zen-btn-glass-active'
+                        : 'zen-btn-glass text-[var(--text-secondary)]'
                     }`}
                   >
                     {d.shortLabel}
@@ -732,7 +734,7 @@ export const BehavioralActivationPage: React.FC = () => {
                                 <button
                                   type="button"
                                   onClick={() => handleStartFiveMinutes(task)}
-                                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)]"
+                                  className="zen-btn-secondary px-4 py-2 text-xs"
                                 >
                                   <Timer className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
                                   <span>Bắt đầu 5 phút</span>
@@ -741,7 +743,7 @@ export const BehavioralActivationPage: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => handleOpenRating(task)}
-                                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-hover)]"
+                                className="zen-btn-primary px-4 py-2 text-xs"
                               >
                                 <Check className="h-3.5 w-3.5" aria-hidden="true" />
                                 <span>Đã làm xong</span>
@@ -749,7 +751,7 @@ export const BehavioralActivationPage: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => void handleMoveToNextDay(task)}
-                                className="min-h-[44px] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-2 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                                className="zen-btn-glass min-h-[44px] px-3.5 py-2 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                               >
                                 Dời sang hôm sau
                               </button>
@@ -757,7 +759,7 @@ export const BehavioralActivationPage: React.FC = () => {
                                 <button
                                   type="button"
                                   onClick={() => void handleGentleSkip(task)}
-                                  className="min-h-[44px] rounded-xl px-3 py-2 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                                  className="zen-btn-glass min-h-[44px] px-3.5 py-2 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                                 >
                                   Bỏ qua nhẹ
                                 </button>
@@ -768,7 +770,7 @@ export const BehavioralActivationPage: React.FC = () => {
                             type="button"
                             aria-label={`Xóa việc ${task.title}`}
                             onClick={() => setTaskToDelete(task)}
-                            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-[var(--text-muted)] hover:bg-black/5 hover:text-[var(--text-primary)] dark:hover:bg-white/5"
+                            className="zen-btn-glass h-11 w-11 min-h-[44px] min-w-[44px] text-[var(--text-muted)] hover:text-seal-text"
                           >
                             <Trash2 className="h-4 w-4" aria-hidden="true" />
                           </button>
