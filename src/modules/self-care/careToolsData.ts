@@ -60,21 +60,42 @@ export const CARE_TOOLS: CareToolDefinition[] = [
     enabled: true,
   },
   {
+    id: 'behavioral-activation',
+    title: 'Kích hoạt hành vi & Lịch tuần',
+    subtitle:
+      'Lên lịch việc nhỏ 5–15 phút, chấm dự đoán vs thực tế để nhận ra điều gì giúp nâng tâm trạng — không streak áp lực.',
+    approach: 'CBT',
+    durationHint: '5–15 phút',
+    to: '/care/behavioral-activation',
+    enabled: true,
+  },
+  {
+    id: 'act-values',
+    title: 'Giá trị sống & Tách khỏi suy nghĩ (ACT)',
+    subtitle:
+      'Xác định điều bạn coi trọng để thêm bước nhỏ, kèm kỹ thuật Lá trôi trên suối và Đặt tên câu chuyện.',
+    approach: 'ACT',
+    durationHint: '3–7 phút',
+    to: '/care/act',
+    enabled: true,
+  },
+  {
+    id: 'self-compassion',
+    title: 'Tự thương mình & 3 điều biết ơn',
+    subtitle:
+      'Viết thư 3 phần gửi chính mình, ghi 3 điều biết ơn / đã làm được mỗi ngày và tùy chọn lời nhắc ấm áp từ chính bạn.',
+    approach: 'Tự thương mình',
+    durationHint: '3–5 phút',
+    to: '/care/self-compassion',
+    enabled: true,
+  },
+  {
     id: 'dbt-skills',
     title: 'Kỹ năng điều hòa dịu nhẹ (DBT)',
     subtitle: 'Ổn định lại nhịp thân tâm qua nhận thức và chấp nhận thực tại.',
     approach: 'DBT',
     durationHint: '2–4 phút',
     to: '/care/dbt',
-    enabled: false,
-  },
-  {
-    id: 'act-values',
-    title: 'Tách rời suy nghĩ & Giá trị sống (ACT)',
-    subtitle: 'Nhìn suy nghĩ như đám mây đi qua và bước một bước nhỏ theo điều bạn trân trọng.',
-    approach: 'ACT',
-    durationHint: '3–5 phút',
-    to: '/care/act',
     enabled: false,
   },
   {

@@ -172,6 +172,33 @@ export const CareHubPage: React.FC = () => {
                     <span>Lịch sử đóng hộp</span>
                   </Link>
                 )}
+                {tool.id === 'behavioral-activation' && (
+                  <Link
+                    to="/care/behavioral-activation?tab=insights"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-elevated)]"
+                  >
+                    <BarChart3 className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+                    <span>Việc nâng tâm trạng</span>
+                  </Link>
+                )}
+                {tool.id === 'act-values' && (
+                  <Link
+                    to="/care/act?tab=defusion"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-elevated)]"
+                  >
+                    <BarChart3 className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+                    <span>Tách khỏi suy nghĩ</span>
+                  </Link>
+                )}
+                {tool.id === 'self-compassion' && (
+                  <Link
+                    to="/care/self-compassion?tab=gratitude"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-elevated)]"
+                  >
+                    <BarChart3 className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+                    <span>3 điều biết ơn</span>
+                  </Link>
+                )}
               </div>
             </div>
           ))}

@@ -1,6 +1,13 @@
 import Dexie, { type Table } from 'dexie';
 import type {
+  ActDefusionLog,
+  ActValueEntry,
+  BehavioralTaskEntry,
   EmotionCheckInEntry,
+  GratitudeAchievementEntry,
+  GratitudeItem,
+  SelfCompassionLetterEntry,
+  SelfCompassionSettings,
   StabilizeSessionEntry,
   StoredTherapyRecord,
   TherapyExportPayload,
@@ -590,5 +597,282 @@ export async function saveWorryTimeSession(
 export async function deleteWorryTimeSession(id: string): Promise<void> {
   await deleteModuleRecord(id);
 }
+
+// --- Typed helpers for Kích hoạt hành vi (Behavioral Activation) ---
+
+export async function listBehavioralTasks(): Promise<BehavioralTaskEntry[]> {
+  const rows = await readModuleData<BehavioralTaskEntry>('ba_tasks');
+  return rows.sort((a, b) => b.createdAt - a.createdAt);
+}
+
+export async function saveBehavioralTask(
+  payload: Omit<BehavioralTaskEntry, 'id' | 'createdAt' | 'updatedAt' | 'status'> & {
+    id?: string;
+    status?: BehavioralTaskEntry['status'];
+  }
+): Promise<BehavioralTaskEntry> {
+  const now = Date.now();
+  const id = payload.id || createTherapyId();
+  const existing = payload.id ? await readRecordById<BehavioralTaskEntry>(id) : undefined;
+  const createdAt = existing?.data?.createdAt ?? now;
+  const entry: BehavioralTaskEntry = {
+    id,
+    createdAt,
+    updatedAt: now,
+    title: payload.title.trim(),
+    dayOfWeek: payload.dayOfWeek,
+    timeSlot: payload.timeSlot,
+    durationMinutes: Math.max(5, Math.min(60, Math.round(payload.durationMinutes || 10))),
+    justFiveMinutesMode: Boolean(payload.justFiveMinutesMode),
+    predictedEnjoyment: clampDistress(payload.predictedEnjoyment),
+    predictedMastery: clampDistress(payload.predictedMastery),
+    status: payload.status ?? existing?.data?.status ?? 'planned',
+    actualEnjoyment:
+      payload.actualEnjoyment !== undefined
+        ? clampDistress(payload.actualEnjoyment)
+        : existing?.data?.actualEnjoyment,
+    actualMastery:
+      payload.actualMastery !== undefined
+        ? clampDistress(payload.actualMastery)
+        : existing?.data?.actualMastery,
+    completedAt: payload.completedAt ?? existing?.data?.completedAt,
+    linkedValueDomainId: payload.linkedValueDomainId ?? existing?.data?.linkedValueDomainId,
+  };
+  await writeModuleRecord('ba_tasks', id, entry, createdAt);
+  return entry;
+}
+
+export async function updateBehavioralTask(
+  id: string,
+  patch: Partial<
+    Pick<
+      BehavioralTaskEntry,
+      | 'title'
+      | 'dayOfWeek'
+      | 'timeSlot'
+      | 'durationMinutes'
+      | 'justFiveMinutesMode'
+      | 'predictedEnjoyment'
+      | 'predictedMastery'
+      | 'status'
+      | 'actualEnjoyment'
+      | 'actualMastery'
+      | 'completedAt'
+    >
+  >
+): Promise<BehavioralTaskEntry | undefined> {
+  const existing = await readRecordById<BehavioralTaskEntry>(id);
+  if (!existing?.data) return undefined;
+  const now = Date.now();
+  const updated: BehavioralTaskEntry = {
+    ...existing.data,
+    ...patch,
+    title: patch.title !== undefined ? patch.title.trim() || existing.data.title : existing.data.title,
+    predictedEnjoyment:
+      patch.predictedEnjoyment !== undefined
+        ? clampDistress(patch.predictedEnjoyment)
+        : existing.data.predictedEnjoyment,
+    predictedMastery:
+      patch.predictedMastery !== undefined
+        ? clampDistress(patch.predictedMastery)
+        : existing.data.predictedMastery,
+    actualEnjoyment:
+      patch.actualEnjoyment !== undefined
+        ? clampDistress(patch.actualEnjoyment)
+        : existing.data.actualEnjoyment,
+    actualMastery:
+      patch.actualMastery !== undefined
+        ? clampDistress(patch.actualMastery)
+        : existing.data.actualMastery,
+    updatedAt: now,
+  };
+  await writeModuleRecord('ba_tasks', id, updated, existing.timestamp);
+  return updated;
+}
+
+export async function deleteBehavioralTask(id: string): Promise<void> {
+  await deleteModuleRecord(id);
+}
+
+// --- Typed helpers for ACT (Giá trị sống & Tách khỏi suy nghĩ) ---
+
+export async function listActValues(): Promise<ActValueEntry[]> {
+  return readModuleData<ActValueEntry>('act_values');
+}
+
+export async function saveActValue(
+  payload: Omit<ActValueEntry, 'updatedAt'>
+): Promise<ActValueEntry> {
+  const now = Date.now();
+  const entry: ActValueEntry = {
+    id: payload.id,
+    updatedAt: now,
+    importance: clampDistress(payload.importance),
+    livingBy: clampDistress(payload.livingBy),
+    intention: payload.intention.trim(),
+    suggestedSmallAction: payload.suggestedSmallAction.trim(),
+  };
+  await writeModuleRecord('act_values', `act-val-${payload.id}`, entry, now);
+  return entry;
+}
+
+export async function listActDefusions(): Promise<ActDefusionLog[]> {
+  const rows = await readModuleData<ActDefusionLog>('act_defusions');
+  return rows.sort((a, b) => b.timestamp - a.timestamp);
+}
+
+export async function saveActDefusion(
+  payload: Omit<ActDefusionLog, 'id' | 'timestamp'>
+): Promise<ActDefusionLog> {
+  const now = Date.now();
+  const id = createTherapyId();
+  const entry: ActDefusionLog = {
+    id,
+    timestamp: now,
+    thought: payload.thought.trim(),
+    storyName: payload.storyName.trim(),
+  };
+  await writeModuleRecord('act_defusions', id, entry, now);
+  return entry;
+}
+
+export async function deleteActDefusion(id: string): Promise<void> {
+  await deleteModuleRecord(id);
+}
+
+// --- Typed helpers for Tự thương mình (Self-Compassion, Gratitude & Positive-only Reminder) ---
+
+export async function listSelfCompassionLetters(): Promise<SelfCompassionLetterEntry[]> {
+  const rows = await readModuleData<SelfCompassionLetterEntry>('self_compassion_letters');
+  return rows.sort((a, b) => b.timestamp - a.timestamp);
+}
+
+export async function saveSelfCompassionLetter(
+  payload: Omit<SelfCompassionLetterEntry, 'id' | 'timestamp' | 'updatedAt'> & { id?: string }
+): Promise<SelfCompassionLetterEntry> {
+  const now = Date.now();
+  const id = payload.id || createTherapyId();
+  const existing = payload.id ? await readRecordById<SelfCompassionLetterEntry>(id) : undefined;
+  const timestamp = existing?.timestamp ?? now;
+  const entry: SelfCompassionLetterEntry = {
+    id,
+    timestamp,
+    updatedAt: now,
+    mindfulnessPart: payload.mindfulnessPart.trim(),
+    commonHumanityPart: payload.commonHumanityPart.trim(),
+    friendKindnessPart: payload.friendKindnessPart.trim(),
+  };
+  await writeModuleRecord('self_compassion_letters', id, entry, timestamp);
+  return entry;
+}
+
+export async function deleteSelfCompassionLetter(id: string): Promise<void> {
+  await deleteModuleRecord(id);
+}
+
+export async function listGratitudeAchievements(): Promise<GratitudeAchievementEntry[]> {
+  const rows = await readModuleData<GratitudeAchievementEntry>('gratitude_achievements');
+  return rows.sort((a, b) => b.dateKey.localeCompare(a.dateKey) || b.timestamp - a.timestamp);
+}
+
+export async function saveGratitudeAchievement(
+  payload: Omit<GratitudeAchievementEntry, 'id' | 'timestamp' | 'updatedAt'> & { id?: string }
+): Promise<GratitudeAchievementEntry> {
+  const now = Date.now();
+  const id = payload.id || `gratitude-${payload.dateKey}`;
+  const existing = await readRecordById<GratitudeAchievementEntry>(id);
+  const timestamp = existing?.timestamp ?? now;
+  const cleanItems: GratitudeItem[] = payload.items
+    .map((item) => ({
+      id: item.id || createTherapyId(),
+      kind: item.kind === 'achievement' ? ('achievement' as const) : ('gratitude' as const),
+      text: item.text.trim(),
+    }))
+    .filter((item) => item.text.length > 0)
+    .slice(0, 3);
+
+  const entry: GratitudeAchievementEntry = {
+    id,
+    dateKey: payload.dateKey,
+    timestamp,
+    updatedAt: now,
+    skippedToday: Boolean(payload.skippedToday),
+    items: payload.skippedToday ? [] : cleanItems,
+  };
+  await writeModuleRecord('gratitude_achievements', id, entry, timestamp);
+  return entry;
+}
+
+export async function deleteGratitudeAchievement(id: string): Promise<void> {
+  await deleteModuleRecord(id);
+}
+
+const SELF_COMPASSION_SETTINGS_ID = 'self-compassion-config';
+
+export const DEFAULT_SELF_COMPASSION_SETTINGS: SelfCompassionSettings = {
+  selfKindnessReminderEnabled: false,
+};
+
+export async function getSelfCompassionSettings(): Promise<SelfCompassionSettings> {
+  const rec = await readRecordById<SelfCompassionSettings>(SELF_COMPASSION_SETTINGS_ID);
+  if (!rec?.data) return { ...DEFAULT_SELF_COMPASSION_SETTINGS };
+  return {
+    selfKindnessReminderEnabled: Boolean(rec.data.selfKindnessReminderEnabled),
+  };
+}
+
+export async function saveSelfCompassionSettings(
+  patch: Partial<SelfCompassionSettings>
+): Promise<SelfCompassionSettings> {
+  const current = await getSelfCompassionSettings();
+  const next: SelfCompassionSettings = {
+    ...current,
+    ...patch,
+  };
+  await writeModuleRecord('self_compassion_settings', SELF_COMPASSION_SETTINGS_ID, next);
+  return next;
+}
+
+export interface SelfKindnessReminderSample {
+  dateKey: string;
+  kind: 'gratitude' | 'achievement';
+  text: string;
+}
+
+/**
+ * QUY TẮC BẮT BUỘC: Chỉ lấy ngẫu nhiên 1 mục từ collection `gratitude_achievements`
+ * (biết ơn / điều đã làm được), TUYỆT ĐỐI không đọc từ nhật ký cảm xúc (`checkins`)
+ * hay Thought Record (`cbt_records`).
+ */
+export function selectRandomGratitudeItem(
+  entries: GratitudeAchievementEntry[],
+  randomFn: () => number = Math.random
+): SelfKindnessReminderSample | null {
+  const pool: SelfKindnessReminderSample[] = [];
+  for (const entry of entries) {
+    if (entry.skippedToday) continue;
+    for (const item of entry.items) {
+      const clean = item.text.trim();
+      if (clean) {
+        pool.push({
+          dateKey: entry.dateKey,
+          kind: item.kind,
+          text: clean,
+        });
+      }
+    }
+  }
+  if (pool.length === 0) return null;
+  const idx = Math.floor(Math.max(0, Math.min(0.999999, randomFn())) * pool.length);
+  return pool[idx];
+}
+
+export async function pickRandomSelfKindnessReminder(): Promise<SelfKindnessReminderSample | null> {
+  const settings = await getSelfCompassionSettings();
+  if (!settings.selfKindnessReminderEnabled) return null;
+  const entries = await listGratitudeAchievements();
+  return selectRandomGratitudeItem(entries);
+}
+
 
 

@@ -6,6 +6,12 @@ export type TherapyModuleKey =
   | 'worry_time_settings'
   | 'worry_time_items'
   | 'worry_time_sessions'
+  | 'ba_tasks'
+  | 'act_values'
+  | 'act_defusions'
+  | 'self_compassion_letters'
+  | 'gratitude_achievements'
+  | 'self_compassion_settings'
   | 'dbt_skills'
   | 'act_exercises'
   | 'mbsr_logs';
@@ -139,10 +145,90 @@ export interface CareToolDefinition {
   id: string;
   title: string;
   subtitle: string;
-  approach: 'Check-in' | 'CBT' | 'DBT' | 'ACT' | 'MBSR';
+  approach: 'Check-in' | 'CBT' | 'DBT' | 'ACT' | 'MBSR' | 'Tự thương mình';
   durationHint: string;
   to: string;
   enabled: boolean;
+}
+
+export type DayOfWeekKey = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
+export type TimeSlotKey = 'morning' | 'noon' | 'afternoon' | 'evening';
+
+export interface BehavioralTaskEntry {
+  id: string;
+  createdAt: number;
+  updatedAt: number;
+  title: string;
+  dayOfWeek: DayOfWeekKey;
+  timeSlot: TimeSlotKey;
+  durationMinutes: number; // 5 - 15
+  justFiveMinutesMode: boolean;
+  predictedEnjoyment: number; // 0 - 10
+  predictedMastery: number; // 0 - 10
+  status: 'planned' | 'completed' | 'skipped';
+  actualEnjoyment?: number; // 0 - 10
+  actualMastery?: number; // 0 - 10
+  completedAt?: number;
+  linkedValueDomainId?: string;
+}
+
+export interface BehavioralTaskSuggestion {
+  id: string;
+  title: string;
+  durationMinutes: number;
+  recommendedSlot: TimeSlotKey;
+}
+
+export interface ActValueArea {
+  id: string;
+  name: string;
+  description: string;
+  sampleIntention: string;
+  suggestedAction: string;
+}
+
+export interface ActValueEntry {
+  id: string; // matches ActValueArea id
+  updatedAt: number;
+  importance: number; // 0 - 10
+  livingBy: number; // 0 - 10
+  intention: string;
+  suggestedSmallAction: string;
+}
+
+export interface ActDefusionLog {
+  id: string;
+  timestamp: number;
+  thought: string;
+  storyName: string;
+}
+
+export interface SelfCompassionLetterEntry {
+  id: string;
+  timestamp: number;
+  updatedAt: number;
+  mindfulnessPart: string; // Step 1: Ghi nhận khó khăn
+  commonHumanityPart: string; // Step 2: Ai cũng có lúc như vậy
+  friendKindnessPart: string; // Step 3: Viết như nói với một người bạn thân
+}
+
+export interface GratitudeItem {
+  id: string;
+  kind: 'gratitude' | 'achievement';
+  text: string;
+}
+
+export interface GratitudeAchievementEntry {
+  id: string;
+  dateKey: string; // YYYY-MM-DD
+  timestamp: number;
+  updatedAt: number;
+  skippedToday?: boolean;
+  items: GratitudeItem[];
+}
+
+export interface SelfCompassionSettings {
+  selfKindnessReminderEnabled: boolean;
 }
 
 export interface EmotionOption {
