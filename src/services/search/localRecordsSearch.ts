@@ -8,6 +8,7 @@ import {
   listThoughtRecords,
   listWorryTimeItems,
 } from '../storage/therapyStorage.ts';
+import { listJournalEntries } from '../storage/mindfulnessJournalStorage.ts';
 import type { SearchDocument } from './globalSearch.ts';
 
 function truncateSnippet(text: string, maxLen = 84): string {
@@ -147,6 +148,26 @@ export async function loadLocalSearchDocuments(
         subtitle: truncateSnippet(def.thought, 72),
         keywords: [def.thought, def.storyName, 'la troi tren suoi', 'act'],
         action: { kind: 'route', to: '/care/act?tab=defusion' },
+      });
+    }
+
+    for (const entry of listJournalEntries().slice(0, 25)) {
+      docs.push({
+        id: `local-journal-${entry.id}`,
+        category: 'Cá nhân',
+        title: `Nhật ký chánh niệm · ${entry.emotionLabel}`,
+        subtitle: entry.note
+          ? truncateSnippet(entry.note, 72)
+          : entry.exerciseTitle
+          ? `Sau phiên ${entry.exerciseTitle}`
+          : 'Ghi chép cảm xúc sau thực tập',
+        keywords: [
+          entry.emotionLabel,
+          entry.note,
+          entry.exerciseTitle ?? '',
+          'nhat ky chanh niem',
+        ],
+        action: { kind: 'route', to: '/practice#mindfulness-journal' },
       });
     }
   } catch {

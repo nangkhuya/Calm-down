@@ -24,6 +24,7 @@ import { useNarrationSettings } from '../../hooks/useNarrationSettings.ts';
 import { usePreferences } from '../../hooks/usePreferences.tsx';
 import { narrationService } from '../../services/audio/narrationService.ts';
 import { playGentleChime } from '../self-care/stabilize/sensoryCue.ts';
+import { PostSessionJournalPrompt } from './PostSessionJournalPrompt.tsx';
 
 type GuideStage = 'intro' | 'steps' | 'completed';
 
@@ -401,6 +402,13 @@ export const DailyMindfulnessGuide: React.FC<DailyMindfulnessGuideProps> = ({
             <p className="mx-auto max-w-md text-base leading-relaxed text-[var(--text-secondary)]">
               Bạn vừa dừng lại một chút để biết mình đang làm gì ngay lúc này. Không cần chấm điểm hay ghi nhớ thêm điều gì — bạn có thể quay lại nhịp sống hoặc nghỉ ngơi bất cứ lúc nào.
             </p>
+
+            <PostSessionJournalPrompt
+              exerciseId={exercise.id}
+              exerciseTitle={exercise.title}
+              durationLabel={exercise.duration}
+            />
+
             <div className="flex flex-wrap justify-center gap-3 pt-2">
               <button
                 type="button"

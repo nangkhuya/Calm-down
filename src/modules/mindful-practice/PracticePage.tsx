@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Pause, Play, Square } from 'lucide-react';
+import { BookOpenText, ArrowLeft, Pause, Play, Square } from 'lucide-react';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { Enso, Seal } from '../../components/artwork/index.ts';
 import { useMindfulnessBellDeferral } from '../../hooks/useMindfulnessBell.tsx';
 import { usePreferences } from '../../hooks/usePreferences.tsx';
@@ -11,6 +11,8 @@ import {
   type DailyMindfulnessExercise,
 } from '../../data/dailyMindfulness.ts';
 import { DailyMindfulnessGuide } from './DailyMindfulnessGuide.tsx';
+import { MindfulnessJournalCard } from './MindfulnessJournalCard.tsx';
+import { PostSessionJournalPrompt } from './PostSessionJournalPrompt.tsx';
 import { PracticeExerciseCard, type PracticeCardTone } from './PracticeExerciseCard.tsx';
 import { getBreathingCycleTimings, getBreathingPhaseState } from './breathingCadence.ts';
 import {
@@ -26,6 +28,7 @@ const GROUP_TONES: readonly PracticeCardTone[] = ['breath', 'body', 'emotion', '
 
 export const PracticePage: React.FC = () => {
   const { preferences } = usePreferences();
+  const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const exerciseParam = searchParams.get('exercise');
   const dailyParam = searchParams.get('daily');
@@ -77,6 +80,17 @@ export const PracticePage: React.FC = () => {
       setStatus('intro');
     }
   }, [exerciseParam, dailyParam]);
+
+  useEffect(() => {
+    if (location.hash !== '#mindfulness-journal' || selected || selectedDaily) return;
+    const timer = window.setTimeout(() => {
+      document.getElementById('mindfulness-journal')?.scrollIntoView({
+        behavior: prefersReduced ? 'auto' : 'smooth',
+        block: 'start',
+      });
+    }, 80);
+    return () => window.clearTimeout(timer);
+  }, [location.hash, selected, selectedDaily, prefersReduced]);
 
   useEffect(() => {
     if (status !== 'running' || !selected) return;
@@ -146,14 +160,30 @@ export const PracticePage: React.FC = () => {
   if (!selected) {
     return (
       <div className="relative space-y-12 overflow-x-clip">
-        <header className="zen-prose relative z-10">
-          <p className="zen-label">Thực tập chánh niệm</p>
-          <h1 className="mt-2 font-serif-zen text-4xl font-medium text-ink sm:text-[2.65rem]">
-            Thực tập chánh niệm
-          </h1>
-          <p className="mt-2.5 text-base text-ink-soft">
-            Những bài tập ngắn từ 1 đến 3 phút để quay về với nhịp thở và sự có mặt nhẹ nhàng. Không chấm điểm, không áp lực hoàn thành.
-          </p>
+        <header className="relative z-10 flex flex-wrap items-end justify-between gap-4">
+          <div className="zen-prose">
+            <p className="zen-label">Thực tập chánh niệm</p>
+            <h1 className="mt-2 font-serif-zen text-4xl font-medium text-ink sm:text-[2.65rem]">
+              Thực tập chánh niệm
+            </h1>
+            <p className="mt-2.5 text-base text-ink-soft">
+              Những bài tập ngắn từ 1 đến 3 phút để quay về với nhịp thở và sự có mặt nhẹ nhàng. Không chấm điểm, không áp lực hoàn thành.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              document.getElementById('mindfulness-journal')?.scrollIntoView({
+                behavior: prefersReduced ? 'auto' : 'smooth',
+                block: 'start',
+              });
+            }}
+            className="zen-btn-glass min-h-[40px] shrink-0 px-3.5 py-2 text-xs font-medium text-ink-soft hover:text-ink"
+          >
+            <BookOpenText className="h-3.5 w-3.5 text-sage-deep" strokeWidth={1.6} aria-hidden="true" />
+            <span>Nhật ký chánh niệm</span>
+          </button>
         </header>
 
         <div className="relative z-10 grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -200,6 +230,10 @@ export const PracticePage: React.FC = () => {
             {DAILY_MINDFULNESS_SECTION.disclaimer}
           </p>
         </section>
+
+        <div className="relative z-10 pt-2">
+          <MindfulnessJournalCard />
+        </div>
       </div>
     );
   }
@@ -344,6 +378,13 @@ export const PracticePage: React.FC = () => {
             <p className="mx-auto max-w-md text-base leading-relaxed text-ink-soft">
               {selected.completionMessage}
             </p>
+
+            <PostSessionJournalPrompt
+              exerciseId={selected.id}
+              exerciseTitle={selected.title}
+              durationLabel={`${selected.durationMinutes} phút`}
+            />
+
             <div className="flex flex-wrap justify-center gap-3 pt-2">
               <button
                 type="button"
