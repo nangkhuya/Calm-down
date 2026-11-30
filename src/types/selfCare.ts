@@ -116,6 +116,19 @@ export interface StabilizeExerciseMeta {
   shortDescription: string;
 }
 
+export type CheckInMode = 'simple' | 'nuanced' | 'practitioner';
+
+export type VedanaId = 'lac-tho' | 'kho-tho' | 'xa-tho';
+
+export interface PracticeStateSelection {
+  id: string;
+  group: 'practice';
+}
+
+export interface UnderneathSelection {
+  familyId: string;
+}
+
 export interface EmotionCheckInEntry {
   id: string;
   timestamp: number;
@@ -125,6 +138,11 @@ export interface EmotionCheckInEntry {
   sleepHours: number;
   sleepQuality: number; // 1 - 5
   note?: string;
+  mode?: CheckInMode;
+  practice?: PracticeStateSelection[];
+  vedana?: VedanaId;
+  bodySensations?: string[];
+  underneath?: UnderneathSelection;
 }
 
 export interface StoredTherapyRecord<T = unknown> {
@@ -258,6 +276,36 @@ export interface EmotionOption {
     | 'Compass'
     | 'Waves';
   tone: 'gentle' | 'heavy' | 'activated';
+}
+
+export interface EmotionNuanceDefinition {
+  id: string;
+  familyId: string;
+  label: string;
+  gloss: string;
+}
+
+export interface EmotionFamilyDefinition extends EmotionOption {
+  gloss: string;
+  nuances: EmotionNuanceDefinition[];
+}
+
+export interface PracticeStateDefinition {
+  id: string;
+  label: string;
+  sub: string;
+  gloss: string;
+}
+
+export interface VedanaDefinition {
+  id: VedanaId;
+  label: string;
+  sub: string;
+}
+
+export interface BodySensationDefinition {
+  id: string;
+  label: string;
 }
 
 export interface AppToolSuggestion {

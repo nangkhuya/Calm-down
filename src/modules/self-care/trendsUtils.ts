@@ -1,5 +1,9 @@
 import type { EmotionCheckInEntry } from '../../types/selfCare.ts';
-import { CHECKIN_EMOTIONS } from './careToolsData.ts';
+import {
+  getEmotionLabel as getCatalogEmotionLabel,
+  getPracticeStateLabel,
+  normalizeEntry,
+} from './emotionCatalog.ts';
 
 export type TrendRange = 'week' | 'month';
 
@@ -29,6 +33,7 @@ export interface DescriptiveStats {
   totalEntries: number;
   avgIntensity: number | null;
   topEmotions: RankedItem[];
+  topPracticeStates: RankedItem[];
   topContexts: RankedItem[];
   avgSleepHours: number | null;
   avgSleepQuality: number | null;
@@ -50,7 +55,7 @@ function addDays(base: Date, offset: number): Date {
 }
 
 export function getEmotionLabel(emotionId: string): string {
-  return CHECKIN_EMOTIONS.find((e) => e.id === emotionId)?.label ?? emotionId;
+  return getCatalogEmotionLabel(emotionId);
 }
 
 export function buildDailySeries(
@@ -171,6 +176,7 @@ export function computeDescriptiveStats(entries: EmotionCheckInEntry[]): Descrip
       totalEntries: 0,
       avgIntensity: null,
       topEmotions: [],
+      topPracticeStates: [],
       topContexts: [],
       avgSleepHours: null,
       avgSleepQuality: null,
@@ -180,6 +186,7 @@ export function computeDescriptiveStats(entries: EmotionCheckInEntry[]): Descrip
   }
 
   const emotionCounts = new Map<string, number>();
+  const practiceCounts = new Map<string, number>();
   const contextCounts = new Map<string, number>();
   let intensitySum = 0;
   let sleepHoursSum = 0;
@@ -188,7 +195,8 @@ export function computeDescriptiveStats(entries: EmotionCheckInEntry[]): Descrip
   const restGroup: number[] = [];
   const shorterSleepGroup: number[] = [];
 
-  for (const entry of entries) {
+  for (const rawEntry of entries) {
+    const entry = normalizeEntry(rawEntry as EmotionCheckInEntry & Record<string, unknown>);
     intensitySum += entry.intensity;
     sleepHoursSum += entry.sleepHours;
     sleepQualitySum += entry.sleepQuality;
@@ -203,6 +211,10 @@ export function computeDescriptiveStats(entries: EmotionCheckInEntry[]): Descrip
       emotionCounts.set(emotionId, (emotionCounts.get(emotionId) ?? 0) + 1);
     }
 
+    for (const practiceItem of entry.practice ?? []) {
+      practiceCounts.set(practiceItem.id, (practiceCounts.get(practiceItem.id) ?? 0) + 1);
+    }
+
     for (const ctx of entry.contexts) {
       contextCounts.set(ctx, (contextCounts.get(ctx) ?? 0) + 1);
     }
@@ -212,6 +224,11 @@ export function computeDescriptiveStats(entries: EmotionCheckInEntry[]): Descrip
     .sort((a, b) => b[1] - a[1])
     .slice(0, 4)
     .map(([id, count]) => ({ id, label: getEmotionLabel(id), count }));
+
+  const topPracticeStates: RankedItem[] = Array.from(practiceCounts.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 4)
+    .map(([id, count]) => ({ id, label: getPracticeStateLabel(id, false), count }));
 
   const topContexts: RankedItem[] = Array.from(contextCounts.entries())
     .sort((a, b) => b[1] - a[1])
@@ -238,6 +255,7 @@ export function computeDescriptiveStats(entries: EmotionCheckInEntry[]): Descrip
     totalEntries: entries.length,
     avgIntensity,
     topEmotions,
+    topPracticeStates,
     topContexts,
     avgSleepHours,
     avgSleepQuality,

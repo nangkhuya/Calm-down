@@ -3,6 +3,7 @@ import type {
   CareToolDefinition,
   EmotionOption,
 } from '../../types/selfCare.ts';
+import { getEmotionFamilyId } from './emotionCatalog.ts';
 
 /**
  * Danh sách các công cụ trong không gian "Vườn Tâm".
@@ -204,13 +205,29 @@ export function getExistingToolSuggestions(
   emotions: string[],
   intensity: number
 ): AppToolSuggestion[] {
-  const hasHeavyOrActivated = emotions.some((id) =>
-    ['lo_lang', 'cang_thang', 'gian', 'boi_roi', 'buon', 'co_don', 'met_moi', 'trong_rong'].includes(
-      id
-    )
+  const familyIds = emotions.map((id) => getEmotionFamilyId(id) ?? id);
+  const hasHeavyOrActivated = familyIds.some((id) =>
+    [
+      'lo_lang',
+      'cang_thang',
+      'so_hai',
+      'gian',
+      'boi_roi',
+      'buon',
+      'co_don',
+      'xau_ho',
+      'met_moi',
+      'chan_nan',
+      'trong_rong',
+      'unnamed',
+      'ham-muon',
+      'ue-oai-buon-ngu',
+      'bon-chon-chay-rong',
+      'hoai-nghi',
+    ].includes(id)
   );
 
-  if (intensity >= 7 || emotions.includes('cang_thang') || emotions.includes('gian')) {
+  if (intensity >= 7 || familyIds.includes('cang_thang') || familyIds.includes('gian') || familyIds.includes('so_hai')) {
     return [
       {
         to: '/practice',
@@ -227,7 +244,7 @@ export function getExistingToolSuggestions(
     ];
   }
 
-  if (emotions.includes('lo_lang') || emotions.includes('boi_roi')) {
+  if (familyIds.includes('lo_lang') || familyIds.includes('boi_roi') || familyIds.includes('bon-chon-chay-rong')) {
     return [
       {
         to: '/care/worry-time',

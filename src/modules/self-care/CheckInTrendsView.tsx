@@ -7,19 +7,33 @@ import {
   deleteEmotionCheckIn,
   updateEmotionCheckIn,
 } from '../../services/storage/therapyStorage.ts';
-import type { EmotionCheckInEntry } from '../../types/selfCare.ts';
+import type {
+  EmotionCheckInEntry,
+  PracticeStateSelection,
+  VedanaId,
+} from '../../types/selfCare.ts';
 import {
-  CHECKIN_EMOTIONS,
   DEFAULT_CONTEXT_TAGS,
   SLEEP_QUALITY_LABELS,
 } from './careToolsData.ts';
 import { EmotionIcon } from './EmotionIcon.tsx';
 import {
+  BODY_SENSATIONS,
+  EMOTION_FAMILIES,
+  formatEntryPrimarySummary,
+  getBodySensationLabel,
+  getEmotionLabel,
+  getPracticeStateInfo,
+  getVedanaInfo,
+  PRACTICE_STATES,
+  UNNAMED_EMOTION,
+  VEDANA_OPTIONS,
+} from './emotionCatalog.ts';
+import {
   buildDailySeries,
   buildMonthlyHeatmap,
   computeDescriptiveStats,
   filterEntriesByRange,
-  getEmotionLabel,
   toLocalDateKey,
   type TrendRange,
 } from './trendsUtils.ts';
@@ -51,6 +65,10 @@ export const CheckInTrendsView: React.FC<CheckInTrendsViewProps> = ({
   const [viewingEntry, setViewingEntry] = useState<EmotionCheckInEntry | null>(null);
   const [editingEntry, setEditingEntry] = useState<EmotionCheckInEntry | null>(null);
   const [editEmotions, setEditEmotions] = useState<string[]>([]);
+  const [editPracticeIds, setEditPracticeIds] = useState<string[]>([]);
+  const [editBodySensations, setEditBodySensations] = useState<string[]>([]);
+  const [editVedana, setEditVedana] = useState<VedanaId | undefined>(undefined);
+  const [editUnderneathFamilyId, setEditUnderneathFamilyId] = useState<string | undefined>(undefined);
   const [editIntensity, setEditIntensity] = useState(5);
   const [editContexts, setEditContexts] = useState<string[]>([]);
   const [editSleepHours, setEditSleepHours] = useState(7);
@@ -131,6 +149,10 @@ export const CheckInTrendsView: React.FC<CheckInTrendsViewProps> = ({
     setViewingEntry(null);
     setEditingEntry(entry);
     setEditEmotions(entry.emotions);
+    setEditPracticeIds((entry.practice ?? []).map((p) => p.id));
+    setEditBodySensations(entry.bodySensations ?? []);
+    setEditVedana(entry.vedana);
+    setEditUnderneathFamilyId(entry.underneath?.familyId);
     setEditIntensity(entry.intensity);
     setEditContexts(entry.contexts);
     setEditSleepHours(entry.sleepHours);
@@ -142,6 +164,26 @@ export const CheckInTrendsView: React.FC<CheckInTrendsViewProps> = ({
     setEditEmotions((prev) => {
       if (prev.includes(id)) {
         return prev.filter((e) => e !== id);
+      }
+      if (prev.length + editPracticeIds.length >= 3) return prev;
+      return [...prev, id];
+    });
+  };
+
+  const handleToggleEditPractice = (id: string) => {
+    setEditPracticeIds((prev) => {
+      if (prev.includes(id)) {
+        return prev.filter((p) => p !== id);
+      }
+      if (editEmotions.length + prev.length >= 3) return prev;
+      return [...prev, id];
+    });
+  };
+
+  const handleToggleEditBodySensation = (id: string) => {
+    setEditBodySensations((prev) => {
+      if (prev.includes(id)) {
+        return prev.filter((b) => b !== id);
       }
       if (prev.length >= 3) return prev;
       return [...prev, id];
@@ -156,7 +198,12 @@ export const CheckInTrendsView: React.FC<CheckInTrendsViewProps> = ({
 
   const handleSaveEdit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!editingEntry || editEmotions.length === 0) return;
+    if (!editingEntry || editEmotions.length + editPracticeIds.length === 0) return;
+
+    const practiceSelections: PracticeStateSelection[] = editPracticeIds.map((id) => ({
+      id,
+      group: 'practice',
+    }));
 
     const updated = await updateEmotionCheckIn(editingEntry.id, {
       emotions: editEmotions,
@@ -165,6 +212,11 @@ export const CheckInTrendsView: React.FC<CheckInTrendsViewProps> = ({
       sleepHours: editSleepHours,
       sleepQuality: editSleepQuality,
       note: editNote,
+      mode: editingEntry.mode,
+      practice: practiceSelections.length > 0 ? practiceSelections : undefined,
+      vedana: editVedana,
+      bodySensations: editBodySensations.length > 0 ? editBodySensations : undefined,
+      underneath: editUnderneathFamilyId ? { familyId: editUnderneathFamilyId } : undefined,
     });
     if (updated) {
       onEntriesChange(entries.map((item) => (item.id === updated.id ? updated : item)));
@@ -477,7 +529,7 @@ export const CheckInTrendsView: React.FC<CheckInTrendsViewProps> = ({
                 <ul className="mt-1.5 space-y-1">
                   {selectedDayEntries.map((item) => (
                     <li key={item.id}>
-                      · {item.emotions.map(getEmotionLabel).join(', ')} ({item.intensity}/10) · Ngủ{' '}
+                      · {formatEntryPrimarySummary(item, ', ')} ({item.intensity}/10) · Ngủ{' '}
                       {item.sleepHours}h
                     </li>
                   ))}
@@ -537,6 +589,27 @@ export const CheckInTrendsView: React.FC<CheckInTrendsViewProps> = ({
               )}
             </div>
 
+            {stats.topPracticeStates.length > 0 && (
+              <div>
+                <h3 className="text-xs font-medium text-[var(--text-primary)]">
+                  Trạng thái trong tu tập thường gặp
+                </h3>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {stats.topPracticeStates.map((item) => (
+                    <span
+                      key={`stat-pr-${item.id}`}
+                      className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs text-[var(--text-primary)]"
+                    >
+                      {item.label}{' '}
+                      <span className="font-mono-tabular text-[var(--text-muted)]">
+                        ({item.count})
+                      </span>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <div>
               <h3 className="text-xs font-medium text-[var(--text-primary)]">
                 Bối cảnh thường đi cùng
@@ -592,10 +665,11 @@ export const CheckInTrendsView: React.FC<CheckInTrendsViewProps> = ({
                   <form onSubmit={(e) => void handleSaveEdit(e)} className="space-y-5">
                     <div>
                       <div className="text-xs font-medium text-[var(--text-primary)]">
-                        Cảm xúc (tối đa 3) — đã chọn {editEmotions.length}/3
+                        Cảm xúc (tối đa 3 chung với trạng thái tu tập) — đã chọn{' '}
+                        {editEmotions.length + editPracticeIds.length}/3
                       </div>
                       <div className="mt-2 flex flex-wrap gap-2">
-                        {CHECKIN_EMOTIONS.map((em) => {
+                        {EMOTION_FAMILIES.map((em) => {
                           const active = editEmotions.includes(em.id);
                           return (
                             <button
@@ -614,8 +688,66 @@ export const CheckInTrendsView: React.FC<CheckInTrendsViewProps> = ({
                             </button>
                           );
                         })}
+                        <button
+                          type="button"
+                          aria-pressed={editEmotions.includes(UNNAMED_EMOTION.id)}
+                          onClick={() => handleToggleEditEmotion(UNNAMED_EMOTION.id)}
+                          className={`inline-flex min-h-[44px] items-center rounded-xl border px-3 py-1.5 text-xs transition-colors ${
+                            editEmotions.includes(UNNAMED_EMOTION.id)
+                              ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] font-medium text-[var(--accent-text)]'
+                              : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-primary)]'
+                          }`}
+                        >
+                          {UNNAMED_EMOTION.label}
+                        </button>
                       </div>
+
+                      {editEmotions
+                        .filter(
+                          (id) =>
+                            id !== UNNAMED_EMOTION.id &&
+                            !EMOTION_FAMILIES.some((f) => f.id === id)
+                        )
+                        .map((nuanceId) => (
+                          <button
+                            key={`edit-nuance-${nuanceId}`}
+                            type="button"
+                            aria-pressed={true}
+                            onClick={() => handleToggleEditEmotion(nuanceId)}
+                            className="mr-2 mt-2 inline-flex min-h-[44px] items-center rounded-xl border border-[var(--accent-primary)] bg-[var(--accent-primary)] px-3 py-1.5 text-xs font-medium text-[var(--accent-text)]"
+                          >
+                            {getEmotionLabel(nuanceId)} ×
+                          </button>
+                        ))}
                     </div>
+
+                    {(editPracticeIds.length > 0 || entry.mode === 'practitioner') && (
+                      <div>
+                        <div className="text-xs font-medium text-[var(--text-primary)]">
+                          Trạng thái trong tu tập
+                        </div>
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          {PRACTICE_STATES.map((p) => {
+                            const active = editPracticeIds.includes(p.id);
+                            return (
+                              <button
+                                key={`edit-pr-${p.id}`}
+                                type="button"
+                                aria-pressed={active}
+                                onClick={() => handleToggleEditPractice(p.id)}
+                                className={`min-h-[44px] rounded-xl border px-3 py-1.5 text-xs transition-colors ${
+                                  active
+                                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] font-medium text-[var(--accent-text)]'
+                                    : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-primary)]'
+                                }`}
+                              >
+                                {p.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
 
                     <div>
                       <div className="flex items-center justify-between text-xs">
@@ -717,6 +849,96 @@ export const CheckInTrendsView: React.FC<CheckInTrendsViewProps> = ({
 
                     <SafetyNotice text={editNote} />
 
+                    {(editBodySensations.length > 0 || entry.bodySensations?.length) && (
+                      <div>
+                        <div className="text-xs font-medium text-[var(--text-primary)]">
+                          Cảm giác nơi thân (tối đa 3) — đã chọn {editBodySensations.length}/3
+                        </div>
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          {BODY_SENSATIONS.map((b) => {
+                            const active = editBodySensations.includes(b.id);
+                            return (
+                              <button
+                                key={`edit-body-${b.id}`}
+                                type="button"
+                                aria-pressed={active}
+                                onClick={() => handleToggleEditBodySensation(b.id)}
+                                className={`min-h-[44px] rounded-xl border px-3 py-1.5 text-xs transition-colors ${
+                                  active
+                                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/15 font-medium text-[var(--text-primary)]'
+                                    : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]'
+                                }`}
+                              >
+                                {b.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    {(editVedana || entry.vedana) && (
+                      <div>
+                        <div className="text-xs font-medium text-[var(--text-primary)]">
+                          Cảm thọ chung
+                        </div>
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          {VEDANA_OPTIONS.map((v) => {
+                            const active = editVedana === v.id;
+                            return (
+                              <button
+                                key={`edit-vedana-${v.id}`}
+                                type="button"
+                                aria-pressed={active}
+                                onClick={() =>
+                                  setEditVedana((prev) => (prev === v.id ? undefined : v.id))
+                                }
+                                className={`min-h-[44px] rounded-xl border px-3 py-1.5 text-xs transition-colors ${
+                                  active
+                                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/15 font-medium text-[var(--text-primary)]'
+                                    : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]'
+                                }`}
+                              >
+                                {v.label} ({v.sub})
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    {(editUnderneathFamilyId || entry.underneath?.familyId) && (
+                      <div>
+                        <div className="text-xs font-medium text-[var(--text-primary)]">
+                          Bên dưới (tùy chọn)
+                        </div>
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          {EMOTION_FAMILIES.map((f) => {
+                            const active = editUnderneathFamilyId === f.id;
+                            return (
+                              <button
+                                key={`edit-under-${f.id}`}
+                                type="button"
+                                aria-pressed={active}
+                                onClick={() =>
+                                  setEditUnderneathFamilyId((prev) =>
+                                    prev === f.id ? undefined : f.id
+                                  )
+                                }
+                                className={`min-h-[44px] rounded-xl border px-3 py-1.5 text-xs transition-colors ${
+                                  active
+                                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/15 font-medium text-[var(--text-primary)]'
+                                    : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]'
+                                }`}
+                              >
+                                {f.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
                     <div className="flex flex-wrap justify-end gap-2">
                       <button
                         type="button"
@@ -727,7 +949,7 @@ export const CheckInTrendsView: React.FC<CheckInTrendsViewProps> = ({
                       </button>
                       <button
                         type="submit"
-                        disabled={editEmotions.length === 0}
+                        disabled={editEmotions.length + editPracticeIds.length === 0}
                         className="min-h-[44px] rounded-xl bg-[var(--accent-primary)] px-5 py-2 text-xs font-medium text-[var(--accent-text)] disabled:opacity-45"
                       >
                         Lưu thay đổi
@@ -740,7 +962,7 @@ export const CheckInTrendsView: React.FC<CheckInTrendsViewProps> = ({
                       <div className="min-w-0 space-y-1.5">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="text-sm font-medium text-[var(--text-primary)]">
-                            {entry.emotions.map(getEmotionLabel).join(' · ')}
+                            {formatEntryPrimarySummary(entry, ' · ')}
                           </span>
                           <span className="font-mono-tabular rounded-lg bg-[var(--accent-primary)]/12 px-2 py-0.5 text-xs font-semibold text-[var(--accent-primary)]">
                             {entry.intensity}/10
@@ -799,25 +1021,67 @@ export const CheckInTrendsView: React.FC<CheckInTrendsViewProps> = ({
                     </div>
 
                     {isViewing && (
-                      <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4 text-xs leading-relaxed text-[var(--text-secondary)]">
+                      <div className="space-y-1 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4 text-xs leading-relaxed text-[var(--text-secondary)]">
+                        {entry.emotions.length > 0 && (
+                          <div>
+                            <span className="font-medium text-[var(--text-primary)]">Cảm xúc: </span>
+                            {entry.emotions.map(getEmotionLabel).join(', ')}
+                          </div>
+                        )}
+                        {entry.practice && entry.practice.length > 0 && (
+                          <div>
+                            <span className="font-medium text-[var(--text-primary)]">
+                              Trạng thái trong tu tập:{' '}
+                            </span>
+                            {entry.practice
+                              .map((p) => {
+                                const info = getPracticeStateInfo(p.id);
+                                return info ? `${info.label} (${info.sub})` : p.id;
+                              })
+                              .join(', ')}
+                          </div>
+                        )}
+                        {entry.vedana && (
+                          <div>
+                            <span className="font-medium text-[var(--text-primary)]">
+                              Cảm thọ chung:{' '}
+                            </span>
+                            {(() => {
+                              const info = getVedanaInfo(entry.vedana);
+                              return info ? `${info.label} (${info.sub})` : entry.vedana;
+                            })()}
+                          </div>
+                        )}
+                        {entry.bodySensations && entry.bodySensations.length > 0 && (
+                          <div>
+                            <span className="font-medium text-[var(--text-primary)]">
+                              Cảm giác nơi thân:{' '}
+                            </span>
+                            {entry.bodySensations.map(getBodySensationLabel).join(', ')}
+                          </div>
+                        )}
+                        {entry.underneath?.familyId && (
+                          <div>
+                            <span className="font-medium text-[var(--text-primary)]">
+                              Bên dưới:{' '}
+                            </span>
+                            {getEmotionLabel(entry.underneath.familyId)}
+                          </div>
+                        )}
                         <div>
-                          <span className="font-medium text-[var(--text-primary)]">Cảm xúc: </span>
-                          {entry.emotions.map(getEmotionLabel).join(', ')}
-                        </div>
-                        <div className="mt-1">
                           <span className="font-medium text-[var(--text-primary)]">Cường độ: </span>
                           {entry.intensity}/10
                         </div>
-                        <div className="mt-1">
+                        <div>
                           <span className="font-medium text-[var(--text-primary)]">Bối cảnh: </span>
                           {entry.contexts.length > 0 ? entry.contexts.join(', ') : 'Không chọn'}
                         </div>
-                        <div className="mt-1">
+                        <div>
                           <span className="font-medium text-[var(--text-primary)]">Giấc ngủ: </span>
                           {entry.sleepHours} giờ · Chất lượng {entry.sleepQuality}/5 (
                           {SLEEP_QUALITY_LABELS[entry.sleepQuality] ?? ''})
                         </div>
-                        <div className="mt-1">
+                        <div>
                           <span className="font-medium text-[var(--text-primary)]">Ghi chú: </span>
                           {entry.note || 'Không có ghi chú'}
                         </div>

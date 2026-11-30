@@ -1,4 +1,5 @@
 import Dexie, { type Table } from 'dexie';
+import { normalizeEntry } from '../../modules/self-care/emotionCatalog.ts';
 import type {
   ActDefusionLog,
   ActValueEntry,
@@ -309,21 +310,14 @@ export async function importTherapyJsonString(
 // --- Typed helpers for Check-in cảm xúc 30 giây ---
 
 function sanitizeCheckInEntry(input: EmotionCheckInEntry): EmotionCheckInEntry {
-  return {
-    id: input.id,
-    timestamp: input.timestamp,
-    emotions: input.emotions.slice(0, 3),
-    intensity: Math.max(0, Math.min(10, Math.round(input.intensity))),
-    contexts: Array.from(new Set(input.contexts.map((c) => c.trim()).filter(Boolean))),
-    sleepHours: Math.max(0, Math.min(24, Math.round(input.sleepHours * 2) / 2)),
-    sleepQuality: Math.max(1, Math.min(5, Math.round(input.sleepQuality))),
-    note: input.note?.trim() ? input.note.trim() : undefined,
-  };
+  return normalizeEntry(input as EmotionCheckInEntry & Record<string, unknown>);
 }
 
 export async function listEmotionCheckIns(): Promise<EmotionCheckInEntry[]> {
   const entries = await readModuleData<EmotionCheckInEntry>('checkins');
-  return entries.sort((a, b) => b.timestamp - a.timestamp);
+  return entries
+    .map((entry) => normalizeEntry(entry as EmotionCheckInEntry & Record<string, unknown>))
+    .sort((a, b) => b.timestamp - a.timestamp);
 }
 
 export async function saveEmotionCheckIn(
