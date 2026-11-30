@@ -18,9 +18,16 @@ export type MoodState =
   | 'met_moi'
   | 'khong_ro';
 
+export interface MoodShade {
+  mood: MoodState;
+  intensity: number;
+}
+
 export interface MoodEntry {
   id: string;
   mood: MoodState;
+  intensity?: number;
+  shades?: MoodShade[];
   note?: string;
   createdAt: number;
 }

@@ -41,13 +41,20 @@ export const PreferencesProvider: React.FC<{ children: React.ReactNode }> = ({ c
     }
     const themeMeta = document.querySelector('meta[name="theme-color"]');
     if (themeMeta) {
-      themeMeta.setAttribute('content', prefs.theme === 'dark' ? '#22221E' : '#EFE9DC');
+      themeMeta.setAttribute('content', prefs.theme === 'dark' ? '#22221E' : '#FDFBF7');
     }
   }, []);
 
   const refreshPreferences = useCallback(async () => {
     try {
-      const prefs = await getPreferences();
+      let prefs = await getPreferences();
+      const migrationKey = 'an_tam_giay_gio_theme_v2';
+      if (typeof window !== 'undefined' && !window.localStorage.getItem(migrationKey)) {
+        if (prefs.theme !== 'light') {
+          prefs = await dbSavePreferences({ theme: 'light' });
+        }
+        window.localStorage.setItem(migrationKey, '1');
+      }
       setPreferences(prefs);
       applyDomEffects(prefs);
     } catch {

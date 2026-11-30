@@ -2,14 +2,21 @@ import Dexie, { type Table } from 'dexie';
 import type {
   AppPreferences,
   MoodEntry,
+  MoodShade,
   MoodState,
   PracticeSession,
   WorryNote,
 } from '../../types/index.ts';
+import {
+  clampIntensity,
+  clearMoodLocalMirror,
+  readMoodLocalMirror,
+  writeMoodLocalMirror,
+} from '../../modules/mood-checkin/moodGauge.ts';
 
 export const DEFAULT_PREFERENCES: AppPreferences = {
   id: 'user-prefs',
-  theme: 'dark',
+  theme: 'light',
   reducedMotion: false,
   masterVolume: 0.75,
   aiNoticeAccepted: false,
@@ -76,27 +83,57 @@ export async function deleteWorryNote(id: string): Promise<void> {
   await db.worryNotes.delete(id);
 }
 
-// Mood Check-in CRUD
+// Mood Check-in CRUD (IndexedDB + localStorage mirror)
 export async function listMoodEntries(): Promise<MoodEntry[]> {
-  return db.moodEntries.orderBy('createdAt').reverse().toArray();
+  const dbRows = await db.moodEntries.orderBy('createdAt').reverse().toArray();
+  if (dbRows.length > 0) {
+    writeMoodLocalMirror(dbRows);
+    return dbRows;
+  }
+  const mirror = readMoodLocalMirror();
+  if (mirror.length > 0) {
+    await db.moodEntries.bulkPut(mirror);
+    return [...mirror].sort((a, b) => b.createdAt - a.createdAt);
+  }
+  return [];
 }
 
-export async function saveMoodEntry(mood: MoodState, note?: string): Promise<MoodEntry> {
+export async function saveMoodEntry(
+  mood: MoodState,
+  note?: string,
+  intensity?: number,
+  shades?: MoodShade[]
+): Promise<MoodEntry> {
   const cleanNote = note?.trim();
+  const normalizedShades =
+    shades && shades.length > 0
+      ? shades.map((item) => ({ mood: item.mood, intensity: clampIntensity(item.intensity) }))
+      : undefined;
+  const normalizedIntensity =
+    typeof intensity === 'number'
+      ? clampIntensity(intensity)
+      : normalizedShades?.[0]?.intensity;
+
   const entry: MoodEntry = {
     id: createId(),
     mood,
+    intensity: normalizedIntensity,
+    shades: normalizedShades,
     note: cleanNote ? cleanNote : undefined,
     createdAt: Date.now(),
   };
   await db.moodEntries.put(entry);
+  const all = await db.moodEntries.orderBy('createdAt').reverse().toArray();
+  writeMoodLocalMirror(all);
   return entry;
 }
 
 export async function updateMoodEntry(
   id: string,
   mood: MoodState,
-  note?: string
+  note?: string,
+  intensity?: number,
+  shades?: MoodShade[]
 ): Promise<MoodEntry | undefined> {
   const existing = await db.moodEntries.get(id);
   if (!existing) return undefined;
@@ -104,14 +141,20 @@ export async function updateMoodEntry(
   const updated: MoodEntry = {
     ...existing,
     mood,
+    intensity: typeof intensity === 'number' ? clampIntensity(intensity) : existing.intensity,
+    shades: shades !== undefined ? shades : existing.shades,
     note: cleanNote ? cleanNote : undefined,
   };
   await db.moodEntries.put(updated);
+  const all = await db.moodEntries.orderBy('createdAt').reverse().toArray();
+  writeMoodLocalMirror(all);
   return updated;
 }
 
 export async function deleteMoodEntry(id: string): Promise<void> {
   await db.moodEntries.delete(id);
+  const all = await db.moodEntries.orderBy('createdAt').reverse().toArray();
+  writeMoodLocalMirror(all);
 }
 
 // Practice History (lightweight local log, never scored)
@@ -179,4 +222,5 @@ export async function clearAllPersonalData(): Promise<void> {
       });
     }
   );
+  clearMoodLocalMirror();
 }
