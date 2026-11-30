@@ -1,8 +1,11 @@
+import { resolveAssetSrc } from '../../../utils/standaloneAssets.ts';
 import { CONFIG } from './koiConfig.ts';
 
+const KOI_POND_AMBIENT_SRC = '/audio/koi-pond.mp3';
+
 /**
- * Pure procedural Web Audio synthesizer for Hồ Koi:
- * - Filtered pink-noise ambient water bed modulated by slow LFO
+ * Audio engine for Hồ Koi:
+ * - Real koi pond ambience loop from Freesound (Bee09 #326630 · CC BY-NC 3.0)
  * - Soft water droplet "plop" on pellet drop
  * - Gentle nibble/peck bubble
  * - Warm additive-partial bell chime on quiet timer completion
@@ -15,9 +18,12 @@ export class KoiAudioEngine {
   private masterGain: GainNode | null = null;
   private ambientGain: GainNode | null = null;
   private ambientSource: AudioBufferSourceNode | null = null;
-  private lfoOsc: OscillatorNode | null = null;
+  private ambientBuffer: AudioBuffer | null = null;
+  private ambientLoadPromise: Promise<AudioBuffer | null> | null = null;
+  private fallbackAmbientAudio: HTMLAudioElement | null = null;
   private enabled = false;
   private globalMuted = false;
+  private disposed = false;
 
   public isEnabled(): boolean {
     return this.enabled && !this.globalMuted;
@@ -29,15 +35,22 @@ export class KoiAudioEngine {
   }
 
   public async setEnabled(nextEnabled: boolean): Promise<void> {
+    if (this.disposed) return;
     this.enabled = nextEnabled;
     if (nextEnabled) {
       await this.ensureContextReady();
+      if (this.disposed) return;
+      if (this.ctx && this.masterGain) {
+        await this.ensureAmbientWaterBed();
+      } else {
+        await this.ensureFallbackAmbientAudio();
+      }
     }
     this.syncAmbientGain();
   }
 
   private async ensureContextReady(): Promise<void> {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined' || this.disposed) return;
     const AudioCtx =
       window.AudioContext ||
       (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
@@ -48,7 +61,10 @@ export class KoiAudioEngine {
       this.masterGain = this.ctx.createGain();
       this.masterGain.gain.value = 1;
       this.masterGain.connect(this.ctx.destination);
-      this.setupAmbientWaterBed();
+
+      this.ambientGain = this.ctx.createGain();
+      this.ambientGain.gain.value = 0;
+      this.ambientGain.connect(this.masterGain);
     }
 
     if (this.ctx.state === 'suspended') {
@@ -60,73 +76,91 @@ export class KoiAudioEngine {
     }
   }
 
-  private setupAmbientWaterBed(): void {
-    if (!this.ctx || !this.masterGain) return;
+  private async loadAmbientBuffer(): Promise<AudioBuffer | null> {
+    if (this.ambientBuffer) return this.ambientBuffer;
+    if (this.ambientLoadPromise) return this.ambientLoadPromise;
 
-    // 4-second looping pink-noise buffer (Paul Kellet Voss-style approximation)
-    const sampleRate = this.ctx.sampleRate;
-    const length = sampleRate * 4;
-    const buffer = this.ctx.createBuffer(1, length, sampleRate);
-    const channel = buffer.getChannelData(0);
+    const ctx = this.ctx;
+    if (!ctx) return null;
 
-    let b0 = 0;
-    let b1 = 0;
-    let b2 = 0;
-    let b3 = 0;
-    let b4 = 0;
-    let b5 = 0;
-    let b6 = 0;
-    for (let i = 0; i < length; i++) {
-      const white = Math.random() * 2 - 1;
-      b0 = 0.99886 * b0 + white * 0.0555179;
-      b1 = 0.99332 * b1 + white * 0.0750759;
-      b2 = 0.96900 * b2 + white * 0.1538520;
-      b3 = 0.86650 * b3 + white * 0.3104856;
-      b4 = 0.55000 * b4 + white * 0.5329522;
-      b5 = -0.7616 * b5 - white * 0.0168980;
-      channel[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.045;
-      b6 = white * 0.115926;
+    this.ambientLoadPromise = (async () => {
+      try {
+        const response = await fetch(resolveAssetSrc(KOI_POND_AMBIENT_SRC));
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        const arrayBuf = await response.arrayBuffer();
+        if (this.disposed || !this.ctx) return null;
+        const decoded = await this.ctx.decodeAudioData(arrayBuf);
+        if (this.disposed) return null;
+        this.ambientBuffer = decoded;
+        return decoded;
+      } catch {
+        this.ambientLoadPromise = null;
+        return null;
+      }
+    })();
+
+    return this.ambientLoadPromise;
+  }
+
+  private async ensureAmbientWaterBed(): Promise<void> {
+    if (this.disposed || !this.ctx || !this.ambientGain) return;
+    if (this.ambientSource) return;
+
+    const buffer = await this.loadAmbientBuffer();
+    if (this.disposed || !this.ctx || !this.ambientGain) return;
+
+    if (!buffer) {
+      await this.ensureFallbackAmbientAudio();
+      return;
     }
 
+    if (this.ambientSource) return;
     const source = this.ctx.createBufferSource();
     source.buffer = buffer;
     source.loop = true;
-
-    const filter = this.ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.value = 410;
-    filter.Q.value = 0.7;
-
-    // Gentle LFO breathing the filter cutoff slowly
-    const lfo = this.ctx.createOscillator();
-    lfo.type = 'sine';
-    lfo.frequency.value = 0.12;
-    const lfoGain = this.ctx.createGain();
-    lfoGain.gain.value = 95;
-    lfo.connect(lfoGain);
-    lfoGain.connect(filter.frequency);
-
-    const gain = this.ctx.createGain();
-    gain.gain.value = 0;
-
-    source.connect(filter);
-    filter.connect(gain);
-    gain.connect(this.masterGain);
-
-    source.start();
-    lfo.start();
-
+    source.connect(this.ambientGain);
+    source.start(0);
     this.ambientSource = source;
-    this.lfoOsc = lfo;
-    this.ambientGain = gain;
+  }
+
+  private async ensureFallbackAmbientAudio(): Promise<void> {
+    if (typeof window === 'undefined' || this.disposed) return;
+    if (!this.fallbackAmbientAudio) {
+      const audio = new Audio(resolveAssetSrc(KOI_POND_AMBIENT_SRC));
+      audio.loop = true;
+      audio.volume = 0;
+      this.fallbackAmbientAudio = audio;
+    }
+    if (this.isEnabled()) {
+      this.fallbackAmbientAudio.volume = CONFIG.audio.ambientWaterGain;
+      try {
+        await this.fallbackAmbientAudio.play();
+      } catch {
+        // Ignore browser autoplay rejection
+      }
+    }
   }
 
   private syncAmbientGain(): void {
-    if (!this.ctx || !this.ambientGain) return;
-    const target = this.isEnabled() ? CONFIG.audio.ambientWaterGain : 0;
-    const now = this.ctx.currentTime;
-    this.ambientGain.gain.cancelScheduledValues(now);
-    this.ambientGain.gain.setTargetAtTime(target, now, 0.28);
+    const active = this.isEnabled();
+    const target = active ? CONFIG.audio.ambientWaterGain : 0;
+
+    if (this.ctx && this.ambientGain) {
+      const now = this.ctx.currentTime;
+      this.ambientGain.gain.cancelScheduledValues(now);
+      this.ambientGain.gain.setTargetAtTime(target, now, 0.32);
+    }
+
+    if (this.fallbackAmbientAudio) {
+      if (active) {
+        this.fallbackAmbientAudio.volume = target;
+        void this.fallbackAmbientAudio.play().catch(() => {});
+      } else {
+        this.fallbackAmbientAudio.pause();
+      }
+    }
   }
 
   public playPelletPlop(): void {
@@ -171,11 +205,10 @@ export class KoiAudioEngine {
   }
 
   public async playCompletionBell(): Promise<void> {
-    if (this.globalMuted) return;
-    // Allow soft completion bell if user enabled audio OR even gently initialize if allowed
+    if (this.globalMuted || this.disposed) return;
     if (!this.enabled) return;
     await this.ensureContextReady();
-    if (!this.ctx || !this.masterGain) return;
+    if (this.disposed || !this.ctx || !this.masterGain) return;
 
     const now = this.ctx.currentTime;
     const partials: Array<{ freq: number; amp: number; decay: number }> = [
@@ -204,18 +237,35 @@ export class KoiAudioEngine {
   }
 
   public dispose(): void {
+    this.disposed = true;
     try {
       this.ambientSource?.stop();
     } catch {
       // Ignore already stopped
     }
     try {
-      this.lfoOsc?.stop();
+      this.ambientSource?.disconnect();
     } catch {
-      // Ignore already stopped
+      // Ignore already disconnected
+    }
+    try {
+      this.ambientGain?.disconnect();
+    } catch {
+      // Ignore already disconnected
+    }
+    try {
+      this.masterGain?.disconnect();
+    } catch {
+      // Ignore already disconnected
+    }
+    if (this.fallbackAmbientAudio) {
+      this.fallbackAmbientAudio.pause();
+      this.fallbackAmbientAudio.src = '';
+      this.fallbackAmbientAudio = null;
     }
     this.ambientSource = null;
-    this.lfoOsc = null;
+    this.ambientBuffer = null;
+    this.ambientLoadPromise = null;
     this.ambientGain = null;
     this.masterGain = null;
     if (this.ctx) {

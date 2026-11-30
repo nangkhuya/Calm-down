@@ -319,18 +319,19 @@ const KoiPondView: React.FC<KoiPondViewProps> = ({ onClose }) => {
             <span>{isNight ? 'Chiều tối' : 'Ban ngày'}</span>
           </button>
 
-          {/* Procedural Water Sound Toggle (Default OFF) */}
+          {/* Koi Pond Water Ambience Toggle (Default OFF) */}
           <button
             type="button"
             onClick={() => void handleToggleSound()}
             disabled={narrationSettings.muted}
             aria-pressed={soundEnabled && !narrationSettings.muted}
+            title="Tiếng nước Hồ Koi · Freesound: Bee09 (#326630 · CC BY-NC 3.0)"
             aria-label={
               narrationSettings.muted
                 ? 'Âm thanh đang tắt ở thanh điều hướng trên'
                 : soundEnabled
-                  ? 'Tắt tiếng nước chảy'
-                  : 'Bật tiếng nước nhẹ'
+                  ? 'Tắt tiếng nước hồ Koi'
+                  : 'Bật tiếng nước hồ Koi'
             }
             className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium transition-colors disabled:opacity-55 ${
               soundEnabled && !narrationSettings.muted

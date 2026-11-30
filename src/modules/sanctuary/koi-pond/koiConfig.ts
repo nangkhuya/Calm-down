@@ -114,7 +114,7 @@ export const CONFIG = {
     presetTransitionSec: 1.2,
   },
   audio: {
-    ambientWaterGain: 0.16,
+    ambientWaterGain: 0.72,
     plopGain: 0.18,
     peckGain: 0.11,
     bellGain: 0.22,
