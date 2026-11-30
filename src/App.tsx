@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { BrowserRouter, HashRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AppShell } from './components/layout/AppShell.tsx';
+import { FeedbackWidget } from './components/FeedbackWidget.tsx';
 import { PinLockScreen } from './components/safety/PinLockScreen.tsx';
 import { WelcomeScreen } from './components/welcome/WelcomeScreen.tsx';
 import {
@@ -32,10 +33,15 @@ import { readStoredPinConfig } from './services/privacy/pinLockService.ts';
 import { isStandaloneHtml } from './utils/standaloneAssets.ts';
 
 function AppRoutes() {
+  const location = useLocation();
   const { isWelcomeVisible, enterApp } = useWelcome();
   const { unlockAudio, triggerEntryBell } = useMindfulnessBell();
   const [pinConfig, setPinConfig] = useState(() => readStoredPinConfig());
   const [isUnlocked, setIsUnlocked] = useState(() => !readStoredPinConfig());
+
+  const isKoiPondScreen =
+    location.pathname === '/sanctuary' &&
+    new URLSearchParams(location.search).get('tab') === 'koi';
 
   const isLocked = Boolean(pinConfig && !isUnlocked);
   useMindfulnessBellDeferral('app-gate', isLocked || isWelcomeVisible);
@@ -61,43 +67,48 @@ function AppRoutes() {
     );
   }
 
-  if (isWelcomeVisible) {
-    return (
-      <WelcomeScreen
-        onPrepareEnter={() => void unlockAudio()}
-        onEnter={() => {
-          enterApp();
-          void triggerEntryBell();
-        }}
-      />
-    );
-  }
-
   return (
-    <AppShell>
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/worry-box" element={<Navigate to="/care/worry-time" replace />} />
-        <Route path="/companion" element={<CompanionPage />} />
-        <Route path="/practice" element={<PracticePage />} />
-        <Route path="/sanctuary" element={<SanctuaryPage />} />
-        <Route path="/mood" element={<Navigate to="/care/check-in" replace />} />
-        <Route path="/reminders" element={<RemindersPage />} />
-        <Route path="/care" element={<CareHubPage />} />
-        <Route path="/care/check-in" element={<QuickCheckInPage />} />
-        <Route path="/care/stabilize" element={<StabilizeNowPage />} />
-        <Route path="/care/cbt" element={<ThoughtRecordPage />} />
-        <Route path="/care/cognitive-traps" element={<CognitiveTrapsPage />} />
-        <Route path="/care/worry-time" element={<WorryTimePage />} />
-        <Route path="/care/behavioral-activation" element={<BehavioralActivationPage />} />
-        <Route path="/care/act" element={<ActPage />} />
-        <Route path="/care/self-compassion" element={<SelfCompassionPage />} />
-        <Route path="/care/safety-plan" element={<SafetyPlanPage />} />
-        <Route path="/care/sleep" element={<SleepPage />} />
-        <Route path="/privacy" element={<PrivacyPage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </AppShell>
+    <>
+      {isWelcomeVisible ? (
+        <WelcomeScreen
+          onPrepareEnter={() => void unlockAudio()}
+          onEnter={() => {
+            enterApp();
+            void triggerEntryBell();
+          }}
+        />
+      ) : (
+        <AppShell>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/worry-box" element={<Navigate to="/care/worry-time" replace />} />
+            <Route path="/companion" element={<CompanionPage />} />
+            <Route path="/practice" element={<PracticePage />} />
+            <Route path="/sanctuary" element={<SanctuaryPage />} />
+            <Route path="/mood" element={<Navigate to="/care/check-in" replace />} />
+            <Route path="/reminders" element={<RemindersPage />} />
+            <Route path="/care" element={<CareHubPage />} />
+            <Route path="/care/check-in" element={<QuickCheckInPage />} />
+            <Route path="/care/stabilize" element={<StabilizeNowPage />} />
+            <Route path="/care/cbt" element={<ThoughtRecordPage />} />
+            <Route path="/care/cognitive-traps" element={<CognitiveTrapsPage />} />
+            <Route path="/care/worry-time" element={<WorryTimePage />} />
+            <Route path="/care/behavioral-activation" element={<BehavioralActivationPage />} />
+            <Route path="/care/act" element={<ActPage />} />
+            <Route path="/care/self-compassion" element={<SelfCompassionPage />} />
+            <Route path="/care/safety-plan" element={<SafetyPlanPage />} />
+            <Route path="/care/sleep" element={<SleepPage />} />
+            <Route path="/privacy" element={<PrivacyPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </AppShell>
+      )}
+      <FeedbackWidget
+        visible={!isWelcomeVisible}
+        positionMode={isKoiPondScreen ? 'above-bottom-bar' : 'default'}
+        routeKey={`${location.pathname}${location.search}`}
+      />
+    </>
   );
 }
 
