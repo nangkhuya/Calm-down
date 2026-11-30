@@ -2,12 +2,14 @@ import React, { useEffect, useRef, useState } from 'react';
 
 interface WelcomeScreenProps {
   onEnter: () => void;
+  onPrepareEnter?: () => void;
 }
 
-export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onEnter }) => {
+export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onEnter, onPrepareEnter }) => {
   const [isExiting, setIsExiting] = useState(false);
   const [imageFailed, setImageFailed] = useState(false);
   const exitTimerRef = useRef<number | null>(null);
+  const isExitingRef = useRef(false);
 
   useEffect(() => {
     return () => {
@@ -17,13 +19,35 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onEnter }) => {
     };
   }, []);
 
+  const handleEnterRef = useRef<() => void>(() => {});
+
   const handleEnterClick = () => {
-    if (isExiting) return;
+    if (isExitingRef.current) return;
+    isExitingRef.current = true;
     setIsExiting(true);
+    onPrepareEnter?.();
     exitTimerRef.current = window.setTimeout(() => {
       onEnter();
     }, 320);
   };
+
+  handleEnterRef.current = handleEnterClick;
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Enter') return;
+      if (isExitingRef.current) return;
+      const target = event.target as HTMLElement | null;
+      if (target && target.tagName === 'BUTTON') {
+        // Button's native click handler will invoke handleEnterClick
+        return;
+      }
+      event.preventDefault();
+      handleEnterRef.current();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   return (
     <div

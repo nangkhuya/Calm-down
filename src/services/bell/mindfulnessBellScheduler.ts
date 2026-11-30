@@ -47,7 +47,10 @@ export function loadMindfulnessBellSettings(storage?: StorageLike): MindfulnessB
     const parsed = JSON.parse(raw) as Partial<MindfulnessBellSettings>;
     return {
       version: 1,
-      enabled: Boolean(parsed.enabled),
+      enabled:
+        typeof parsed.enabled === 'boolean'
+          ? parsed.enabled
+          : DEFAULT_MINDFULNESS_BELL_SETTINGS.enabled,
       intervalMinutes: isValidBellInterval(parsed.intervalMinutes)
         ? parsed.intervalMinutes
         : DEFAULT_MINDFULNESS_BELL_SETTINGS.intervalMinutes,

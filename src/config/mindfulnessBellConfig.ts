@@ -20,7 +20,7 @@ export interface MindfulnessBellSettings {
 
 export const DEFAULT_MINDFULNESS_BELL_SETTINGS: MindfulnessBellSettings = {
   version: 1,
-  enabled: false,
+  enabled: true,
   intervalMinutes: 10,
   soundEnabled: true,
   volume: 0.6,

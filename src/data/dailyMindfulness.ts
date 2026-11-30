@@ -190,7 +190,7 @@ export const DAILY_MINDFULNESS_EXERCISES: DailyMindfulnessExercise[] = [
     knowing: 'Biết tai đang nghe; âm thanh đến rồi đi.',
     steps: [
       'Dừng lại. Để tai mở ra.',
-      'Nghe âm thanh xa nhất mà bạn nhận ra. Rồi nghe âm thanh gần nhất.',
+      'Nghe âm thanh xa nhất mà bạn nhận ra. Rồi nghe âm thanh gần nhất. Hoặc lắng nghe vô thanh (sự im lặng).',
       'Không cần đặt tên, chỉ nghe như là âm thanh. Biết âm thanh đến rồi đi.',
       'Khi tâm bắt đầu kể chuyện về âm thanh (thích, ghét, đoán nguồn gốc), biết điều đó rồi quay lại nghe.',
       'Kết thúc: nhìn quanh một lượt, biết mình đang có mặt ở đây.',

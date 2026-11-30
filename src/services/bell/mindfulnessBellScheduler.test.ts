@@ -41,7 +41,7 @@ test('mindfulnessBellConfig exposes valid BELL_SRC and default MINUTE_MS', () =>
   assert.equal(DEFAULT_MINDFULNESS_BELL_SETTINGS.intervalMinutes, 10);
   assert.equal(DEFAULT_MINDFULNESS_BELL_SETTINGS.volume, 0.6);
   assert.equal(DEFAULT_MINDFULNESS_BELL_SETTINGS.soundEnabled, true);
-  assert.equal(DEFAULT_MINDFULNESS_BELL_SETTINGS.enabled, false);
+  assert.equal(DEFAULT_MINDFULNESS_BELL_SETTINGS.enabled, true);
 });
 
 test('bell settings persist, clamp volume, validate interval, and tolerate storage errors', () => {
@@ -51,7 +51,7 @@ test('bell settings persist, clamp volume, validate interval, and tolerate stora
   saveMindfulnessBellSettings(
     {
       version: 1,
-      enabled: true,
+      enabled: false,
       intervalMinutes: 30,
       soundEnabled: false,
       volume: clampBellVolume(1.5),
@@ -60,7 +60,7 @@ test('bell settings persist, clamp volume, validate interval, and tolerate stora
   );
 
   const loaded = loadMindfulnessBellSettings(store);
-  assert.equal(loaded.enabled, true);
+  assert.equal(loaded.enabled, false);
   assert.equal(loaded.intervalMinutes, 30);
   assert.equal(loaded.soundEnabled, false);
   assert.equal(loaded.volume, 1);
@@ -68,6 +68,11 @@ test('bell settings persist, clamp volume, validate interval, and tolerate stora
   const reset = resetMindfulnessBellSettings(store);
   assert.deepEqual(reset, DEFAULT_MINDFULNESS_BELL_SETTINGS);
   assert.deepEqual(loadMindfulnessBellSettings(store), DEFAULT_MINDFULNESS_BELL_SETTINGS);
+
+  store.setItem('an_tam_mindfulness_bell_v1', JSON.stringify({ intervalMinutes: 15 }));
+  const partialLoaded = loadMindfulnessBellSettings(store);
+  assert.equal(partialLoaded.enabled, true);
+  assert.equal(partialLoaded.intervalMinutes, 15);
 
   const brokenStore = createMemoryStorage(true);
   assert.deepEqual(loadMindfulnessBellSettings(brokenStore), DEFAULT_MINDFULNESS_BELL_SETTINGS);

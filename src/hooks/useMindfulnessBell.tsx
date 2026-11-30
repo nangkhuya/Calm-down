@@ -33,7 +33,9 @@ interface MindfulnessBellContextValue {
   setIntervalMinutes: (minutes: BellIntervalMinutes) => void;
   setSoundEnabled: (soundEnabled: boolean) => void;
   setVolume: (volume: number) => void;
+  unlockAudio: () => Promise<boolean>;
   triggerTestBell: () => Promise<void>;
+  triggerEntryBell: () => Promise<void>;
   closePopup: () => void;
   resetBellSettings: () => void;
   setDeferral: (sourceId: string, active: boolean) => void;
@@ -211,6 +213,14 @@ export const MindfulnessBellProvider: React.FC<{ children: React.ReactNode }> = 
     });
   }, []);
 
+  const unlockAudio = useCallback(async () => {
+    const unlocked = await mindfulnessBellAudio.unlockAndPreload();
+    if (unlocked) {
+      setPopupAudioLocked(false);
+    }
+    return unlocked;
+  }, []);
+
   const triggerTestBell = useCallback(async () => {
     const current = settingsRef.current;
     await mindfulnessBellAudio.unlockAndPreload();
@@ -220,6 +230,24 @@ export const MindfulnessBellProvider: React.FC<{ children: React.ReactNode }> = 
       popupOpenRef.current = true;
       setPopupOpen(true);
     }
+  }, []);
+
+  const triggerEntryBell = useCallback(async () => {
+    const current = settingsRef.current;
+    if (!current.enabled) return;
+
+    const target = computeNextBellAt(Date.now(), current.intervalMinutes);
+    nextBellAtRef.current = target;
+    setNextBellAt(target);
+
+    if (!popupOpenRef.current) {
+      popupOpenRef.current = true;
+      setPopupOpen(true);
+    }
+
+    await mindfulnessBellAudio.unlockAndPreload();
+    const res = await mindfulnessBellAudio.playBell(current.volume, current.soundEnabled);
+    setPopupAudioLocked(res.audioLocked);
   }, []);
 
   const closePopup = useCallback(() => {
@@ -232,8 +260,11 @@ export const MindfulnessBellProvider: React.FC<{ children: React.ReactNode }> = 
     const fresh = resetMindfulnessBellSettings();
     settingsRef.current = fresh;
     setSettings(fresh);
-    nextBellAtRef.current = null;
-    setNextBellAt(null);
+    const nextTarget = fresh.enabled
+      ? computeNextBellAt(Date.now(), fresh.intervalMinutes)
+      : null;
+    nextBellAtRef.current = nextTarget;
+    setNextBellAt(nextTarget);
     popupOpenRef.current = false;
     setPopupOpen(false);
     setPopupAudioLocked(false);
@@ -267,7 +298,9 @@ export const MindfulnessBellProvider: React.FC<{ children: React.ReactNode }> = 
       setIntervalMinutes,
       setSoundEnabled,
       setVolume,
+      unlockAudio,
       triggerTestBell,
+      triggerEntryBell,
       closePopup,
       resetBellSettings,
       setDeferral,
@@ -282,7 +315,9 @@ export const MindfulnessBellProvider: React.FC<{ children: React.ReactNode }> = 
       setIntervalMinutes,
       setSoundEnabled,
       setVolume,
+      unlockAudio,
       triggerTestBell,
+      triggerEntryBell,
       closePopup,
       resetBellSettings,
       setDeferral,

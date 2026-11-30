@@ -5,6 +5,7 @@ import { PinLockScreen } from './components/safety/PinLockScreen.tsx';
 import { WelcomeScreen } from './components/welcome/WelcomeScreen.tsx';
 import {
   MindfulnessBellProvider,
+  useMindfulnessBell,
   useMindfulnessBellDeferral,
 } from './hooks/useMindfulnessBell.tsx';
 import { PreferencesProvider } from './hooks/usePreferences.tsx';
@@ -32,6 +33,7 @@ import { isStandaloneHtml } from './utils/standaloneAssets.ts';
 
 function AppRoutes() {
   const { isWelcomeVisible, enterApp } = useWelcome();
+  const { unlockAudio, triggerEntryBell } = useMindfulnessBell();
   const [pinConfig, setPinConfig] = useState(() => readStoredPinConfig());
   const [isUnlocked, setIsUnlocked] = useState(() => !readStoredPinConfig());
 
@@ -60,7 +62,15 @@ function AppRoutes() {
   }
 
   if (isWelcomeVisible) {
-    return <WelcomeScreen onEnter={enterApp} />;
+    return (
+      <WelcomeScreen
+        onPrepareEnter={() => void unlockAudio()}
+        onEnter={() => {
+          enterApp();
+          void triggerEntryBell();
+        }}
+      />
+    );
   }
 
   return (
