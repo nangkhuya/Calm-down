@@ -4,6 +4,13 @@ import { ArrowLeft, Pause, Play, Square } from 'lucide-react';
 import { usePreferences } from '../../hooks/usePreferences.tsx';
 import { recordPracticeSession } from '../../services/storage/db.ts';
 import {
+  DAILY_MINDFULNESS_EXERCISES,
+  DAILY_MINDFULNESS_SECTION,
+  type DailyMindfulnessExercise,
+} from '../../data/dailyMindfulness.ts';
+import { DailyMindfulnessGuide } from './DailyMindfulnessGuide.tsx';
+import { PracticeExerciseCard } from './PracticeExerciseCard.tsx';
+import {
   formatPracticeTime,
   getActiveCue,
   getBreathingPhaseLabel,
@@ -16,6 +23,7 @@ type SessionStatus = 'intro' | 'running' | 'paused' | 'completed';
 export const PracticePage: React.FC = () => {
   const { preferences } = usePreferences();
   const [selected, setSelected] = useState<PracticeExercise | null>(null);
+  const [selectedDaily, setSelectedDaily] = useState<DailyMindfulnessExercise | null>(null);
   const [status, setStatus] = useState<SessionStatus>('intro');
   const [remainingSeconds, setRemainingSeconds] = useState(0);
 
@@ -43,9 +51,17 @@ export const PracticePage: React.FC = () => {
   }, [status, selected]);
 
   const handleSelectExercise = (ex: PracticeExercise) => {
+    setSelectedDaily(null);
     setSelected(ex);
     setRemainingSeconds(ex.durationSeconds);
     setStatus('intro');
+  };
+
+  const handleSelectDailyExercise = (ex: DailyMindfulnessExercise) => {
+    setSelected(null);
+    setStatus('intro');
+    setRemainingSeconds(0);
+    setSelectedDaily(ex);
   };
 
   const handleStart = () => {
@@ -66,9 +82,18 @@ export const PracticePage: React.FC = () => {
     setRemainingSeconds(0);
   };
 
+  if (selectedDaily) {
+    return (
+      <DailyMindfulnessGuide
+        exercise={selectedDaily}
+        onBack={() => setSelectedDaily(null)}
+      />
+    );
+  }
+
   if (!selected) {
     return (
-      <div className="space-y-8">
+      <div className="space-y-10">
         <header className="max-w-2xl">
           <h1 className="font-serif-zen text-4xl font-medium text-[var(--text-primary)]">
             Thực tập chánh niệm
@@ -80,29 +105,46 @@ export const PracticePage: React.FC = () => {
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {PRACTICE_EXERCISES.map((ex) => (
-            <button
+            <PracticeExerciseCard
               key={ex.id}
-              type="button"
-              onClick={() => handleSelectExercise(ex)}
-              className="flex flex-col justify-between rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 text-left transition-colors hover:bg-[var(--bg-surface-elevated)]"
-            >
-              <div>
-                <div className="font-mono-tabular text-xs text-[var(--accent-primary)]">
-                  {ex.durationMinutes} phút
-                </div>
-                <h2 className="mt-2 font-serif-zen text-2xl font-medium text-[var(--text-primary)]">
-                  {ex.title}
-                </h2>
-                <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
-                  {ex.summary}
-                </p>
-              </div>
-              <div className="mt-5 text-xs font-medium text-[var(--accent-primary)]">
-                Mở hướng dẫn
-              </div>
-            </button>
+              durationLabel={`${ex.durationMinutes} phút`}
+              title={ex.title}
+              summary={ex.summary}
+              onSelect={() => handleSelectExercise(ex)}
+            />
           ))}
         </div>
+
+        <section aria-labelledby="daily-mindfulness-heading" className="space-y-6 pt-2">
+          <div className="max-w-2xl">
+            <h2
+              id="daily-mindfulness-heading"
+              className="font-serif-zen text-2xl font-medium text-[var(--text-primary)]"
+            >
+              {DAILY_MINDFULNESS_SECTION.title}
+            </h2>
+            <p className="mt-2 text-base text-[var(--text-secondary)]">
+              {DAILY_MINDFULNESS_SECTION.subtitle}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {DAILY_MINDFULNESS_EXERCISES.map((ex) => (
+              <PracticeExerciseCard
+                key={ex.id}
+                durationLabel={ex.duration}
+                title={ex.title}
+                summary={ex.summary}
+                headingAs="h3"
+                onSelect={() => handleSelectDailyExercise(ex)}
+              />
+            ))}
+          </div>
+
+          <p className="text-xs leading-relaxed text-[var(--text-muted)]">
+            {DAILY_MINDFULNESS_SECTION.disclaimer}
+          </p>
+        </section>
       </div>
     );
   }

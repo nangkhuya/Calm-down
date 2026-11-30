@@ -36,7 +36,7 @@ export const DistressFloatingButton: React.FC = () => {
           <button
             type="button"
             onClick={toggleCollapse}
-            aria-label="Mở rộng nút Tôi đang khó chịu"
+            aria-label="Mở rộng nút đang khó chịu?"
             className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
           >
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
@@ -44,7 +44,7 @@ export const DistressFloatingButton: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('/care/stabilize')}
-            aria-label="Tôi đang khó chịu — mở Ổn định ngay"
+            aria-label="đang khó chịu? — mở Ổn định ngay"
             className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-[var(--accent-primary)] text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-hover)]"
           >
             <LifeBuoy className="h-4 w-4" aria-hidden="true" />
@@ -58,7 +58,7 @@ export const DistressFloatingButton: React.FC = () => {
             className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[var(--accent-primary)] px-4 py-2 text-xs font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-hover)]"
           >
             <LifeBuoy className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span className="whitespace-nowrap">Tôi đang khó chịu</span>
+            <span className="whitespace-nowrap">đang khó chịu?</span>
           </button>
           {!location.pathname.startsWith('/care/safety-plan') && (
             <button
@@ -75,7 +75,7 @@ export const DistressFloatingButton: React.FC = () => {
           <button
             type="button"
             onClick={toggleCollapse}
-            aria-label="Thu nhỏ nút Tôi đang khó chịu"
+            aria-label="Thu nhỏ nút đang khó chịu?"
             title="Thu nhỏ"
             className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
           >

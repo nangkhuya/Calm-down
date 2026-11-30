@@ -5,7 +5,7 @@ import type {
 } from '../../types/selfCare.ts';
 
 /**
- * Danh sách các công cụ trong không gian "Chăm sóc tâm".
+ * Danh sách các công cụ trong không gian "Vườn Tâm".
  * Công cụ nào chưa triển khai đặt enabled: false để ẩn khỏi giao diện trung tâm.
  */
 export const CARE_TOOLS: CareToolDefinition[] = [
@@ -17,6 +17,16 @@ export const CARE_TOOLS: CareToolDefinition[] = [
     approach: 'Check-in',
     durationHint: '30 giây',
     to: '/care/check-in',
+    enabled: true,
+  },
+  {
+    id: 'cbt-worry-time',
+    title: 'Hộp lo lắng & Giờ lo âu',
+    subtitle:
+      'Viết, gấp gọn hoặc gửi điều bận tâm vào hộp cá nhân và hẹn một khung giờ cố định để xem xét bình tĩnh.',
+    approach: 'CBT',
+    durationHint: '10–20 phút',
+    to: '/care/worry-time',
     enabled: true,
   },
   {
@@ -47,16 +57,6 @@ export const CARE_TOOLS: CareToolDefinition[] = [
     approach: 'CBT',
     durationHint: '2 phút',
     to: '/care/cognitive-traps',
-    enabled: true,
-  },
-  {
-    id: 'cbt-worry-time',
-    title: 'Hộp lo lắng & Giờ lo âu',
-    subtitle:
-      'Viết, gấp gọn hoặc gửi điều bận tâm vào hộp cá nhân và hẹn một khung giờ cố định để xem xét bình tĩnh.',
-    approach: 'CBT',
-    durationHint: '10–20 phút',
-    to: '/care/worry-time',
     enabled: true,
   },
   {
