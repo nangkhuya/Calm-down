@@ -1,4 +1,5 @@
 import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Check, ChevronDown, Pause, Play, Sparkles, Square, Timer, Volume2 } from 'lucide-react';
 import { VI_COPY } from '../../i18n/vi-VN.ts';
 import { useMindfulnessBellDeferral } from '../../hooks/useMindfulnessBell.tsx';
@@ -28,22 +29,71 @@ const SLEEP_TIMER_OPTIONS = [0, 5, 10, 15, 30];
 export const SanctuaryPage: React.FC = () => {
   const { preferences, updatePreferences } = usePreferences();
   const { settings: narrationSettings } = useNarrationSettings();
+  const [searchParams, setSearchParams] = useSearchParams();
   const engineRef = useRef<SanctuaryAudioEngine | null>(null);
 
-  const [sanctuaryTab, setSanctuaryTab] = useState<'sounds' | 'koi'>('sounds');
+  const tabParam = searchParams.get('tab');
+  const trackParam = searchParams.get('track');
+  const rainShadeParam = searchParams.get('rainShade') as RainShadeId | null;
+  const bambooShadeParam = searchParams.get('bambooShade') as BambooShadeId | null;
+
+  const [sanctuaryTab, setSanctuaryTab] = useState<'sounds' | 'koi'>(() =>
+    tabParam === 'koi' ? 'koi' : 'sounds'
+  );
   const [trackStates, setTrackStates] = useState<Record<string, TrackRuntimeState>>({});
   const [masterVolume, setMasterVolume] = useState(preferences.masterVolume);
   const [sleepMinutes, setSleepMinutes] = useState(0);
   const [sleepRemainingSec, setSleepRemainingSec] = useState(0);
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
-  const [selectedRainShade, setSelectedRainShade] = useState<RainShadeId>('mix');
+  const [selectedRainShade, setSelectedRainShade] = useState<RainShadeId>(() =>
+    rainShadeParam && RAIN_SHADES.some((s) => s.id === rainShadeParam) ? rainShadeParam : 'mix'
+  );
   const [rainMenuOpen, setRainMenuOpen] = useState(false);
   const rainMenuRef = useRef<HTMLDivElement | null>(null);
   const rainHoverAtRef = useRef(0);
-  const [selectedBambooShade, setSelectedBambooShade] = useState<BambooShadeId>('default');
+  const [selectedBambooShade, setSelectedBambooShade] = useState<BambooShadeId>(() =>
+    bambooShadeParam && BAMBOO_SHADES.some((s) => s.id === bambooShadeParam)
+      ? bambooShadeParam
+      : 'default'
+  );
   const [bambooMenuOpen, setBambooMenuOpen] = useState(false);
   const bambooMenuRef = useRef<HTMLDivElement | null>(null);
   const bambooHoverAtRef = useRef(0);
+
+  useEffect(() => {
+    if (tabParam === 'koi') {
+      setSanctuaryTab('koi');
+    } else if (tabParam === 'sounds') {
+      setSanctuaryTab('sounds');
+    }
+  }, [tabParam]);
+
+  useEffect(() => {
+    if (rainShadeParam && RAIN_SHADES.some((s) => s.id === rainShadeParam)) {
+      setSelectedRainShade(rainShadeParam);
+      const cfg = getRainShadeConfig(rainShadeParam);
+      void engineRef.current?.setChannelSource('rain', cfg.audioSrc);
+    }
+  }, [rainShadeParam]);
+
+  useEffect(() => {
+    if (bambooShadeParam && BAMBOO_SHADES.some((s) => s.id === bambooShadeParam)) {
+      setSelectedBambooShade(bambooShadeParam);
+      const cfg = getBambooShadeConfig(bambooShadeParam);
+      void engineRef.current?.setChannelSource('bamboo-night', cfg.audioSrc);
+    }
+  }, [bambooShadeParam]);
+
+  useEffect(() => {
+    if (!trackParam || sanctuaryTab !== 'sounds') return;
+    const el = document.getElementById(`sanctuary-track-${trackParam}`);
+    if (el) {
+      el.scrollIntoView({
+        behavior: preferences.reducedMotion ? 'auto' : 'smooth',
+        block: 'center',
+      });
+    }
+  }, [trackParam, sanctuaryTab, preferences.reducedMotion]);
 
   useEffect(() => {
     const engine = new SanctuaryAudioEngine(VI_COPY.sanctuary.tracks, preferences.masterVolume);
@@ -181,7 +231,10 @@ export const SanctuaryPage: React.FC = () => {
             type="button"
             role="tab"
             aria-selected={sanctuaryTab === 'sounds'}
-            onClick={() => setSanctuaryTab('sounds')}
+            onClick={() => {
+              setSanctuaryTab('sounds');
+              setSearchParams({ tab: 'sounds' });
+            }}
             className={`min-h-[40px] whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-medium transition-all ${
               sanctuaryTab === 'sounds'
                 ? 'zen-btn-glass-active'
@@ -194,7 +247,10 @@ export const SanctuaryPage: React.FC = () => {
             type="button"
             role="tab"
             aria-selected={sanctuaryTab === 'koi'}
-            onClick={() => setSanctuaryTab('koi')}
+            onClick={() => {
+              setSanctuaryTab('koi');
+              setSearchParams({ tab: 'koi' });
+            }}
             className={`inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-medium transition-all ${
               sanctuaryTab === 'koi'
                 ? 'zen-btn-glass-active'
@@ -221,7 +277,12 @@ export const SanctuaryPage: React.FC = () => {
             </div>
           }
         >
-          <KoiPondView onClose={() => setSanctuaryTab('sounds')} />
+          <KoiPondView
+            onClose={() => {
+              setSanctuaryTab('sounds');
+              setSearchParams({ tab: 'sounds' });
+            }}
+          />
         </Suspense>
       )}
 
@@ -296,8 +357,8 @@ export const SanctuaryPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Four Soundscape Cards */}
-      <section className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+      {/* Four Soundscape Cards (Frosted Glass Player Aesthetic) */}
+      <section className="grid grid-cols-1 gap-6 sm:grid-cols-2">
         {VI_COPY.sanctuary.tracks.map((track) => {
           const state = trackStates[track.id] || { status: 'idle', volume: 0.7 };
           const isPlaying = state.status === 'playing';
@@ -307,6 +368,8 @@ export const SanctuaryPage: React.FC = () => {
 
           const isRainCard = track.id === 'rain';
           const isBambooCard = track.id === 'bamboo-night';
+          const isMenuOpen =
+            (isRainCard && rainMenuOpen) || (isBambooCard && bambooMenuOpen);
           const displaySubtitle = isRainCard
             ? activeRainShade.description
             : isBambooCard
@@ -319,68 +382,109 @@ export const SanctuaryPage: React.FC = () => {
               : track.credit;
 
           return (
-            <article key={track.id} className="zen-card flex flex-col">
-              {/* Atmospheric Visual with Measured Scrim & Fallback */}
-              <div className="relative aspect-4/3 w-full overflow-hidden rounded-t-3xl bg-[var(--media-bg)]">
-                {!imgFailed ? (
+            <article
+              key={track.id}
+              id={`sanctuary-track-${track.id}`}
+              className={`relative flex flex-col rounded-[30px] border border-white/75 bg-[linear-gradient(155deg,rgba(255,253,248,0.74)_0%,rgba(232,222,207,0.50)_55%,rgba(218,207,190,0.46)_100%)] p-5 shadow-[inset_0_1.5px_2px_rgba(255,255,255,0.88),0_20px_44px_-16px_rgba(70,56,38,0.22)] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 dark:border-white/15 dark:bg-[linear-gradient(155deg,rgba(56,53,46,0.76)_0%,rgba(34,32,27,0.78)_100%)] dark:shadow-[inset_0_1px_1.5px_rgba(255,255,255,0.16),0_20px_44px_-16px_rgba(0,0,0,0.55)] sm:p-6 ${
+                isPlaying || trackParam === track.id ? 'ring-1 ring-sage/45 dark:ring-sage/40' : ''
+              } ${isMenuOpen ? 'z-30' : 'z-0'}`}
+            >
+              {/* Subtle frosted glass ambient aura & diagonal specular sheen */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 overflow-hidden rounded-[30px]"
+              >
+                {!imgFailed && (
                   <img
                     src={resolveAssetSrc(track.imageSrc)}
-                    alt={track.imageAlt}
+                    alt=""
                     referrerPolicy="no-referrer"
-                    onError={() =>
-                      setBrokenImages((prev) => ({ ...prev, [track.id]: true }))
-                    }
-                    className="h-full w-full object-cover"
+                    className="h-full w-full scale-125 object-cover opacity-[0.15] blur-2xl dark:opacity-[0.18]"
                   />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[var(--media-bg-from)] to-[var(--media-bg)] p-6 text-center text-[var(--media-ink)]">
-                    <span className="font-serif-zen text-2xl">{track.title}</span>
-                  </div>
                 )}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
-                <div className="absolute bottom-0 left-0 right-0 flex items-end justify-between gap-4 p-5 text-[var(--media-ink)]">
-                  <div>
-                    <h2 className="font-serif-zen text-2xl font-medium">
-                      {track.title}
-                    </h2>
-                    <p className="mt-0.5 text-xs text-[var(--media-ink)]/85">{displaySubtitle}</p>
-                  </div>
-                  <button
-                    type="button"
-                    disabled={isLoading}
-                    onClick={() => handleToggleTrack(track.id)}
-                    aria-label={isPlaying ? `Tạm dừng ${track.title}` : `Phát ${track.title}`}
-                    className="zen-btn-glass min-h-[48px] min-w-[48px] shrink-0 !border-white/80 !text-[#1D261F] [background-image:linear-gradient(155deg,rgba(255,255,255,0.92)_0%,rgba(242,235,224,0.78)_100%)] hover:[background-image:linear-gradient(155deg,rgba(255,255,255,0.98)_0%,rgba(246,241,231,0.90)_100%)] disabled:opacity-60"
-                  >
-                    {isPlaying ? (
-                      <Pause className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
-                    ) : (
-                      <Play className="h-5 w-5 translate-x-0.5" strokeWidth={1.5} aria-hidden="true" />
-                    )}
-                  </button>
-                </div>
+                <div className="absolute inset-0 bg-[linear-gradient(130deg,rgba(255,255,255,0.34)_0%,transparent_44%,rgba(255,255,255,0.10)_100%)] dark:bg-[linear-gradient(130deg,rgba(255,255,255,0.08)_0%,transparent_45%)]" />
               </div>
 
-              {/* Individual Volume, Rain Shade Selector & Attribution */}
-              <div className="flex flex-1 flex-col justify-between gap-4 p-5">
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between text-xs text-ink-soft">
-                    <label htmlFor={`volume-${track.id}`}>Âm lượng riêng</label>
-                    <span className="font-mono-tabular">
-                      {isPlaying ? 'Đang phát' : isLoading ? 'Đang tải...' : 'Đã dừng'} ·{' '}
-                      {Math.round(state.volume * 100)}%
-                    </span>
+              {/* Minimal top glass bar indicator */}
+              <div
+                aria-hidden="true"
+                className="relative z-10 mx-auto mb-4 h-1 w-9 rounded-full bg-ink/15 dark:bg-white/20"
+              />
+
+              {/* Framed Cream Mat with Oval Artwork Cutout + Bottom-Right Play Button */}
+              <div className="relative z-10 mx-auto w-full max-w-[270px] rounded-[18px] bg-[#EFE3CF] px-5 py-4 shadow-[0_14px_30px_-10px_rgba(48,38,24,0.28)] dark:bg-[#2C2922] dark:shadow-[0_14px_30px_-10px_rgba(0,0,0,0.55)]">
+                <p className="text-center font-serif-zen text-[10px] uppercase tracking-[0.22em] text-[#4B4337]/80 dark:text-[#D9D0C1]/75">
+                  An Tâm
+                </p>
+
+                <div className="relative mx-auto mt-2.5 aspect-[4/4.8] w-[76%] overflow-hidden rounded-full bg-[var(--media-bg)] shadow-[inset_0_4px_12px_rgba(0,0,0,0.28)] ring-1 ring-black/10 dark:ring-white/10">
+                  {!imgFailed ? (
+                    <img
+                      src={resolveAssetSrc(track.imageSrc)}
+                      alt={track.imageAlt}
+                      referrerPolicy="no-referrer"
+                      onError={() =>
+                        setBrokenImages((prev) => ({ ...prev, [track.id]: true }))
+                      }
+                      className={`h-full w-full object-cover transition-transform duration-700 ${
+                        isPlaying ? 'scale-[1.04]' : 'scale-100'
+                      }`}
+                    />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[var(--media-bg-from)] to-[var(--media-bg)] p-4 text-center text-[var(--media-ink)]">
+                      <span className="font-serif-zen text-lg">{track.title}</span>
+                    </div>
+                  )}
+                </div>
+
+                <p className="mt-2.5 text-center font-serif-zen text-[10px] tracking-[0.05em] text-[#4B4337]/75 dark:text-[#D9D0C1]/70">
+                  Âm thanh tĩnh lặng
+                </p>
+
+                <button
+                  type="button"
+                  disabled={isLoading}
+                  onClick={() => handleToggleTrack(track.id)}
+                  aria-label={isPlaying ? `Tạm dừng ${track.title}` : `Phát ${track.title}`}
+                  className="absolute bottom-2.5 right-2.5 flex h-11 w-11 items-center justify-center rounded-full border border-[#8CB396]/60 bg-[linear-gradient(155deg,#DCEEE0_0%,#B7D7BF_100%)] text-[#213626] shadow-[0_6px_16px_-4px_rgba(68,98,76,0.32),inset_0_1px_1.5px_rgba(255,255,255,0.88)] transition-all duration-200 hover:scale-[1.06] hover:bg-[linear-gradient(155deg,#E5F3E8_0%,#C3E0C9_100%)] active:scale-[0.96] disabled:opacity-60 dark:border-[#9EC4A7]/45 dark:bg-[linear-gradient(155deg,#9BC4A6_0%,#79A685_100%)] dark:text-[#152018]"
+                >
+                  {isPlaying ? (
+                    <Pause className="h-4 w-4" strokeWidth={1.9} aria-hidden="true" />
+                  ) : (
+                    <Play className="h-4 w-4 translate-x-0.5" strokeWidth={1.9} aria-hidden="true" />
+                  )}
+                </button>
+              </div>
+
+              {/* Lower Glass Player Controls (exact existing controls preserved) */}
+              <div className="relative z-10 mt-5 flex flex-1 flex-col justify-between gap-4">
+                <div className="space-y-3.5">
+                  <div>
+                    <h2 className="font-serif-zen text-2xl font-medium leading-tight text-ink">
+                      {track.title}
+                    </h2>
+                    <p className="mt-0.5 text-xs text-ink-soft">{displaySubtitle}</p>
                   </div>
-                  <input
-                    id={`volume-${track.id}`}
-                    type="range"
-                    min={0}
-                    max={1}
-                    step={0.05}
-                    value={state.volume}
-                    onChange={(e) => handleTrackVolume(track.id, Number(e.target.value))}
-                    className="zen-slider w-full"
-                  />
+
+                  <div>
+                    <div className="flex items-center justify-between text-xs text-ink-soft">
+                      <label htmlFor={`volume-${track.id}`}>Âm lượng riêng</label>
+                      <span className="font-mono-tabular">
+                        {isPlaying ? 'Đang phát' : isLoading ? 'Đang tải...' : 'Đã dừng'} ·{' '}
+                        {Math.round(state.volume * 100)}%
+                      </span>
+                    </div>
+                    <input
+                      id={`volume-${track.id}`}
+                      type="range"
+                      min={0}
+                      max={1}
+                      step={0.05}
+                      value={state.volume}
+                      onChange={(e) => handleTrackVolume(track.id, Number(e.target.value))}
+                      className="zen-slider mt-1.5 w-full"
+                    />
+                  </div>
 
                   {isRainCard && (
                     <div

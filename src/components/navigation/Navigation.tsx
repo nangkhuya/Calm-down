@@ -16,6 +16,7 @@ import {
 import { VI_COPY } from '../../i18n/vi-VN.ts';
 import { useNarrationSettings } from '../../hooks/useNarrationSettings.ts';
 import { usePreferences } from '../../hooks/usePreferences.tsx';
+import { GlobalSearchBar } from '../search/GlobalSearchBar.tsx';
 
 const PRIMARY_NAV_LINKS = [
   { to: '/care', label: VI_COPY.nav.care },
@@ -165,6 +166,13 @@ export const TopNavigation: React.FC = () => {
           </NavLink>
         ))}
       </nav>
+
+      {/* Thanh tìm kiếm toàn ứng dụng: mặc định nằm ngay dưới nút Riêng tư, mở rộng sang trái */}
+      <div className="pointer-events-none sticky top-16 z-40 h-0 overflow-visible">
+        <div className="mx-auto flex max-w-[960px] justify-end px-4 pt-2.5 sm:px-5 md:px-12">
+          <GlobalSearchBar />
+        </div>
+      </div>
     </>
   );
 };

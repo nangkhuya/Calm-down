@@ -28,12 +28,16 @@ export const PracticePage: React.FC = () => {
   const { preferences } = usePreferences();
   const [searchParams, setSearchParams] = useSearchParams();
   const exerciseParam = searchParams.get('exercise');
+  const dailyParam = searchParams.get('daily');
 
   const [selected, setSelected] = useState<PracticeExercise | null>(() => {
     if (!exerciseParam) return null;
     return PRACTICE_EXERCISES.find((ex) => ex.id === exerciseParam) ?? null;
   });
-  const [selectedDaily, setSelectedDaily] = useState<DailyMindfulnessExercise | null>(null);
+  const [selectedDaily, setSelectedDaily] = useState<DailyMindfulnessExercise | null>(() => {
+    if (!dailyParam) return null;
+    return DAILY_MINDFULNESS_EXERCISES.find((ex) => ex.id === dailyParam) ?? null;
+  });
   const [status, setStatus] = useState<SessionStatus>('intro');
   const [remainingSeconds, setRemainingSeconds] = useState(() => {
     if (!exerciseParam) return 0;
@@ -48,8 +52,18 @@ export const PracticePage: React.FC = () => {
     (typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
-  // Sync deep-link ?exercise=<id> with selected state (single source of truth)
+  // Sync deep-link ?exercise=<id> and ?daily=<id> with selected state (single source of truth)
   useEffect(() => {
+    if (dailyParam) {
+      const matchedDaily = DAILY_MINDFULNESS_EXERCISES.find((ex) => ex.id === dailyParam) ?? null;
+      setSelected(null);
+      setStatus('intro');
+      setRemainingSeconds(0);
+      setSelectedDaily(matchedDaily);
+      return;
+    }
+
+    setSelectedDaily(null);
     if (!exerciseParam) {
       setSelected(null);
       setStatus('intro');
@@ -58,12 +72,11 @@ export const PracticePage: React.FC = () => {
     }
     const matched = PRACTICE_EXERCISES.find((ex) => ex.id === exerciseParam);
     if (matched) {
-      setSelectedDaily(null);
       setSelected(matched);
       setRemainingSeconds(matched.durationSeconds);
       setStatus('intro');
     }
-  }, [exerciseParam]);
+  }, [exerciseParam, dailyParam]);
 
   useEffect(() => {
     if (status !== 'running' || !selected) return;
@@ -96,7 +109,7 @@ export const PracticePage: React.FC = () => {
     setStatus('intro');
     setRemainingSeconds(0);
     setSelectedDaily(ex);
-    setSearchParams({});
+    setSearchParams({ daily: ex.id });
   };
 
   const handleStart = () => {
@@ -122,7 +135,10 @@ export const PracticePage: React.FC = () => {
     return (
       <DailyMindfulnessGuide
         exercise={selectedDaily}
-        onBack={() => setSelectedDaily(null)}
+        onBack={() => {
+          setSelectedDaily(null);
+          setSearchParams({});
+        }}
       />
     );
   }

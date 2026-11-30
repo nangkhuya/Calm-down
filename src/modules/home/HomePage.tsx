@@ -1,9 +1,17 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { AnimatePresence, motion } from 'motion/react';
 import { Cloud, Feather, Heart, Wind } from 'lucide-react';
 import { NowClock, Seal } from '../../components/artwork/index.ts';
 import { DhammapadaModal } from '../../components/dhammapada/DhammapadaModal.tsx';
 import { getDailyDhammapadaVerse } from '../../data/dhammapada.ts';
+import {
+  MN10_CONTEMPLATIONS,
+  MN10_ROTATION_INTERVAL_MS,
+  MN10_SOURCE_LABEL,
+  getNextMn10Index,
+} from '../../data/mn10Contemplations.ts';
+import { usePreferences } from '../../hooks/usePreferences.tsx';
 import { listEmotionCheckIns } from '../../services/storage/therapyStorage.ts';
 import { PRACTICE_EXERCISES } from '../mindful-practice/practiceEngine.ts';
 import {
@@ -41,14 +49,23 @@ function staggerStyle(step: number): React.CSSProperties {
 }
 
 export const HomePage: React.FC = () => {
+  const { preferences } = usePreferences();
   const [latestCheckInLine, setLatestCheckInLine] = useState<string | null>(null);
   const [dhammapadaOpen, setDhammapadaOpen] = useState(false);
+  const [mn10Index, setMn10Index] = useState(0);
+
+  const prefersReduced =
+    preferences.reducedMotion ||
+    (typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   const now = useMemo(() => new Date(), []);
   const dateMeta = useMemo(() => getHomeDateMeta(now), [now]);
   const greeting = useMemo(() => getHomeGreetingByHour(now.getHours()), [now]);
   const monkVisual = useMemo(() => getHomeMonkByHour(now.getHours()), [now]);
   const dailyVerse = useMemo(() => getDailyDhammapadaVerse(now), [now]);
+  const activeContemplation =
+    MN10_CONTEMPLATIONS[mn10Index] ?? MN10_CONTEMPLATIONS[0];
 
   const heroExercise = useMemo(
     () =>
@@ -56,6 +73,13 @@ export const HomePage: React.FC = () => {
       PRACTICE_EXERCISES[0],
     []
   );
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setMn10Index((prev) => getNextMn10Index(prev));
+    }, MN10_ROTATION_INTERVAL_MS);
+    return () => window.clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -108,10 +132,36 @@ export const HomePage: React.FC = () => {
             <h1 className="mt-2 font-serif-zen text-3xl font-medium tracking-tight text-ink sm:mt-2.5 sm:text-[3.1rem]">
               {greeting}
             </h1>
-            <p className="mt-2 flex items-center gap-2.5 text-sm text-ink-soft sm:mt-2.5 sm:text-base">
-              <Seal size="sm" />
-              <span>Thở vào, thở ra.</span>
-            </p>
+            <div className="mt-2 flex items-start gap-2.5 text-sm text-ink-soft sm:mt-2.5 sm:text-base">
+              <div className="mt-0.5 shrink-0">
+                <Seal size="sm" />
+              </div>
+              <div className="min-w-0 flex-1" aria-live="polite">
+                <AnimatePresence mode="wait">
+                  <motion.span
+                    key={activeContemplation.number}
+                    initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 2 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -2 }}
+                    transition={
+                      prefersReduced ? { duration: 0.01 } : { duration: 0.28, ease: 'easeOut' }
+                    }
+                    className="inline-block leading-relaxed"
+                  >
+                    {activeContemplation.text}
+                    {activeContemplation.paliTerm && (
+                      <>
+                        {' '}
+                        (<em>{activeContemplation.paliTerm}</em>).
+                      </>
+                    )}{' '}
+                    <span className="text-[0.88em] text-ink-faint">
+                      ({MN10_SOURCE_LABEL})
+                    </span>
+                  </motion.span>
+                </AnimatePresence>
+              </div>
+            </div>
           </div>
         </header>
 
