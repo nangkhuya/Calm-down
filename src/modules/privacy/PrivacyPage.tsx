@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Download, RotateCcw, Shield, Trash2 } from 'lucide-react';
 import { usePreferences } from '../../hooks/usePreferences.tsx';
+import { useReminders } from '../../hooks/useReminders.tsx';
 import {
   clearAllPersonalData,
   listMoodEntries,
@@ -17,6 +18,7 @@ import { PWAInstallButton } from '../../components/feedback/PWAInstallButton.tsx
 export const PrivacyPage: React.FC = () => {
   const { preferences, updatePreferences, resetAllPreferences, refreshPreferences } =
     usePreferences();
+  const { state: reminderState, clearRemindersData } = useReminders();
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
   const [confirmResetOpen, setConfirmResetOpen] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -27,12 +29,15 @@ export const PrivacyPage: React.FC = () => {
       listMoodEntries(),
       listPracticeHistory(),
     ]);
-    const bundle = buildExportBundle({
-      worryNotes,
-      moodEntries,
-      practiceHistory,
-      preferences,
-    });
+    const bundle = {
+      ...buildExportBundle({
+        worryNotes,
+        moodEntries,
+        practiceHistory,
+        preferences,
+      }),
+      reminders: reminderState,
+    };
     const dateTag = new Date().toISOString().slice(0, 10);
     triggerJsonDownload(`antam-du-lieu-ca-nhan-${dateTag}.json`, bundle);
     setStatusMessage('Đã xuất toàn bộ dữ liệu cá nhân thành tệp JSON.');
@@ -40,9 +45,10 @@ export const PrivacyPage: React.FC = () => {
 
   const handleConfirmClearAll = async () => {
     await clearAllPersonalData();
+    clearRemindersData();
     await refreshPreferences();
     setConfirmClearOpen(false);
-    setStatusMessage('Đã xóa toàn bộ ghi chú, cảm xúc và lịch sử thực tập khỏi thiết bị.');
+    setStatusMessage('Đã xóa toàn bộ ghi chú, cảm xúc, nhắc lịch và lịch sử thực tập khỏi thiết bị.');
   };
 
   const handleConfirmResetPrefs = async () => {
@@ -88,7 +94,7 @@ export const PrivacyPage: React.FC = () => {
             <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
               <li>· Hộp lo lắng (chỉ khi bạn chọn "Cất vào hộp cá nhân").</li>
               <li>· Nhật ký nhịp cảm xúc và ghi chú đi kèm.</li>
-              <li>· Thời gian thực tập chánh niệm cục bộ.</li>
+              <li>· Thời gian thực tập chánh niệm và Nhắc lịch trong ngày.</li>
               <li>· Cài đặt giao diện, âm lượng và tùy chọn trợ năng.</li>
             </ul>
           </div>

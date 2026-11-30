@@ -80,6 +80,30 @@ export interface SanctuaryTrackConfig {
   credit?: string;
 }
 
+export interface ReminderActivity {
+  id: string;
+  title: string;
+  description: string;
+  times: string[];
+  enabled: boolean;
+  customMessage: string;
+  isDefault: boolean;
+  targetRoute?: string;
+}
+
+export interface ReminderDailyState {
+  dateKey: string;
+  completedIds: string[];
+  snoozedUntil: Record<string, number>;
+  triggeredSlots: Record<string, boolean>;
+}
+
+export interface ReminderStoreState {
+  activities: ReminderActivity[];
+  daily: ReminderDailyState;
+  browserNotificationEnabled: boolean;
+}
+
 export interface ExportBundle {
   app: 'AN TÂM';
   version: string;
@@ -88,4 +112,5 @@ export interface ExportBundle {
   moodEntries: MoodEntry[];
   practiceHistory: PracticeSession[];
   preferences: Omit<AppPreferences, 'id'>;
+  reminders?: ReminderStoreState;
 }

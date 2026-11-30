@@ -14,6 +14,7 @@ export const VI_COPY = {
     practice: 'Thực tập',
     sanctuary: 'Bình yên',
     mood: 'Cảm xúc',
+    reminders: 'Nhắc lịch',
     privacy: 'Riêng tư',
   },
   home: {

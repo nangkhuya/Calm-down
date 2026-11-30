@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Check, Edit3, Layers, Moon, Sun, Trash2, Wind } from 'lucide-react';
+import { Check, Edit3, Layers, Trash2, Wind } from 'lucide-react';
 import { VI_COPY } from '../../i18n/vi-VN.ts';
 import {
   deleteMoodEntry,
@@ -19,7 +19,7 @@ import {
 } from './moodGauge.ts';
 
 export const MoodCheckInPage: React.FC = () => {
-  const { preferences, updatePreferences } = usePreferences();
+  const { preferences } = usePreferences();
   const { openWelcome } = useWelcome();
   const isDarkTheme = preferences.theme === 'dark';
 
@@ -181,60 +181,25 @@ export const MoodCheckInPage: React.FC = () => {
 
   return (
     <div className="animate-view-enter space-y-10">
-      {/* Header + Subtle Return to Welcome + Theme Switcher (Nền trầm ấm vs Nền giấy ấm #FDFBF7) */}
-      <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div className="max-w-2xl">
-          <div className="mb-2">
-            <button
-              type="button"
-              onClick={openWelcome}
-              aria-label="Quay lại màn hình chào mở đầu"
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-1 text-xs text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-primary)]/45 hover:text-[var(--text-primary)]"
-            >
-              <Wind className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
-              <span>Màn hình chào</span>
-            </button>
-          </div>
-          <h1 className="font-serif-zen text-4xl font-medium text-[var(--text-primary)]">
-            Nhịp cảm xúc
-          </h1>
-          <p className="mt-2 text-base text-[var(--text-secondary)]">
-            Lắng lại một nhịp để gọi tên cảm xúc và mức độ hiện diện bên trong bạn lúc này.
-          </p>
-        </div>
-
-        <div
-          role="group"
-          aria-label="Chọn nền giao diện"
-          className="inline-flex w-fit shrink-0 items-center gap-1 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-1"
-        >
+      {/* Header + Subtle Return to Welcome */}
+      <header className="max-w-2xl">
+        <div className="mb-2">
           <button
             type="button"
-            onClick={() => void updatePreferences({ theme: 'light' })}
-            aria-pressed={!isDarkTheme}
-            className={`inline-flex min-h-[38px] items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
-              !isDarkTheme
-                ? 'bg-[var(--accent-primary)] text-[var(--accent-text)]'
-                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-            }`}
+            onClick={openWelcome}
+            aria-label="Quay lại màn hình chào mở đầu"
+            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-1 text-xs text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-primary)]/45 hover:text-[var(--text-primary)]"
           >
-            <Sun className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Giấy gió sáng</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => void updatePreferences({ theme: 'dark' })}
-            aria-pressed={isDarkTheme}
-            className={`inline-flex min-h-[38px] items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
-              isDarkTheme
-                ? 'bg-[var(--accent-primary)] text-[var(--accent-text)]'
-                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-            }`}
-          >
-            <Moon className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Nền trầm ấm</span>
+            <Wind className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+            <span>Màn hình chào</span>
           </button>
         </div>
+        <h1 className="font-serif-zen text-4xl font-medium text-[var(--text-primary)]">
+          Nhịp cảm xúc
+        </h1>
+        <p className="mt-2 text-base text-[var(--text-secondary)]">
+          Lắng lại một nhịp để gọi tên cảm xúc và mức độ hiện diện bên trong bạn lúc này.
+        </p>
       </header>
 
       {/* Check-in Card */}

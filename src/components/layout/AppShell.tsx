@@ -2,12 +2,15 @@ import React from 'react';
 import { TopNavigation, MobileBottomNavigation } from '../navigation/Navigation.tsx';
 import { OfflineIndicator } from '../feedback/OfflineIndicator.tsx';
 import { PWAUpdatePrompt } from '../feedback/PWAUpdatePrompt.tsx';
+import { ReminderBanner } from '../../modules/reminders/ReminderBanner.tsx';
+import { MindfulPauseModal } from '../../modules/reminders/MindfulPauseModal.tsx';
 
 export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return (
     <div className="flex min-h-dvh flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       <TopNavigation />
       <OfflineIndicator />
+      <ReminderBanner />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-24 pt-6 sm:px-6 sm:pt-10 md:pb-14 lg:px-8">
         {children}
       </main>
@@ -19,6 +22,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       </footer>
       <MobileBottomNavigation />
       <PWAUpdatePrompt />
+      <MindfulPauseModal />
     </div>
   );
 };
