@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowUpRight, Check, Pause, Play, RotateCcw, X } from 'lucide-react';
+import { useMindfulnessBellDeferral } from '../../hooks/useMindfulnessBell.tsx';
 import { useReminders } from '../../hooks/useReminders.tsx';
 import { usePreferences } from '../../hooks/usePreferences.tsx';
 import { formatPracticeTime } from '../mindful-practice/practiceEngine.ts';
@@ -23,6 +24,7 @@ export const MindfulPauseModal: React.FC = () => {
   const navigate = useNavigate();
   const { preferences } = usePreferences();
   const { practicingActivity, closePracticeModal, markCompletedToday } = useReminders();
+  useMindfulnessBellDeferral('mindful-pause-modal', Boolean(practicingActivity));
 
   const [durationSeconds, setDurationSeconds] = useState(120);
   const [remainingSeconds, setRemainingSeconds] = useState(120);

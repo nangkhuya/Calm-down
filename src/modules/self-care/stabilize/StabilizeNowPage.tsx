@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { TherapyDisclaimer } from '../../../components/safety/SafetyNotice.tsx';
 import { HOTLINES, SAFETY_NOTICE_COPY } from '../../../config/safetyConfig.ts';
+import { useMindfulnessBellDeferral } from '../../../hooks/useMindfulnessBell.tsx';
 import { usePreferences } from '../../../hooks/usePreferences.tsx';
 import {
   getSafetyPlan,
@@ -37,6 +38,7 @@ type ActiveTab = 'exercises' | 'efficacy';
 type RunnerStage = 'list' | 'before_rating' | 'running' | 'after_rating' | 'saved';
 
 export const StabilizeNowPage: React.FC = () => {
+  useMindfulnessBellDeferral('stabilize-now', true);
   const { preferences } = usePreferences();
   const [searchParams, setSearchParams] = useSearchParams();
   const initialTab: ActiveTab = searchParams.get('tab') === 'efficacy' ? 'efficacy' : 'exercises';

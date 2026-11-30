@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { ConfirmDialog } from '../../../components/common/ConfirmDialog.tsx';
 import { SafetyNotice, TherapyDisclaimer } from '../../../components/safety/SafetyNotice.tsx';
+import { useMindfulnessBellDeferral } from '../../../hooks/useMindfulnessBell.tsx';
 import { usePreferences } from '../../../hooks/usePreferences.tsx';
 import {
   deleteBehavioralTask,
@@ -74,6 +75,8 @@ export const BehavioralActivationPage: React.FC = () => {
   const [fiveMinLeft, setFiveMinLeft] = useState(300);
   const [fiveMinRunning, setFiveMinRunning] = useState(false);
   const fiveMinRef = useRef(300);
+
+  useMindfulnessBellDeferral('ba-five-min', Boolean(fiveMinTask));
 
   // Rating actual enjoyment/mastery modal/card
   const [ratingTask, setRatingTask] = useState<BehavioralTaskEntry | null>(null);

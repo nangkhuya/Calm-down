@@ -18,6 +18,7 @@ import {
   parseDurationSeconds,
   type DailyMindfulnessExercise,
 } from '../../data/dailyMindfulness.ts';
+import { useMindfulnessBellDeferral } from '../../hooks/useMindfulnessBell.tsx';
 import { useNarrationSettings } from '../../hooks/useNarrationSettings.ts';
 import { usePreferences } from '../../hooks/usePreferences.tsx';
 import { narrationService } from '../../services/audio/narrationService.ts';
@@ -34,6 +35,7 @@ export const DailyMindfulnessGuide: React.FC<DailyMindfulnessGuideProps> = ({
   exercise,
   onBack,
 }) => {
+  useMindfulnessBellDeferral('daily-mindfulness-guide', true);
   const { preferences } = usePreferences();
   const prefersReduced =
     preferences.reducedMotion ||

@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { useMindfulnessBellDeferral } from '../../hooks/useMindfulnessBell.tsx';
 
 interface ConfirmDialogProps {
   open: boolean;
@@ -21,6 +22,8 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   onConfirm,
   onCancel,
 }) => {
+  useMindfulnessBellDeferral('confirm-dialog', open);
+
   useEffect(() => {
     if (!open) return;
     const handleKey = (e: KeyboardEvent) => {

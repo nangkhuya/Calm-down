@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { ConfirmDialog } from '../../../components/common/ConfirmDialog.tsx';
 import { SafetyNotice, TherapyDisclaimer } from '../../../components/safety/SafetyNotice.tsx';
+import { useMindfulnessBellDeferral } from '../../../hooks/useMindfulnessBell.tsx';
 import { WorryBoxWorkspace } from '../../worry-box/WorryBoxPage.tsx';
 import {
   type BrowserNotificationPermission,
@@ -98,6 +99,8 @@ export const WorryTimePage: React.FC = () => {
 
   const secondsLeftRef = useRef(20 * 60);
   const sessionStartedAtRef = useRef(0);
+
+  useMindfulnessBellDeferral('worry-time-active', sessionPhase === 'active');
 
   const loadAll = useCallback(async () => {
     setLoading(true);

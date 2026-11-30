@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown, Pause, Play, Square, Timer, Volume2 } from 'lucide-react';
 import { VI_COPY } from '../../i18n/vi-VN.ts';
+import { useMindfulnessBellDeferral } from '../../hooks/useMindfulnessBell.tsx';
 import { useNarrationSettings } from '../../hooks/useNarrationSettings.ts';
 import { usePreferences } from '../../hooks/usePreferences.tsx';
 import {
@@ -124,6 +125,10 @@ export const SanctuaryPage: React.FC = () => {
   };
 
   const activeCount = Object.values(trackStates).filter((s) => s.status === 'playing').length;
+  const anyAudioLoadingOrPlaying = Object.values(trackStates).some(
+    (s) => s.status === 'playing' || s.status === 'loading'
+  );
+  useMindfulnessBellDeferral('sanctuary-audio', anyAudioLoadingOrPlaying || sleepRemainingSec > 0);
   const activeRainShade = getRainShadeConfig(selectedRainShade);
 
   return (

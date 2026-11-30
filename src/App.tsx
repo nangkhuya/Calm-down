@@ -3,6 +3,10 @@ import { BrowserRouter, HashRouter, Navigate, Route, Routes } from 'react-router
 import { AppShell } from './components/layout/AppShell.tsx';
 import { PinLockScreen } from './components/safety/PinLockScreen.tsx';
 import { WelcomeScreen } from './components/welcome/WelcomeScreen.tsx';
+import {
+  MindfulnessBellProvider,
+  useMindfulnessBellDeferral,
+} from './hooks/useMindfulnessBell.tsx';
 import { PreferencesProvider } from './hooks/usePreferences.tsx';
 import { RemindersProvider } from './hooks/useReminders.tsx';
 import { WelcomeProvider, useWelcome } from './hooks/useWelcome.tsx';
@@ -31,6 +35,9 @@ function AppRoutes() {
   const [pinConfig, setPinConfig] = useState(() => readStoredPinConfig());
   const [isUnlocked, setIsUnlocked] = useState(() => !readStoredPinConfig());
 
+  const isLocked = Boolean(pinConfig && !isUnlocked);
+  useMindfulnessBellDeferral('app-gate', isLocked || isWelcomeVisible);
+
   useEffect(() => {
     const handleLockRequest = () => {
       const latest = readStoredPinConfig();
@@ -43,10 +50,10 @@ function AppRoutes() {
     return () => window.removeEventListener('antam:lock-screen', handleLockRequest);
   }, []);
 
-  if (pinConfig && !isUnlocked) {
+  if (isLocked) {
     return (
       <PinLockScreen
-        pinLengthHint={pinConfig.pinLength}
+        pinLengthHint={pinConfig!.pinLength}
         onUnlocked={() => setIsUnlocked(true)}
       />
     );
@@ -90,11 +97,13 @@ export default function App() {
   return (
     <PreferencesProvider>
       <RemindersProvider>
-        <RouterComponent>
-          <WelcomeProvider>
-            <AppRoutes />
-          </WelcomeProvider>
-        </RouterComponent>
+        <MindfulnessBellProvider>
+          <RouterComponent>
+            <WelcomeProvider>
+              <AppRoutes />
+            </WelcomeProvider>
+          </RouterComponent>
+        </MindfulnessBellProvider>
       </RemindersProvider>
     </PreferencesProvider>
   );

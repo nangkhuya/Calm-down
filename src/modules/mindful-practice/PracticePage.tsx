@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { ArrowLeft, Pause, Play, Square } from 'lucide-react';
+import { useMindfulnessBellDeferral } from '../../hooks/useMindfulnessBell.tsx';
 import { usePreferences } from '../../hooks/usePreferences.tsx';
 import { recordPracticeSession } from '../../services/storage/db.ts';
 import {
@@ -26,6 +27,8 @@ export const PracticePage: React.FC = () => {
   const [selectedDaily, setSelectedDaily] = useState<DailyMindfulnessExercise | null>(null);
   const [status, setStatus] = useState<SessionStatus>('intro');
   const [remainingSeconds, setRemainingSeconds] = useState(0);
+
+  useMindfulnessBellDeferral('practice-guide', selected !== null || selectedDaily !== null);
 
   const prefersReduced =
     preferences.reducedMotion ||

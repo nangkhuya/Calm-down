@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { NarrationControls } from '../../../components/audio/NarrationControls.tsx';
 import { SafetyNotice, TherapyDisclaimer } from '../../../components/safety/SafetyNotice.tsx';
+import { useMindfulnessBellDeferral } from '../../../hooks/useMindfulnessBell.tsx';
 import { useNarrationSettings } from '../../../hooks/useNarrationSettings.ts';
 import { usePreferences } from '../../../hooks/usePreferences.tsx';
 import { narrationService } from '../../../services/audio/narrationService.ts';
@@ -120,6 +121,11 @@ export const SleepPage: React.FC = () => {
   const [speechEnabled, setSpeechEnabled] = useState(false);
   const [speechPlaying, setSpeechPlaying] = useState(false);
   const [speechError, setSpeechError] = useState<string | null>(null);
+
+  useMindfulnessBellDeferral(
+    'sleep-session',
+    routineRunning || soundPlaying || speechPlaying || textScrolling || activeTab === 'meditation'
+  );
 
   const prefersReduced =
     preferences.reducedMotion ||

@@ -7,6 +7,7 @@ import { MindfulPauseModal } from '../../modules/reminders/MindfulPauseModal.tsx
 import { WorryTimeReminderBanner } from '../../modules/self-care/worry-time/WorryTimeReminderBanner.tsx';
 import { SelfKindnessReminderBanner } from '../../modules/self-care/self-compassion/SelfKindnessReminderBanner.tsx';
 import { DistressFloatingButton } from '../safety/DistressFloatingButton.tsx';
+import { MindfulnessBellPopup } from '../bell/MindfulnessBellPopup.tsx';
 
 export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return (
@@ -29,6 +30,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       <DistressFloatingButton />
       <PWAUpdatePrompt />
       <MindfulPauseModal />
+      <MindfulnessBellPopup />
     </div>
   );
 };

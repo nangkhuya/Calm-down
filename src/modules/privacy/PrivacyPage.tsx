@@ -10,6 +10,7 @@ import {
   Type,
   Upload,
 } from 'lucide-react';
+import { useMindfulnessBell, useMindfulnessBellDeferral } from '../../hooks/useMindfulnessBell.tsx';
 import { usePreferences } from '../../hooks/usePreferences.tsx';
 import { useReminders } from '../../hooks/useReminders.tsx';
 import {
@@ -38,6 +39,7 @@ import {
   triggerJsonDownload,
 } from '../../services/privacy/exportService.ts';
 import { ConfirmDialog } from '../../components/common/ConfirmDialog.tsx';
+import { MindfulnessBellCard } from '../../components/bell/MindfulnessBellCard.tsx';
 import { PWAInstallButton } from '../../components/feedback/PWAInstallButton.tsx';
 import { resetNarrationSettings } from '../../services/audio/narrationService.ts';
 import { isStandaloneHtml } from '../../utils/standaloneAssets.ts';
@@ -46,9 +48,11 @@ export const PrivacyPage: React.FC = () => {
   const { preferences, updatePreferences, resetAllPreferences, refreshPreferences } =
     usePreferences();
   const { state: reminderState, clearRemindersData } = useReminders();
+  const { resetBellSettings } = useMindfulnessBell();
 
   const [confirmClearStep1Open, setConfirmClearStep1Open] = useState(false);
   const [confirmClearStep2Open, setConfirmClearStep2Open] = useState(false);
+  useMindfulnessBellDeferral('wipe-step2-dialog', confirmClearStep2Open);
   const [wipeConfirmText, setWipeConfirmText] = useState('');
   const [wipeConfirmChecked, setWipeConfirmChecked] = useState(false);
 
@@ -167,6 +171,7 @@ export const PrivacyPage: React.FC = () => {
     clearRemindersData();
     clearStoredPinConfig();
     resetNarrationSettings();
+    resetBellSettings();
     setPinConfig(null);
     await refreshPreferences();
     setConfirmClearStep2Open(false);
@@ -178,6 +183,7 @@ export const PrivacyPage: React.FC = () => {
   const handleConfirmResetPrefs = async () => {
     await resetAllPreferences();
     resetNarrationSettings();
+    resetBellSettings();
     setConfirmResetOpen(false);
     setStatusMessage('Đã khôi phục cài đặt giao diện và âm thanh về mặc định.');
   };
@@ -315,7 +321,7 @@ export const PrivacyPage: React.FC = () => {
             <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
               <li>· Toàn bộ Vườn Tâm (Check-in, CBT, ACT, Hộp cứu hộ, Giấc ngủ).</li>
               <li>· Hộp lo lắng (chỉ khi bạn chọn "Cất vào hộp cá nhân").</li>
-              <li>· Thời gian thực tập chánh niệm và Nhắc lịch trong ngày.</li>
+              <li>· Thời gian thực tập chánh niệm, Chuông chánh niệm và Nhắc lịch trong ngày.</li>
               <li>· Cài đặt giao diện, cỡ chữ lớn, âm lượng và khóa PIN màn hình.</li>
             </ul>
           </div>
@@ -432,6 +438,9 @@ export const PrivacyPage: React.FC = () => {
           <PWAInstallButton />
         </div>
       </section>
+
+      {/* Mindfulness Bell Settings Card */}
+      <MindfulnessBellCard />
 
       {/* Screen-Lock PIN (4-6 digits, WebCrypto salted PBKDF2 hash) */}
       <section className="space-y-4 rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 sm:p-8">
