@@ -12,9 +12,6 @@ import { MindfulnessBellPopup } from '../bell/MindfulnessBellPopup.tsx';
 export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return (
     <div className="relative flex min-h-dvh flex-col bg-paper text-ink">
-      <div className="app-ink-backdrop" aria-hidden="true">
-        <div className="app-ink-artwork" />
-      </div>
       <div className="paper-grain-overlay" aria-hidden="true" />
       <TopNavigation />
       <OfflineIndicator />
