@@ -910,7 +910,7 @@ export const SleepPage: React.FC = () => {
                         type="button"
                         onClick={() => void handleDeleteSleepLog(item.id)}
                         aria-label={`Xóa nhật ký ngày ${item.dateKey}`}
-                        className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl text-[var(--text-muted)] hover:text-[#B85454]"
+                        className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full text-[var(--text-muted)] hover:bg-[var(--seal-tint)] hover:text-seal-text"
                       >
                         <Trash2 className="h-4 w-4" aria-hidden="true" />
                       </button>
@@ -1235,7 +1235,7 @@ export const SleepPage: React.FC = () => {
               </div>
             </div>
 
-            {audioError && <p className="text-xs text-[#B85454]">{audioError}</p>}
+            {audioError && <p className="text-xs text-seal-text">{audioError}</p>}
 
             <div className="flex flex-wrap gap-2.5">
               {soundPlaying ? (
@@ -1342,7 +1342,7 @@ export const SleepPage: React.FC = () => {
             />
 
             {speechError && (
-              <p role="alert" className="text-xs text-[#B85454]">
+              <p role="alert" className="text-xs text-seal-text">
                 {speechError}
               </p>
             )}

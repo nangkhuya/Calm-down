@@ -1,0 +1,194 @@
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Core Giấy – Mực – Lá palette (Day) */
+  --paper: #F6F1E7;
+  --surface: #FBF8F2;
+  --ink: #2B2A26;
+  --ink-soft: #5E5A52;
+  --ink-faint: #6B665C;
+  --hairline: rgba(90, 75, 50, 0.12);
+
+  --sage: #6B7F6E;
+  --sage-deep: #55695A;
+  --moss: #A7B8A7;
+  --mist: #E3EAE1;
+  --leaf: #93AE88;
+  --sand: #C9BDAF;
+  --tea: #A58F78;
+  --tea-deep: #7A6246;
+  --seal: #B04A3A;
+
+  /* Semantic button & seal helpers (WCAG >= 4.5:1) */
+  --btn-primary-bg: #55695A;
+  --btn-primary-hover: #46584A;
+  --btn-primary-text: #F6F1E7;
+  --seal-fill: #B04A3A;
+  --seal-hover: #963D2F;
+  --seal-text: #B04A3A;
+  --seal-tint: rgba(176, 74, 58, 0.08);
+  --seal-border: rgba(176, 74, 58, 0.35);
+
+  /* Practice group surface tints */
+  --tint-breath: #E3EAE1;
+  --tint-body: #EFE6DA;
+  --tint-emotion: #F1E3DC;
+  --tint-thought: #E4E9EA;
+
+  /* Elevation & paper atmosphere */
+  --card-shadow: 0 1px 1px rgba(80, 65, 40, 0.04), 0 12px 32px -14px rgba(80, 65, 40, 0.18);
+  --card-shadow-active: 0 1px 2px rgba(80, 65, 40, 0.05), 0 4px 12px -6px rgba(80, 65, 40, 0.12);
+  --seal-shadow: 0 1px 2px rgba(80, 65, 40, 0.08), 0 10px 24px -10px rgba(176, 74, 58, 0.34);
+  --paper-glow: radial-gradient(60% 52% at 0% 0%, rgba(255, 247, 230, 0.5) 0%, rgba(255, 247, 230, 0) 100%);
+  --grain-opacity: 0.035;
+  --backdrop-scrim: rgba(43, 42, 38, 0.42);
+  --switch-off-bg: #DFD8CC;
+  --medallion-paper: #F6F1E7;
+  --medallion-border: #C9BDAF;
+
+  /* Paper fold illustration & dark media overlay tokens */
+  --fold-paper: #E7DFD1;
+  --fold-paper-alt: #EFE9DC;
+  --fold-paper-mid: #DDD2BE;
+  --fold-paper-shade: #CFC1A9;
+  --fold-paper-ink: #2B2A26;
+  --fold-paper-ink-soft: #5E5A52;
+  --fold-lid: #A58F78;
+  --fold-lid-border: #7A6246;
+  --fold-box: #7A6246;
+  --fold-box-border: #5E4B35;
+  --media-bg: #22221E;
+  --media-bg-from: #34362D;
+  --media-ink: #EDE6D8;
+
+  /* Typography weights */
+  --heading-weight: 500;
+
+  /* Legacy CSS variable aliases for full route inheritance */
+  --bg-canvas: var(--paper);
+  --bg-surface: var(--surface);
+  --bg-surface-elevated: var(--surface);
+  --text-primary: var(--ink);
+  --text-secondary: var(--ink-soft);
+  --text-muted: var(--ink-faint);
+  --border-hairline: var(--hairline);
+  --accent-primary: var(--btn-primary-bg);
+  --accent-hover: var(--btn-primary-hover);
+  --accent-text: var(--btn-primary-text);
+  --distress-bg: var(--seal-fill);
+  --distress-hover: var(--seal-hover);
+  --distress-text: #FFFFFF;
+  --distress-border: var(--seal-border);
+  --mist-accent: var(--mist);
+}
+
+[data-theme="dark"],
+.dark {
+  color-scheme: dark;
+
+  /* Core Giấy – Mực – Lá palette (Night) */
+  --paper: #1C1B18;
+  --surface: #25241F;
+  --ink: #EDE6D8;
+  --ink-soft: #B8B1A2;
+  --ink-faint: #A39C8D;
+  --hairline: rgba(237, 230, 216, 0.12);
+
+  --sage: #8FA391;
+  --sage-deep: #A9BDA9;
+  --moss: #6E806F;
+  --mist: rgba(169, 189, 169, 0.14);
+  --leaf: #A3BE97;
+  --sand: #4A463C;
+  --tea: #8E7963;
+  --tea-deep: #C7B197;
+  --seal: #CB6150;
+
+  /* Semantic button & seal helpers (Night primary btn keeps #55695A + #F6F1E7) */
+  --btn-primary-bg: #55695A;
+  --btn-primary-hover: #637868;
+  --btn-primary-text: #F6F1E7;
+  --seal-fill: #B04A3A;
+  --seal-hover: #9C4032;
+  --seal-text: #E28272;
+  --seal-tint: rgba(203, 97, 80, 0.14);
+  --seal-border: rgba(203, 97, 80, 0.42);
+
+  /* Practice group surface tints (0.12 over surface) */
+  --tint-breath: rgba(169, 189, 169, 0.12);
+  --tint-body: rgba(199, 177, 151, 0.12);
+  --tint-emotion: rgba(203, 97, 80, 0.12);
+  --tint-thought: rgba(143, 163, 145, 0.12);
+
+  /* Night mode uses crisp hairline border, zero drop shadow */
+  --card-shadow: none;
+  --card-shadow-active: none;
+  --seal-shadow: none;
+  --paper-glow: radial-gradient(60% 52% at 0% 0%, rgba(142, 121, 99, 0.08) 0%, rgba(28, 27, 24, 0) 100%);
+  --grain-opacity: 0.05;
+  --backdrop-scrim: rgba(12, 11, 9, 0.68);
+  --switch-off-bg: #3B3831;
+  --medallion-paper: #F6F1E7;
+  --medallion-border: #4A463C;
+
+  /* Paper fold illustration & dark media overlay tokens */
+  --fold-paper: #E7DFD1;
+  --fold-paper-alt: #EFE9DC;
+  --fold-paper-mid: #DDD2BE;
+  --fold-paper-shade: #CFC1A9;
+  --fold-paper-ink: #2B2A26;
+  --fold-paper-ink-soft: #5E5A52;
+  --fold-lid: #8E7963;
+  --fold-lid-border: #6A5844;
+  --fold-box: #6A5844;
+  --fold-box-border: #4E4031;
+  --media-bg: #1C1B18;
+  --media-bg-from: #2C2A24;
+  --media-ink: #EDE6D8;
+
+  --heading-weight: 500;
+
+  /* Legacy CSS variable aliases */
+  --bg-canvas: var(--paper);
+  --bg-surface: var(--surface);
+  --bg-surface-elevated: var(--surface);
+  --text-primary: var(--ink);
+  --text-secondary: var(--ink-soft);
+  --text-muted: var(--ink-faint);
+  --border-hairline: var(--hairline);
+  --accent-primary: var(--btn-primary-bg);
+  --accent-hover: var(--btn-primary-hover);
+  --accent-text: var(--btn-primary-text);
+  --distress-bg: var(--seal-fill);
+  --distress-hover: var(--seal-hover);
+  --distress-text: #FFFFFF;
+  --distress-border: var(--seal-border);
+  --mist-accent: var(--mist);
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-faint: var(--ink-faint);
+  --color-hairline: var(--hairline);
+  --color-sage: var(--sage);
+  --color-sage-deep: var(--sage-deep);
+  --color-moss: var(--moss);
+  --color-mist: var(--mist);
+  --color-leaf: var(--leaf);
+  --color-sand: var(--sand);
+  --color-tea: var(--tea);
+  --color-tea-deep: var(--tea-deep);
+  --color-seal: var(--seal);
+  --color-seal-fill: var(--seal-fill);
+  --color-seal-text: var(--seal-text);
+  --color-btn-primary: var(--btn-primary-bg);
+  --color-btn-primary-text: var(--btn-primary-text);
+  --color-tint-breath: var(--tint-breath);
+  --color-tint-body: var(--tint-body);
+  --color-tint-emotion: var(--tint-emotion);
+  --color-tint-thought: var(--tint-thought);
+}

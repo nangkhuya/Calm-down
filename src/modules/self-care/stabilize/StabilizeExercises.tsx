@@ -798,7 +798,7 @@ const TippRunner: React.FC<
         onStop={onStop}
       />
 
-      <div className="flex items-start gap-2.5 rounded-2xl border border-[#9C8060]/45 bg-[var(--bg-canvas)] p-4 text-xs leading-relaxed text-[var(--text-secondary)]">
+      <div className="flex items-start gap-2.5 rounded-2xl border border-sand/60 bg-[var(--bg-canvas)] p-4 text-xs leading-relaxed text-[var(--text-secondary)]">
         <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-primary)]" aria-hidden="true" />
         <span>{TIPP_MEDICAL_WARNING}</span>
       </div>

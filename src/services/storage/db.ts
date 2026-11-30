@@ -7,6 +7,7 @@ import type {
   PracticeSession,
   WorryNote,
 } from '../../types/index.ts';
+import { DEFAULT_THEME, normalizeThemePreference } from '../../config/themeConfig.ts';
 import {
   clampIntensity,
   clearMoodLocalMirror,
@@ -16,7 +17,7 @@ import {
 
 export const DEFAULT_PREFERENCES: AppPreferences = {
   id: 'user-prefs',
-  theme: 'light',
+  theme: DEFAULT_THEME,
   reducedMotion: false,
   largeText: false,
   masterVolume: 0.75,
@@ -184,6 +185,7 @@ export async function getPreferences(): Promise<AppPreferences> {
     return {
       ...DEFAULT_PREFERENCES,
       ...stored,
+      theme: normalizeThemePreference(stored.theme),
       largeText: Boolean(stored.largeText),
     };
   }
@@ -199,6 +201,7 @@ export async function savePreferences(
   const next: AppPreferences = {
     ...current,
     ...patch,
+    theme: normalizeThemePreference(patch.theme ?? current.theme),
     id: 'user-prefs',
     updatedAt: Date.now(),
   };

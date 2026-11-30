@@ -28,7 +28,6 @@ export const MindfulnessBellPopup: React.FC = () => {
     closePopup();
   }, [closePopup, prefersReduced]);
 
-  // Manage fade-in / fade-out without stealing focus
   useEffect(() => {
     if (popupOpen) {
       setMounted(true);
@@ -58,7 +57,6 @@ export const MindfulnessBellPopup: React.FC = () => {
     return () => window.clearTimeout(unmountTimer);
   }, [popupOpen, mounted, prefersReduced]);
 
-  // Auto-close after 10 seconds
   useEffect(() => {
     if (!popupOpen) return;
     const timerId = window.setTimeout(() => {
@@ -67,7 +65,6 @@ export const MindfulnessBellPopup: React.FC = () => {
     return () => window.clearTimeout(timerId);
   }, [popupOpen, requestClose]);
 
-  // Allow Escape key dismissal without stealing focus
   useEffect(() => {
     if (!popupOpen) return;
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -84,7 +81,7 @@ export const MindfulnessBellPopup: React.FC = () => {
   return (
     <div
       onClick={requestClose}
-      className={`fixed inset-0 z-50 flex items-center justify-center bg-[#1F1D1A]/45 p-4 backdrop-blur-xs dark:bg-black/60 ${
+      className={`fixed inset-0 z-50 flex items-center justify-center bg-[var(--backdrop-scrim)] p-4 backdrop-blur-xs ${
         prefersReduced ? '' : 'transition-opacity duration-300 ease-out'
       } ${visible ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
     >
@@ -92,19 +89,17 @@ export const MindfulnessBellPopup: React.FC = () => {
         role="status"
         aria-live="polite"
         onClick={(e) => e.stopPropagation()}
-        className={`w-full max-w-md rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] px-7 py-8 text-center shadow-2xl ${
+        className={`zen-card w-full max-w-md px-7 py-8 text-center ${
           prefersReduced ? '' : 'transition-all duration-300 ease-out'
         } ${visible ? 'translate-y-0 opacity-100' : 'translate-y-1.5 opacity-0'}`}
       >
-        <p className="font-serif-zen text-3xl font-medium tracking-wide text-[var(--text-primary)] sm:text-4xl">
+        <p className="font-serif-zen text-3xl font-medium tracking-wide text-ink sm:text-4xl">
           Chánh Niệm - Tỉnh Giác
         </p>
-        <p className="mt-2.5 text-base text-[var(--text-secondary)]">
-          (thở vào, thở ra)
-        </p>
+        <p className="mt-2.5 text-base text-ink-soft">(thở vào, thở ra)</p>
 
         {popupAudioLocked && (
-          <p className="mt-4 text-xs text-[var(--text-muted)]">
+          <p className="mt-4 text-xs text-ink-faint">
             Chạm vào màn hình để bật tiếng chuông.
           </p>
         )}
@@ -113,7 +108,7 @@ export const MindfulnessBellPopup: React.FC = () => {
           <button
             type="button"
             onClick={requestClose}
-            className="inline-flex min-h-[44px] min-w-[88px] items-center justify-center rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-5 py-2 text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface)]"
+            className="zen-btn-secondary min-w-[96px] px-5 text-sm"
           >
             Đóng
           </button>

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi">
+<html lang="vi" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -9,7 +9,35 @@
     <meta property="og:description" content="Một khoảng lặng dành cho tâm trí. Không gian số tĩnh lặng, ưu tiên quyền riêng tư giúp bạn lắng nghe cảm xúc và thực hành chánh niệm." />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#FDFBF7" />
+    <meta name="theme-color" content="#F6F1E7" />
+    <script>
+      (function () {
+        try {
+          var DEFAULT_THEME = 'light';
+          var STORAGE_KEY = 'an_tam_theme_mode_v1';
+          var stored = window.localStorage.getItem(STORAGE_KEY);
+          var pref =
+            stored === 'light' || stored === 'dark' || stored === 'system'
+              ? stored
+              : DEFAULT_THEME;
+          var prefersDark =
+            typeof window.matchMedia === 'function' &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var resolved = pref === 'system' ? (prefersDark ? 'dark' : 'light') : pref;
+          var root = document.documentElement;
+          root.setAttribute('data-theme', resolved);
+          if (resolved === 'dark') {
+            root.classList.add('dark');
+          } else {
+            root.classList.remove('dark');
+          }
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) {
+            meta.setAttribute('content', resolved === 'dark' ? '#1C1B18' : '#F6F1E7');
+          }
+        } catch (e) {}
+      })();
+    </script>
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />

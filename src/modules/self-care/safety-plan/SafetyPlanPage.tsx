@@ -363,7 +363,7 @@ export const SafetyPlanPage: React.FC = () => {
       {errorMessage && (
         <div
           role="alert"
-          className="rounded-2xl border border-[#B85454]/40 bg-[#B85454]/10 px-4 py-3 text-xs text-[#B85454]"
+          className="rounded-2xl border border-[var(--seal-border)] bg-[var(--seal-tint)] px-4 py-3 text-xs text-seal-text"
         >
           {errorMessage}
         </div>
@@ -756,7 +756,7 @@ export const SafetyPlanPage: React.FC = () => {
                       type="button"
                       onClick={() => toggleStringInList('warningSigns', item)}
                       aria-label={`Xóa ${item}`}
-                      className="text-[var(--text-muted)] hover:text-[#B85454]"
+                      className="text-[var(--text-muted)] hover:text-seal-text"
                     >
                       ×
                     </button>
@@ -832,7 +832,7 @@ export const SafetyPlanPage: React.FC = () => {
                       type="button"
                       onClick={() => toggleStringInList('selfSoothingActions', item)}
                       aria-label={`Xóa ${item}`}
-                      className="text-[var(--text-muted)] hover:text-[#B85454]"
+                      className="text-[var(--text-muted)] hover:text-seal-text"
                     >
                       ×
                     </button>
@@ -930,7 +930,7 @@ export const SafetyPlanPage: React.FC = () => {
                       type="button"
                       onClick={() => toggleStringInList('distractions', item)}
                       aria-label={`Xóa ${item}`}
-                      className="text-[var(--text-muted)] hover:text-[#B85454]"
+                      className="text-[var(--text-muted)] hover:text-seal-text"
                     >
                       ×
                     </button>
@@ -1002,7 +1002,7 @@ export const SafetyPlanPage: React.FC = () => {
                         }))
                       }
                       aria-label={`Xóa ${c.name}`}
-                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-[var(--text-muted)] hover:text-[#B85454]"
+                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-[var(--text-muted)] hover:text-seal-text"
                     >
                       <Trash2 className="h-4 w-4" aria-hidden="true" />
                     </button>
@@ -1087,7 +1087,7 @@ export const SafetyPlanPage: React.FC = () => {
                         }))
                       }
                       aria-label={`Xóa ${h.name}`}
-                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-[var(--text-muted)] hover:text-[#B85454]"
+                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-[var(--text-muted)] hover:text-seal-text"
                     >
                       <Trash2 className="h-4 w-4" aria-hidden="true" />
                     </button>
@@ -1178,7 +1178,7 @@ export const SafetyPlanPage: React.FC = () => {
                       type="button"
                       onClick={() => toggleStringInList('reasonsToStay', item)}
                       aria-label={`Xóa ${item}`}
-                      className="text-[var(--text-muted)] hover:text-[#B85454]"
+                      className="text-[var(--text-muted)] hover:text-seal-text"
                     >
                       ×
                     </button>
@@ -1250,7 +1250,7 @@ export const SafetyPlanPage: React.FC = () => {
                           }))
                         }
                         aria-label={`Xóa ${s.title}`}
-                        className="text-[var(--text-muted)] hover:text-[#B85454]"
+                        className="text-[var(--text-muted)] hover:text-seal-text"
                       >
                         ×
                       </button>
@@ -1317,7 +1317,7 @@ export const SafetyPlanPage: React.FC = () => {
                           }))
                         }
                         aria-label="Xóa câu nói"
-                        className="text-[var(--text-muted)] hover:text-[#B85454]"
+                        className="text-[var(--text-muted)] hover:text-seal-text"
                       >
                         ×
                       </button>
@@ -1454,7 +1454,7 @@ export const SafetyPlanPage: React.FC = () => {
                           }))
                         }
                         aria-label={`Xóa ${a}`}
-                        className="text-[var(--text-muted)] hover:text-[#B85454]"
+                        className="text-[var(--text-muted)] hover:text-seal-text"
                       >
                         ×
                       </button>

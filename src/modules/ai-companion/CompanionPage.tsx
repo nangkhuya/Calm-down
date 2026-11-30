@@ -130,10 +130,10 @@ export const CompanionPage: React.FC = () => {
   return (
     <div className="animate-view-enter mx-auto flex max-w-4xl flex-col gap-8">
       <header>
-        <h1 className="font-serif-zen text-4xl font-medium text-[var(--text-primary)]">
+        <h1 className="font-serif-zen text-4xl font-medium text-ink">
           {VI_COPY.companion.title}
         </h1>
-        <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+        <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">
           Các công cụ hỗ trợ trực tiếp trên thiết bị và không gian trò chuyện lắng nghe khi bạn muốn chia sẻ thêm.
         </p>
       </header>
@@ -143,11 +143,11 @@ export const CompanionPage: React.FC = () => {
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2
             id="companion-tools-heading"
-            className="font-serif-zen text-2xl font-medium text-[var(--text-primary)]"
+            className="font-serif-zen text-2xl font-medium text-ink"
           >
             Hỗ trợ tức thì & Chăm sóc nền tảng
           </h2>
-          <span className="text-xs text-[var(--text-muted)]">
+          <span className="text-xs text-ink-faint">
             Lưu hoàn toàn trên thiết bị · Không gửi AI
           </span>
         </div>
@@ -160,13 +160,13 @@ export const CompanionPage: React.FC = () => {
       </section>
 
       {/* AI Companion Chat Section */}
-      <div className="space-y-6 border-t border-[var(--border-hairline)] pt-6">
+      <div className="space-y-6 border-t border-hairline pt-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h2 className="font-serif-zen text-2xl font-medium text-[var(--text-primary)]">
+            <h2 className="font-serif-zen text-2xl font-medium text-ink">
               Trò chuyện cùng AI
             </h2>
-            <p className="mt-1 text-sm text-[var(--text-secondary)]">
+            <p className="mt-1 text-sm text-ink-soft">
               {preferences.aiNoticeAccepted
                 ? 'Cuộc trò chuyện chỉ giữ tạm trong phiên này và không lưu vào cơ sở dữ liệu.'
                 : VI_COPY.companion.subtitle}
@@ -176,28 +176,28 @@ export const CompanionPage: React.FC = () => {
             <button
               type="button"
               onClick={handleClearSession}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-elevated)]"
+              className="zen-btn-secondary min-h-[44px] px-4 py-2 text-xs"
             >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
               <span>Làm mới phiên</span>
             </button>
           )}
         </div>
 
         {!preferences.aiNoticeAccepted ? (
-          <section className="rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 sm:p-8">
-            <div className="flex items-center gap-2.5 text-[var(--accent-primary)]">
-              <ShieldAlert className="h-5 w-5" aria-hidden="true" />
-              <h3 className="font-serif-zen text-2xl font-medium text-[var(--text-primary)]">
+          <section className="zen-card p-6 sm:p-8">
+            <div className="flex items-center gap-2.5 text-sage-deep">
+              <ShieldAlert className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
+              <h3 className="font-serif-zen text-2xl font-medium text-ink">
                 {VI_COPY.companion.privacyGateTitle}
               </h3>
             </div>
 
-            <p className="mt-4 text-sm leading-relaxed text-[var(--text-secondary)]">
+            <p className="mt-4 text-sm leading-relaxed text-ink-soft">
               {VI_COPY.companion.privacyGateBody}
             </p>
 
-            <ul className="mt-4 space-y-2.5 border-t border-[var(--border-hairline)] pt-4 text-sm text-[var(--text-secondary)]">
+            <ul className="mt-4 space-y-2.5 border-t border-hairline pt-4 text-sm text-ink-soft">
               {VI_COPY.companion.privacyGateNotes.map((item) => (
                 <li key={item} className="leading-relaxed">
                   · {item}
@@ -208,14 +208,14 @@ export const CompanionPage: React.FC = () => {
             <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
               <Link
                 to="/privacy"
-                className="text-xs font-medium text-[var(--accent-primary)] underline-offset-4 hover:underline"
+                className="zen-btn-link text-xs"
               >
                 Đọc chi tiết về quyền riêng tư
               </Link>
               <button
                 type="button"
                 onClick={handleAcceptNotice}
-                className="min-h-[44px] rounded-xl bg-[var(--accent-primary)] px-6 py-2.5 text-sm font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-hover)]"
+                className="zen-btn-primary text-sm"
               >
                 {VI_COPY.companion.privacyGateAccept}
               </button>
@@ -224,7 +224,7 @@ export const CompanionPage: React.FC = () => {
         ) : (
           <>
             {/* Mode Switcher */}
-            <section aria-label="Chọn chế độ đồng hành" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <section aria-label="Chọn chế độ đồng hành" className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
               {VI_COPY.companion.modes.map((m) => {
                 const active = selectedMode === m.id;
                 return (
@@ -233,18 +233,19 @@ export const CompanionPage: React.FC = () => {
                     type="button"
                     aria-pressed={active}
                     onClick={() => setSelectedMode(m.id)}
-                    className={`min-h-[52px] rounded-2xl border p-3 text-left transition-colors ${
+                    className={`zen-card-sm min-h-[56px] border p-3.5 text-left transition-colors ${
                       active
-                        ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-text)]'
-                        : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)]'
+                        ? 'border-sage/50 bg-mist text-ink'
+                        : 'border-hairline bg-surface text-ink hover:bg-mist/50'
                     }`}
                   >
-                    <div className="text-sm font-medium">{m.label}</div>
-                    <div
-                      className={`mt-0.5 line-clamp-2 text-[11px] leading-snug ${
-                        active ? 'opacity-85' : 'text-[var(--text-secondary)]'
-                      }`}
-                    >
+                    <div className="flex items-center justify-between gap-1.5 text-sm font-medium">
+                      <span>{m.label}</span>
+                      {active && (
+                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-leaf" aria-hidden="true" />
+                      )}
+                    </div>
+                    <div className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-ink-soft">
                       {m.description}
                     </div>
                   </button>
@@ -252,195 +253,195 @@ export const CompanionPage: React.FC = () => {
               })}
             </section>
 
-      {/* Layered Safety Support Banner */}
-      {latestSafety !== 'none' && (
-        <aside
-          role="alert"
-          className="rounded-2xl border border-[#8B3A3A]/40 bg-[#8B3A3A]/10 p-5 text-sm leading-relaxed text-[var(--text-primary)]"
-        >
-          <div className="flex items-start gap-3">
-            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#B85454]" aria-hidden="true" />
-            <div className="space-y-2">
-              <p className="font-medium">
-                {latestSafety === 'urgent'
-                  ? 'Sự an toàn của bạn là điều quan trọng nhất lúc này.'
-                  : 'Bạn không cần phải gánh chịu điều này một mình.'}
-              </p>
-              <p className="text-[var(--text-secondary)]">
-                AN TÂM là ứng dụng hỗ trợ tinh thần thường ngày và không thể đảm bảo an toàn khẩn cấp hoặc thay thế chăm sóc y tế. Xin hãy kết nối ngay với một người thân tin cậy, bác sĩ, hoặc dịch vụ cấp cứu / hỗ trợ y tế tại địa phương nơi bạn ở.
-              </p>
-            </div>
-          </div>
-        </aside>
-      )}
-
-      {/* Offline Unavailable State */}
-      {!isOnline && (
-        <div
-          role="status"
-          className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 text-sm text-[var(--text-secondary)]"
-        >
-          <div className="flex items-start gap-3">
-            <WifiOff className="mt-0.5 h-5 w-5 shrink-0 text-[var(--accent-primary)]" aria-hidden="true" />
-            <div>
-              <p className="font-medium text-[var(--text-primary)]">
-                Tính năng Đồng hành AI hiện không khả dụng khi ngoại tuyến
-              </p>
-              <p className="mt-1">
-                AN TÂM không tự động xếp hàng chờ gửi nội dung riêng tư của bạn. Khi có kết nối mạng trở lại, bạn có thể tiếp tục trò chuyện hoặc thử{' '}
-                <Link to="/practice" className="text-[var(--accent-primary)] underline">
-                  Thực tập chánh niệm
-                </Link>{' '}
-                ngay bây giờ.
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Conversation Area */}
-      <section className="flex min-h-[340px] flex-col justify-between rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6">
-        {messages.length === 0 ? (
-          <div className="my-auto py-8 text-center">
-            <p className="font-serif-zen text-2xl font-medium text-[var(--text-primary)]">
-              Bạn muốn chia sẻ điều gì lúc này?
-            </p>
-            <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[var(--text-secondary)]">
-              Bạn có thể viết vài dòng ngắn gọn, kể một nỗi bận tâm, hoặc nói rõ bạn chỉ muốn được lắng nghe, cùng gỡ rối hay tiếp đất.
-            </p>
-            <div className="mt-5 flex flex-wrap justify-center gap-2">
-              {[
-                'Mình đang thấy đầu óc hơi rối và lo lắng.',
-                'Hôm nay mình chỉ thấy mệt, muốn được lắng nghe một chút.',
-                'Mình đang căng thẳng và khó thở sâu.',
-              ].map((starter) => (
-                <button
-                  key={starter}
-                  type="button"
-                  onClick={() => setInput(starter)}
-                  className="min-h-[40px] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 py-2 text-xs text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
-                >
-                  {starter}
-                </button>
-              ))}
-            </div>
-          </div>
-        ) : (
-          <div className="space-y-4 pb-4">
-            {messages.map((msg) => (
-              <div
-                key={msg.id}
-                className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+            {/* Layered Safety Support Banner */}
+            {latestSafety !== 'none' && (
+              <aside
+                role="alert"
+                className="rounded-2xl border border-[var(--seal-border)] bg-[var(--seal-tint)] p-5 text-sm leading-relaxed text-ink"
               >
-                <div
-                  className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed sm:max-w-[75%] ${
-                    msg.role === 'user'
-                      ? 'bg-[var(--accent-primary)] text-[var(--accent-text)]'
-                      : 'border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-primary)]'
-                  }`}
-                >
-                  <p className="whitespace-pre-wrap">{msg.content}</p>
-                  {msg.role === 'assistant' && msg.suggestedMode && (
-                    <div className="mt-2.5 flex flex-wrap items-center gap-3 border-t border-[var(--border-hairline)] pt-2 text-[11px] text-[var(--text-muted)]">
-                      <span>Nhịp gợi ý: {MODE_LABELS[msg.suggestedMode]}</span>
-                      {selectedMode !== msg.suggestedMode && (
-                        <button
-                          type="button"
-                          onClick={() => setSelectedMode(msg.suggestedMode!)}
-                          className="font-medium text-[var(--accent-primary)] hover:underline"
-                        >
-                          Chuyển sang {MODE_LABELS[msg.suggestedMode]}
-                        </button>
-                      )}
-                    </div>
-                  )}
+                <div className="flex items-start gap-3">
+                  <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-seal-text" strokeWidth={1.5} aria-hidden="true" />
+                  <div className="space-y-2">
+                    <p className="font-medium">
+                      {latestSafety === 'urgent'
+                        ? 'Sự an toàn của bạn là điều quan trọng nhất lúc này.'
+                        : 'Bạn không cần phải gánh chịu điều này một mình.'}
+                    </p>
+                    <p className="text-ink-soft">
+                      AN TÂM là ứng dụng hỗ trợ tinh thần thường ngày và không thể đảm bảo an toàn khẩn cấp hoặc thay thế chăm sóc y tế. Xin hãy kết nối ngay với một người thân tin cậy, bác sĩ, hoặc dịch vụ cấp cứu / hỗ trợ y tế tại địa phương nơi bạn ở.
+                    </p>
+                  </div>
                 </div>
-              </div>
-            ))}
+              </aside>
+            )}
 
-            {isSending && (
-              <div className="flex justify-start">
-                <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-3 text-sm text-[var(--text-secondary)]">
-                  Đang lắng nghe và phản hồi...
+            {/* Offline Unavailable State */}
+            {!isOnline && (
+              <div
+                role="status"
+                className="zen-card-sm p-5 text-sm text-ink-soft"
+              >
+                <div className="flex items-start gap-3">
+                  <WifiOff className="mt-0.5 h-5 w-5 shrink-0 text-sage-deep" strokeWidth={1.5} aria-hidden="true" />
+                  <div>
+                    <p className="font-medium text-ink">
+                      Tính năng Đồng hành AI hiện không khả dụng khi ngoại tuyến
+                    </p>
+                    <p className="mt-1">
+                      AN TÂM không tự động xếp hàng chờ gửi nội dung riêng tư của bạn. Khi có kết nối mạng trở lại, bạn có thể tiếp tục trò chuyện hoặc thử{' '}
+                      <Link to="/practice" className="text-sage-deep underline underline-offset-4">
+                        Thực tập chánh niệm
+                      </Link>{' '}
+                      ngay bây giờ.
+                    </p>
+                  </div>
                 </div>
               </div>
             )}
 
-            <div ref={bottomRef} />
-          </div>
-        )}
+            {/* Conversation Area */}
+            <section className="zen-card flex min-h-[340px] flex-col justify-between p-5 sm:p-6">
+              {messages.length === 0 ? (
+                <div className="my-auto py-8 text-center">
+                  <p className="font-serif-zen text-2xl font-medium text-ink">
+                    Bạn muốn chia sẻ điều gì lúc này?
+                  </p>
+                  <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-ink-soft">
+                    Bạn có thể viết vài dòng ngắn gọn, kể một nỗi bận tâm, hoặc nói rõ bạn chỉ muốn được lắng nghe, cùng gỡ rối hay tiếp đất.
+                  </p>
+                  <div className="mt-5 flex flex-wrap justify-center gap-2">
+                    {[
+                      'Mình đang thấy đầu óc hơi rối và lo lắng.',
+                      'Hôm nay mình chỉ thấy mệt, muốn được lắng nghe một chút.',
+                      'Mình đang căng thẳng và khó thở sâu.',
+                    ].map((starter) => (
+                      <button
+                        key={starter}
+                        type="button"
+                        onClick={() => setInput(starter)}
+                        className="min-h-[44px] rounded-full border border-hairline bg-paper px-4 py-2 text-xs text-ink-soft transition-colors hover:border-sage/40 hover:bg-mist/60 hover:text-ink"
+                      >
+                        {starter}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-4 pb-4">
+                  {messages.map((msg) => (
+                    <div
+                      key={msg.id}
+                      className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                    >
+                      <div
+                        className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed sm:max-w-[75%] ${
+                          msg.role === 'user'
+                            ? 'bg-btn-primary text-btn-primary-text'
+                            : 'border border-hairline bg-paper text-ink'
+                        }`}
+                      >
+                        <p className="whitespace-pre-wrap">{msg.content}</p>
+                        {msg.role === 'assistant' && msg.suggestedMode && (
+                          <div className="mt-2.5 flex flex-wrap items-center gap-3 border-t border-hairline pt-2 text-[11px] text-ink-faint">
+                            <span>Nhịp gợi ý: {MODE_LABELS[msg.suggestedMode]}</span>
+                            {selectedMode !== msg.suggestedMode && (
+                              <button
+                                type="button"
+                                onClick={() => setSelectedMode(msg.suggestedMode!)}
+                                className="font-medium text-sage-deep hover:underline"
+                              >
+                                Chuyển sang {MODE_LABELS[msg.suggestedMode]}
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  ))}
 
-        {/* Helpful Suggested Action Link */}
-        {lastAssistant?.suggestedAction &&
-          ['suggest_practice', 'suggest_worry_box', 'suggest_grounding'].includes(
-            lastAssistant.suggestedAction
-          ) && (
-            <div className="mb-3 flex items-center justify-between rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2.5 text-xs text-[var(--text-secondary)]">
-              <span>
-                {lastAssistant.suggestedAction === 'suggest_worry_box'
-                  ? 'Nếu muốn tạm đặt suy nghĩ sang một bên, bạn có thể thử Hộp lo lắng.'
-                  : 'Bạn có thể thử một bài thực tập ngắn 1–3 phút để dịu lại nhịp thở.'}
-              </span>
-              <Link
-                to={
-                  lastAssistant.suggestedAction === 'suggest_worry_box'
-                    ? '/care/worry-time'
-                    : '/practice'
-                }
-                className="inline-flex items-center gap-1 font-medium text-[var(--accent-primary)] whitespace-nowrap shrink-0 hover:underline"
-              >
-                <span>Mở ngay</span>
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
-            </div>
-          )}
+                  {isSending && (
+                    <div className="flex justify-start">
+                      <div className="rounded-2xl border border-hairline bg-paper px-4 py-3 text-sm text-ink-soft">
+                        Đang lắng nghe và phản hồi...
+                      </div>
+                    </div>
+                  )}
 
-        {errorMsg && (
-          <div
-            role="alert"
-            className="mb-3 rounded-xl border border-[#B85454]/30 bg-[#B85454]/10 px-4 py-2.5 text-xs text-[#C76C6C]"
-          >
-            {errorMsg}
-          </div>
-        )}
+                  <div ref={bottomRef} />
+                </div>
+              )}
 
-        {/* Message Form */}
-        <form onSubmit={(e) => void handleSend(e)} className="mt-2 flex items-end gap-2.5">
-          <div className="flex-1">
-            <label htmlFor="companion-input" className="sr-only">
-              Điều bạn muốn chia sẻ
-            </label>
-            <textarea
-              id="companion-input"
-              rows={2}
-              maxLength={2000}
-              disabled={!isOnline || isSending}
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                  e.preventDefault();
-                  void handleSend(e);
-                }
-              }}
-              placeholder={
-                isOnline
-                  ? 'Chia sẻ điều đang ở trong lòng bạn (Enter để gửi)...'
-                  : 'Đang ngoại tuyến — cần mạng để trò chuyện'
-              }
-              className="w-full resize-none rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] disabled:opacity-60"
-            />
-          </div>
-          <button
-            type="submit"
-            disabled={!isOnline || isSending || !input.trim()}
-            aria-label="Gửi tin nhắn"
-            className="inline-flex min-h-[48px] min-w-[48px] items-center justify-center rounded-2xl bg-[var(--accent-primary)] px-4 text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-45"
-          >
-            <Send className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </form>
-      </section>
+              {/* Helpful Suggested Action Link */}
+              {lastAssistant?.suggestedAction &&
+                ['suggest_practice', 'suggest_worry_box', 'suggest_grounding'].includes(
+                  lastAssistant.suggestedAction
+                ) && (
+                  <div className="mb-3 flex items-center justify-between gap-3 rounded-2xl border border-hairline bg-paper px-4 py-2.5 text-xs text-ink-soft">
+                    <span>
+                      {lastAssistant.suggestedAction === 'suggest_worry_box'
+                        ? 'Nếu muốn tạm đặt suy nghĩ sang một bên, bạn có thể thử Hộp lo lắng.'
+                        : 'Bạn có thể thử một bài thực tập ngắn 1–3 phút để dịu lại nhịp thở.'}
+                    </span>
+                    <Link
+                      to={
+                        lastAssistant.suggestedAction === 'suggest_worry_box'
+                          ? '/care/worry-time'
+                          : '/practice'
+                      }
+                      className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap font-medium text-sage-deep hover:underline"
+                    >
+                      <span>Mở ngay</span>
+                      <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
+                    </Link>
+                  </div>
+                )}
+
+              {errorMsg && (
+                <div
+                  role="alert"
+                  className="mb-3 rounded-2xl border border-[var(--seal-border)] bg-[var(--seal-tint)] px-4 py-2.5 text-xs text-seal-text"
+                >
+                  {errorMsg}
+                </div>
+              )}
+
+              {/* Message Form */}
+              <form onSubmit={(e) => void handleSend(e)} className="mt-2 flex items-end gap-2.5">
+                <div className="flex-1">
+                  <label htmlFor="companion-input" className="sr-only">
+                    Điều bạn muốn chia sẻ
+                  </label>
+                  <textarea
+                    id="companion-input"
+                    rows={2}
+                    maxLength={2000}
+                    disabled={!isOnline || isSending}
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        void handleSend(e);
+                      }
+                    }}
+                    placeholder={
+                      isOnline
+                        ? 'Chia sẻ điều đang ở trong lòng bạn (Enter để gửi)...'
+                        : 'Đang ngoại tuyến — cần mạng để trò chuyện'
+                    }
+                    className="zen-textarea w-full resize-none bg-paper px-4 py-3 text-sm disabled:opacity-60"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={!isOnline || isSending || !input.trim()}
+                  aria-label="Gửi tin nhắn"
+                  className="zen-btn-primary min-h-[48px] min-w-[48px] px-4 disabled:opacity-45"
+                >
+                  <Send className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                </button>
+              </form>
+            </section>
           </>
         )}
       </div>

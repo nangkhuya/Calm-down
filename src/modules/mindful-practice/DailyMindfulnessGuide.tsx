@@ -195,12 +195,12 @@ export const DailyMindfulnessGuide: React.FC<DailyMindfulnessGuideProps> = ({
         {/* Top Exercise Header: title, duration, prominent "Biết" */}
         <header className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-mono-tabular text-xs text-[var(--accent-primary)]">
+            <span className="font-mono-tabular text-xs text-sage-deep">
               {exercise.duration} · Chánh niệm trong sinh hoạt
             </span>
             {stage === 'steps' && timerEnabled && (
               <span
-                className="font-mono-tabular rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-1 text-sm text-[var(--accent-primary)]"
+                className="font-mono-tabular rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-1 text-sm text-sage-deep"
                 aria-label="Thời gian còn lại"
               >
                 {formatCountdown(remainingSeconds)}
@@ -213,7 +213,7 @@ export const DailyMindfulnessGuide: React.FC<DailyMindfulnessGuideProps> = ({
           </h1>
 
           <div className="rounded-2xl border border-[var(--accent-primary)]/25 bg-[var(--bg-canvas)]/80 px-5 py-4">
-            <div className="text-xs font-medium uppercase tracking-wider text-[var(--accent-primary)]">
+            <div className="text-xs font-medium uppercase tracking-wider text-sage-deep">
               Biết
             </div>
             <p className="mt-1 font-serif-zen text-2xl font-medium leading-relaxed text-[var(--text-primary)]">
@@ -235,7 +235,7 @@ export const DailyMindfulnessGuide: React.FC<DailyMindfulnessGuideProps> = ({
                   : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]'
               }`}
             >
-              <Clock className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+              <Clock className="h-3.5 w-3.5 text-sage-deep" aria-hidden="true" />
               <span>Đồng hồ ({exercise.duration}): {timerEnabled ? 'Bật' : 'Tắt'}</span>
             </button>
 
@@ -250,7 +250,7 @@ export const DailyMindfulnessGuide: React.FC<DailyMindfulnessGuideProps> = ({
               }`}
             >
               {chimeEnabled ? (
-                <Bell className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+                <Bell className="h-3.5 w-3.5 text-sage-deep" aria-hidden="true" />
               ) : (
                 <BellOff className="h-3.5 w-3.5 text-[var(--text-muted)]" aria-hidden="true" />
               )}
@@ -270,9 +270,9 @@ export const DailyMindfulnessGuide: React.FC<DailyMindfulnessGuideProps> = ({
                 }`}
               >
                 {isSpeaking ? (
-                  <VolumeX className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+                  <VolumeX className="h-3.5 w-3.5 text-sage-deep" aria-hidden="true" />
                 ) : (
-                  <Volume2 className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+                  <Volume2 className="h-3.5 w-3.5 text-sage-deep" aria-hidden="true" />
                 )}
                 <span>{isSpeaking ? 'Dừng đọc' : 'Đọc to'}</span>
               </button>
@@ -323,7 +323,7 @@ export const DailyMindfulnessGuide: React.FC<DailyMindfulnessGuideProps> = ({
           <div className="space-y-6">
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-mono-tabular font-medium text-[var(--accent-primary)]">
+                <span className="font-mono-tabular font-medium text-sage-deep">
                   Bước {stepIndex + 1} / {exercise.steps.length}
                 </span>
                 {timerExpired && timerEnabled && (
@@ -450,7 +450,7 @@ export const DailyMindfulnessGuide: React.FC<DailyMindfulnessGuideProps> = ({
                       >
                         <th
                           scope="row"
-                          className="whitespace-nowrap px-4 py-2.5 font-medium text-[var(--accent-primary)]"
+                          className="whitespace-nowrap px-4 py-2.5 font-medium text-sage-deep"
                         >
                           {row.pair}
                         </th>

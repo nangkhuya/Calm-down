@@ -276,21 +276,19 @@ export const PrivacyPage: React.FC = () => {
   };
 
   return (
-    <div className="mx-auto max-w-3xl space-y-8">
+    <div className="mx-auto max-w-[740px] space-y-10">
       <header>
-        <h1 className="font-serif-zen text-4xl font-medium text-[var(--text-primary)]">
+        <p className="zen-label">Không gian riêng tư</p>
+        <h1 className="mt-2 font-serif-zen text-4xl font-medium text-ink sm:text-[2.65rem]">
           Quyền riêng tư & Cài đặt
         </h1>
-        <p className="mt-2 text-base text-[var(--text-secondary)]">
+        <p className="zen-prose mt-2.5 text-base text-ink-soft">
           Bạn luôn nắm toàn quyền đối với dữ liệu và trải nghiệm của mình trên AN TÂM.
         </p>
       </header>
 
       {statusMessage && (
-        <div
-          role="status"
-          className="rounded-2xl border border-[var(--accent-primary)]/40 bg-[var(--bg-surface)] px-5 py-3.5 text-sm text-[var(--text-primary)]"
-        >
+        <div role="status" className="zen-toast text-sm">
           {statusMessage}
         </div>
       )}
@@ -298,27 +296,27 @@ export const PrivacyPage: React.FC = () => {
       {errorMessage && (
         <div
           role="alert"
-          className="rounded-2xl border border-[#B85454]/40 bg-[#B85454]/10 px-5 py-3.5 text-sm text-[#B85454]"
+          className="rounded-2xl border border-[var(--seal-border)] bg-[var(--seal-tint)] px-5 py-3.5 text-sm text-seal-text"
         >
           {errorMessage}
         </div>
       )}
 
       {/* Privacy Architecture Disclosure */}
-      <section className="space-y-5 rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 sm:p-8">
-        <div className="flex items-center gap-2.5 text-[var(--accent-primary)]">
-          <Shield className="h-5 w-5" aria-hidden="true" />
-          <h2 className="font-serif-zen text-2xl font-medium text-[var(--text-primary)]">
+      <section className="zen-card space-y-5 p-6 sm:p-8">
+        <div className="flex items-center gap-2.5 text-sage-deep">
+          <Shield className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
+          <h2 className="font-serif-zen text-2xl font-medium text-ink">
             Dữ liệu của bạn đi đâu?
           </h2>
         </div>
 
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-          <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4">
-            <h3 className="text-sm font-medium text-[var(--text-primary)]">
+          <div className="rounded-2xl border border-hairline bg-paper p-4">
+            <h3 className="text-sm font-medium text-ink">
               Ở lại hoàn toàn trên thiết bị của bạn
             </h3>
-            <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+            <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-ink-soft">
               <li>· Toàn bộ Vườn Tâm (Check-in, CBT, ACT, Hộp cứu hộ, Giấc ngủ).</li>
               <li>· Hộp lo lắng (chỉ khi bạn chọn "Cất vào hộp cá nhân").</li>
               <li>· Thời gian thực tập chánh niệm, Chuông chánh niệm và Nhắc lịch trong ngày.</li>
@@ -326,11 +324,11 @@ export const PrivacyPage: React.FC = () => {
             </ul>
           </div>
 
-          <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4">
-            <h3 className="text-sm font-medium text-[var(--text-primary)]">
+          <div className="rounded-2xl border border-hairline bg-paper p-4">
+            <h3 className="text-sm font-medium text-ink">
               Gửi tới Google Gemini khi bạn trò chuyện
             </h3>
-            <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+            <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-ink-soft">
               <li>· Chỉ gửi khi bạn chủ động nhấn gửi tại mục Đồng hành.</li>
               <li>· Gửi qua máy chủ bảo mật để tạo phản hồi tiếng Việt phù hợp.</li>
               <li>· Không lưu lịch sử chat vào cơ sở dữ liệu ứng dụng.</li>
@@ -341,97 +339,100 @@ export const PrivacyPage: React.FC = () => {
       </section>
 
       {/* Appearance & Accessibility Preferences */}
-      <section className="space-y-6 rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 sm:p-8">
-        <h2 className="font-serif-zen text-2xl font-medium text-[var(--text-primary)]">
-          Giao diện & Trợ năng
-        </h2>
+      <section className="zen-card space-y-6 p-6 sm:p-8">
+        <h2 className="font-serif-zen text-2xl font-medium text-ink">Giao diện & Trợ năng</h2>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-hairline)] pb-5">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-hairline pb-5">
           <div>
-            <div className="text-sm font-medium text-[var(--text-primary)]">
-              Chế độ hiển thị (Sáng / Tối)
-            </div>
-            <div className="text-xs text-[var(--text-secondary)]">
-              Chọn nền giấy sáng dịu ban ngày hoặc nền trà thất tối dịu cho buổi tối.
+            <div className="text-sm font-medium text-ink">Giao diện hiển thị</div>
+            <div className="text-xs text-ink-soft">
+              Chọn nền giấy ấm ban ngày, trà thất ban đêm hoặc theo cài đặt thiết bị.
             </div>
           </div>
-          <div className="flex rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-1">
-            <button
-              type="button"
-              aria-pressed={preferences.theme === 'light'}
-              onClick={() => void updatePreferences({ theme: 'light' })}
-              className={`min-h-[40px] rounded-lg px-4 text-xs font-medium transition-colors ${
-                preferences.theme === 'light'
-                  ? 'bg-[var(--accent-primary)] text-[var(--accent-text)]'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-              }`}
-            >
-              Sáng (Giấy ấm)
-            </button>
-            <button
-              type="button"
-              aria-pressed={preferences.theme === 'dark'}
-              onClick={() => void updatePreferences({ theme: 'dark' })}
-              className={`min-h-[40px] rounded-lg px-4 text-xs font-medium transition-colors ${
-                preferences.theme === 'dark'
-                  ? 'bg-[var(--accent-primary)] text-[var(--accent-text)]'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-              }`}
-            >
-              Tối (Trà thất)
-            </button>
+          <div
+            role="group"
+            aria-label="Chọn giao diện Ngày, Đêm hoặc Theo thiết bị"
+            className="inline-flex rounded-full border border-hairline bg-paper p-1"
+          >
+            {(
+              [
+                { value: 'light', label: 'Ngày' },
+                { value: 'dark', label: 'Đêm' },
+                { value: 'system', label: 'Theo thiết bị' },
+              ] as const
+            ).map((option) => {
+              const active = preferences.theme === option.value;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => void updatePreferences({ theme: option.value })}
+                  className={`min-h-[40px] whitespace-nowrap rounded-full px-4 text-xs font-medium transition-colors ${
+                    active
+                      ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
+                      : 'text-ink-soft hover:text-ink'
+                  }`}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-hairline)] pb-5">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-hairline pb-5">
           <div>
             <label
               htmlFor="large-text-toggle"
-              className="flex items-center gap-1.5 text-sm font-medium text-[var(--text-primary)]"
+              className="flex items-center gap-1.5 text-sm font-medium text-ink"
             >
-              <Type className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+              <Type className="h-4 w-4 text-sage-deep" strokeWidth={1.5} aria-hidden="true" />
               <span>Cỡ chữ lớn (Large Text)</span>
             </label>
-            <p className="text-xs text-[var(--text-secondary)]">
+            <p className="text-xs text-ink-soft">
               Tăng kích thước chữ toàn ứng dụng để đọc nhẹ mắt và rõ ràng hơn.
             </p>
           </div>
-          <input
+          <button
             id="large-text-toggle"
-            type="checkbox"
-            checked={Boolean(preferences.largeText)}
-            onChange={(e) => void updatePreferences({ largeText: e.target.checked })}
-            className="h-5 w-5 accent-[var(--accent-primary)]"
-          />
+            type="button"
+            role="switch"
+            aria-checked={Boolean(preferences.largeText)}
+            aria-label="Cỡ chữ lớn"
+            onClick={() => void updatePreferences({ largeText: !preferences.largeText })}
+            className="zen-switch"
+          >
+            <span className="zen-switch-thumb" aria-hidden="true" />
+          </button>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-hairline)] pb-5">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-hairline pb-5">
           <div>
-            <label
-              htmlFor="reduced-motion-toggle"
-              className="block text-sm font-medium text-[var(--text-primary)]"
-            >
+            <label htmlFor="reduced-motion-toggle" className="block text-sm font-medium text-ink">
               Giảm chuyển động (Reduced Motion)
             </label>
-            <p className="text-xs text-[var(--text-secondary)]">
+            <p className="text-xs text-ink-soft">
               Thu gọn hiệu ứng gấp giấy, cuộn chữ và chuyển cảnh để tạo cảm giác tĩnh hơn.
             </p>
           </div>
-          <input
+          <button
             id="reduced-motion-toggle"
-            type="checkbox"
-            checked={preferences.reducedMotion}
-            onChange={(e) => void updatePreferences({ reducedMotion: e.target.checked })}
-            className="h-5 w-5 accent-[var(--accent-primary)]"
-          />
+            type="button"
+            role="switch"
+            aria-checked={preferences.reducedMotion}
+            aria-label="Giảm chuyển động"
+            onClick={() => void updatePreferences({ reducedMotion: !preferences.reducedMotion })}
+            className="zen-switch"
+          >
+            <span className="zen-switch-thumb" aria-hidden="true" />
+          </button>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <div className="text-sm font-medium text-[var(--text-primary)]">
-              Cài đặt ứng dụng ngoại tuyến (PWA)
-            </div>
-            <div className="text-xs text-[var(--text-secondary)]">
+            <div className="text-sm font-medium text-ink">Cài đặt ứng dụng ngoại tuyến (PWA)</div>
+            <div className="text-xs text-ink-soft">
               Sử dụng Hộp lo lắng, Vườn Tâm và Bình yên ngay cả khi không có mạng.
             </div>
           </div>
@@ -443,11 +444,11 @@ export const PrivacyPage: React.FC = () => {
       <MindfulnessBellCard />
 
       {/* Screen-Lock PIN (4-6 digits, WebCrypto salted PBKDF2 hash) */}
-      <section className="space-y-4 rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 sm:p-8">
+      <section className="zen-card space-y-4 p-6 sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-[var(--accent-primary)]">
-            <KeyRound className="h-5 w-5" aria-hidden="true" />
-            <h2 className="font-serif-zen text-2xl font-medium text-[var(--text-primary)]">
+          <div className="flex items-center gap-2 text-sage-deep">
+            <KeyRound className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
+            <h2 className="font-serif-zen text-2xl font-medium text-ink">
               Khóa ứng dụng bằng mã PIN (4–6 số)
             </h2>
           </div>
@@ -455,16 +456,16 @@ export const PrivacyPage: React.FC = () => {
             <button
               type="button"
               onClick={handleLockNow}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)]"
+              className="zen-btn-secondary !min-h-[40px] px-4 text-xs"
             >
-              <Lock className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+              <Lock className="h-3.5 w-3.5 text-sage-deep" strokeWidth={1.5} aria-hidden="true" />
               <span>Khóa màn hình ngay</span>
             </button>
           )}
         </div>
 
-        <p className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-3 text-xs leading-relaxed text-[var(--text-secondary)]">
-          <strong className="text-[var(--text-primary)]">Thông tin trung thực: </strong>
+        <p className="rounded-2xl border border-hairline bg-paper px-4 py-3 text-xs leading-relaxed text-ink-soft">
+          <strong className="text-ink">Thông tin trung thực: </strong>
           Đây là khóa màn hình, không phải mã hóa dữ liệu. Mã PIN được băm có muối (salted hash) bằng WebCrypto và chỉ lưu cục bộ để tránh người khác mở ứng dụng trực tiếp trên trình duyệt.
         </p>
 
@@ -473,7 +474,7 @@ export const PrivacyPage: React.FC = () => {
             <div>
               <label
                 htmlFor="current-pin-input"
-                className="block text-xs font-medium text-[var(--text-secondary)]"
+                className="block text-xs font-medium text-ink-soft"
               >
                 Mã PIN hiện tại
               </label>
@@ -485,17 +486,14 @@ export const PrivacyPage: React.FC = () => {
                 value={currentPinInput}
                 onChange={(e) => setCurrentPinInput(e.target.value.replace(/\D/g, '').slice(0, 6))}
                 placeholder="Nhập PIN đang dùng"
-                className="mt-1 min-h-[44px] w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 font-mono-tabular text-sm text-[var(--text-primary)] sm:max-w-xs"
+                className="zen-input mt-1 w-full bg-paper font-mono-tabular text-sm sm:max-w-xs"
               />
             </div>
           )}
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label
-                htmlFor="new-pin-input"
-                className="block text-xs font-medium text-[var(--text-secondary)]"
-              >
+              <label htmlFor="new-pin-input" className="block text-xs font-medium text-ink-soft">
                 {pinConfig ? 'Mã PIN mới (4–6 chữ số)' : 'Đặt mã PIN (4–6 chữ số)'}
               </label>
               <input
@@ -506,13 +504,13 @@ export const PrivacyPage: React.FC = () => {
                 value={newPinInput}
                 onChange={(e) => setNewPinInput(e.target.value.replace(/\D/g, '').slice(0, 6))}
                 placeholder="Ví dụ: 1234"
-                className="mt-1 min-h-[44px] w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 font-mono-tabular text-sm text-[var(--text-primary)]"
+                className="zen-input mt-1 w-full bg-paper font-mono-tabular text-sm"
               />
             </div>
             <div>
               <label
                 htmlFor="confirm-pin-input"
-                className="block text-xs font-medium text-[var(--text-secondary)]"
+                className="block text-xs font-medium text-ink-soft"
               >
                 Nhập lại mã PIN
               </label>
@@ -524,13 +522,13 @@ export const PrivacyPage: React.FC = () => {
                 value={confirmPinInput}
                 onChange={(e) => setConfirmPinInput(e.target.value.replace(/\D/g, '').slice(0, 6))}
                 placeholder="Nhập lại để xác nhận"
-                className="mt-1 min-h-[44px] w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 font-mono-tabular text-sm text-[var(--text-primary)]"
+                className="zen-input mt-1 w-full bg-paper font-mono-tabular text-sm"
               />
             </div>
           </div>
 
           {pinError && (
-            <p role="alert" className="text-xs text-[#B85454]">
+            <p role="alert" className="text-xs text-seal-text">
               {pinError}
             </p>
           )}
@@ -539,9 +537,9 @@ export const PrivacyPage: React.FC = () => {
             <button
               type="submit"
               disabled={pinBusy}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-medium text-[var(--accent-text)] hover:bg-[var(--accent-hover)] disabled:opacity-50"
+              className="zen-btn-primary text-xs disabled:opacity-50"
             >
-              <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+              <Lock className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
               <span>{pinConfig ? 'Đổi mã PIN' : 'Bật khóa màn hình PIN'}</span>
             </button>
 
@@ -549,7 +547,7 @@ export const PrivacyPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => void handleRemovePin()}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                className="zen-btn-secondary text-xs text-ink-soft"
               >
                 <span>Tắt khóa PIN</span>
               </button>
@@ -559,20 +557,18 @@ export const PrivacyPage: React.FC = () => {
       </section>
 
       {/* Data Ownership Controls */}
-      <section className="space-y-4 rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 sm:p-8">
-        <h2 className="font-serif-zen text-2xl font-medium text-[var(--text-primary)]">
-          Quản lý dữ liệu cá nhân
-        </h2>
-        <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+      <section className="zen-card space-y-4 p-6 sm:p-8">
+        <h2 className="font-serif-zen text-2xl font-medium text-ink">Quản lý dữ liệu cá nhân</h2>
+        <p className="text-xs leading-relaxed text-ink-soft">
           Xuất toàn bộ dữ liệu (bao gồm Hộp lo lắng, Check-in, Thought Record, Hộp cứu hộ, Giấc ngủ và cài đặt) để lưu giữ hoặc khôi phục trên thiết bị khác.
         </p>
         <div className="flex flex-wrap gap-3 pt-2">
           <button
             type="button"
             onClick={() => void handleExportAll()}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-elevated)]"
+            className="zen-btn-secondary text-sm"
           >
-            <Download className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+            <Download className="h-4 w-4 text-sage-deep" strokeWidth={1.5} aria-hidden="true" />
             <span>Xuất toàn bộ dữ liệu (JSON)</span>
           </button>
 
@@ -587,9 +583,9 @@ export const PrivacyPage: React.FC = () => {
           <button
             type="button"
             onClick={() => importInputRef.current?.click()}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-elevated)]"
+            className="zen-btn-secondary text-sm"
           >
-            <Upload className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+            <Upload className="h-4 w-4 text-sage-deep" strokeWidth={1.5} aria-hidden="true" />
             <span>Nhập dữ liệu (JSON)</span>
           </button>
 
@@ -598,9 +594,9 @@ export const PrivacyPage: React.FC = () => {
               type="button"
               disabled={exportingHtml}
               onClick={() => void handleExportHtmlApp()}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-elevated)] disabled:opacity-60"
+              className="zen-btn-secondary text-sm disabled:opacity-60"
             >
-              <FileCode2 className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+              <FileCode2 className="h-4 w-4 text-sage-deep" strokeWidth={1.5} aria-hidden="true" />
               <span>{exportingHtml ? 'Đang tạo tệp HTML...' : 'Xuất ứng dụng (file .html)'}</span>
             </button>
           )}
@@ -608,18 +604,18 @@ export const PrivacyPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setConfirmResetOpen(true)}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-elevated)]"
+            className="zen-btn-secondary text-sm"
           >
-            <RotateCcw className="h-4 w-4 text-[var(--text-secondary)]" aria-hidden="true" />
+            <RotateCcw className="h-4 w-4 text-ink-soft" strokeWidth={1.5} aria-hidden="true" />
             <span>Đặt lại cài đặt mặc định</span>
           </button>
 
           <button
             type="button"
             onClick={() => setConfirmClearStep1Open(true)}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#B85454]/40 bg-[#B85454]/10 px-4 py-2 text-sm font-medium text-[#C76C6C] transition-colors hover:bg-[#B85454]/20"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[var(--seal-border)] bg-[var(--seal-tint)] px-5 py-2 text-sm font-medium text-seal-text transition-colors hover:border-seal"
           >
-            <Trash2 className="h-4 w-4" aria-hidden="true" />
+            <Trash2 className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
             <span>Xóa toàn bộ dữ liệu cá nhân</span>
           </button>
         </div>
@@ -648,38 +644,35 @@ export const PrivacyPage: React.FC = () => {
       {/* Wipe Step 2 (2-layer confirmation) */}
       {confirmClearStep2Open && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--backdrop-scrim)] p-4 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
           aria-labelledby="wipe-step2-title"
         >
-          <div className="w-full max-w-md space-y-4 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] p-6 shadow-xl">
+          <div className="zen-card w-full max-w-md space-y-4 p-6">
             <h2
               id="wipe-step2-title"
-              className="font-serif-zen text-2xl font-medium text-[var(--text-primary)]"
+              className="font-serif-zen text-2xl font-medium text-ink"
             >
               Xác nhận lớp 2: Không thể hoàn tác
             </h2>
-            <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+            <p className="text-sm leading-relaxed text-ink-soft">
               Dữ liệu chỉ nằm trên thiết bị này nên sau khi xóa sẽ không thể khôi phục nếu bạn chưa xuất bản sao lưu JSON.
             </p>
 
-            <label className="flex items-start gap-2.5 text-xs text-[var(--text-primary)]">
+            <label className="flex items-start gap-2.5 text-xs text-ink">
               <input
                 type="checkbox"
                 checked={wipeConfirmChecked}
                 onChange={(e) => setWipeConfirmChecked(e.target.checked)}
-                className="mt-0.5 h-4 w-4 accent-[#8B3A3A]"
+                className="mt-0.5 h-4 w-4 accent-[var(--seal-fill)]"
               />
               <span>Tôi hiểu rằng toàn bộ dữ liệu trên thiết bị này sẽ bị xóa vĩnh viễn.</span>
             </label>
 
             <div>
-              <label
-                htmlFor="wipe-confirm-word"
-                className="block text-xs text-[var(--text-secondary)]"
-              >
-                Gõ <strong className="font-mono-tabular text-[var(--text-primary)]">XOA</strong> để xác nhận:
+              <label htmlFor="wipe-confirm-word" className="block text-xs text-ink-soft">
+                Gõ <strong className="font-mono-tabular text-ink">XOA</strong> để xác nhận:
               </label>
               <input
                 id="wipe-confirm-word"
@@ -687,7 +680,7 @@ export const PrivacyPage: React.FC = () => {
                 value={wipeConfirmText}
                 onChange={(e) => setWipeConfirmText(e.target.value)}
                 placeholder="XOA"
-                className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 font-mono-tabular text-sm text-[var(--text-primary)]"
+                className="zen-input mt-1.5 w-full bg-paper font-mono-tabular text-sm"
               />
             </div>
 
@@ -695,7 +688,7 @@ export const PrivacyPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setConfirmClearStep2Open(false)}
-                className="min-h-[44px] rounded-xl border border-[var(--border-hairline)] px-4 py-2 text-sm font-medium text-[var(--text-primary)]"
+                className="zen-btn-secondary px-4 text-sm"
               >
                 Hủy
               </button>
@@ -703,7 +696,7 @@ export const PrivacyPage: React.FC = () => {
                 type="button"
                 disabled={!wipeConfirmChecked || wipeConfirmText.trim().toUpperCase() !== 'XOA'}
                 onClick={() => void handleConfirmClearAllFinal()}
-                className="min-h-[44px] rounded-xl bg-[#8B3A3A] px-4 py-2 text-sm font-medium text-[#FAF7F0] hover:bg-[#732E2E] disabled:opacity-40"
+                className="zen-btn-seal px-5 text-sm disabled:opacity-40"
               >
                 Xóa vĩnh viễn toàn bộ
               </button>

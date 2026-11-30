@@ -855,7 +855,7 @@ export const WorryTimePage: React.FC = () => {
                         type="button"
                         onClick={() => setItemToDelete(item)}
                         aria-label="Xóa mục lo âu"
-                        className="inline-flex min-h-[44px] items-center gap-1 rounded-xl px-3 py-1.5 text-xs text-[#B85454] hover:bg-[#B85454]/10"
+                        className="inline-flex min-h-[44px] items-center gap-1 rounded-full px-3 py-1.5 text-xs text-seal-text hover:bg-[var(--seal-tint)]"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Xóa</span>
@@ -914,7 +914,7 @@ export const WorryTimePage: React.FC = () => {
                   type="button"
                   onClick={() => setSessionToDelete(s)}
                   aria-label="Xóa lịch sử phiên Giờ lo âu"
-                  className="inline-flex min-h-[44px] items-center gap-1 rounded-xl px-3 py-2 text-xs text-[#B85454] hover:bg-[#B85454]/10"
+                  className="inline-flex min-h-[44px] items-center gap-1 rounded-full px-3 py-2 text-xs text-seal-text hover:bg-[var(--seal-tint)]"
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Xóa</span>

@@ -387,7 +387,7 @@ export const SelfCompassionPage: React.FC = () => {
                           type="button"
                           onClick={() => setLetterToDelete(letter)}
                           aria-label="Xóa bức thư"
-                          className="inline-flex min-h-[44px] items-center gap-1 rounded-xl px-3 py-1 text-xs text-[#B85454]"
+                          className="inline-flex min-h-[44px] items-center gap-1 rounded-full px-3 py-1 text-xs text-seal-text hover:bg-[var(--seal-tint)]"
                         >
                           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>Xóa</span>
@@ -576,7 +576,7 @@ export const SelfCompassionPage: React.FC = () => {
                         type="button"
                         onClick={() => setEntryToDelete(entry)}
                         aria-label={`Xóa bản ghi ngày ${entry.dateKey}`}
-                        className="inline-flex min-h-[44px] items-center gap-1 rounded-xl px-3 py-1 text-xs text-[#B85454]"
+                        className="inline-flex min-h-[44px] items-center gap-1 rounded-full px-3 py-1 text-xs text-seal-text hover:bg-[var(--seal-tint)]"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Xóa</span>

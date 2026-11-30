@@ -1,3 +1,5 @@
+import type { ThemePreference } from '../config/themeConfig.ts';
+
 export type WorryStorageMode = 'ephemeral' | 'saved' | 'delete_after_fold';
 
 export interface WorryNote {
@@ -41,7 +43,7 @@ export interface PracticeSession {
 
 export interface AppPreferences {
   id: 'user-prefs';
-  theme: 'light' | 'dark';
+  theme: ThemePreference;
   reducedMotion: boolean;
   largeText: boolean;
   masterVolume: number;

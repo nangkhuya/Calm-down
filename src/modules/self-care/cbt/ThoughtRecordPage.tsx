@@ -599,7 +599,7 @@ export const ThoughtRecordPage: React.FC = () => {
                               type="button"
                               aria-label={`Xóa suy nghĩ #${idx + 1}`}
                               onClick={() => handleRemoveThoughtField(item.id)}
-                              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-[#B85454] hover:bg-[#B85454]/10"
+                              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-seal-text hover:bg-[var(--seal-tint)]"
                             >
                               <Trash2 className="h-4 w-4" aria-hidden="true" />
                             </button>

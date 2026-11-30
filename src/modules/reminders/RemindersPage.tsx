@@ -146,13 +146,13 @@ export const RemindersPage: React.FC = () => {
       {/* Header */}
       <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div className="max-w-2xl">
-          <h1 className="font-serif-zen text-4xl font-medium text-[#1F1D1A] dark:text-[var(--text-primary)]">
+          <h1 className="font-serif-zen text-4xl font-medium text-ink">
             Nhắc lịch chánh niệm
           </h1>
-          <p className="mt-2 text-base leading-relaxed text-[#6E665B] dark:text-[var(--text-secondary)]">
+          <p className="mt-2 text-base leading-relaxed text-ink-soft">
             Sắp xếp những điểm dừng dịu dàng trong ngày để quay về với hơi thở, thiên nhiên và sự lắng dịu.
           </p>
-          <p className="mt-2 text-xs text-[#6E665B] dark:text-[var(--text-muted)]">
+          <p className="mt-2 text-xs text-ink-faint">
             Chỉ lưu cục bộ trên thiết bị · Không gửi tới AI · Bỏ lỡ giờ nhắc cũng không sao
           </p>
         </div>
@@ -160,44 +160,41 @@ export const RemindersPage: React.FC = () => {
         <button
           type="button"
           onClick={() => setShowAddForm((prev) => !prev)}
-          className="inline-flex min-h-[44px] w-fit shrink-0 items-center gap-2 whitespace-nowrap rounded-xl bg-[#4E6352] px-5 py-2.5 text-sm font-medium text-[#FDFBF7] transition-colors hover:bg-[#3F5243] dark:bg-[var(--accent-primary)] dark:text-[var(--accent-text)] dark:hover:bg-[var(--accent-hover)]"
+          className="zen-btn-primary w-fit shrink-0 whitespace-nowrap text-sm"
         >
-          <Plus className="h-4 w-4" aria-hidden="true" />
+          <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
           <span>{showAddForm ? 'Đóng khung thêm' : 'Thêm hoạt động'}</span>
         </button>
       </header>
 
       {statusMessage && (
-        <div
-          role="status"
-          className="flex items-center justify-between gap-3 rounded-2xl border border-[#4E6352]/35 bg-[#F7F3EA] px-4 py-3 text-sm text-[#1F1D1A] dark:border-[var(--accent-primary)]/35 dark:bg-[var(--bg-surface)] dark:text-[var(--text-primary)]"
-        >
+        <div role="status" className="zen-toast justify-between text-sm">
           <span>{statusMessage}</span>
           <button
             type="button"
             onClick={() => setStatusMessage(null)}
             aria-label="Đóng thông báo trạng thái"
-            className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg text-[#6E665B] hover:text-[#1F1D1A] dark:text-[var(--text-secondary)] dark:hover:text-[var(--text-primary)]"
+            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full text-ink-soft transition-colors hover:bg-surface hover:text-ink"
           >
-            <X className="h-4 w-4" aria-hidden="true" />
+            <X className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
           </button>
         </div>
       )}
 
       {/* Daily Rhythm Summary & Browser Notification Setting */}
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <div className="rounded-3xl border border-[#DED6C6] bg-[#F7F3EA] p-6 dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)] lg:col-span-2">
+        <div className="zen-card p-6 lg:col-span-2">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="font-serif-zen text-2xl font-medium text-[#1F1D1A] dark:text-[var(--text-primary)]">
+            <h2 className="font-serif-zen text-2xl font-medium text-ink">
               Nhịp thực hành hôm nay
             </h2>
-            <span className="font-mono-tabular text-sm font-medium text-[#4E6352] dark:text-[var(--accent-primary)]">
+            <span className="font-mono-tabular text-sm font-medium text-sage-deep">
               Đã thực hành {progress.completed}/{progress.total} hôm nay
             </span>
           </div>
 
           <div
-            className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-[#DED6C6]/65 dark:bg-[var(--bg-canvas)]"
+            className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-sand/40"
             role="progressbar"
             aria-valuenow={progress.completed}
             aria-valuemin={0}
@@ -205,18 +202,18 @@ export const RemindersPage: React.FC = () => {
             aria-label="Tiến độ thực hành chánh niệm trong ngày"
           >
             <div
-              className="h-full rounded-full bg-[#4E6352] transition-all duration-300 dark:bg-[var(--accent-primary)]"
+              className="h-full rounded-full bg-btn-primary transition-all duration-300"
               style={{ width: `${Math.round(progress.ratio * 100)}%` }}
             />
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-[#6E665B] dark:text-[var(--text-secondary)]">
+          <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-ink-soft">
             {nextReminder ? (
               <>
-                <Clock className="h-3.5 w-3.5 text-[#4E6352] dark:text-[var(--accent-primary)]" aria-hidden="true" />
+                <Clock className="h-3.5 w-3.5 text-sage-deep" strokeWidth={1.5} aria-hidden="true" />
                 <span>
                   Nhịp nhắc tiếp theo lúc{' '}
-                  <strong className="font-mono-tabular font-medium text-[#1F1D1A] dark:text-[var(--text-primary)]">
+                  <strong className="font-mono-tabular font-medium text-ink">
                     {nextReminder.time}
                   </strong>
                 </span>
@@ -231,19 +228,19 @@ export const RemindersPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex flex-col justify-between rounded-3xl border border-[#DED6C6] bg-[#F7F3EA] p-6 dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)]">
+        <div className="zen-card flex flex-col justify-between p-6">
           <div>
-            <div className="flex items-center gap-2 text-[#4E6352] dark:text-[var(--accent-primary)]">
+            <div className="flex items-center gap-2 text-sage-deep">
               {state.browserNotificationEnabled && notificationPermission === 'granted' ? (
-                <Bell className="h-4 w-4" aria-hidden="true" />
+                <Bell className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
               ) : (
-                <BellOff className="h-4 w-4" aria-hidden="true" />
+                <BellOff className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
               )}
-              <h2 className="font-serif-zen text-xl font-medium text-[#1F1D1A] dark:text-[var(--text-primary)]">
+              <h2 className="font-serif-zen text-xl font-medium text-ink">
                 Thông báo trình duyệt
               </h2>
             </div>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#6E665B] dark:text-[var(--text-secondary)]">
+            <p className="mt-1.5 text-xs leading-relaxed text-ink-soft">
               {notificationStateText}
             </p>
           </div>
@@ -253,12 +250,15 @@ export const RemindersPage: React.FC = () => {
               type="button"
               onClick={() => void handleToggleBrowserNotification()}
               disabled={notificationPermission === 'unsupported'}
-              className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-xs font-medium transition-colors disabled:opacity-50 ${
+              className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-medium transition-colors disabled:opacity-50 ${
                 state.browserNotificationEnabled && notificationPermission === 'granted'
-                  ? 'border-[#4E6352] bg-[#4E6352] text-[#FDFBF7] dark:border-[var(--accent-primary)] dark:bg-[var(--accent-primary)] dark:text-[var(--accent-text)]'
-                  : 'border-[#DED6C6] bg-[#FDFBF7] text-[#1F1D1A] hover:border-[#4E6352]/45 dark:border-[var(--border-hairline)] dark:bg-[var(--bg-canvas)] dark:text-[var(--text-primary)]'
+                  ? 'border-sage/50 bg-mist text-ink'
+                  : 'border-hairline bg-paper text-ink hover:border-sage/40 hover:bg-mist/60'
               }`}
             >
+              {state.browserNotificationEnabled && notificationPermission === 'granted' && (
+                <span className="h-1.5 w-1.5 rounded-full bg-leaf" aria-hidden="true" />
+              )}
               <span>
                 {state.browserNotificationEnabled && notificationPermission === 'granted'
                   ? 'Đang bật · Nhấn để tắt'
@@ -270,7 +270,7 @@ export const RemindersPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => void handleSendTest()}
-                className="inline-flex min-h-[40px] items-center rounded-xl border border-[#DED6C6] bg-[#FDFBF7] px-3 py-1.5 text-xs text-[#6E665B] transition-colors hover:text-[#1F1D1A] dark:border-[var(--border-hairline)] dark:bg-[var(--bg-canvas)] dark:text-[var(--text-secondary)] dark:hover:text-[var(--text-primary)]"
+                className="zen-btn-secondary min-h-[40px] px-3.5 py-1.5 text-xs"
               >
                 Thử thông báo
               </button>
@@ -281,8 +281,8 @@ export const RemindersPage: React.FC = () => {
 
       {/* Add Custom Activity Form */}
       {showAddForm && (
-        <section className="rounded-3xl border border-[#DED6C6] bg-[#FBF9F4] p-6 dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)] sm:p-8">
-          <h2 className="font-serif-zen text-2xl font-medium text-[#1F1D1A] dark:text-[var(--text-primary)]">
+        <section className="zen-card p-6 sm:p-8">
+          <h2 className="font-serif-zen text-2xl font-medium text-ink">
             Thêm hoạt động chánh niệm mới
           </h2>
           <form onSubmit={handleCreateActivity} className="mt-5 space-y-5">
@@ -290,7 +290,7 @@ export const RemindersPage: React.FC = () => {
               <div>
                 <label
                   htmlFor="new-activity-title"
-                  className="block text-xs font-medium text-[#1F1D1A] dark:text-[var(--text-primary)]"
+                  className="block text-xs font-medium text-ink"
                 >
                   Tên hoạt động
                 </label>
@@ -302,14 +302,14 @@ export const RemindersPage: React.FC = () => {
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
                   placeholder="Ví dụ: Uống trà chậm rãi, Vươn vai..."
-                  className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#DED6C6] bg-[#FDFBF7] px-3.5 py-2 text-sm text-[#1F1D1A] placeholder:text-[#6E665B]/70 dark:border-[var(--border-hairline)] dark:bg-[var(--bg-canvas)] dark:text-[var(--text-primary)]"
+                  className="zen-input mt-1.5 w-full bg-paper px-4 py-2 text-sm"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="new-activity-desc"
-                  className="block text-xs font-medium text-[#1F1D1A] dark:text-[var(--text-primary)]"
+                  className="block text-xs font-medium text-ink"
                 >
                   Mô tả ngắn (tùy chọn)
                 </label>
@@ -320,20 +320,20 @@ export const RemindersPage: React.FC = () => {
                   value={newDescription}
                   onChange={(e) => setNewDescription(e.target.value)}
                   placeholder="Nhắc nhỏ ý nghĩa của khoảng dừng này..."
-                  className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#DED6C6] bg-[#FDFBF7] px-3.5 py-2 text-sm text-[#1F1D1A] placeholder:text-[#6E665B]/70 dark:border-[var(--border-hairline)] dark:bg-[var(--bg-canvas)] dark:text-[var(--text-primary)]"
+                  className="zen-input mt-1.5 w-full bg-paper px-4 py-2 text-sm"
                 />
               </div>
             </div>
 
             <div>
-              <span className="block text-xs font-medium text-[#1F1D1A] dark:text-[var(--text-primary)]">
+              <span className="block text-xs font-medium text-ink">
                 Các mốc giờ nhắc trong ngày
               </span>
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 {newTimes.map((time) => (
                   <span
                     key={time}
-                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#DED6C6] bg-[#F7F3EA] px-3 py-1 font-mono-tabular text-xs font-medium text-[#1F1D1A] dark:border-[var(--border-hairline)] dark:bg-[var(--bg-canvas)] dark:text-[var(--text-primary)]"
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-hairline bg-paper px-3.5 py-1 font-mono-tabular text-xs font-medium text-ink"
                   >
                     <span>{time}</span>
                     {newTimes.length > 1 && (
@@ -341,9 +341,9 @@ export const RemindersPage: React.FC = () => {
                         type="button"
                         onClick={() => setNewTimes((prev) => prev.filter((t) => t !== time))}
                         aria-label={`Bỏ mốc giờ ${time}`}
-                        className="text-[#6E665B] hover:text-[#1F1D1A] dark:text-[var(--text-secondary)]"
+                        className="text-ink-faint hover:text-ink"
                       >
-                        <X className="h-3.5 w-3.5" aria-hidden="true" />
+                        <X className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
                       </button>
                     )}
                   </span>
@@ -358,14 +358,14 @@ export const RemindersPage: React.FC = () => {
                     type="time"
                     value={newTimeInput}
                     onChange={(e) => setNewTimeInput(e.target.value)}
-                    className="min-h-[38px] rounded-xl border border-[#DED6C6] bg-[#FDFBF7] px-2.5 font-mono-tabular text-xs text-[#1F1D1A] dark:border-[var(--border-hairline)] dark:bg-[var(--bg-canvas)] dark:text-[var(--text-primary)]"
+                    className="zen-input min-h-[38px] bg-paper px-3 font-mono-tabular text-xs"
                   />
                   <button
                     type="button"
                     onClick={handleAddNewTimeSlot}
-                    className="inline-flex min-h-[38px] items-center gap-1 rounded-xl border border-[#DED6C6] bg-[#FDFBF7] px-3 py-1 text-xs font-medium text-[#1F1D1A] hover:border-[#4E6352]/45 dark:border-[var(--border-hairline)] dark:bg-[var(--bg-canvas)] dark:text-[var(--text-primary)]"
+                    className="zen-btn-secondary min-h-[38px] px-3.5 py-1 text-xs"
                   >
-                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                    <Plus className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
                     <span>Thêm giờ</span>
                   </button>
                 </div>
@@ -375,7 +375,7 @@ export const RemindersPage: React.FC = () => {
             <div>
               <label
                 htmlFor="new-activity-msg"
-                className="block text-xs font-medium text-[#1F1D1A] dark:text-[var(--text-primary)]"
+                className="block text-xs font-medium text-ink"
               >
                 Câu nhắc êm ái tùy chỉnh
               </label>
@@ -386,7 +386,7 @@ export const RemindersPage: React.FC = () => {
                 value={newCustomMessage}
                 onChange={(e) => setNewCustomMessage(e.target.value)}
                 placeholder="Ví dụ: Dừng lại một chút, cảm nhận hơi ấm của tách trà trên tay..."
-                className="mt-1.5 w-full rounded-xl border border-[#DED6C6] bg-[#FDFBF7] p-3 text-sm text-[#1F1D1A] placeholder:text-[#6E665B]/70 dark:border-[var(--border-hairline)] dark:bg-[var(--bg-canvas)] dark:text-[var(--text-primary)]"
+                className="zen-textarea mt-1.5 w-full bg-paper p-3 text-sm"
               />
             </div>
 
@@ -394,14 +394,11 @@ export const RemindersPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowAddForm(false)}
-                className="min-h-[42px] rounded-xl px-4 py-2 text-xs text-[#6E665B] hover:text-[#1F1D1A] dark:text-[var(--text-secondary)]"
+                className="zen-btn-secondary px-4 py-2 text-xs"
               >
                 Hủy
               </button>
-              <button
-                type="submit"
-                className="min-h-[42px] rounded-xl bg-[#4E6352] px-5 py-2 text-xs font-medium text-[#FDFBF7] transition-colors hover:bg-[#3F5243] dark:bg-[var(--accent-primary)] dark:text-[var(--accent-text)] dark:hover:bg-[var(--accent-hover)]"
-              >
+              <button type="submit" className="zen-btn-primary px-5 py-2 text-xs">
                 Lưu hoạt động
               </button>
             </div>
@@ -414,11 +411,11 @@ export const RemindersPage: React.FC = () => {
         <div className="flex items-baseline justify-between gap-4">
           <h2
             id="activities-heading"
-            className="font-serif-zen text-2xl font-medium text-[#1F1D1A] dark:text-[var(--text-primary)]"
+            className="font-serif-zen text-2xl font-medium text-ink"
           >
             Các nhịp thực hành trong ngày
           </h2>
-          <span className="font-mono-tabular text-xs text-[#6E665B] dark:text-[var(--text-muted)]">
+          <span className="font-mono-tabular text-xs text-ink-faint">
             {state.activities.length} hoạt động
           </span>
         </div>
@@ -433,12 +430,12 @@ export const RemindersPage: React.FC = () => {
             return (
               <article
                 key={activity.id}
-                className={`flex flex-col justify-between rounded-3xl border p-6 transition-colors ${
+                className={`zen-card flex flex-col justify-between p-6 transition-colors ${
                   isCompleted
-                    ? 'border-[#4E6352]/40 bg-[#FBF9F4] dark:border-[var(--accent-primary)]/45 dark:bg-[var(--bg-surface)]'
+                    ? 'border-sage/45 bg-surface'
                     : activity.enabled
-                      ? 'border-[#DED6C6] bg-[#F7F3EA] dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)]'
-                      : 'border-[#DED6C6]/75 bg-[#FDFBF7] opacity-80 dark:border-[var(--border-hairline)] dark:bg-[var(--bg-canvas)]'
+                      ? 'bg-surface'
+                      : 'bg-paper opacity-80'
                 }`}
               >
                 {isEditing ? (
@@ -449,7 +446,7 @@ export const RemindersPage: React.FC = () => {
                     <div>
                       <label
                         htmlFor={`edit-title-${activity.id}`}
-                        className="block text-xs text-[#6E665B] dark:text-[var(--text-secondary)]"
+                        className="block text-xs text-ink-soft"
                       >
                         Tên hoạt động
                       </label>
@@ -460,13 +457,13 @@ export const RemindersPage: React.FC = () => {
                         maxLength={60}
                         value={editTitle}
                         onChange={(e) => setEditTitle(e.target.value)}
-                        className="mt-1 min-h-[42px] w-full rounded-xl border border-[#DED6C6] bg-[#FDFBF7] px-3 py-1.5 text-sm text-[#1F1D1A] dark:border-[var(--border-hairline)] dark:bg-[var(--bg-canvas)] dark:text-[var(--text-primary)]"
+                        className="zen-input mt-1 w-full bg-paper px-3.5 py-1.5 text-sm"
                       />
                     </div>
                     <div>
                       <label
                         htmlFor={`edit-desc-${activity.id}`}
-                        className="block text-xs text-[#6E665B] dark:text-[var(--text-secondary)]"
+                        className="block text-xs text-ink-soft"
                       >
                         Mô tả ngắn
                       </label>
@@ -476,13 +473,13 @@ export const RemindersPage: React.FC = () => {
                         maxLength={120}
                         value={editDescription}
                         onChange={(e) => setEditDescription(e.target.value)}
-                        className="mt-1 min-h-[42px] w-full rounded-xl border border-[#DED6C6] bg-[#FDFBF7] px-3 py-1.5 text-sm text-[#1F1D1A] dark:border-[var(--border-hairline)] dark:bg-[var(--bg-canvas)] dark:text-[var(--text-primary)]"
+                        className="zen-input mt-1 w-full bg-paper px-3.5 py-1.5 text-sm"
                       />
                     </div>
                     <div>
                       <label
                         htmlFor={`edit-msg-${activity.id}`}
-                        className="block text-xs text-[#6E665B] dark:text-[var(--text-secondary)]"
+                        className="block text-xs text-ink-soft"
                       >
                         Câu nhắc êm ái
                       </label>
@@ -492,20 +489,20 @@ export const RemindersPage: React.FC = () => {
                         maxLength={220}
                         value={editCustomMessage}
                         onChange={(e) => setEditCustomMessage(e.target.value)}
-                        className="mt-1 w-full rounded-xl border border-[#DED6C6] bg-[#FDFBF7] p-3 text-sm text-[#1F1D1A] dark:border-[var(--border-hairline)] dark:bg-[var(--bg-canvas)] dark:text-[var(--text-primary)]"
+                        className="zen-textarea mt-1 w-full bg-paper p-3 text-sm"
                       />
                     </div>
                     <div className="flex justify-end gap-2 pt-1">
                       <button
                         type="button"
                         onClick={() => setEditingId(null)}
-                        className="min-h-[40px] rounded-xl px-3.5 py-1.5 text-xs text-[#6E665B] hover:text-[#1F1D1A] dark:text-[var(--text-secondary)]"
+                        className="zen-btn-secondary min-h-[40px] px-4 py-1.5 text-xs"
                       >
                         Hủy
                       </button>
                       <button
                         type="submit"
-                        className="min-h-[40px] rounded-xl bg-[#4E6352] px-4 py-1.5 text-xs font-medium text-[#FDFBF7] dark:bg-[var(--accent-primary)] dark:text-[var(--accent-text)]"
+                        className="zen-btn-primary min-h-[40px] px-4 py-1.5 text-xs"
                       >
                         Lưu thay đổi
                       </button>
@@ -518,17 +515,17 @@ export const RemindersPage: React.FC = () => {
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
-                            <h3 className="font-serif-zen text-2xl font-medium text-[#1F1D1A] dark:text-[var(--text-primary)]">
+                            <h3 className="font-serif-zen text-2xl font-medium text-ink">
                               {activity.title}
                             </h3>
                             {isCompleted && (
-                              <span className="inline-flex items-center gap-1 text-xs font-medium text-[#4E6352] dark:text-[var(--accent-primary)]">
-                                <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span className="inline-flex items-center gap-1 text-xs font-medium text-sage-deep">
+                                <Check className="h-3.5 w-3.5 text-leaf" strokeWidth={1.75} aria-hidden="true" />
                                 <span>Đã thực hành</span>
                               </span>
                             )}
                           </div>
-                          <p className="mt-1 text-xs leading-relaxed text-[#6E665B] dark:text-[var(--text-secondary)]">
+                          <p className="mt-1 text-xs leading-relaxed text-ink-soft">
                             {activity.description}
                           </p>
                         </div>
@@ -539,44 +536,32 @@ export const RemindersPage: React.FC = () => {
                           aria-checked={activity.enabled}
                           aria-label={`Bật hoặc tắt nhắc lịch cho ${activity.title}`}
                           onClick={() => toggleActivityEnabled(activity.id)}
-                          className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-end"
+                          className="zen-switch"
                         >
-                          <span
-                            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                              activity.enabled
-                                ? 'bg-[#4E6352] dark:bg-[var(--accent-primary)]'
-                                : 'bg-[#DED6C6] dark:bg-white/15'
-                            }`}
-                          >
-                            <span
-                              className={`inline-block h-4 w-4 transform rounded-full bg-[#FDFBF7] transition-transform ${
-                                activity.enabled ? 'translate-x-6' : 'translate-x-1'
-                              }`}
-                            />
-                          </span>
+                          <span className="zen-switch-thumb" aria-hidden="true" />
                         </button>
                       </div>
 
                       {/* Scheduled Times */}
                       <div className="mt-4 flex flex-wrap items-center gap-2">
                         {activity.times.length === 0 ? (
-                          <span className="text-xs text-[#6E665B] dark:text-[var(--text-muted)]">
+                          <span className="text-xs text-ink-faint">
                             Chưa đặt mốc giờ
                           </span>
                         ) : (
                           activity.times.map((slot) => (
                             <span
                               key={slot}
-                              className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-[#DED6C6] bg-[#FDFBF7] px-2.5 py-1 font-mono-tabular text-xs font-medium text-[#1F1D1A] dark:border-[var(--border-hairline)] dark:bg-[var(--bg-canvas)] dark:text-[var(--text-primary)]"
+                              className="inline-flex min-h-[36px] items-center gap-1 rounded-full border border-hairline bg-paper px-3 py-1 font-mono-tabular text-xs font-medium text-ink"
                             >
                               <span>{slot}</span>
                               <button
                                 type="button"
                                 onClick={() => handleRemoveSlotFromActivity(activity, slot)}
                                 aria-label={`Xóa giờ ${slot} của ${activity.title}`}
-                                className="ml-0.5 inline-flex h-5 w-5 items-center justify-center rounded text-[#6E665B] hover:text-[#1F1D1A] dark:text-[var(--text-secondary)]"
+                                className="ml-0.5 inline-flex h-5 w-5 items-center justify-center rounded-full text-ink-faint hover:text-ink"
                               >
-                                <X className="h-3 w-3" aria-hidden="true" />
+                                <X className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" />
                               </button>
                             </span>
                           ))
@@ -592,12 +577,12 @@ export const RemindersPage: React.FC = () => {
                               type="time"
                               value={pendingTimeValue}
                               onChange={(e) => setPendingTimeValue(e.target.value)}
-                              className="min-h-[34px] rounded-lg border border-[#DED6C6] bg-[#FDFBF7] px-2 font-mono-tabular text-xs text-[#1F1D1A] dark:border-[var(--border-hairline)] dark:bg-[var(--bg-canvas)] dark:text-[var(--text-primary)]"
+                              className="zen-input min-h-[36px] bg-paper px-2.5 font-mono-tabular text-xs"
                             />
                             <button
                               type="button"
                               onClick={() => handleAddSlotToActivity(activity)}
-                              className="min-h-[34px] rounded-lg bg-[#4E6352] px-2.5 text-xs font-medium text-[#FDFBF7] dark:bg-[var(--accent-primary)] dark:text-[var(--accent-text)]"
+                              className="zen-btn-primary min-h-[36px] px-3 py-1 text-xs"
                             >
                               Lưu
                             </button>
@@ -605,9 +590,9 @@ export const RemindersPage: React.FC = () => {
                               type="button"
                               onClick={() => setAddingTimeForId(null)}
                               aria-label="Hủy thêm giờ"
-                              className="inline-flex min-h-[34px] min-w-[34px] items-center justify-center rounded-lg text-[#6E665B]"
+                              className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-full text-ink-faint hover:text-ink"
                             >
-                              <X className="h-3.5 w-3.5" aria-hidden="true" />
+                              <X className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
                             </button>
                           </div>
                         ) : (
@@ -617,9 +602,9 @@ export const RemindersPage: React.FC = () => {
                               setAddingTimeForId(activity.id);
                               setPendingTimeValue('12:00');
                             }}
-                            className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-dashed border-[#DED6C6] px-2.5 py-1 text-xs text-[#6E665B] transition-colors hover:border-[#4E6352]/45 hover:text-[#1F1D1A] dark:border-[var(--border-hairline)] dark:text-[var(--text-secondary)] dark:hover:text-[var(--text-primary)]"
+                            className="inline-flex min-h-[36px] items-center gap-1 rounded-full border border-dashed border-sand px-3 py-1 text-xs text-ink-soft transition-colors hover:border-sage hover:text-ink"
                           >
-                            <Plus className="h-3 w-3" aria-hidden="true" />
+                            <Plus className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" />
                             <span>Thêm giờ</span>
                           </button>
                         )}
@@ -627,40 +612,44 @@ export const RemindersPage: React.FC = () => {
 
                       {/* Custom Reminder Message */}
                       {activity.customMessage && (
-                        <p className="mt-3 border-t border-[#DED6C6]/70 pt-3 text-xs italic leading-relaxed text-[#6E665B] dark:border-[var(--border-hairline)] dark:text-[var(--text-secondary)]">
+                        <p className="mt-3 border-t border-hairline pt-3 text-xs italic leading-relaxed text-ink-soft">
                           “{activity.customMessage}”
                         </p>
                       )}
 
                       {isSnoozed && (
-                        <p className="mt-2 font-mono-tabular text-xs text-[#4E6352] dark:text-[var(--accent-primary)]">
+                        <p className="mt-2 font-mono-tabular text-xs text-sage-deep">
                           Sẽ nhắc lại lúc {formatClockFromTimestamp(snoozeTarget)}
                         </p>
                       )}
                     </div>
 
                     {/* Action Row */}
-                    <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#DED6C6]/70 pt-4 dark:border-[var(--border-hairline)]">
+                    <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-hairline pt-4">
                       <div className="flex flex-wrap items-center gap-2">
                         <button
                           type="button"
                           onClick={() => toggleCompletedToday(activity.id)}
-                          className={`inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-xl border px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                          className={`inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
                             isCompleted
-                              ? 'border-[#4E6352] bg-[#4E6352] text-[#FDFBF7] dark:border-[var(--accent-primary)] dark:bg-[var(--accent-primary)] dark:text-[var(--accent-text)]'
-                              : 'border-[#DED6C6] bg-[#FDFBF7] text-[#1F1D1A] hover:border-[#4E6352]/45 dark:border-[var(--border-hairline)] dark:bg-[var(--bg-canvas)] dark:text-[var(--text-primary)]'
+                              ? 'border-sage/50 bg-mist text-ink'
+                              : 'border-hairline bg-paper text-ink hover:border-sage/40 hover:bg-mist/60'
                           }`}
                         >
-                          <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                          <Check
+                            className={`h-3.5 w-3.5 ${isCompleted ? 'text-leaf' : ''}`}
+                            strokeWidth={1.75}
+                            aria-hidden="true"
+                          />
                           <span>{isCompleted ? 'Đã thực hành' : 'Đánh dấu đã xong'}</span>
                         </button>
 
                         <button
                           type="button"
                           onClick={() => openPracticeModal(activity)}
-                          className="inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#DED6C6] bg-[#FDFBF7] px-3 py-1.5 text-xs font-medium text-[#1F1D1A] transition-colors hover:border-[#4E6352]/45 dark:border-[var(--border-hairline)] dark:bg-[var(--bg-canvas)] dark:text-[var(--text-primary)]"
+                          className="zen-btn-secondary min-h-[40px] whitespace-nowrap px-3.5 py-1.5 text-xs"
                         >
-                          <Play className="h-3.5 w-3.5 text-[#4E6352] dark:text-[var(--accent-primary)]" aria-hidden="true" />
+                          <Play className="h-3.5 w-3.5 text-sage-deep" strokeWidth={1.5} aria-hidden="true" />
                           <span>Thực hành ngay</span>
                         </button>
 
@@ -673,9 +662,9 @@ export const RemindersPage: React.FC = () => {
                                 `Đã hẹn nhắc lại "${activity.title}" sau 10 phút.`
                               );
                             }}
-                            className="inline-flex min-h-[40px] items-center gap-1 whitespace-nowrap rounded-xl px-2.5 py-1.5 text-xs text-[#6E665B] transition-colors hover:bg-black/5 hover:text-[#1F1D1A] dark:text-[var(--text-secondary)] dark:hover:bg-white/5 dark:hover:text-[var(--text-primary)]"
+                            className="inline-flex min-h-[40px] items-center gap-1 whitespace-nowrap rounded-full px-3 py-1.5 text-xs text-ink-soft transition-colors hover:bg-mist/60 hover:text-ink"
                           >
-                            <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                            <Clock className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
                             <span>+10 phút</span>
                           </button>
                         )}
@@ -686,9 +675,9 @@ export const RemindersPage: React.FC = () => {
                           type="button"
                           onClick={() => startEditing(activity)}
                           aria-label={`Chỉnh sửa ${activity.title}`}
-                          className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl text-[#6E665B] transition-colors hover:bg-black/5 hover:text-[#1F1D1A] dark:text-[var(--text-secondary)] dark:hover:bg-white/5 dark:hover:text-[var(--text-primary)]"
+                          className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full text-ink-soft transition-colors hover:bg-mist/60 hover:text-ink"
                         >
-                          <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
+                          <Edit3 className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
                         </button>
 
                         {!activity.isDefault && (
@@ -696,9 +685,9 @@ export const RemindersPage: React.FC = () => {
                             type="button"
                             onClick={() => setActivityToDelete(activity)}
                             aria-label={`Xóa ${activity.title}`}
-                            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl text-[#B85454] transition-colors hover:bg-[#B85454]/10"
+                            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full text-seal-text transition-colors hover:bg-[var(--seal-tint)]"
                           >
-                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
                           </button>
                         )}
                       </div>

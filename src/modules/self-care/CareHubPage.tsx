@@ -82,21 +82,20 @@ export const CareHubPage: React.FC = () => {
   };
 
   return (
-    <div className="animate-view-enter space-y-8">
-      <header className="max-w-2xl">
-        <div className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent-primary)]">
-          <HeartHandshake className="h-4 w-4" aria-hidden="true" />
+    <div className="animate-view-enter space-y-10">
+      <header className="zen-prose">
+        <div className="inline-flex items-center gap-1.5 text-xs font-medium text-sage-deep">
+          <HeartHandshake className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
           <span>Thực hành tự chăm sóc · Lưu hoàn toàn trên thiết bị</span>
         </div>
-        <h1 className="mt-2 font-serif-zen text-4xl font-medium text-[var(--text-primary)]">
+        <h1 className="mt-2 font-serif-zen text-4xl font-medium text-ink sm:text-[2.65rem]">
           Vườn Tâm
         </h1>
-        <p className="mt-2 text-base leading-relaxed text-[var(--text-secondary)]">
+        <p className="mt-2.5 text-base leading-relaxed text-ink-soft">
           Những bài thực hành ngắn, dịu nhẹ để quan sát cảm xúc, lắng nghe cơ thể và chăm sóc tâm trí theo nhịp của riêng bạn. Không gửi máy chủ, không AI, không đánh giá.
         </p>
       </header>
 
-      {/* Enabled Tools Grid */}
       <section aria-labelledby="care-tools-heading">
         <h2 id="care-tools-heading" className="sr-only">
           Danh sách công cụ chăm sóc tâm
@@ -108,16 +107,15 @@ export const CareHubPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Local Data Backup (Export / Import JSON) */}
-      <section className="rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6">
+      <section className="zen-card p-6 sm:p-8">
         <div className="flex items-start gap-3">
-          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[var(--accent-primary)]" aria-hidden="true" />
+          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-sage-deep" strokeWidth={1.5} aria-hidden="true" />
           <div className="flex-1 space-y-3">
             <div>
-              <h2 className="font-serif-zen text-2xl font-medium text-[var(--text-primary)]">
+              <h2 className="font-serif-zen text-2xl font-medium text-ink">
                 Sao lưu & Khôi phục dữ liệu riêng
               </h2>
-              <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+              <p className="mt-1 text-xs leading-relaxed text-ink-soft">
                 Toàn bộ dữ liệu Vườn Tâm nằm hoàn toàn trên thiết bị (phiên bản lưu trữ v{THERAPY_STORAGE_SCHEMA_VERSION}). Bạn có thể xuất tệp JSON để sao lưu hoặc nhập lại khi đổi thiết bị.
               </p>
             </div>
@@ -126,9 +124,9 @@ export const CareHubPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => void handleExportJson()}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-elevated)]"
+                className="zen-btn-secondary text-xs"
               >
-                <Download className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+                <Download className="h-4 w-4 text-sage-deep" strokeWidth={1.5} aria-hidden="true" />
                 <span>Xuất JSON</span>
               </button>
 
@@ -143,20 +141,20 @@ export const CareHubPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-elevated)]"
+                className="zen-btn-secondary text-xs"
               >
-                <Upload className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+                <Upload className="h-4 w-4 text-sage-deep" strokeWidth={1.5} aria-hidden="true" />
                 <span>Nhập JSON</span>
               </button>
             </div>
 
             {statusMessage && (
-              <p role="status" className="text-xs text-[var(--accent-primary)]">
+              <p role="status" className="text-xs text-sage-deep">
                 {statusMessage}
               </p>
             )}
             {errorMessage && (
-              <p role="alert" className="text-xs text-[#B85454]">
+              <p role="alert" className="text-xs text-seal-text">
                 {errorMessage}
               </p>
             )}

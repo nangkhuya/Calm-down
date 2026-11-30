@@ -111,7 +111,7 @@ export const ThoughtRecordHistoryView: React.FC<ThoughtRecordHistoryViewProps> =
                       type="button"
                       onClick={() => setRecordToDelete(draft)}
                       aria-label="Xóa bản nháp"
-                      className="inline-flex min-h-[44px] items-center gap-1 rounded-xl px-3 py-2 text-xs text-[#B85454] hover:bg-[#B85454]/10"
+                      className="inline-flex min-h-[44px] items-center gap-1 rounded-full px-3 py-2 text-xs text-seal-text hover:bg-[var(--seal-tint)]"
                     >
                       <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Xóa</span>
@@ -223,7 +223,7 @@ export const ThoughtRecordHistoryView: React.FC<ThoughtRecordHistoryViewProps> =
                         type="button"
                         onClick={() => setRecordToDelete(rec)}
                         aria-label="Xóa ghi chép suy nghĩ"
-                        className="inline-flex min-h-[44px] items-center gap-1 rounded-xl px-3 py-2 text-xs text-[#B85454] hover:bg-[#B85454]/10"
+                        className="inline-flex min-h-[44px] items-center gap-1 rounded-full px-3 py-2 text-xs text-seal-text hover:bg-[var(--seal-tint)]"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Xóa</span>

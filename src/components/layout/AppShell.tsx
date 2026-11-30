@@ -11,17 +11,18 @@ import { MindfulnessBellPopup } from '../bell/MindfulnessBellPopup.tsx';
 
 export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return (
-    <div className="flex min-h-dvh flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+    <div className="relative flex min-h-dvh flex-col bg-paper text-ink">
+      <div className="paper-grain-overlay" aria-hidden="true" />
       <TopNavigation />
       <OfflineIndicator />
       <ReminderBanner />
       <WorryTimeReminderBanner />
       <SelfKindnessReminderBanner />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-24 pt-6 sm:px-6 sm:pt-10 md:pb-14 lg:px-8">
+      <main className="mx-auto w-full max-w-[960px] flex-1 px-5 pb-32 pt-7 sm:pt-10 md:px-12 md:pb-16">
         {children}
       </main>
-      <footer className="hidden border-t border-[var(--border-hairline)] py-6 md:block">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 text-xs text-[var(--text-muted)] sm:px-6 lg:px-8">
+      <footer className="hidden border-t border-hairline py-7 md:block">
+        <div className="mx-auto flex max-w-[960px] items-center justify-between px-5 text-xs text-ink-faint md:px-12">
           <span>AN TÂM · Một khoảng lặng dành cho tâm trí</span>
           <span>Dữ liệu cá nhân được lưu giữ riêng tư trên thiết bị của bạn</span>
         </div>

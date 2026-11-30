@@ -32,7 +32,6 @@ export const HomePage: React.FC = () => {
   const greeting = useMemo(() => getGreetingByHour(new Date().getHours()), []);
   const [msgIndex, setMsgIndex] = useState(0);
 
-  // Connected directly to "Chăm sóc tâm" Check-in 30s storage & full 3-mode vocabulary
   const [mode, setMode] = useState<CheckInMode>(() => loadCheckInMode());
   const [selectedEmotions, setSelectedEmotions] = useState<string[]>([]);
   const [practiceIds, setPracticeIds] = useState<string[]>([]);
@@ -127,40 +126,40 @@ export const HomePage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-10 sm:space-y-12">
+    <div className="space-y-11 sm:space-y-14">
       {/* Hero & Gentle Greeting */}
-      <section className="rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-6 py-8 sm:px-10 sm:py-11">
-        <div className="max-w-2xl">
-          <p className="text-xs tracking-widest text-[var(--text-muted)]">
-            {VI_COPY.brand.subtitleEn}
-          </p>
-          <h1 className="mt-2 font-serif-zen text-4xl font-medium tracking-tight text-[var(--text-primary)] sm:text-5xl">
+      <section className="zen-card relative overflow-hidden px-6 py-8 sm:px-10 sm:py-11">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-14 -top-14 h-48 w-48 rounded-full bg-mist opacity-60 blur-2xl"
+        />
+        <div className="zen-prose relative">
+          <p className="zen-label">{VI_COPY.brand.subtitleEn}</p>
+          <h1 className="mt-2.5 font-serif-zen text-4xl font-medium tracking-tight text-ink sm:text-[3rem]">
             {greeting}
           </h1>
-          <p className="mt-3 text-base leading-relaxed text-[var(--text-secondary)]">
+          <p className="mt-3 text-base leading-relaxed text-ink-soft">
             {VI_COPY.brand.philosophy}
           </p>
 
-          <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-[var(--border-hairline)] pt-5">
-            <p className="text-sm italic text-[var(--text-secondary)]">
-              “{currentMessage}”
-            </p>
+          <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-hairline pt-5">
+            <p className="text-sm italic text-ink-soft">“{currentMessage}”</p>
             <button
               type="button"
               onClick={handleCycleMessage}
               aria-label="Xem một lời nhắn khác"
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs text-[var(--text-muted)] transition-colors hover:bg-black/5 hover:text-[var(--text-primary)] dark:hover:bg-white/5"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium text-tea-deep transition-colors hover:bg-mist hover:text-ink"
             >
-              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+              <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
               <span>Lời nhắn khác</span>
             </button>
           </div>
         </div>
       </section>
 
-      {/* Check-in cảm xúc (ngay dưới banner) với 3 chế độ: Giản dị · Tinh tế · Hành giả */}
+      {/* Check-in cảm xúc (ngay dưới banner) */}
       <section aria-label="Check-in cảm xúc">
-        <div className="rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 sm:p-8">
+        <div className="zen-card p-6 sm:p-8">
           <form onSubmit={(e) => void handleSaveQuickCheckIn(e)} className="space-y-5">
             <EmotionSelectorPanel
               mode={mode}
@@ -190,13 +189,13 @@ export const HomePage: React.FC = () => {
                 <>
                   <Link
                     to="/care/check-in"
-                    className="text-xs font-medium text-[var(--accent-primary)] underline-offset-4 hover:underline"
+                    className="text-xs font-medium text-sage-deep underline-offset-4 hover:underline"
                   >
                     Check-in 30 giây
                   </Link>
                   <Link
                     to="/care/check-in?tab=trends"
-                    className="text-xs font-medium text-[var(--accent-primary)] underline-offset-4 hover:underline"
+                    className="text-xs font-medium text-tea-deep underline-offset-4 hover:underline"
                   >
                     Xem xu hướng & lịch sử
                   </Link>
@@ -205,16 +204,13 @@ export const HomePage: React.FC = () => {
             />
 
             {totalSelectedCount > 0 && (
-              <div className="space-y-4 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4">
+              <div className="space-y-4 rounded-2xl border border-hairline bg-paper p-5">
                 <div>
                   <div className="flex items-center justify-between text-xs">
-                    <label
-                      htmlFor="home-checkin-intensity"
-                      className="font-medium text-[var(--text-primary)]"
-                    >
+                    <label htmlFor="home-checkin-intensity" className="font-medium text-ink">
                       Cường độ lúc này ({getIntensityDescription(intensity)})
                     </label>
-                    <span className="font-mono-tabular font-semibold text-[var(--accent-primary)]">
+                    <span className="font-mono-tabular font-medium text-sage-deep">
                       {intensity}/10
                     </span>
                   </div>
@@ -226,7 +222,7 @@ export const HomePage: React.FC = () => {
                     step={1}
                     value={intensity}
                     onChange={(e) => setIntensity(Number(e.target.value))}
-                    className="mt-2 h-11 w-full cursor-pointer accent-[var(--accent-primary)]"
+                    className="zen-slider mt-2 h-11 w-full cursor-pointer"
                   />
                 </div>
 
@@ -241,17 +237,17 @@ export const HomePage: React.FC = () => {
                     value={quickNote}
                     onChange={(e) => setQuickNote(e.target.value)}
                     placeholder="Thêm một ghi chú ngắn nếu bạn muốn (tùy chọn)..."
-                    className="min-h-[44px] w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+                    className="zen-input w-full text-sm"
                   />
                 </div>
 
                 <SafetyNotice text={quickNote} />
 
-                <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2.5">
                   <button
                     type="button"
                     onClick={handleContinueFullCheckIn}
-                    className="min-h-[44px] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-elevated)]"
+                    className="zen-btn-secondary text-xs"
                   >
                     Thêm bối cảnh & giấc ngủ
                   </button>
@@ -260,14 +256,14 @@ export const HomePage: React.FC = () => {
                     <button
                       type="button"
                       onClick={resetCheckInSelection}
-                      className="min-h-[44px] rounded-xl px-4 py-2 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                      className="zen-btn-link px-3 text-sm text-ink-soft"
                     >
                       Bỏ chọn
                     </button>
                     <button
                       type="submit"
                       disabled={savingCheckIn}
-                      className="min-h-[44px] rounded-xl bg-[var(--accent-primary)] px-5 py-2 text-sm font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60"
+                      className="zen-btn-primary text-sm disabled:opacity-60"
                     >
                       {savingCheckIn ? 'Đang lưu...' : 'Ghi nhận nhẹ nhàng'}
                     </button>
@@ -279,19 +275,19 @@ export const HomePage: React.FC = () => {
             {savedNotice && (
               <div
                 role="status"
-                className="flex flex-wrap items-center justify-between gap-2 text-sm text-[var(--accent-primary)]"
+                className="zen-toast flex-wrap justify-between text-sm"
               >
                 <span>{savedNotice}</span>
                 <Link
                   to="/care/check-in?tab=trends"
-                  className="text-xs font-medium underline underline-offset-4"
+                  className="text-xs font-medium text-sage-deep underline underline-offset-4"
                 >
                   Xem trong Xu hướng
                 </Link>
               </div>
             )}
             {saveError && (
-              <p role="alert" className="text-sm text-[#B85454]">
+              <p role="alert" className="text-sm text-seal-text">
                 {saveError}
               </p>
             )}
@@ -301,14 +297,14 @@ export const HomePage: React.FC = () => {
 
       {/* Four Primary Navigation Cards */}
       <section aria-labelledby="modules-heading">
-        <div className="mb-4 flex items-baseline justify-between gap-4">
+        <div className="mb-5 flex items-baseline justify-between gap-4">
           <h2
             id="modules-heading"
-            className="font-serif-zen text-2xl font-medium text-[var(--text-primary)] sm:text-3xl"
+            className="font-serif-zen text-2xl font-medium text-ink sm:text-3xl"
           >
             Chọn một khoảng lặng cho riêng bạn
           </h2>
-          <span className="hidden text-xs text-[var(--text-muted)] sm:inline">
+          <span className="hidden text-xs text-ink-faint sm:inline">
             {VI_COPY.brand.tagline}
           </span>
         </div>
@@ -320,28 +316,27 @@ export const HomePage: React.FC = () => {
               <Link
                 key={card.to}
                 to={card.to}
-                className="group flex flex-col justify-between rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 transition-colors hover:bg-[var(--bg-surface-elevated)]"
+                className="zen-card zen-card-interactive group flex flex-col justify-between p-6"
               >
                 <div>
                   <div className="flex items-center justify-between">
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--bg-canvas)] text-[var(--accent-primary)]">
-                      <Icon className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" />
+                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-mist text-sage-deep">
+                      <Icon className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
                     </span>
                     <ArrowRight
-                      className="h-4 w-4 text-[var(--text-muted)] transition-transform group-hover:translate-x-1"
+                      className="h-4 w-4 text-ink-faint transition-transform group-hover:translate-x-1"
+                      strokeWidth={1.5}
                       aria-hidden="true"
                     />
                   </div>
-                  <h3 className="mt-4 font-serif-zen text-2xl font-medium text-[var(--text-primary)]">
+                  <h3 className="mt-4 font-serif-zen text-2xl font-medium text-ink">
                     {card.title}
                   </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+                  <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">
                     {card.description}
                   </p>
                 </div>
-                <div className="mt-5 text-xs font-medium text-[var(--accent-primary)]">
-                  {card.action}
-                </div>
+                <div className="mt-5 text-xs font-medium text-sage-deep">{card.action}</div>
               </Link>
             );
           })}
@@ -350,25 +345,22 @@ export const HomePage: React.FC = () => {
 
       {/* Quiet Privacy Summary Card */}
       <section aria-label="Quyền riêng tư">
-        <div className="flex flex-col justify-between gap-5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 sm:flex-row sm:items-center">
-          <div className="max-w-2xl">
-            <div className="flex items-center gap-2 text-[var(--accent-primary)]">
-              <ShieldCheck className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" />
-              <h2 className="font-serif-zen text-xl font-medium text-[var(--text-primary)]">
+        <div className="zen-card flex flex-col justify-between gap-5 p-6 sm:flex-row sm:items-center">
+          <div className="zen-prose">
+            <div className="flex items-center gap-2 text-sage-deep">
+              <ShieldCheck className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
+              <h2 className="font-serif-zen text-xl font-medium text-ink">
                 Riêng tư là mặc định
               </h2>
             </div>
-            <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+            <p className="mt-2 text-sm leading-relaxed text-ink-soft">
               Mọi ghi chép trong Hộp lo lắng và Vườn Tâm đều chỉ nằm trên thiết bị của bạn. Không tài khoản, không theo dõi, không chấm điểm.
             </p>
           </div>
           <div className="shrink-0">
-            <Link
-              to="/privacy"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--border-hairline)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-black/5 dark:hover:bg-white/5"
-            >
+            <Link to="/privacy" className="zen-btn-secondary text-sm">
               <span>Quản lý dữ liệu & Cài đặt</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
             </Link>
           </div>
         </div>

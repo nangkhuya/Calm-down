@@ -19,22 +19,20 @@ export const ReminderBanner: React.FC = () => {
     <div
       role="status"
       aria-live="polite"
-      className="border-b border-[#DED6C6] bg-[#F7F3EA] text-[#1F1D1A] dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)] dark:text-[var(--text-primary)]"
+      className="border-b border-hairline bg-surface text-ink"
     >
-      <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+      <div className="mx-auto flex max-w-[960px] flex-col gap-3 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between md:px-12">
         <div className="flex items-start gap-3">
-          <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#DED6C6] bg-[#FDFBF7] text-[#4E6352] dark:border-[var(--border-hairline)] dark:bg-[var(--bg-canvas)] dark:text-[var(--accent-primary)]">
-            <Bell className="h-4 w-4" aria-hidden="true" />
+          <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl border border-hairline bg-mist text-sage-deep">
+            <Bell className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-[#6E665B] dark:text-[var(--text-secondary)]">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-ink-soft">
               <span>Nhịp nhắc nhẹ nhàng</span>
               <span aria-hidden="true">·</span>
-              <span className="font-medium text-[#1F1D1A] dark:text-[var(--text-primary)]">
-                {activity.title}
-              </span>
+              <span className="font-medium text-ink">{activity.title}</span>
             </div>
-            <p className="mt-0.5 text-sm leading-relaxed text-[#1F1D1A] dark:text-[var(--text-primary)]">
+            <p className="mt-0.5 text-sm leading-relaxed text-ink">
               {activity.customMessage || activity.description}
             </p>
           </div>
@@ -44,27 +42,27 @@ export const ReminderBanner: React.FC = () => {
           <button
             type="button"
             onClick={() => openPracticeModal(activity)}
-            className="inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#4E6352] px-3.5 py-1.5 text-xs font-medium text-[#FDFBF7] transition-colors hover:bg-[#3F5243] dark:bg-[var(--accent-primary)] dark:text-[var(--accent-text)] dark:hover:bg-[var(--accent-hover)]"
+            className="zen-btn-primary !min-h-[40px] whitespace-nowrap px-4 py-1.5 text-xs"
           >
-            <Play className="h-3.5 w-3.5" aria-hidden="true" />
+            <Play className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
             <span>Thực hành ngay</span>
           </button>
 
           <button
             type="button"
             onClick={() => markCompletedToday(activity.id)}
-            className="inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#DED6C6] bg-[#FDFBF7] px-3.5 py-1.5 text-xs font-medium text-[#1F1D1A] transition-colors hover:border-[#4E6352]/45 dark:border-[var(--border-hairline)] dark:bg-[var(--bg-canvas)] dark:text-[var(--text-primary)]"
+            className="zen-btn-secondary !min-h-[40px] whitespace-nowrap px-3.5 py-1.5 text-xs"
           >
-            <Check className="h-3.5 w-3.5 text-[#4E6352] dark:text-[var(--accent-primary)]" aria-hidden="true" />
+            <Check className="h-3.5 w-3.5 text-sage-deep" strokeWidth={1.5} aria-hidden="true" />
             <span>Đã thực hành</span>
           </button>
 
           <button
             type="button"
             onClick={() => snooze10Minutes(activity.id)}
-            className="inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#DED6C6] bg-transparent px-3 py-1.5 text-xs text-[#6E665B] transition-colors hover:text-[#1F1D1A] dark:border-[var(--border-hairline)] dark:text-[var(--text-secondary)] dark:hover:text-[var(--text-primary)]"
+            className="inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-full border border-hairline bg-paper px-3.5 py-1.5 text-xs text-ink-soft transition-colors hover:text-ink"
           >
-            <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+            <Clock className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
             <span>Nhắc lại sau 10 phút</span>
           </button>
 
@@ -72,9 +70,9 @@ export const ReminderBanner: React.FC = () => {
             type="button"
             onClick={dismissAlert}
             aria-label="Đóng lời nhắc"
-            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl text-[#6E665B] transition-colors hover:bg-black/5 hover:text-[#1F1D1A] dark:text-[var(--text-muted)] dark:hover:bg-white/5 dark:hover:text-[var(--text-primary)]"
+            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full text-ink-faint transition-colors hover:bg-mist hover:text-ink"
           >
-            <X className="h-4 w-4" aria-hidden="true" />
+            <X className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
           </button>
         </div>
       </div>

@@ -264,29 +264,32 @@ export const QuickCheckInPage: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           to="/care"
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-2 py-1 text-sm text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+          className="zen-btn-link px-2 py-1 text-sm text-ink-soft hover:text-ink"
         >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
           <span>Vườn Tâm</span>
         </Link>
 
         <div
           role="tablist"
           aria-label="Chế độ Check-in và Xu hướng"
-          className="inline-flex rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-1"
+          className="inline-flex rounded-full border border-hairline bg-surface p-1"
         >
           <button
             type="button"
             role="tab"
             aria-selected={activeTab === 'checkin'}
             onClick={() => switchTab('checkin')}
-            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-4 text-xs font-medium transition-colors ${
+            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 text-xs font-medium transition-colors ${
               activeTab === 'checkin'
-                ? 'bg-[var(--accent-primary)] text-[var(--accent-text)]'
-                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                ? 'bg-mist text-ink'
+                : 'text-ink-soft hover:text-ink'
             }`}
           >
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            {activeTab === 'checkin' && (
+              <span className="h-1.5 w-1.5 rounded-full bg-leaf" aria-hidden="true" />
+            )}
+            <Sparkles className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
             <span>Check-in 30 giây</span>
           </button>
           <button
@@ -294,23 +297,26 @@ export const QuickCheckInPage: React.FC = () => {
             role="tab"
             aria-selected={activeTab === 'trends'}
             onClick={() => switchTab('trends')}
-            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-4 text-xs font-medium transition-colors ${
+            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 text-xs font-medium transition-colors ${
               activeTab === 'trends'
-                ? 'bg-[var(--accent-primary)] text-[var(--accent-text)]'
-                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                ? 'bg-mist text-ink'
+                : 'text-ink-soft hover:text-ink'
             }`}
           >
-            <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
+            {activeTab === 'trends' && (
+              <span className="h-1.5 w-1.5 rounded-full bg-leaf" aria-hidden="true" />
+            )}
+            <BarChart3 className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
             <span>Xu hướng & Lịch sử</span>
           </button>
         </div>
       </div>
 
       <header>
-        <h1 className="font-serif-zen text-4xl font-medium text-[var(--text-primary)]">
+        <h1 className="font-serif-zen text-4xl font-medium text-ink">
           {activeTab === 'checkin' ? 'Check-in cảm xúc 30 giây' : 'Xu hướng cảm xúc & Giấc ngủ'}
         </h1>
-        <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
+        <p className="mt-1.5 text-sm text-ink-soft">
           {activeTab === 'checkin'
             ? 'Ghi lại cảm xúc hiện tại theo nhịp riêng của bạn. Mọi dữ liệu chỉ lưu trên thiết bị này.'
             : 'Quan sát lại nhịp cảm xúc, bối cảnh và giấc ngủ bạn đã ghi nhận — không chấm điểm, không phán xét.'}
@@ -319,18 +325,18 @@ export const QuickCheckInPage: React.FC = () => {
 
       {activeTab === 'checkin' ? (
         completedEntry ? (
-          <section className="space-y-6 rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 sm:p-8">
+          <section className="zen-card space-y-6 p-6 sm:p-8">
             <div className="space-y-2">
-              <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--accent-primary)]/15 text-[var(--accent-primary)]">
-                <Check className="h-5 w-5" aria-hidden="true" />
+              <div className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-mist text-sage-deep">
+                <Check className="h-5 w-5 text-leaf" strokeWidth={1.75} aria-hidden="true" />
               </div>
-              <h2 className="font-serif-zen text-3xl font-medium text-[var(--text-primary)]">
+              <h2 className="font-serif-zen text-3xl font-medium text-ink">
                 Đã ghi nhận vào thiết bị
               </h2>
-              <p className="text-base leading-relaxed text-[var(--text-secondary)]">
+              <p className="text-base leading-relaxed text-ink-soft">
                 {acknowledgment}
               </p>
-              <div className="space-y-1 text-xs text-[var(--text-muted)]">
+              <div className="space-y-1 text-xs text-ink-faint">
                 <p>
                   Vừa lưu: {formatEntryPrimarySummary(completedEntry, ', ')} · Cường độ{' '}
                   {completedEntry.intensity}/10 · Ngủ {completedEntry.sleepHours}h (chất lượng{' '}
@@ -356,8 +362,8 @@ export const QuickCheckInPage: React.FC = () => {
 
             <SafetyNotice text={completedEntry.note ?? ''} />
 
-            <div className="space-y-3 border-t border-[var(--border-hairline)] pt-5">
-              <h3 className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
+            <div className="space-y-3 border-t border-hairline pt-5">
+              <h3 className="zen-label">
                 Nếu bạn muốn làm gì đó dịu nhẹ ngay bây giờ
               </h3>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -365,19 +371,19 @@ export const QuickCheckInPage: React.FC = () => {
                   <Link
                     key={tool.to}
                     to={tool.to}
-                    className="group flex flex-col justify-between rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4 transition-colors hover:bg-[var(--bg-surface-elevated)]"
+                    className="zen-card-sm zen-card-interactive group flex flex-col justify-between bg-paper p-4"
                   >
                     <div>
-                      <div className="font-serif-zen text-xl font-medium text-[var(--text-primary)]">
+                      <div className="font-serif-zen text-xl font-medium text-ink">
                         {tool.title}
                       </div>
-                      <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+                      <p className="mt-1 text-xs leading-relaxed text-ink-soft">
                         {tool.description}
                       </p>
                     </div>
-                    <span className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-primary)]">
+                    <span className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-sage-deep">
                       <span>{tool.actionLabel}</span>
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
                     </span>
                   </Link>
                 ))}
@@ -388,52 +394,52 @@ export const QuickCheckInPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => switchTab('trends')}
-                className="min-h-[44px] rounded-xl bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-hover)]"
+                className="zen-btn-primary text-sm"
               >
                 Xem xu hướng & lịch sử
               </button>
               <button
                 type="button"
                 onClick={resetWizard}
-                className="min-h-[44px] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-5 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-elevated)]"
+                className="zen-btn-secondary text-sm"
               >
                 Check-in lượt khác
               </button>
               <button
                 type="button"
                 onClick={() => navigate('/care')}
-                className="min-h-[44px] rounded-xl px-4 py-2.5 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                className="zen-btn-link text-sm text-ink-soft hover:text-ink"
               >
                 Về Vườn Tâm
               </button>
             </div>
           </section>
         ) : (
-          <section className="space-y-6 rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 sm:p-8">
+          <section className="zen-card space-y-6 p-6 sm:p-8">
             {/* Progress Bar + Always-visible Stop button */}
             <div className="space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono-tabular text-xs font-medium text-[var(--accent-primary)]">
+                <span className="font-mono-tabular text-xs font-medium text-sage-deep">
                   Bước {step} / {TOTAL_STEPS}
                 </span>
                 <button
                   type="button"
                   onClick={() => navigate('/care')}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  className="zen-btn-secondary min-h-[40px] px-3.5 py-1.5 text-xs"
                 >
-                  <Square className="h-3.5 w-3.5" aria-hidden="true" />
+                  <Square className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
                   <span>Dừng</span>
                 </button>
               </div>
               <div
-                className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-canvas)]"
+                className="h-1.5 w-full overflow-hidden rounded-full bg-sand/40"
                 role="progressbar"
                 aria-valuenow={step}
                 aria-valuemin={1}
                 aria-valuemax={TOTAL_STEPS}
               >
                 <div
-                  className={`h-full bg-[var(--accent-primary)] ${
+                  className={`h-full rounded-full bg-btn-primary ${
                     prefersReduced ? '' : 'transition-all duration-300'
                   }`}
                   style={{ width: `${progressPercent}%` }}
@@ -466,20 +472,20 @@ export const QuickCheckInPage: React.FC = () => {
             {step === 2 && (
               <div className="space-y-6">
                 <div>
-                  <h2 className="font-serif-zen text-2xl font-medium text-[var(--text-primary)] sm:text-3xl">
+                  <h2 className="font-serif-zen text-2xl font-medium text-ink sm:text-3xl">
                     Cường độ cảm xúc lúc này khoảng bao nhiêu?
                   </h2>
-                  <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                  <p className="mt-1 text-xs text-ink-soft">
                     Kéo thanh trượt từ 0 (rất êm dịu) đến 10 (rất mạnh mẽ).
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-6 text-center">
-                  <div className="font-mono-tabular text-5xl font-semibold text-[var(--accent-primary)]">
+                <div className="zen-card-sm bg-paper p-6 text-center">
+                  <div className="font-mono-tabular text-5xl font-semibold text-sage-deep">
                     {intensity}
-                    <span className="text-xl font-normal text-[var(--text-muted)]"> / 10</span>
+                    <span className="text-xl font-normal text-ink-faint"> / 10</span>
                   </div>
-                  <p className="mt-2 text-sm text-[var(--text-secondary)]">
+                  <p className="mt-2 text-sm text-ink-soft">
                     {getIntensityDescription(intensity)}
                   </p>
 
@@ -494,9 +500,9 @@ export const QuickCheckInPage: React.FC = () => {
                     step={1}
                     value={intensity}
                     onChange={(e) => setIntensity(Number(e.target.value))}
-                    className="mt-6 h-11 w-full cursor-pointer accent-[var(--accent-primary)]"
+                    className="zen-slider mt-6 h-11 w-full cursor-pointer"
                   />
-                  <div className="mt-1 flex justify-between font-mono-tabular text-xs text-[var(--text-muted)]">
+                  <div className="mt-1 flex justify-between font-mono-tabular text-xs text-ink-faint">
                     <span>0</span>
                     <span>5</span>
                     <span>10</span>
@@ -509,10 +515,10 @@ export const QuickCheckInPage: React.FC = () => {
             {step === 3 && (
               <div className="space-y-5">
                 <div>
-                  <h2 className="font-serif-zen text-2xl font-medium text-[var(--text-primary)] sm:text-3xl">
+                  <h2 className="font-serif-zen text-2xl font-medium text-ink sm:text-3xl">
                     Điều gì đang đi cùng cảm xúc này?
                   </h2>
-                  <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                  <p className="mt-1 text-xs text-ink-soft">
                     Bạn có thể chọn nhiều thẻ bối cảnh hoặc thêm thẻ riêng của mình.
                   </p>
                 </div>
@@ -526,13 +532,16 @@ export const QuickCheckInPage: React.FC = () => {
                         type="button"
                         aria-pressed={active}
                         onClick={() => handleToggleContext(tag)}
-                        className={`min-h-[44px] rounded-xl border px-4 py-2 text-sm transition-colors ${
+                        className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-4 py-2 text-sm transition-colors ${
                           active
-                            ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] font-medium text-[var(--accent-text)]'
-                            : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)]'
+                            ? 'border-sage/50 bg-mist font-medium text-ink'
+                            : 'border-hairline bg-paper text-ink hover:bg-mist/60'
                         }`}
                       >
-                        {tag}
+                        {active && (
+                          <span className="h-1.5 w-1.5 rounded-full bg-leaf" aria-hidden="true" />
+                        )}
+                        <span>{tag}</span>
                       </button>
                     );
                   })}
@@ -549,14 +558,14 @@ export const QuickCheckInPage: React.FC = () => {
                     value={customContextInput}
                     onChange={(e) => setCustomContextInput(e.target.value)}
                     placeholder="Thêm thẻ bối cảnh riêng (ví dụ: Chăm con, Thời tiết...)"
-                    className="min-h-[44px] flex-1 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+                    className="zen-input flex-1 bg-paper px-4 py-2 text-sm"
                   />
                   <button
                     type="submit"
                     disabled={!customContextInput.trim()}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)] disabled:opacity-45"
+                    className="zen-btn-secondary px-4 py-2 text-xs disabled:opacity-45"
                   >
-                    <Plus className="h-4 w-4" aria-hidden="true" />
+                    <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                     <span>Thêm thẻ</span>
                   </button>
                 </form>
@@ -567,21 +576,21 @@ export const QuickCheckInPage: React.FC = () => {
             {step === 4 && (
               <div className="space-y-6">
                 <div>
-                  <h2 className="font-serif-zen text-2xl font-medium text-[var(--text-primary)] sm:text-3xl">
+                  <h2 className="font-serif-zen text-2xl font-medium text-ink sm:text-3xl">
                     Giấc ngủ đêm qua của bạn thế nào?
                   </h2>
-                  <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                  <p className="mt-1 text-xs text-ink-soft">
                     Ước tính số giờ ngủ và cảm nhận chung khi thức dậy.
                   </p>
                 </div>
 
-                <div className="space-y-5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-5">
+                <div className="zen-card-sm space-y-5 bg-paper p-5">
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-sm font-medium text-[var(--text-primary)]">
+                      <span className="text-sm font-medium text-ink">
                         Số giờ ngủ ước tính
                       </span>
-                      <span className="font-mono-tabular text-2xl font-semibold text-[var(--accent-primary)]">
+                      <span className="font-mono-tabular text-2xl font-semibold text-sage-deep">
                         {sleepHours} giờ
                       </span>
                     </div>
@@ -591,9 +600,9 @@ export const QuickCheckInPage: React.FC = () => {
                         type="button"
                         onClick={() => setSleepHours((h) => Math.max(0, h - 0.5))}
                         aria-label="Giảm 0.5 giờ ngủ"
-                        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)]"
+                        className="zen-btn-secondary min-w-[44px] px-0"
                       >
-                        <Minus className="h-4 w-4" aria-hidden="true" />
+                        <Minus className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                       </button>
                       <input
                         type="range"
@@ -603,21 +612,21 @@ export const QuickCheckInPage: React.FC = () => {
                         step={0.5}
                         value={sleepHours}
                         onChange={(e) => setSleepHours(Number(e.target.value))}
-                        className="h-11 flex-1 cursor-pointer accent-[var(--accent-primary)]"
+                        className="zen-slider h-11 flex-1 cursor-pointer"
                       />
                       <button
                         type="button"
                         onClick={() => setSleepHours((h) => Math.min(14, h + 0.5))}
                         aria-label="Tăng 0.5 giờ ngủ"
-                        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)]"
+                        className="zen-btn-secondary min-w-[44px] px-0"
                       >
-                        <Plus className="h-4 w-4" aria-hidden="true" />
+                        <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                       </button>
                     </div>
                   </div>
 
-                  <div className="border-t border-[var(--border-hairline)] pt-4">
-                    <div className="text-sm font-medium text-[var(--text-primary)]">
+                  <div className="border-t border-hairline pt-4">
+                    <div className="text-sm font-medium text-ink">
                       Chất lượng giấc ngủ (1–5)
                     </div>
                     <div className="mt-3 grid grid-cols-5 gap-2">
@@ -629,14 +638,14 @@ export const QuickCheckInPage: React.FC = () => {
                             type="button"
                             aria-pressed={active}
                             onClick={() => setSleepQuality(q)}
-                            className={`flex min-h-[56px] flex-col items-center justify-center rounded-xl border p-2 text-center transition-colors ${
+                            className={`flex min-h-[56px] flex-col items-center justify-center rounded-2xl border p-2 text-center transition-colors ${
                               active
-                                ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-text)]'
-                                : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)]'
+                                ? 'border-sage/50 bg-mist font-medium text-ink'
+                                : 'border-hairline bg-surface text-ink hover:bg-mist/50'
                             }`}
                           >
                             <span className="font-mono-tabular text-sm font-semibold">{q}</span>
-                            <span className="mt-0.5 text-[10px] leading-tight opacity-90">
+                            <span className="mt-0.5 text-[10px] leading-tight text-ink-soft">
                               {SLEEP_QUALITY_LABELS[q]}
                             </span>
                           </button>
@@ -652,10 +661,10 @@ export const QuickCheckInPage: React.FC = () => {
             {step === 5 && (
               <div className="space-y-4">
                 <div>
-                  <h2 className="font-serif-zen text-2xl font-medium text-[var(--text-primary)] sm:text-3xl">
+                  <h2 className="font-serif-zen text-2xl font-medium text-ink sm:text-3xl">
                     Bạn có muốn ghi thêm vài dòng cho riêng mình?
                   </h2>
-                  <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                  <p className="mt-1 text-xs text-ink-soft">
                     Hoàn toàn không bắt buộc — chỉ lưu trên thiết bị của bạn.
                   </p>
                 </div>
@@ -670,7 +679,7 @@ export const QuickCheckInPage: React.FC = () => {
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   placeholder="Viết vài chữ nếu bạn thấy muốn, hoặc bấm Bỏ qua để lưu ngay..."
-                  className="w-full rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4 text-sm leading-relaxed text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+                  className="zen-textarea w-full bg-paper p-4 text-sm leading-relaxed"
                 />
 
                 <SafetyNotice text={note} />
@@ -678,13 +687,13 @@ export const QuickCheckInPage: React.FC = () => {
             )}
 
             {/* Navigation Footer (Always has Skip / Back / Next or Save) */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-hairline)] pt-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-5">
               <div className="flex items-center gap-2">
                 {step > 1 && (
                   <button
                     type="button"
                     onClick={() => setStep((s) => Math.max(1, s - 1))}
-                    className="min-h-[44px] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2 text-sm text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)]"
+                    className="zen-btn-secondary text-sm"
                   >
                     Quay lại
                   </button>
@@ -692,7 +701,7 @@ export const QuickCheckInPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleSkipStep}
-                  className="min-h-[44px] rounded-xl px-4 py-2 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  className="zen-btn-link px-3 py-2 text-sm text-ink-soft hover:text-ink"
                 >
                   {step === TOTAL_STEPS ? 'Bỏ qua & Lưu' : 'Bỏ qua'}
                 </button>
@@ -703,19 +712,19 @@ export const QuickCheckInPage: React.FC = () => {
                   type="button"
                   disabled={step === 1 && totalSelectedCount === 0}
                   onClick={() => setStep((s) => Math.min(TOTAL_STEPS, s + 1))}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-6 py-2.5 text-sm font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-45"
+                  className="zen-btn-primary text-sm disabled:opacity-45"
                 >
                   <span>Tiếp tục</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                 </button>
               ) : (
                 <button
                   type="button"
                   disabled={saving || totalSelectedCount === 0}
                   onClick={() => void handleSaveCheckIn(false)}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-6 py-2.5 text-sm font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-45"
+                  className="zen-btn-primary text-sm disabled:opacity-45"
                 >
-                  <Check className="h-4 w-4" aria-hidden="true" />
+                  <Check className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                   <span>{saving ? 'Đang lưu...' : 'Lưu check-in'}</span>
                 </button>
               )}
@@ -723,7 +732,7 @@ export const QuickCheckInPage: React.FC = () => {
           </section>
         )
       ) : loading ? (
-        <div className="rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-8 text-sm text-[var(--text-secondary)]">
+        <div className="zen-card p-8 text-sm text-ink-soft">
           Đang đọc dữ liệu từ thiết bị...
         </div>
       ) : (

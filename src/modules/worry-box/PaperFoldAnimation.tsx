@@ -53,24 +53,24 @@ export const PaperFoldAnimation: React.FC<PaperFoldAnimationProps> = ({
       data-testid="paper-fold-stage"
       data-stage={stage}
     >
-      <div className="relative flex h-64 w-full max-w-sm items-center justify-center overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)]">
+      <div className="relative flex h-64 w-full max-w-sm items-center justify-center overflow-hidden rounded-3xl border border-hairline bg-paper">
         {/* Step 1: Paper sheet folding */}
         {stage === 'creasing' && (
           <motion.div
             initial={{ scale: 1, opacity: 1 }}
             animate={{ scaleX: 0.72, scaleY: 0.8, rotateZ: -2 }}
             transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-            className="relative flex h-40 w-44 flex-col justify-between rounded-md border border-[#9C8060]/35 bg-[#E7DFD1] p-4 text-left text-[#22221E] shadow-md"
+            className="relative flex h-40 w-44 flex-col justify-between rounded-md border border-[var(--fold-lid)]/40 bg-[var(--fold-paper)] p-4 text-left text-[var(--fold-paper-ink)] shadow-md"
           >
             <div className="space-y-1.5 opacity-60">
-              <div className="h-1.5 w-3/4 rounded bg-[#9C8060]/40" />
-              <div className="h-1.5 w-full rounded bg-[#9C8060]/30" />
-              <div className="h-1.5 w-2/3 rounded bg-[#9C8060]/30" />
+              <div className="h-1.5 w-3/4 rounded bg-[var(--fold-lid)]/40" />
+              <div className="h-1.5 w-full rounded bg-[var(--fold-lid)]/30" />
+              <div className="h-1.5 w-2/3 rounded bg-[var(--fold-lid)]/30" />
             </div>
-            <p className="line-clamp-2 text-[11px] leading-snug text-[#58554B]">
+            <p className="line-clamp-2 text-[11px] leading-snug text-[var(--fold-paper-ink-soft)]">
               {snippet}
             </p>
-            <div className="pointer-events-none absolute inset-0 border-t border-b border-[#9C8060]/25" />
+            <div className="pointer-events-none absolute inset-0 border-t border-b border-[var(--fold-lid)]/25" />
           </motion.div>
         )}
 
@@ -88,12 +88,12 @@ export const PaperFoldAnimation: React.FC<PaperFoldAnimationProps> = ({
           >
             {/* Simple minimalist origami crane / folded paper SVG */}
             <svg width="112" height="96" viewBox="0 0 112 96" fill="none" aria-hidden="true">
-              <polygon points="56,14 96,46 56,56" fill="#E7DFD1" stroke="#9C8060" strokeWidth="1.5" />
-              <polygon points="56,14 16,46 56,56" fill="#DDD2BE" stroke="#9C8060" strokeWidth="1.5" />
-              <polygon points="56,56 84,74 56,82" fill="#CFC1A9" stroke="#9C8060" strokeWidth="1.5" />
-              <polygon points="56,56 28,74 56,82" fill="#E7DFD1" stroke="#9C8060" strokeWidth="1.5" />
-              <polygon points="84,74 98,38 72,56" fill="#EFE9DC" stroke="#9C8060" strokeWidth="1.5" />
-              <polygon points="28,74 14,34 38,56" fill="#E7DFD1" stroke="#9C8060" strokeWidth="1.5" />
+              <polygon points="56,14 96,46 56,56" fill="var(--fold-paper)" stroke="var(--fold-lid)" strokeWidth="1.5" />
+              <polygon points="56,14 16,46 56,56" fill="var(--fold-paper-mid)" stroke="var(--fold-lid)" strokeWidth="1.5" />
+              <polygon points="56,56 84,74 56,82" fill="var(--fold-paper-shade)" stroke="var(--fold-lid)" strokeWidth="1.5" />
+              <polygon points="56,56 28,74 56,82" fill="var(--fold-paper)" stroke="var(--fold-lid)" strokeWidth="1.5" />
+              <polygon points="84,74 98,38 72,56" fill="var(--fold-paper-alt)" stroke="var(--fold-lid)" strokeWidth="1.5" />
+              <polygon points="28,74 14,34 38,56" fill="var(--fold-paper)" stroke="var(--fold-lid)" strokeWidth="1.5" />
             </svg>
           </motion.div>
         )}
@@ -115,23 +115,23 @@ export const PaperFoldAnimation: React.FC<PaperFoldAnimationProps> = ({
                   : { y: -22, rotateX: -35 }
             }
             transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-            className="h-3.5 w-36 rounded-t-md border border-[#7B6246] bg-[#9C8060] shadow-xs"
+            className="h-3.5 w-36 rounded-t-md border border-[var(--fold-lid-border)] bg-[var(--fold-lid)] shadow-xs"
           />
           {/* Wooden Box Body */}
-          <div className="flex h-14 w-32 items-center justify-center rounded-b-md border border-t-0 border-[#6A533A] bg-[#836A4E] shadow-md">
-            <div className="h-1.5 w-8 rounded-full bg-[#E7DFD1]/35" />
+          <div className="flex h-14 w-32 items-center justify-center rounded-b-md border border-t-0 border-[var(--fold-box-border)] bg-[var(--fold-box)] shadow-md">
+            <div className="h-1.5 w-8 rounded-full bg-[var(--fold-paper)]/35" />
           </div>
         </motion.div>
       </div>
 
-      <p className="mt-5 text-sm text-[var(--text-secondary)]" aria-live="polite">
+      <p className="mt-5 text-sm text-ink-soft" aria-live="polite">
         {stageLabel}
       </p>
 
       <button
         type="button"
         onClick={onComplete}
-        className="mt-4 min-h-[40px] rounded-xl px-4 py-1.5 text-xs text-[var(--text-muted)] transition-colors hover:bg-black/5 hover:text-[var(--text-primary)] dark:hover:bg-white/5"
+        className="mt-4 inline-flex min-h-[44px] items-center rounded-full px-4 py-1.5 text-xs text-ink-faint transition-colors hover:bg-mist hover:text-ink"
       >
         Bỏ qua hoạt ảnh
       </button>

@@ -154,7 +154,7 @@ export const StabilizeEfficacyView: React.FC<StabilizeEfficacyViewProps> = ({
                 type="button"
                 onClick={() => setSessionToDelete(s)}
                 aria-label={`Xóa lượt tập ${s.exerciseTitle}`}
-                className="inline-flex min-h-[44px] items-center gap-1 rounded-xl px-3 py-2 text-xs text-[#B85454] hover:bg-[#B85454]/10"
+                className="inline-flex min-h-[44px] items-center gap-1 rounded-full px-3 py-2 text-xs text-seal-text hover:bg-[var(--seal-tint)]"
               >
                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Xóa</span>

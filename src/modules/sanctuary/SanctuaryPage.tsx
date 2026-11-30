@@ -132,12 +132,12 @@ export const SanctuaryPage: React.FC = () => {
   const activeRainShade = getRainShadeConfig(selectedRainShade);
 
   return (
-    <div className="space-y-8">
+    <div className="animate-view-enter space-y-8">
       <header className="max-w-2xl">
-        <h1 className="font-serif-zen text-4xl font-medium text-[var(--text-primary)]">
+        <h1 className="font-serif-zen text-4xl font-medium text-ink">
           {VI_COPY.sanctuary.title}
         </h1>
-        <p className="mt-2 text-base text-[var(--text-secondary)]">
+        <p className="mt-2 text-base text-ink-soft">
           {VI_COPY.sanctuary.subtitle}
         </p>
       </header>
@@ -145,12 +145,12 @@ export const SanctuaryPage: React.FC = () => {
       {/* Master Volume & Sleep Timer Bar */}
       <section
         aria-label="Điều khiển chung và hẹn giờ tắt"
-        className="flex flex-col gap-5 rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"
+        className="zen-card flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"
       >
         <div className="flex flex-1 items-center gap-3">
-          <Volume2 className="h-5 w-5 shrink-0 text-[var(--accent-primary)]" aria-hidden="true" />
+          <Volume2 className="h-5 w-5 shrink-0 text-sage-deep" strokeWidth={1.5} aria-hidden="true" />
           <div className="w-full max-w-xs">
-            <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
+            <div className="flex items-center justify-between text-xs text-ink-soft">
               <label htmlFor="master-volume-slider">Âm lượng tổng</label>
               <span className="font-mono-tabular">{Math.round(masterVolume * 100)}%</span>
             </div>
@@ -162,14 +162,14 @@ export const SanctuaryPage: React.FC = () => {
               step={0.05}
               value={masterVolume}
               onChange={(e) => handleMasterVolume(Number(e.target.value))}
-              className="mt-1.5 w-full accent-[var(--accent-primary)]"
+              className="zen-slider mt-1.5 w-full"
             />
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
-            <Timer className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1.5 text-xs text-ink-soft">
+            <Timer className="h-4 w-4 text-sage-deep" strokeWidth={1.5} aria-hidden="true" />
             <span>Hẹn giờ tắt:</span>
           </span>
           <div className="flex flex-wrap gap-1.5">
@@ -181,20 +181,23 @@ export const SanctuaryPage: React.FC = () => {
                   type="button"
                   aria-pressed={selected}
                   onClick={() => handleSelectSleepTimer(mins)}
-                  className={`min-h-[36px] rounded-xl border px-3 py-1 text-xs transition-colors ${
+                  className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-3.5 py-1 text-xs transition-colors ${
                     selected
-                      ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-text)] font-medium'
-                      : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)]'
+                      ? 'border-sage/50 bg-mist font-medium text-ink'
+                      : 'border-hairline bg-paper text-ink hover:bg-mist/60'
                   }`}
                 >
-                  {mins === 0 ? 'Tắt' : `${mins}p`}
+                  {selected && (
+                    <span className="h-1.5 w-1.5 rounded-full bg-leaf" aria-hidden="true" />
+                  )}
+                  <span>{mins === 0 ? 'Tắt' : `${mins}p`}</span>
                 </button>
               );
             })}
           </div>
 
           {sleepRemainingSec > 0 && (
-            <span className="font-mono-tabular text-xs font-medium text-[var(--accent-primary)]">
+            <span className="font-mono-tabular text-xs font-medium text-sage-deep">
               Còn {formatPracticeTime(sleepRemainingSec)}
             </span>
           )}
@@ -203,9 +206,9 @@ export const SanctuaryPage: React.FC = () => {
             <button
               type="button"
               onClick={handleStopAll}
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] px-3 py-1 text-xs text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/5"
+              className="zen-btn-secondary min-h-[40px] px-3.5 py-1 text-xs"
             >
-              <Square className="h-3 w-3" aria-hidden="true" />
+              <Square className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" />
               <span>Dừng tất cả</span>
             </button>
           )}
@@ -226,12 +229,9 @@ export const SanctuaryPage: React.FC = () => {
           const displayCredit = isRainCard ? activeRainShade.credit : track.credit;
 
           return (
-            <article
-              key={track.id}
-              className="flex flex-col rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]"
-            >
+            <article key={track.id} className="zen-card flex flex-col">
               {/* Atmospheric Visual with Measured Scrim & Fallback */}
-              <div className="relative aspect-4/3 w-full overflow-hidden rounded-t-3xl bg-[#22221E]">
+              <div className="relative aspect-4/3 w-full overflow-hidden rounded-t-3xl bg-[var(--media-bg)]">
                 {!imgFailed ? (
                   <img
                     src={resolveAssetSrc(track.imageSrc)}
@@ -243,29 +243,29 @@ export const SanctuaryPage: React.FC = () => {
                     className="h-full w-full object-cover"
                   />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#34362D] to-[#22221E] p-6 text-center text-[#E7DFD1]">
+                  <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[var(--media-bg-from)] to-[var(--media-bg)] p-6 text-center text-[var(--media-ink)]">
                     <span className="font-serif-zen text-2xl">{track.title}</span>
                   </div>
                 )}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
-                <div className="absolute bottom-0 left-0 right-0 flex items-end justify-between gap-4 p-5 text-[#E7DFD1]">
+                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
+                <div className="absolute bottom-0 left-0 right-0 flex items-end justify-between gap-4 p-5 text-[var(--media-ink)]">
                   <div>
                     <h2 className="font-serif-zen text-2xl font-medium">
                       {track.title}
                     </h2>
-                    <p className="mt-0.5 text-xs text-[#E7DFD1]/80">{displaySubtitle}</p>
+                    <p className="mt-0.5 text-xs text-[var(--media-ink)]/85">{displaySubtitle}</p>
                   </div>
                   <button
                     type="button"
                     disabled={isLoading}
                     onClick={() => handleToggleTrack(track.id)}
                     aria-label={isPlaying ? `Tạm dừng ${track.title}` : `Phát ${track.title}`}
-                    className="inline-flex min-h-[48px] min-w-[48px] shrink-0 items-center justify-center rounded-full bg-[#E7DFD1] text-[#22221E] shadow-md transition-transform hover:scale-105 active:scale-95 disabled:opacity-60"
+                    className="inline-flex min-h-[48px] min-w-[48px] shrink-0 items-center justify-center rounded-full bg-[var(--medallion-paper)] text-[var(--media-bg)] shadow-md transition-transform hover:scale-105 active:scale-95 disabled:opacity-60"
                   >
                     {isPlaying ? (
-                      <Pause className="h-5 w-5" aria-hidden="true" />
+                      <Pause className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
                     ) : (
-                      <Play className="h-5 w-5 translate-x-0.5" aria-hidden="true" />
+                      <Play className="h-5 w-5 translate-x-0.5" strokeWidth={1.5} aria-hidden="true" />
                     )}
                   </button>
                 </div>
@@ -274,7 +274,7 @@ export const SanctuaryPage: React.FC = () => {
               {/* Individual Volume, Rain Shade Selector & Attribution */}
               <div className="flex flex-1 flex-col justify-between gap-4 p-5">
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
+                  <div className="flex items-center justify-between text-xs text-ink-soft">
                     <label htmlFor={`volume-${track.id}`}>Âm lượng riêng</label>
                     <span className="font-mono-tabular">
                       {isPlaying ? 'Đang phát' : isLoading ? 'Đang tải...' : 'Đã dừng'} ·{' '}
@@ -289,7 +289,7 @@ export const SanctuaryPage: React.FC = () => {
                     step={0.05}
                     value={state.volume}
                     onChange={(e) => handleTrackVolume(track.id, Number(e.target.value))}
-                    className="w-full accent-[var(--accent-primary)]"
+                    className="zen-slider w-full"
                   />
 
                   {isRainCard && (
@@ -297,7 +297,7 @@ export const SanctuaryPage: React.FC = () => {
                       ref={rainMenuRef}
                       onMouseEnter={() => setRainMenuOpen(true)}
                       onMouseLeave={() => setRainMenuOpen(false)}
-                      className="relative border-t border-[var(--border-hairline)] pt-3"
+                      className="relative border-t border-hairline pt-3"
                     >
                       <button
                         type="button"
@@ -305,12 +305,13 @@ export const SanctuaryPage: React.FC = () => {
                         aria-haspopup="listbox"
                         aria-controls="rain-shade-menu"
                         onClick={() => setRainMenuOpen((prev) => !prev)}
-                        className="flex min-h-[40px] w-full items-center justify-between gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 py-2 text-xs text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-elevated)]"
+                        className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-full border border-hairline bg-paper px-4 py-2 text-xs text-ink transition-colors hover:bg-mist/60"
                       >
-                        <span className="text-[var(--text-secondary)]">Sắc thái mưa</span>
-                        <span className="inline-flex items-center gap-1.5 font-medium text-[var(--accent-primary)]">
+                        <span className="text-ink-soft">Sắc thái mưa</span>
+                        <span className="inline-flex items-center gap-1.5 font-medium text-sage-deep">
                           <span>{activeRainShade.label}</span>
                           <ChevronDown
+                            strokeWidth={1.5}
                             className={`h-3.5 w-3.5 transition-transform duration-200 ${
                               rainMenuOpen ? 'rotate-180' : ''
                             }`}
@@ -326,7 +327,7 @@ export const SanctuaryPage: React.FC = () => {
                           aria-label="Chọn sắc thái Mưa bên hiên"
                           className="absolute left-0 right-0 top-full z-20 pt-1.5"
                         >
-                          <div className="space-y-1 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] p-1.5 shadow-xl">
+                          <div className="zen-card-sm space-y-1 p-1.5 shadow-lg">
                             {RAIN_SHADES.map((shade) => {
                               const active = selectedRainShade === shade.id;
                               return (
@@ -336,14 +337,14 @@ export const SanctuaryPage: React.FC = () => {
                                   role="option"
                                   aria-selected={active}
                                   onClick={() => handleSelectRainShade(shade.id)}
-                                  className={`flex min-h-[38px] w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs transition-colors ${
+                                  className={`flex min-h-[40px] w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs transition-colors ${
                                     active
-                                      ? 'bg-[var(--accent-primary)] font-medium text-[var(--accent-text)]'
-                                      : 'text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/5'
+                                      ? 'bg-mist font-medium text-ink'
+                                      : 'text-ink hover:bg-mist/50'
                                   }`}
                                 >
                                   <span>{shade.label}</span>
-                                  {active && <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                                  {active && <Check className="h-3.5 w-3.5 shrink-0 text-leaf" strokeWidth={1.75} aria-hidden="true" />}
                                 </button>
                               );
                             })}
@@ -354,14 +355,14 @@ export const SanctuaryPage: React.FC = () => {
                   )}
 
                   {hasError && (
-                    <p role="alert" className="text-xs text-[#B85454]">
+                    <p role="alert" className="text-xs text-seal-text">
                       {state.errorMessage || 'Không thể phát âm thanh này.'}
                     </p>
                   )}
                 </div>
 
                 {displayCredit && (
-                  <p className="text-[11px] leading-relaxed text-[var(--text-muted)]">
+                  <p className="text-[11px] leading-relaxed text-ink-faint">
                     {displayCredit}
                   </p>
                 )}

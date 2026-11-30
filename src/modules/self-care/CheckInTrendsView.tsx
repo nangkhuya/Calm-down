@@ -51,8 +51,8 @@ export const CheckInTrendsView: React.FC<CheckInTrendsViewProps> = ({
   onEntriesChange,
   onStartNewCheckIn,
 }) => {
-  const { preferences } = usePreferences();
-  const isDark = preferences.theme === 'dark';
+  const { resolvedTheme } = usePreferences();
+  const isDark = resolvedTheme === 'dark';
 
   const [range, setRange] = useState<TrendRange>('week');
   const [selectedPointKey, setSelectedPointKey] = useState<string | null>(null);
@@ -342,7 +342,7 @@ export const CheckInTrendsView: React.FC<CheckInTrendsViewProps> = ({
                           y1={y}
                           x2={chartWidth - padRight}
                           y2={y}
-                          stroke={isDark ? 'rgba(231, 223, 209, 0.12)' : '#DED6C6'}
+                          stroke="var(--hairline)"
                           strokeDasharray="3 3"
                           strokeWidth="1"
                         />
@@ -351,7 +351,7 @@ export const CheckInTrendsView: React.FC<CheckInTrendsViewProps> = ({
                           y={y + 4}
                           textAnchor="end"
                           fontSize="10"
-                          fill={isDark ? '#988E7D' : '#6C655B'}
+                          fill="var(--ink-faint)"
                         >
                           {tick}
                         </text>
@@ -363,7 +363,7 @@ export const CheckInTrendsView: React.FC<CheckInTrendsViewProps> = ({
                     <path
                       d={linePath}
                       fill="none"
-                      stroke={isDark ? '#9C8060' : '#4E6352'}
+                      stroke="var(--sage-deep)"
                       strokeWidth="2.5"
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -382,7 +382,7 @@ export const CheckInTrendsView: React.FC<CheckInTrendsViewProps> = ({
                             y={chartHeight - 10}
                             textAnchor="middle"
                             fontSize="10"
-                            fill={isDark ? '#988E7D' : '#6C655B'}
+                            fill="var(--ink-faint)"
                           >
                             {coord.shortLabel}
                           </text>
@@ -402,8 +402,8 @@ export const CheckInTrendsView: React.FC<CheckInTrendsViewProps> = ({
                               cx={coord.x}
                               cy={coord.y}
                               r={isActive ? 6 : 4.2}
-                              fill={isDark ? '#9C8060' : '#4E6352'}
-                              stroke={isDark ? '#2B2D25' : '#FDFBF7'}
+                              fill={isDark ? 'var(--sage-deep)' : 'var(--btn-primary-bg)'}
+                              stroke="var(--surface)"
                               strokeWidth="2"
                             />
                           </g>
@@ -415,9 +415,9 @@ export const CheckInTrendsView: React.FC<CheckInTrendsViewProps> = ({
               </div>
 
               {activeChartPoint && activeChartPoint.avgIntensity !== null && (
-                <p className="mt-2 text-xs text-[var(--text-secondary)]">
-                  Ngày <span className="font-medium text-[var(--text-primary)]">{activeChartPoint.label}</span>: cường độ trung bình{' '}
-                  <span className="font-mono-tabular font-semibold text-[var(--accent-primary)]">
+                <p className="mt-2 text-xs text-ink-soft">
+                  Ngày <span className="font-medium text-ink">{activeChartPoint.label}</span>: cường độ trung bình{' '}
+                  <span className="font-mono-tabular font-semibold text-sage-deep">
                     {activeChartPoint.avgIntensity}/10
                   </span>{' '}
                   ({activeChartPoint.count} lượt check-in).
@@ -474,10 +474,10 @@ export const CheckInTrendsView: React.FC<CheckInTrendsViewProps> = ({
               }
 
               const levelClasses: Record<0 | 1 | 2 | 3, string> = {
-                0: 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-muted)]',
-                1: 'border-[#4E6352]/30 bg-[#4E6352]/15 text-[var(--text-primary)] dark:border-[#9C8060]/35 dark:bg-[#9C8060]/20',
-                2: 'border-[#4E6352]/50 bg-[#4E6352]/35 text-[var(--text-primary)] dark:border-[#9C8060]/55 dark:bg-[#9C8060]/40',
-                3: 'border-[#4E6352] bg-[#4E6352] text-[#FDFBF7] dark:border-[#9C8060] dark:bg-[#9C8060] dark:text-[#1B1B17]',
+                0: 'border-hairline bg-paper text-ink-faint',
+                1: 'border-sage/35 bg-mist text-ink',
+                2: 'border-sage/55 bg-moss/55 text-ink',
+                3: 'border-[var(--btn-primary-bg)] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]',
               };
 
               const isSelected = selectedDayKey === cell.dateKey;
@@ -495,7 +495,7 @@ export const CheckInTrendsView: React.FC<CheckInTrendsViewProps> = ({
                   }`}
                   className={`flex min-h-[44px] flex-col items-center justify-center rounded-xl border text-xs transition-colors ${
                     levelClasses[cell.level]
-                  } ${isSelected ? 'ring-2 ring-[var(--accent-primary)] ring-offset-1' : ''}`}
+                  } ${isSelected ? 'ring-2 ring-sage-deep ring-offset-1' : ''}`}
                 >
                   <span className="font-mono-tabular font-medium">{cell.dayNumber}</span>
                   {cell.count > 0 && (
@@ -506,14 +506,14 @@ export const CheckInTrendsView: React.FC<CheckInTrendsViewProps> = ({
             })}
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--text-muted)]">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-ink-faint">
             <span>Mức cường độ trung bình ngày:</span>
             <div className="flex items-center gap-1.5">
               <span>Trống</span>
-              <span className="h-3 w-3 rounded border border-[var(--border-hairline)] bg-[var(--bg-canvas)]" />
-              <span className="h-3 w-3 rounded bg-[#4E6352]/20 dark:bg-[#9C8060]/25" />
-              <span className="h-3 w-3 rounded bg-[#4E6352]/45 dark:bg-[#9C8060]/50" />
-              <span className="h-3 w-3 rounded bg-[#4E6352] dark:bg-[#9C8060]" />
+              <span className="h-3 w-3 rounded border border-hairline bg-paper" />
+              <span className="h-3 w-3 rounded border border-sage/35 bg-mist" />
+              <span className="h-3 w-3 rounded border border-sage/55 bg-moss/55" />
+              <span className="h-3 w-3 rounded bg-[var(--btn-primary-bg)]" />
               <span>Cao</span>
             </div>
           </div>
@@ -1012,9 +1012,9 @@ export const CheckInTrendsView: React.FC<CheckInTrendsViewProps> = ({
                         <button
                           type="button"
                           onClick={() => setEntryToDelete(entry)}
-                          className="inline-flex min-h-[44px] items-center gap-1 rounded-xl px-3 py-2 text-xs text-[#B85454] hover:bg-[#B85454]/10"
+                          className="inline-flex min-h-[44px] items-center gap-1 rounded-full px-3.5 py-2 text-xs text-seal-text transition-colors hover:bg-[var(--seal-tint)]"
                         >
-                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
                           <span>Xóa</span>
                         </button>
                       </div>

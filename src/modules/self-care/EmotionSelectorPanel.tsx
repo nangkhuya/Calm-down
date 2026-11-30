@@ -6,7 +6,6 @@ import {
   BODY_SENSATIONS,
   CHECKIN_MODES,
   EMOTION_FAMILIES,
-  getBodySensationLabel,
   getEmotionFamilyById,
   getEmotionFamilyId,
   getEmotionLabel,
@@ -144,16 +143,14 @@ export const EmotionSelectorPanel: React.FC<EmotionSelectorPanelProps> = ({
     <div className="space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-1">
-          <HeadingTag className="font-serif-zen text-2xl font-medium text-[var(--text-primary)] sm:text-3xl">
+          <HeadingTag className="font-serif-zen text-2xl font-medium text-ink sm:text-3xl">
             {title}
           </HeadingTag>
-          <p className="text-sm text-[var(--text-secondary)]">
+          <p className="text-sm text-ink-soft">
             {subtitle} ({totalSelectedCount}/3)
           </p>
           {headerLinks && (
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              {headerLinks}
-            </div>
+            <div className="flex flex-wrap items-center gap-4 pt-1">{headerLinks}</div>
           )}
         </div>
 
@@ -161,7 +158,7 @@ export const EmotionSelectorPanel: React.FC<EmotionSelectorPanelProps> = ({
         <div
           role="group"
           aria-label="Chế độ chọn cảm xúc"
-          className="inline-flex shrink-0 self-start rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-1"
+          className="inline-flex shrink-0 self-start rounded-full border border-hairline bg-paper p-1"
         >
           {CHECKIN_MODES.map((m) => {
             const active = mode === m.id;
@@ -172,10 +169,10 @@ export const EmotionSelectorPanel: React.FC<EmotionSelectorPanelProps> = ({
                 aria-pressed={active}
                 title={m.description}
                 onClick={() => onModeChange(m.id)}
-                className={`min-h-[44px] rounded-lg px-3.5 py-2 text-xs font-medium transition-colors ${
+                className={`min-h-[44px] rounded-full px-4 py-2 text-xs font-medium transition-colors ${
                   active
-                    ? 'bg-[var(--accent-primary)] text-[var(--accent-text)]'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
+                    : 'text-ink-soft hover:text-ink'
                 }`}
               >
                 {m.label}
@@ -189,22 +186,21 @@ export const EmotionSelectorPanel: React.FC<EmotionSelectorPanelProps> = ({
       {totalSelectedCount > 0 && (
         <div
           aria-live="polite"
-          className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-3.5"
+          className="rounded-2xl border border-hairline bg-paper p-4"
         >
-          <div className="text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-            Đã chọn ({totalSelectedCount}/3)
-          </div>
-          <div className="mt-2 flex flex-wrap gap-2">
+          <div className="zen-label">Đã chọn ({totalSelectedCount}/3)</div>
+          <div className="mt-2.5 flex flex-wrap gap-2">
             {emotions.map((id) => (
               <button
                 key={`tray-em-${id}`}
                 type="button"
                 onClick={() => handleRemoveFromTray('emotion', id)}
                 aria-label={`Bỏ chọn ${getEmotionLabel(id)}`}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--accent-primary)] bg-[var(--accent-primary)]/12 px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--accent-primary)]/20"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-sage/50 bg-mist px-3.5 py-1.5 text-xs font-medium text-ink transition-colors hover:border-sage"
               >
+                <span className="h-1.5 w-1.5 rounded-full bg-leaf" aria-hidden="true" />
                 <span>{getEmotionLabel(id)}</span>
-                <X className="h-3.5 w-3.5 text-[var(--text-muted)]" aria-hidden="true" />
+                <X className="h-3.5 w-3.5 text-ink-faint" strokeWidth={1.5} aria-hidden="true" />
               </button>
             ))}
             {practiceIds.map((id) => {
@@ -215,15 +211,14 @@ export const EmotionSelectorPanel: React.FC<EmotionSelectorPanelProps> = ({
                   type="button"
                   onClick={() => handleRemoveFromTray('practice', id)}
                   aria-label={`Bỏ chọn ${info?.label ?? id}`}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--accent-primary)] bg-[var(--accent-primary)]/12 px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--accent-primary)]/20"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-sage/50 bg-mist px-3.5 py-1.5 text-xs font-medium text-ink transition-colors hover:border-sage"
                 >
+                  <span className="h-1.5 w-1.5 rounded-full bg-leaf" aria-hidden="true" />
                   <span>{info?.label ?? id}</span>
                   {mode === 'practitioner' && info?.sub && (
-                    <span className="text-[11px] text-[var(--text-secondary)]">
-                      · {info.sub}
-                    </span>
+                    <span className="text-[11px] text-ink-soft">· {info.sub}</span>
                   )}
-                  <X className="h-3.5 w-3.5 text-[var(--text-muted)]" aria-hidden="true" />
+                  <X className="h-3.5 w-3.5 text-ink-faint" strokeWidth={1.5} aria-hidden="true" />
                 </button>
               );
             })}
@@ -244,19 +239,26 @@ export const EmotionSelectorPanel: React.FC<EmotionSelectorPanelProps> = ({
                 aria-pressed={active}
                 disabled={disabled}
                 onClick={() => handleToggleMainSelection(family.id)}
-                className={`flex min-h-[48px] items-center gap-2.5 rounded-2xl border px-3.5 py-2.5 text-left text-sm transition-colors ${
+                className={`flex min-h-[48px] items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 text-left text-sm transition-colors ${
                   active
-                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] font-medium text-[var(--accent-text)]'
-                    : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)] disabled:opacity-45'
+                    ? 'border-sage/50 bg-mist font-medium text-ink'
+                    : 'border-hairline bg-paper text-ink hover:border-sage/35 disabled:opacity-45'
                 }`}
               >
-                <EmotionIcon name={family.iconName} className="h-4 w-4 shrink-0" />
-                <span className="truncate">{family.label}</span>
+                <span className="flex min-w-0 items-center gap-2.5">
+                  <EmotionIcon
+                    name={family.iconName}
+                    className={`h-4 w-4 shrink-0 ${active ? 'text-sage-deep' : 'text-ink-soft'}`}
+                  />
+                  <span className="truncate">{family.label}</span>
+                </span>
+                {active && (
+                  <span className="h-2 w-2 shrink-0 rounded-full bg-leaf" aria-hidden="true" />
+                )}
               </button>
             );
           }
 
-          // Nuanced & Practitioner modes: Tier 1 + expandable Tier 2 nuances + 1-line gloss
           const isExpanded = expandedFamilyId === family.id;
           const hasSelectedInFamily = emotions.some(
             (id) => id === family.id || getEmotionFamilyId(id) === family.id
@@ -271,26 +273,36 @@ export const EmotionSelectorPanel: React.FC<EmotionSelectorPanelProps> = ({
               onClick={() =>
                 setExpandedFamilyId((prev) => (prev === family.id ? null : family.id))
               }
-              className={`flex min-h-[68px] flex-col justify-between rounded-2xl border px-3.5 py-3 text-left transition-colors ${
+              className={`flex min-h-[70px] flex-col justify-between rounded-2xl border px-3.5 py-3 text-left transition-colors ${
                 hasSelectedInFamily
-                  ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/12 text-[var(--text-primary)]'
+                  ? 'border-sage/50 bg-mist text-ink'
                   : isExpanded
-                    ? 'border-[var(--accent-primary)]/60 bg-[var(--bg-surface-elevated)] text-[var(--text-primary)]'
-                    : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)]'
+                    ? 'border-sage/45 bg-surface text-ink'
+                    : 'border-hairline bg-paper text-ink hover:border-sage/35'
               }`}
             >
               <div className="flex w-full items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-2 text-sm font-medium">
-                  <EmotionIcon name={family.iconName} className="h-4 w-4 shrink-0" />
+                  <EmotionIcon
+                    name={family.iconName}
+                    className={`h-4 w-4 shrink-0 ${
+                      hasSelectedInFamily ? 'text-sage-deep' : 'text-ink-soft'
+                    }`}
+                  />
                   <span>{family.label}</span>
                 </span>
-                {isExpanded ? (
-                  <ChevronUp className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
-                ) : (
-                  <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
-                )}
+                <span className="flex items-center gap-1.5">
+                  {hasSelectedInFamily && (
+                    <span className="h-1.5 w-1.5 rounded-full bg-leaf" aria-hidden="true" />
+                  )}
+                  {isExpanded ? (
+                    <ChevronUp className="h-3.5 w-3.5 shrink-0 text-ink-faint" strokeWidth={1.5} aria-hidden="true" />
+                  ) : (
+                    <ChevronDown className="h-3.5 w-3.5 shrink-0 text-ink-faint" strokeWidth={1.5} aria-hidden="true" />
+                  )}
+                </span>
               </div>
-              <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-[var(--text-secondary)]">
+              <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-ink-soft">
                 {family.gloss}
               </p>
             </button>
@@ -298,35 +310,38 @@ export const EmotionSelectorPanel: React.FC<EmotionSelectorPanelProps> = ({
         })}
       </div>
 
-      {/* Tier-2 Nuances Drawer (Tinh tế & Hành giả) */}
+      {/* Tier-2 Nuances Drawer */}
       {mode !== 'simple' && expandedFamily && (
         <div
           aria-live="polite"
-          className="space-y-3 rounded-2xl border border-[var(--accent-primary)]/40 bg-[var(--bg-canvas)] p-4"
+          className="space-y-3 rounded-2xl border border-sage/35 bg-paper p-4"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div className="text-sm font-medium text-[var(--text-primary)]">
+              <div className="text-sm font-medium text-ink">
                 Sắc thái của “{expandedFamily.label}”
               </div>
-              <p className="text-xs text-[var(--text-secondary)]">
-                {expandedFamily.gloss}
-              </p>
+              <p className="text-xs text-ink-soft">{expandedFamily.gloss}</p>
             </div>
             <button
               type="button"
               aria-pressed={emotions.includes(expandedFamily.id)}
               disabled={!emotions.includes(expandedFamily.id) && totalSelectedCount >= 3}
               onClick={() => handleToggleMainSelection(expandedFamily.id)}
-              className={`min-h-[44px] rounded-xl border px-3.5 py-2 text-xs font-medium transition-colors ${
+              className={`inline-flex min-h-[44px] items-center gap-2 rounded-full border px-4 py-2 text-xs font-medium transition-colors ${
                 emotions.includes(expandedFamily.id)
-                  ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-text)]'
-                  : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)] disabled:opacity-45'
+                  ? 'border-sage/50 bg-mist text-ink'
+                  : 'border-hairline bg-surface text-ink hover:border-sage/35 disabled:opacity-45'
               }`}
             >
-              {emotions.includes(expandedFamily.id)
-                ? `Đã chọn: ${expandedFamily.label}`
-                : `Chọn chung: ${expandedFamily.label}`}
+              {emotions.includes(expandedFamily.id) && (
+                <span className="h-1.5 w-1.5 rounded-full bg-leaf" aria-hidden="true" />
+              )}
+              <span>
+                {emotions.includes(expandedFamily.id)
+                  ? `Đã chọn: ${expandedFamily.label}`
+                  : `Chọn chung: ${expandedFamily.label}`}
+              </span>
             </button>
           </div>
 
@@ -341,18 +356,19 @@ export const EmotionSelectorPanel: React.FC<EmotionSelectorPanelProps> = ({
                   aria-pressed={active}
                   disabled={disabled}
                   onClick={() => handleToggleMainSelection(nuance.id)}
-                  className={`flex min-h-[56px] flex-col justify-center rounded-xl border px-3.5 py-2.5 text-left transition-colors ${
+                  className={`flex min-h-[58px] flex-col justify-center rounded-2xl border px-3.5 py-2.5 text-left transition-colors ${
                     active
-                      ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-text)]'
-                      : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)] disabled:opacity-45'
+                      ? 'border-sage/50 bg-mist text-ink'
+                      : 'border-hairline bg-surface text-ink hover:border-sage/35 disabled:opacity-45'
                   }`}
                 >
-                  <span className="text-xs font-medium">{nuance.label}</span>
-                  <span
-                    className={`mt-0.5 text-[11px] leading-snug ${
-                      active ? 'opacity-90' : 'text-[var(--text-secondary)]'
-                    }`}
-                  >
+                  <span className="flex items-center justify-between gap-2 text-xs font-medium">
+                    <span>{nuance.label}</span>
+                    {active && (
+                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-leaf" aria-hidden="true" />
+                    )}
+                  </span>
+                  <span className="mt-0.5 text-[11px] leading-snug text-ink-soft">
                     {nuance.gloss}
                   </span>
                 </button>
@@ -364,12 +380,10 @@ export const EmotionSelectorPanel: React.FC<EmotionSelectorPanelProps> = ({
 
       {/* Practice States Sub-grid (Hành giả mode only) */}
       {mode === 'practitioner' && (
-        <div className="space-y-3 border-t border-[var(--border-hairline)] pt-5">
+        <div className="space-y-3 border-t border-hairline pt-5">
           <div>
-            <h3 className="text-sm font-medium text-[var(--text-primary)]">
-              Trạng thái trong tu tập
-            </h3>
-            <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+            <h3 className="text-sm font-medium text-ink">Trạng thái trong tu tập</h3>
+            <p className="mt-0.5 text-xs text-ink-soft">
               Dùng chung giới hạn tối đa 3 mục với lưới cảm xúc ở trên ({totalSelectedCount}/3).
             </p>
           </div>
@@ -387,29 +401,20 @@ export const EmotionSelectorPanel: React.FC<EmotionSelectorPanelProps> = ({
                   onClick={() => handleTogglePracticeState(item.id)}
                   className={`flex min-h-[68px] flex-col justify-between rounded-2xl border px-3.5 py-3 text-left transition-colors ${
                     active
-                      ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-text)]'
-                      : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)] disabled:opacity-45'
+                      ? 'border-sage/50 bg-mist text-ink'
+                      : 'border-hairline bg-paper text-ink hover:border-sage/35 disabled:opacity-45'
                   }`}
                 >
                   <div className="flex flex-wrap items-baseline justify-between gap-1.5">
-                    <span className="text-sm font-medium">{item.label}</span>
-                    {item.sub && (
-                      <span
-                        className={`text-[11px] ${
-                          active ? 'opacity-90' : 'text-[var(--text-muted)]'
-                        }`}
-                      >
-                        {item.sub}
-                      </span>
-                    )}
+                    <span className="inline-flex items-center gap-1.5 text-sm font-medium">
+                      {active && (
+                        <span className="h-1.5 w-1.5 rounded-full bg-leaf" aria-hidden="true" />
+                      )}
+                      <span>{item.label}</span>
+                    </span>
+                    {item.sub && <span className="text-[11px] text-ink-faint">{item.sub}</span>}
                   </div>
-                  <p
-                    className={`mt-1 text-[11px] leading-snug ${
-                      active ? 'opacity-90' : 'text-[var(--text-secondary)]'
-                    }`}
-                  >
-                    {item.gloss}
-                  </p>
+                  <p className="mt-1 text-[11px] leading-snug text-ink-soft">{item.gloss}</p>
                 </button>
               );
             })}
@@ -417,26 +422,27 @@ export const EmotionSelectorPanel: React.FC<EmotionSelectorPanelProps> = ({
         </div>
       )}
 
-      {/* Link: "Chưa gọi tên được" (available in ALL modes) */}
+      {/* Link: "Chưa gọi tên được" */}
       <div className="space-y-2 pt-1">
         <button
           type="button"
           aria-pressed={hasUnnamed}
           disabled={!hasUnnamed && totalSelectedCount >= 3}
           onClick={handleToggleUnnamed}
-          className={`inline-flex min-h-[44px] items-center rounded-xl px-3 py-2 text-xs font-medium underline-offset-4 transition-colors ${
+          className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 py-2 text-xs font-medium transition-colors ${
             hasUnnamed
-              ? 'border border-[var(--accent-primary)] bg-[var(--accent-primary)]/12 text-[var(--text-primary)]'
-              : 'text-[var(--accent-primary)] hover:underline disabled:opacity-45'
+              ? 'border border-sage/50 bg-mist text-ink'
+              : 'text-tea-deep underline-offset-4 hover:underline disabled:opacity-45'
           }`}
         >
-          {UNNAMED_EMOTION.label}
+          {hasUnnamed && <span className="h-1.5 w-1.5 rounded-full bg-leaf" aria-hidden="true" />}
+          <span>{UNNAMED_EMOTION.label}</span>
         </button>
 
         {hasUnnamed && (
           <p
             aria-live="polite"
-            className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-xs text-[var(--text-secondary)]"
+            className="rounded-2xl border border-hairline bg-paper px-4 py-3 text-xs text-ink-soft"
           >
             {UNNAMED_EMOTION.hint}
           </p>
@@ -445,27 +451,27 @@ export const EmotionSelectorPanel: React.FC<EmotionSelectorPanelProps> = ({
 
       {/* Collapsible: Cảm giác nơi thân */}
       {showBodySensationsBlock && (
-        <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)]">
+        <div className="rounded-2xl border border-hairline bg-paper">
           <button
             type="button"
             aria-expanded={bodySectionOpen}
             onClick={() => setBodySectionOpen((open) => !open)}
-            className="flex min-h-[44px] w-full items-center justify-between gap-3 px-4 py-3 text-left text-xs font-medium text-[var(--text-primary)]"
+            className="flex min-h-[44px] w-full items-center justify-between gap-3 px-4 py-3 text-left text-xs font-medium text-ink"
           >
             <span>
               Cơ thể đang cảm thấy gì? (không bắt buộc)
               {bodySensations.length > 0 && ` · ${bodySensations.length}/3`}
             </span>
             {bodySectionOpen ? (
-              <ChevronUp className="h-4 w-4 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
+              <ChevronUp className="h-4 w-4 shrink-0 text-ink-faint" strokeWidth={1.5} aria-hidden="true" />
             ) : (
-              <ChevronDown className="h-4 w-4 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
+              <ChevronDown className="h-4 w-4 shrink-0 text-ink-faint" strokeWidth={1.5} aria-hidden="true" />
             )}
           </button>
 
           {bodySectionOpen && (
-            <div className="space-y-2.5 border-t border-[var(--border-hairline)] px-4 py-3.5">
-              <p className="text-[11px] text-[var(--text-secondary)]">
+            <div className="space-y-2.5 border-t border-hairline px-4 py-3.5">
+              <p className="text-[11px] text-ink-soft">
                 Chọn tối đa 3 cảm giác bạn nhận ra trên cơ thể ({bodySensations.length}/3).
               </p>
               <div className="flex flex-wrap gap-2">
@@ -479,13 +485,16 @@ export const EmotionSelectorPanel: React.FC<EmotionSelectorPanelProps> = ({
                       aria-pressed={active}
                       disabled={disabled}
                       onClick={() => handleToggleBodySensation(s.id)}
-                      className={`min-h-[44px] rounded-xl border px-3.5 py-2 text-xs transition-colors ${
+                      className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs transition-colors ${
                         active
-                          ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] font-medium text-[var(--accent-text)]'
-                          : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)] disabled:opacity-45'
+                          ? 'border-sage/50 bg-mist font-medium text-ink'
+                          : 'border-hairline bg-surface text-ink hover:border-sage/35 disabled:opacity-45'
                       }`}
                     >
-                      {s.label}
+                      {active && (
+                        <span className="h-1.5 w-1.5 rounded-full bg-leaf" aria-hidden="true" />
+                      )}
+                      <span>{s.label}</span>
                     </button>
                   );
                 })}
@@ -495,29 +504,29 @@ export const EmotionSelectorPanel: React.FC<EmotionSelectorPanelProps> = ({
         </div>
       )}
 
-      {/* Collapsible: Cảm thọ chung (Hành giả only, after >= 1 selection) */}
+      {/* Collapsible: Cảm thọ chung */}
       {showVedanaBlock && (
-        <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)]">
+        <div className="rounded-2xl border border-hairline bg-paper">
           <button
             type="button"
             aria-expanded={vedanaSectionOpen}
             onClick={() => setVedanaSectionOpen((open) => !open)}
-            className="flex min-h-[44px] w-full items-center justify-between gap-3 px-4 py-3 text-left text-xs font-medium text-[var(--text-primary)]"
+            className="flex min-h-[44px] w-full items-center justify-between gap-3 px-4 py-3 text-left text-xs font-medium text-ink"
           >
             <span>
               Cảm thọ chung (tùy chọn)
               {vedana ? ` · ${getVedanaInfo(vedana)?.label}` : ''}
             </span>
             {vedanaSectionOpen ? (
-              <ChevronUp className="h-4 w-4 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
+              <ChevronUp className="h-4 w-4 shrink-0 text-ink-faint" strokeWidth={1.5} aria-hidden="true" />
             ) : (
-              <ChevronDown className="h-4 w-4 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
+              <ChevronDown className="h-4 w-4 shrink-0 text-ink-faint" strokeWidth={1.5} aria-hidden="true" />
             )}
           </button>
 
           {vedanaSectionOpen && (
-            <div className="space-y-2.5 border-t border-[var(--border-hairline)] px-4 py-3.5">
-              <p className="text-[11px] text-[var(--text-secondary)]">
+            <div className="space-y-2.5 border-t border-hairline px-4 py-3.5">
+              <p className="text-[11px] text-ink-soft">
                 Chọn 1 cảm thọ chung nếu bạn muốn ghi nhận thêm.
               </p>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -529,20 +538,19 @@ export const EmotionSelectorPanel: React.FC<EmotionSelectorPanelProps> = ({
                       type="button"
                       aria-pressed={active}
                       onClick={() => onVedanaChange((prev) => (prev === v.id ? undefined : v.id))}
-                      className={`flex min-h-[48px] flex-col justify-center rounded-xl border px-3.5 py-2 text-left transition-colors ${
+                      className={`flex min-h-[50px] flex-col justify-center rounded-2xl border px-3.5 py-2 text-left transition-colors ${
                         active
-                          ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-text)]'
-                          : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)]'
+                          ? 'border-sage/50 bg-mist text-ink'
+                          : 'border-hairline bg-surface text-ink hover:border-sage/35'
                       }`}
                     >
-                      <span className="text-xs font-medium">{v.label}</span>
-                      <span
-                        className={`mt-0.5 text-[11px] ${
-                          active ? 'opacity-90' : 'text-[var(--text-muted)]'
-                        }`}
-                      >
-                        {v.sub}
+                      <span className="inline-flex items-center gap-1.5 text-xs font-medium">
+                        {active && (
+                          <span className="h-1.5 w-1.5 rounded-full bg-leaf" aria-hidden="true" />
+                        )}
+                        <span>{v.label}</span>
                       </span>
+                      <span className="mt-0.5 text-[11px] text-ink-faint">{v.sub}</span>
                     </button>
                   );
                 })}
@@ -552,29 +560,29 @@ export const EmotionSelectorPanel: React.FC<EmotionSelectorPanelProps> = ({
         </div>
       )}
 
-      {/* Collapsible: Bên dưới đó còn gì không? (Tinh tế & Hành giả, after >= 1 selection) */}
+      {/* Collapsible: Bên dưới đó còn gì không? */}
       {showUnderneathBlock && (
-        <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)]">
+        <div className="rounded-2xl border border-hairline bg-paper">
           <button
             type="button"
             aria-expanded={underneathSectionOpen}
             onClick={() => setUnderneathSectionOpen((open) => !open)}
-            className="flex min-h-[44px] w-full items-center justify-between gap-3 px-4 py-3 text-left text-xs font-medium text-[var(--text-primary)]"
+            className="flex min-h-[44px] w-full items-center justify-between gap-3 px-4 py-3 text-left text-xs font-medium text-ink"
           >
             <span>
               Bên dưới những điều vừa chọn, có thể còn điều gì khác không? (không bắt buộc)
               {underneathFamilyId ? ` · ${getEmotionLabel(underneathFamilyId)}` : ''}
             </span>
             {underneathSectionOpen ? (
-              <ChevronUp className="h-4 w-4 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
+              <ChevronUp className="h-4 w-4 shrink-0 text-ink-faint" strokeWidth={1.5} aria-hidden="true" />
             ) : (
-              <ChevronDown className="h-4 w-4 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
+              <ChevronDown className="h-4 w-4 shrink-0 text-ink-faint" strokeWidth={1.5} aria-hidden="true" />
             )}
           </button>
 
           {underneathSectionOpen && (
-            <div className="space-y-2.5 border-t border-[var(--border-hairline)] px-4 py-3.5">
-              <p className="text-[11px] text-[var(--text-secondary)]">
+            <div className="space-y-2.5 border-t border-hairline px-4 py-3.5">
+              <p className="text-[11px] text-ink-soft">
                 Chọn tối đa 1 thẻ gốc nếu bạn tự nhận thấy có lớp cảm xúc nằm bên dưới (không tính vào giới hạn 3 mục).
               </p>
               <div className="flex flex-wrap gap-2">
@@ -590,12 +598,15 @@ export const EmotionSelectorPanel: React.FC<EmotionSelectorPanelProps> = ({
                           prev === family.id ? undefined : family.id
                         )
                       }
-                      className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs transition-colors ${
+                      className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs transition-colors ${
                         active
-                          ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] font-medium text-[var(--accent-text)]'
-                          : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)]'
+                          ? 'border-sage/50 bg-mist font-medium text-ink'
+                          : 'border-hairline bg-surface text-ink hover:border-sage/35'
                       }`}
                     >
+                      {active && (
+                        <span className="h-1.5 w-1.5 rounded-full bg-leaf" aria-hidden="true" />
+                      )}
                       <EmotionIcon name={family.iconName} className="h-3.5 w-3.5 shrink-0" />
                       <span>{family.label}</span>
                     </button>
