@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Cloud, Feather, Heart, Wind, type LucideIcon } from 'lucide-react';
-import { BambooShadow, Cairn, Enso } from '../../components/artwork/index.ts';
+import { BambooShadow, Cairn, Enso, Seal } from '../../components/artwork/index.ts';
 import { listEmotionCheckIns } from '../../services/storage/therapyStorage.ts';
 import { PRACTICE_EXERCISES } from '../mindful-practice/practiceEngine.ts';
 import {
@@ -83,8 +83,9 @@ export const HomePage: React.FC = () => {
           <h1 className="mt-2.5 font-serif-zen text-4xl font-medium tracking-tight text-ink sm:text-[3.1rem]">
             {greeting}
           </h1>
-          <p className="mt-2.5 text-base text-ink-soft">
-            Thở vào, thở ra.
+          <p className="mt-2.5 flex items-center gap-2.5 text-base text-ink-soft">
+            <Seal size="sm" />
+            <span>Thở vào, thở ra.</span>
           </p>
         </header>
 

@@ -16,7 +16,6 @@ import {
 import { VI_COPY } from '../../i18n/vi-VN.ts';
 import { useNarrationSettings } from '../../hooks/useNarrationSettings.ts';
 import { usePreferences } from '../../hooks/usePreferences.tsx';
-import { Seal } from '../artwork/Seal.tsx';
 
 const PRIMARY_NAV_LINKS = [
   { to: '/care', label: VI_COPY.nav.care },
@@ -36,8 +35,6 @@ const MOBILE_TABS = [
 ];
 
 export const TopNavigation: React.FC = () => {
-  const location = useLocation();
-  const isHome = location.pathname === '/';
   const { resolvedTheme, updatePreferences } = usePreferences();
   const { settings: narrationSettings, toggleMute } = useNarrationSettings();
   const isDark = resolvedTheme === 'dark';
@@ -50,13 +47,12 @@ export const TopNavigation: React.FC = () => {
     <>
       <header className="sticky top-0 z-30 border-b border-hairline bg-surface/92 backdrop-blur-md pt-safe">
         <div className="mx-auto flex h-16 max-w-[960px] items-center justify-between gap-2 px-4 sm:gap-4 sm:px-5 md:gap-6 md:px-12">
-          {/* Brand Wordmark + Home-only Seal */}
+          {/* Brand Wordmark */}
           <Link
             to="/"
-            className="font-serif-zen inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xl font-medium tracking-wider text-ink sm:gap-2 sm:text-2xl"
+            className="font-serif-zen inline-flex shrink-0 items-center whitespace-nowrap text-xl font-medium tracking-wider text-ink sm:text-2xl"
           >
             <span>{VI_COPY.brand.name}</span>
-            {isHome && <Seal size="sm" />}
           </Link>
 
           {/* Desktop Text Navigation with quiet leaf active dot */}
