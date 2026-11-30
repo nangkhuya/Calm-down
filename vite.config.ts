@@ -32,6 +32,7 @@ export default defineConfig(() => {
           'audio/rain-yurt.mp3',
           'audio/rain-windchimes.mp3',
           'audio/koi-pond.mp3',
+          'audio/bamboo-walking.mp3',
         ],
         manifest: {
           id: '/',

@@ -152,11 +152,12 @@ export const VI_COPY = {
       {
         id: 'forest-stream',
         title: 'Suối trong rừng',
-        subtitle: 'Dòng nước trong chảy chậm qua những phiến đá rêu',
+        subtitle: 'Dòng nước trong chảy chậm qua đá rêu hòa tiếng ếch nhái và dế đêm',
         audioSrc: '/audio/forest-stream.mp3',
         imageSrc: '/src/assets/images/sanctuary_forest_stream_1795995823530.jpg',
         imageAlt: 'Dòng suối nhỏ chảy êm đềm qua đá rêu trong rừng',
-        credit: 'Freesound: Kranhytt (#671947 · CC BY 4.0)',
+        credit:
+          'Freesound: Kranhytt (#671947 · CC BY 4.0) · felix.blume (#868987 · CC0) · hafijur_rahman (#853607 · CC0)',
       },
       {
         id: 'tea-room',

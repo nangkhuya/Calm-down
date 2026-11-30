@@ -13,6 +13,11 @@ import {
   RAIN_SHADES,
   type RainShadeId,
 } from '../../services/audio/rainLayers.ts';
+import {
+  BAMBOO_SHADES,
+  getBambooShadeConfig,
+  type BambooShadeId,
+} from '../../services/audio/bambooLayers.ts';
 import { formatPracticeTime } from '../mindful-practice/practiceEngine.ts';
 import { resolveAssetSrc } from '../../utils/standaloneAssets.ts';
 
@@ -34,6 +39,11 @@ export const SanctuaryPage: React.FC = () => {
   const [selectedRainShade, setSelectedRainShade] = useState<RainShadeId>('mix');
   const [rainMenuOpen, setRainMenuOpen] = useState(false);
   const rainMenuRef = useRef<HTMLDivElement | null>(null);
+  const rainHoverAtRef = useRef(0);
+  const [selectedBambooShade, setSelectedBambooShade] = useState<BambooShadeId>('default');
+  const [bambooMenuOpen, setBambooMenuOpen] = useState(false);
+  const bambooMenuRef = useRef<HTMLDivElement | null>(null);
+  const bambooHoverAtRef = useRef(0);
 
   useEffect(() => {
     const engine = new SanctuaryAudioEngine(VI_COPY.sanctuary.tracks, preferences.masterVolume);
@@ -101,15 +111,20 @@ export const SanctuaryPage: React.FC = () => {
   };
 
   useEffect(() => {
-    if (!rainMenuOpen) return;
+    if (!rainMenuOpen && !bambooMenuOpen) return;
     const handlePointerDown = (event: PointerEvent) => {
-      if (rainMenuRef.current && !rainMenuRef.current.contains(event.target as Node)) {
+      const target = event.target as Node;
+      if (rainMenuOpen && rainMenuRef.current && !rainMenuRef.current.contains(target)) {
         setRainMenuOpen(false);
+      }
+      if (bambooMenuOpen && bambooMenuRef.current && !bambooMenuRef.current.contains(target)) {
+        setBambooMenuOpen(false);
       }
     };
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setRainMenuOpen(false);
+        setBambooMenuOpen(false);
       }
     };
     document.addEventListener('pointerdown', handlePointerDown);
@@ -118,13 +133,22 @@ export const SanctuaryPage: React.FC = () => {
       document.removeEventListener('pointerdown', handlePointerDown);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [rainMenuOpen]);
+  }, [rainMenuOpen, bambooMenuOpen]);
 
   const handleSelectRainShade = (shadeId: RainShadeId) => {
     setSelectedRainShade(shadeId);
+    rainHoverAtRef.current = 0;
     setRainMenuOpen(false);
     const cfg = getRainShadeConfig(shadeId);
     void engineRef.current?.setChannelSource('rain', cfg.audioSrc);
+  };
+
+  const handleSelectBambooShade = (shadeId: BambooShadeId) => {
+    setSelectedBambooShade(shadeId);
+    bambooHoverAtRef.current = 0;
+    setBambooMenuOpen(false);
+    const cfg = getBambooShadeConfig(shadeId);
+    void engineRef.current?.setChannelSource('bamboo-night', cfg.audioSrc);
   };
 
   const activeCount = Object.values(trackStates).filter((s) => s.status === 'playing').length;
@@ -133,6 +157,7 @@ export const SanctuaryPage: React.FC = () => {
   );
   useMindfulnessBellDeferral('sanctuary-audio', anyAudioLoadingOrPlaying || sleepRemainingSec > 0);
   const activeRainShade = getRainShadeConfig(selectedRainShade);
+  const activeBambooShade = getBambooShadeConfig(selectedBambooShade);
 
   return (
     <div className="animate-view-enter space-y-8">
@@ -283,8 +308,17 @@ export const SanctuaryPage: React.FC = () => {
           const imgFailed = brokenImages[track.id];
 
           const isRainCard = track.id === 'rain';
-          const displaySubtitle = isRainCard ? activeRainShade.description : track.subtitle;
-          const displayCredit = isRainCard ? activeRainShade.credit : track.credit;
+          const isBambooCard = track.id === 'bamboo-night';
+          const displaySubtitle = isRainCard
+            ? activeRainShade.description
+            : isBambooCard
+              ? activeBambooShade.description
+              : track.subtitle;
+          const displayCredit = isRainCard
+            ? activeRainShade.credit
+            : isBambooCard
+              ? activeBambooShade.credit
+              : track.credit;
 
           return (
             <article key={track.id} className="zen-card flex flex-col">
@@ -353,8 +387,14 @@ export const SanctuaryPage: React.FC = () => {
                   {isRainCard && (
                     <div
                       ref={rainMenuRef}
-                      onMouseEnter={() => setRainMenuOpen(true)}
-                      onMouseLeave={() => setRainMenuOpen(false)}
+                      onMouseEnter={() => {
+                        rainHoverAtRef.current = Date.now();
+                        setRainMenuOpen(true);
+                      }}
+                      onMouseLeave={() => {
+                        rainHoverAtRef.current = 0;
+                        setRainMenuOpen(false);
+                      }}
                       className="relative border-t border-hairline pt-3"
                     >
                       <button
@@ -362,7 +402,14 @@ export const SanctuaryPage: React.FC = () => {
                         aria-expanded={rainMenuOpen}
                         aria-haspopup="listbox"
                         aria-controls="rain-shade-menu"
-                        onClick={() => setRainMenuOpen((prev) => !prev)}
+                        onClick={() => {
+                          setRainMenuOpen((prev) => {
+                            if (prev && Date.now() - rainHoverAtRef.current < 450) {
+                              return true;
+                            }
+                            return !prev;
+                          });
+                        }}
                         className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-full border border-hairline bg-paper px-4 py-2 text-xs text-ink transition-colors hover:bg-mist/60"
                       >
                         <span className="text-ink-soft">Sắc thái mưa</span>
@@ -403,6 +450,87 @@ export const SanctuaryPage: React.FC = () => {
                                 >
                                   <span>{shade.label}</span>
                                   {active && <Check className="h-3.5 w-3.5 shrink-0 text-leaf" strokeWidth={1.75} aria-hidden="true" />}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {isBambooCard && (
+                    <div
+                      ref={bambooMenuRef}
+                      onMouseEnter={() => {
+                        bambooHoverAtRef.current = Date.now();
+                        setBambooMenuOpen(true);
+                      }}
+                      onMouseLeave={() => {
+                        bambooHoverAtRef.current = 0;
+                        setBambooMenuOpen(false);
+                      }}
+                      className="relative border-t border-hairline pt-3"
+                    >
+                      <button
+                        type="button"
+                        aria-expanded={bambooMenuOpen}
+                        aria-haspopup="listbox"
+                        aria-controls="bamboo-shade-menu"
+                        onClick={() => {
+                          setBambooMenuOpen((prev) => {
+                            if (prev && Date.now() - bambooHoverAtRef.current < 450) {
+                              return true;
+                            }
+                            return !prev;
+                          });
+                        }}
+                        className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-full border border-hairline bg-paper px-4 py-2 text-xs text-ink transition-colors hover:bg-mist/60"
+                      >
+                        <span className="text-ink-soft">Sắc thái rừng trúc</span>
+                        <span className="inline-flex items-center gap-1.5 font-medium text-sage-deep">
+                          <span>{activeBambooShade.label}</span>
+                          <ChevronDown
+                            strokeWidth={1.5}
+                            className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                              bambooMenuOpen ? 'rotate-180' : ''
+                            }`}
+                            aria-hidden="true"
+                          />
+                        </span>
+                      </button>
+
+                      {bambooMenuOpen && (
+                        <div
+                          id="bamboo-shade-menu"
+                          role="listbox"
+                          aria-label="Chọn sắc thái Rừng trúc đêm"
+                          className="absolute left-0 right-0 top-full z-20 pt-1.5"
+                        >
+                          <div className="zen-card-sm space-y-1 p-1.5 shadow-lg">
+                            {BAMBOO_SHADES.map((shade) => {
+                              const active = selectedBambooShade === shade.id;
+                              return (
+                                <button
+                                  key={shade.id}
+                                  type="button"
+                                  role="option"
+                                  aria-selected={active}
+                                  onClick={() => handleSelectBambooShade(shade.id)}
+                                  className={`flex min-h-[40px] w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs transition-colors ${
+                                    active
+                                      ? 'bg-mist font-medium text-ink'
+                                      : 'text-ink hover:bg-mist/50'
+                                  }`}
+                                >
+                                  <span>{shade.label}</span>
+                                  {active && (
+                                    <Check
+                                      className="h-3.5 w-3.5 shrink-0 text-leaf"
+                                      strokeWidth={1.75}
+                                      aria-hidden="true"
+                                    />
+                                  )}
                                 </button>
                               );
                             })}

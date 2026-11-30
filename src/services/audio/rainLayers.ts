@@ -49,9 +49,10 @@ export const RAIN_SHADES: RainShadeConfig[] = [
   {
     id: 'mix',
     label: 'Hòa trộn dịu nhẹ',
-    description: 'Tiếng mưa đều bên mái hiên gỗ lúc đêm về',
+    description: 'Tiếng mưa đều bên mái hiên gỗ hòa nhịp đêm thanh vắng',
     audioSrc: '/audio/rain.mp3',
-    credit: 'Freesound: bruno.auzet (#736847 · CC0) · speakwithanimals (#525046 · CC0) · BobVoldar (#725302 · CC BY 4.0)',
+    credit:
+      'Freesound: bruno.auzet (#736847 · CC0) · speakwithanimals (#525046 · CC0) · BobVoldar (#725302 · CC BY 4.0) · hafijur_rahman (#853607 · CC0)',
   },
   ...RAIN_LAYERS.map((layer) => ({
     id: layer.id,

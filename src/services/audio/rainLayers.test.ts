@@ -10,6 +10,7 @@ test('RAIN_SHADES exposes default mix and 3 individual Freesound rain layers', (
     ['rain-yurt', 'rain-passing', 'rain-windchimes']
   );
   assert.ok(RAIN_SHADES[0].credit.includes('BobVoldar (#725302 · CC BY 4.0)'));
+  assert.ok(RAIN_SHADES[0].credit.includes('hafijur_rahman (#853607 · CC0)'));
 });
 
 test('getRainShadeConfig resolves matching shade or falls back safely', () => {
