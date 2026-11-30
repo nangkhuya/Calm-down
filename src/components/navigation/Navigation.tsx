@@ -10,8 +10,11 @@ import {
   Settings2,
   Sun,
   Moon,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { VI_COPY } from '../../i18n/vi-VN.ts';
+import { useNarrationSettings } from '../../hooks/useNarrationSettings.ts';
 import { usePreferences } from '../../hooks/usePreferences.tsx';
 
 const PRIMARY_NAV_LINKS = [
@@ -33,6 +36,7 @@ const MOBILE_TABS = [
 
 export const TopNavigation: React.FC = () => {
   const { preferences, updatePreferences } = usePreferences();
+  const { settings: narrationSettings, toggleMute } = useNarrationSettings();
   const isDark = preferences.theme === 'dark';
 
   const toggleTheme = () => {
@@ -75,6 +79,24 @@ export const TopNavigation: React.FC = () => {
 
           {/* Zone 3: Single Primary Utility Action */}
           <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={toggleMute}
+              aria-pressed={narrationSettings.muted}
+              aria-label={narrationSettings.muted ? 'Bật tiếng đọc và âm thanh' : 'Tắt tiếng đọc và âm thanh'}
+              title={narrationSettings.muted ? 'Bật tiếng' : 'Tắt tiếng'}
+              className={`inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl border transition-colors ${
+                narrationSettings.muted
+                  ? 'border-[#DED6C6] bg-[#FDFBF7] text-[#6C655B] hover:text-[#1F1D1A] dark:border-[var(--border-hairline)] dark:bg-[var(--bg-surface)] dark:text-[var(--text-muted)]'
+                  : 'border-[#4E6352]/35 bg-[#FDFBF7] text-[#4E6352] hover:border-[#4E6352] dark:border-[var(--accent-primary)]/40 dark:bg-[var(--bg-surface)] dark:text-[var(--accent-primary)]'
+              }`}
+            >
+              {narrationSettings.muted ? (
+                <VolumeX className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Volume2 className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
             <button
               type="button"
               onClick={toggleTheme}

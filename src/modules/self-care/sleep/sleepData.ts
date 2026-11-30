@@ -78,3 +78,5 @@ export const SLEEP_MEDITATION_SCRIPT: string[] = [
   'Bạn được phép buông bớt trách nhiệm của ngày cũ trong vài giờ tới. Mọi việc có thể chờ đến khi trời sáng.',
   'Tiếp tục nghỉ ngơi trong nhịp thở êm ả… hít vào bình an… thở ra nhẹ nhõm… cứ để giấc ngủ tự tìm đến khi cơ thể sẵn sàng.',
 ];
+
+export const SLEEP_MEDITATION_AUDIO_SRC = '/assets/aistudio/sleep-med_fae048f3.wav';

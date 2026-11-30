@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown, Pause, Play, Square, Timer, Volume2 } from 'lucide-react';
 import { VI_COPY } from '../../i18n/vi-VN.ts';
+import { useNarrationSettings } from '../../hooks/useNarrationSettings.ts';
 import { usePreferences } from '../../hooks/usePreferences.tsx';
 import {
   SanctuaryAudioEngine,
@@ -18,6 +19,7 @@ const SLEEP_TIMER_OPTIONS = [0, 5, 10, 15, 30];
 
 export const SanctuaryPage: React.FC = () => {
   const { preferences, updatePreferences } = usePreferences();
+  const { settings: narrationSettings } = useNarrationSettings();
   const engineRef = useRef<SanctuaryAudioEngine | null>(null);
 
   const [trackStates, setTrackStates] = useState<Record<string, TrackRuntimeState>>({});
@@ -44,6 +46,12 @@ export const SanctuaryPage: React.FC = () => {
     // Initialize engine once on mount; master volume syncs via handleMasterVolume
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (narrationSettings.muted) {
+      engineRef.current?.stopAllWithFade();
+    }
+  }, [narrationSettings.muted]);
 
   useEffect(() => {
     if (sleepRemainingSec <= 0) return;

@@ -39,6 +39,7 @@ import {
 } from '../../services/privacy/exportService.ts';
 import { ConfirmDialog } from '../../components/common/ConfirmDialog.tsx';
 import { PWAInstallButton } from '../../components/feedback/PWAInstallButton.tsx';
+import { resetNarrationSettings } from '../../services/audio/narrationService.ts';
 import { isStandaloneHtml } from '../../utils/standaloneAssets.ts';
 
 export const PrivacyPage: React.FC = () => {
@@ -165,6 +166,7 @@ export const PrivacyPage: React.FC = () => {
     await Promise.all([clearAllPersonalData(), clearAllTherapyRecords()]);
     clearRemindersData();
     clearStoredPinConfig();
+    resetNarrationSettings();
     setPinConfig(null);
     await refreshPreferences();
     setConfirmClearStep2Open(false);
@@ -175,6 +177,7 @@ export const PrivacyPage: React.FC = () => {
 
   const handleConfirmResetPrefs = async () => {
     await resetAllPreferences();
+    resetNarrationSettings();
     setConfirmResetOpen(false);
     setStatusMessage('Đã khôi phục cài đặt giao diện và âm thanh về mặc định.');
   };

@@ -15,8 +15,11 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
+import { NarrationControls } from '../../../components/audio/NarrationControls.tsx';
 import { SafetyNotice, TherapyDisclaimer } from '../../../components/safety/SafetyNotice.tsx';
+import { useNarrationSettings } from '../../../hooks/useNarrationSettings.ts';
 import { usePreferences } from '../../../hooks/usePreferences.tsx';
+import { narrationService } from '../../../services/audio/narrationService.ts';
 import {
   DEFAULT_SLEEP_ROUTINE,
   deleteSleepLog,
@@ -35,6 +38,7 @@ import { SLEEP_QUALITY_LABELS } from '../careToolsData.ts';
 import { SleepAudioEngine, type SleepSoundType } from './sleepAudioEngine.ts';
 import {
   SLEEP_FACTOR_OPTIONS,
+  SLEEP_MEDITATION_AUDIO_SRC,
   SLEEP_MEDITATION_SCRIPT,
   WIND_DOWN_STEP_OPTIONS,
 } from './sleepData.ts';
@@ -110,9 +114,12 @@ export const SleepPage: React.FC = () => {
   const [activeScriptIndex, setActiveScriptIndex] = useState(0);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 
-  const [hasVietnameseVoice, setHasVietnameseVoice] = useState(false);
+  const {
+    settings: narrationSettings,
+  } = useNarrationSettings();
   const [speechEnabled, setSpeechEnabled] = useState(false);
   const [speechPlaying, setSpeechPlaying] = useState(false);
+  const [speechError, setSpeechError] = useState<string | null>(null);
 
   const prefersReduced =
     preferences.reducedMotion ||
@@ -146,32 +153,11 @@ export const SleepPage: React.FC = () => {
     }
   }, [searchParams]);
 
-  // Check Web Speech API Vietnamese voice availability cleanly
-  useEffect(() => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-      setHasVietnameseVoice(false);
-      return;
-    }
-    const synth = window.speechSynthesis;
-    const inspectVoices = () => {
-      const voices = synth.getVoices();
-      const found = voices.some((v) => v.lang.toLowerCase().startsWith('vi'));
-      setHasVietnameseVoice(found);
-    };
-    inspectVoices();
-    synth.addEventListener?.('voiceschanged', inspectVoices);
-    return () => {
-      synth.removeEventListener?.('voiceschanged', inspectVoices);
-    };
-  }, []);
-
   // Cleanup audio and speech on unmount
   useEffect(() => {
     return () => {
       audioEngineRef.current?.stopImmediate();
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
+      narrationService.stop();
     };
   }, []);
 
@@ -405,43 +391,43 @@ export const SleepPage: React.FC = () => {
   }, [textScrolling, prefersReduced]);
 
   const stopSpeech = useCallback(() => {
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-    }
+    narrationService.stop();
     setSpeechPlaying(false);
   }, []);
 
-  const startSpeechFromIndex = (startIdx: number) => {
-    if (!hasVietnameseVoice || typeof window === 'undefined' || !('speechSynthesis' in window)) {
+  useEffect(() => {
+    if (narrationSettings.muted) {
+      stopSpeech();
+      setSpeechEnabled(false);
+      stopAudio();
+    }
+  }, [narrationSettings.muted, stopSpeech, stopAudio]);
+
+  useEffect(() => {
+    if (speechPlaying) {
+      narrationService.setActivePlaybackRate(narrationSettings.rate);
+    }
+  }, [speechPlaying, narrationSettings.rate]);
+
+  const startMeditationAudio = () => {
+    if (narrationSettings.muted) {
       return;
     }
-    const synth = window.speechSynthesis;
-    synth.cancel();
-    const voices = synth.getVoices();
-    const viVoice = voices.find((v) => v.lang.toLowerCase().startsWith('vi'));
-
-    const speakNext = (idx: number) => {
-      if (idx >= SLEEP_MEDITATION_SCRIPT.length) {
-        setSpeechPlaying(false);
-        return;
-      }
-      setActiveScriptIndex(idx);
-      const utterance = new SpeechSynthesisUtterance(SLEEP_MEDITATION_SCRIPT[idx]);
-      utterance.lang = viVoice?.lang || 'vi-VN';
-      if (viVoice) utterance.voice = viVoice;
-      utterance.rate = 0.85;
-      utterance.pitch = 0.95;
-      utterance.onend = () => {
-        speakNext(idx + 1);
-      };
-      utterance.onerror = () => {
-        setSpeechPlaying(false);
-      };
-      synth.speak(utterance);
-    };
-
+    setSpeechError(null);
     setSpeechPlaying(true);
-    speakNext(startIdx);
+    void narrationService.playAudioClip(SLEEP_MEDITATION_AUDIO_SRC, {
+      rate: narrationSettings.rate,
+      onStart: () => setSpeechPlaying(true),
+      onEnd: () => {
+        setSpeechPlaying(false);
+        setSpeechEnabled(false);
+      },
+      onError: (msg) => {
+        setSpeechPlaying(false);
+        setSpeechEnabled(false);
+        setSpeechError(msg);
+      },
+    });
   };
 
   return (
@@ -1307,43 +1293,51 @@ export const SleepPage: React.FC = () => {
                   </button>
                 )}
 
-                {hasVietnameseVoice && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (speechPlaying) {
-                        stopSpeech();
-                        setSpeechEnabled(false);
-                      } else {
-                        setSpeechEnabled(true);
-                        startSpeechFromIndex(activeScriptIndex);
-                      }
-                    }}
-                    className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3.5 text-xs font-medium ${
-                      speechEnabled && speechPlaying
-                        ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-text)]'
-                        : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-primary)]'
-                    }`}
-                  >
-                    {speechPlaying ? (
-                      <>
-                        <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Tắt giọng đọc</span>
-                      </>
-                    ) : (
-                      <>
-                        <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Đọc giọng tiếng Việt</span>
-                      </>
-                    )}
-                  </button>
-                )}
+                <button
+                  type="button"
+                  disabled={narrationSettings.muted}
+                  onClick={() => {
+                    if (speechPlaying) {
+                      stopSpeech();
+                      setSpeechEnabled(false);
+                    } else {
+                      setSpeechEnabled(true);
+                      startMeditationAudio();
+                    }
+                  }}
+                  className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3.5 text-xs font-medium disabled:opacity-45 ${
+                    speechEnabled && speechPlaying
+                      ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-text)]'
+                      : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-primary)]'
+                  }`}
+                >
+                  {speechPlaying ? (
+                    <>
+                      <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Tắt giọng đọc</span>
+                    </>
+                  ) : (
+                    <>
+                      <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Đọc giọng hướng dẫn</span>
+                    </>
+                  )}
+                </button>
               </div>
             </div>
 
-            {!hasVietnameseVoice && (
-              <p className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2.5 text-xs text-[var(--text-muted)]">
-                Trình duyệt hiện chưa có giọng đọc tiếng Việt — bạn có thể đọc theo văn bản dịu nhẹ bên dưới cùng âm nền Web Audio.
+            <NarrationControls
+              hasAudioClip
+              onMuteActivated={() => {
+                stopSpeech();
+                setSpeechEnabled(false);
+                stopAudio();
+              }}
+            />
+
+            {speechError && (
+              <p role="alert" className="text-xs text-[#B85454]">
+                {speechError}
               </p>
             )}
 

@@ -12,12 +12,15 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
+import { NarrationControls } from '../../components/audio/NarrationControls.tsx';
 import {
   formatCountdown,
   parseDurationSeconds,
   type DailyMindfulnessExercise,
 } from '../../data/dailyMindfulness.ts';
+import { useNarrationSettings } from '../../hooks/useNarrationSettings.ts';
 import { usePreferences } from '../../hooks/usePreferences.tsx';
+import { narrationService } from '../../services/audio/narrationService.ts';
 import { playGentleChime } from '../self-care/stabilize/sensoryCue.ts';
 
 type GuideStage = 'intro' | 'steps' | 'completed';
@@ -47,9 +50,17 @@ export const DailyMindfulnessGuide: React.FC<DailyMindfulnessGuideProps> = ({
   const [chimeEnabled, setChimeEnabled] = useState(true);
   const [sensesExpanded, setSensesExpanded] = useState(false);
 
-  // Web Speech API Vietnamese support detection
-  const [hasVietnameseVoice, setHasVietnameseVoice] = useState(false);
+  // Unified narration settings (localStorage-backed) & playback state
+  const {
+    settings: narrationSettings,
+    hasVietnameseVoice,
+    isSpeechSupported,
+  } = useNarrationSettings();
   const [isSpeaking, setIsSpeaking] = useState(false);
+
+  const canReadAloud =
+    Boolean(narrationService.getExternalAdapter()) ||
+    (isSpeechSupported && (hasVietnameseVoice || Boolean(narrationSettings.voiceURI)));
 
   useEffect(() => {
     setStage('intro');
@@ -59,30 +70,16 @@ export const DailyMindfulnessGuide: React.FC<DailyMindfulnessGuideProps> = ({
     setSensesExpanded(false);
   }, [exercise.id, totalSeconds]);
 
-  useEffect(() => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-      setHasVietnameseVoice(false);
-      return;
-    }
-    const synth = window.speechSynthesis;
-    const inspectVoices = () => {
-      const voices = synth.getVoices();
-      const found = voices.some((v) => v.lang.toLowerCase().startsWith('vi'));
-      setHasVietnameseVoice(found);
-    };
-    inspectVoices();
-    synth.addEventListener?.('voiceschanged', inspectVoices);
-    return () => {
-      synth.removeEventListener?.('voiceschanged', inspectVoices);
-    };
-  }, []);
-
   const stopSpeech = useCallback(() => {
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-    }
+    narrationService.stop();
     setIsSpeaking(false);
   }, []);
+
+  useEffect(() => {
+    if (narrationSettings.muted) {
+      stopSpeech();
+    }
+  }, [narrationSettings.muted, stopSpeech]);
 
   useEffect(() => {
     return () => {
@@ -99,7 +96,7 @@ export const DailyMindfulnessGuide: React.FC<DailyMindfulnessGuideProps> = ({
         if (prev <= 1) {
           window.clearInterval(intervalId);
           setTimerExpired(true);
-          playGentleChime(chimeEnabled);
+          playGentleChime(chimeEnabled && !narrationSettings.muted);
           return 0;
         }
         return prev - 1;
@@ -107,27 +104,19 @@ export const DailyMindfulnessGuide: React.FC<DailyMindfulnessGuideProps> = ({
     }, 1000);
 
     return () => window.clearInterval(intervalId);
-  }, [stage, timerEnabled, timerExpired, chimeEnabled]);
+  }, [stage, timerEnabled, timerExpired, chimeEnabled, narrationSettings.muted]);
 
   const speakText = (text: string) => {
-    if (!hasVietnameseVoice || typeof window === 'undefined' || !('speechSynthesis' in window)) {
+    if (!canReadAloud || narrationSettings.muted) {
       return;
     }
-    const synth = window.speechSynthesis;
-    synth.cancel();
-    const voices = synth.getVoices();
-    const viVoice = voices.find((v) => v.lang.toLowerCase().startsWith('vi'));
-
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = viVoice?.lang || 'vi-VN';
-    if (viVoice) utterance.voice = viVoice;
-    utterance.rate = 0.9;
-    utterance.pitch = 0.98;
-    utterance.onend = () => setIsSpeaking(false);
-    utterance.onerror = () => setIsSpeaking(false);
-
-    setIsSpeaking(true);
-    synth.speak(utterance);
+    void narrationService.speak(text, {
+      rate: narrationSettings.rate,
+      voiceURI: narrationSettings.voiceURI,
+      onStart: () => setIsSpeaking(true),
+      onEnd: () => setIsSpeaking(false),
+      onError: () => setIsSpeaking(false),
+    });
   };
 
   const getCurrentSpeechText = (): string => {
@@ -155,7 +144,7 @@ export const DailyMindfulnessGuide: React.FC<DailyMindfulnessGuideProps> = ({
     setRemainingSeconds(totalSeconds);
     setTimerExpired(false);
     setStage('steps');
-    playGentleChime(chimeEnabled);
+    playGentleChime(chimeEnabled && !narrationSettings.muted);
   };
 
   const handleStop = () => {
@@ -175,7 +164,7 @@ export const DailyMindfulnessGuide: React.FC<DailyMindfulnessGuideProps> = ({
     stopSpeech();
     if (stepIndex >= exercise.steps.length - 1) {
       setStage('completed');
-      playGentleChime(chimeEnabled);
+      playGentleChime(chimeEnabled && !narrationSettings.muted);
       return;
     }
     setStepIndex((prev) => prev + 1);
@@ -232,58 +221,63 @@ export const DailyMindfulnessGuide: React.FC<DailyMindfulnessGuideProps> = ({
         </header>
 
         {/* Audio, Timer & Read-Aloud Controls */}
-        <div className="flex flex-wrap items-center gap-2.5 border-y border-[var(--border-hairline)] py-3.5">
-          <button
-            type="button"
-            onClick={() => setTimerEnabled((prev) => !prev)}
-            aria-pressed={timerEnabled}
-            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-medium transition-colors ${
-              timerEnabled
-                ? 'border-[var(--accent-primary)]/40 bg-[var(--accent-primary)]/12 text-[var(--text-primary)]'
-                : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]'
-            }`}
-          >
-            <Clock className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
-            <span>Đồng hồ ({exercise.duration}): {timerEnabled ? 'Bật' : 'Tắt'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setChimeEnabled((prev) => !prev)}
-            aria-pressed={chimeEnabled}
-            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-medium transition-colors ${
-              chimeEnabled
-                ? 'border-[var(--accent-primary)]/40 bg-[var(--accent-primary)]/12 text-[var(--text-primary)]'
-                : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]'
-            }`}
-          >
-            {chimeEnabled ? (
-              <Bell className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
-            ) : (
-              <BellOff className="h-3.5 w-3.5 text-[var(--text-muted)]" aria-hidden="true" />
-            )}
-            <span>Chuông nhẹ: {chimeEnabled ? 'Bật' : 'Tắt'}</span>
-          </button>
-
-          {hasVietnameseVoice && (
+        <div className="space-y-3 border-y border-[var(--border-hairline)] py-3.5">
+          <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
-              onClick={handleToggleSpeech}
-              aria-pressed={isSpeaking}
+              onClick={() => setTimerEnabled((prev) => !prev)}
+              aria-pressed={timerEnabled}
               className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-medium transition-colors ${
-                isSpeaking
+                timerEnabled
                   ? 'border-[var(--accent-primary)]/40 bg-[var(--accent-primary)]/12 text-[var(--text-primary)]'
                   : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]'
               }`}
             >
-              {isSpeaking ? (
-                <VolumeX className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
-              ) : (
-                <Volume2 className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
-              )}
-              <span>{isSpeaking ? 'Dừng đọc' : 'Đọc to'}</span>
+              <Clock className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+              <span>Đồng hồ ({exercise.duration}): {timerEnabled ? 'Bật' : 'Tắt'}</span>
             </button>
-          )}
+
+            <button
+              type="button"
+              onClick={() => setChimeEnabled((prev) => !prev)}
+              aria-pressed={chimeEnabled}
+              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-medium transition-colors ${
+                chimeEnabled
+                  ? 'border-[var(--accent-primary)]/40 bg-[var(--accent-primary)]/12 text-[var(--text-primary)]'
+                  : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]'
+              }`}
+            >
+              {chimeEnabled ? (
+                <Bell className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+              ) : (
+                <BellOff className="h-3.5 w-3.5 text-[var(--text-muted)]" aria-hidden="true" />
+              )}
+              <span>Chuông nhẹ: {chimeEnabled ? 'Bật' : 'Tắt'}</span>
+            </button>
+
+            {canReadAloud && (
+              <button
+                type="button"
+                onClick={handleToggleSpeech}
+                disabled={narrationSettings.muted}
+                aria-pressed={isSpeaking}
+                className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-medium transition-colors disabled:opacity-45 ${
+                  isSpeaking
+                    ? 'border-[var(--accent-primary)]/40 bg-[var(--accent-primary)]/12 text-[var(--text-primary)]'
+                    : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]'
+                }`}
+              >
+                {isSpeaking ? (
+                  <VolumeX className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+                ) : (
+                  <Volume2 className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+                )}
+                <span>{isSpeaking ? 'Dừng đọc' : 'Đọc to'}</span>
+              </button>
+            )}
+          </div>
+
+          <NarrationControls onMuteActivated={stopSpeech} />
         </div>
 
         {/* Stage 1: Intro */}
