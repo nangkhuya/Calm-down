@@ -1,4 +1,9 @@
 import type { EmotionCheckInEntry } from '../../types/selfCare.ts';
+import {
+  formatLunarDateParen,
+  getBuddhistEventForLunarDate,
+  solarToVietnameseLunar,
+} from '../../utils/vietnameseLunar.ts';
 import { formatEntryPrimaryLabels } from '../self-care/emotionCatalog.ts';
 
 const VI_WEEKDAYS = [
@@ -16,6 +21,21 @@ export function formatVietnameseDateLabel(date: Date): string {
   const day = String(date.getDate()).padStart(2, '0');
   const month = String(date.getMonth() + 1).padStart(2, '0');
   return `${weekday} · ${day}.${month}`;
+}
+
+export interface HomeDateMeta {
+  solarLabel: string;
+  lunarLabel: string;
+  buddhistEvent: string | null;
+}
+
+export function getHomeDateMeta(date: Date): HomeDateMeta {
+  const lunar = solarToVietnameseLunar(date);
+  return {
+    solarLabel: formatVietnameseDateLabel(date),
+    lunarLabel: formatLunarDateParen(lunar),
+    buddhistEvent: getBuddhistEventForLunarDate(lunar),
+  };
 }
 
 export function getHomeGreetingByHour(hour: number): string {

@@ -1,12 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Cloud, Feather, Heart, Wind, type LucideIcon } from 'lucide-react';
-import { BambooShadow, NowClock, Seal } from '../../components/artwork/index.ts';
+import { NowClock, Seal } from '../../components/artwork/index.ts';
 import { listEmotionCheckIns } from '../../services/storage/therapyStorage.ts';
 import { PRACTICE_EXERCISES } from '../mindful-practice/practiceEngine.ts';
 import {
   formatLatestCheckInLine,
-  formatVietnameseDateLabel,
+  getHomeDateMeta,
   getHomeGreetingByHour,
 } from './homeHelpers.ts';
 
@@ -40,7 +40,7 @@ export const HomePage: React.FC = () => {
   const [latestCheckInLine, setLatestCheckInLine] = useState<string | null>(null);
 
   const now = useMemo(() => new Date(), []);
-  const dateLabel = useMemo(() => formatVietnameseDateLabel(now), [now]);
+  const dateMeta = useMemo(() => getHomeDateMeta(now), [now]);
   const greeting = useMemo(() => getHomeGreetingByHour(now.getHours()), [now]);
 
   const heroExercise = useMemo(
@@ -69,9 +69,6 @@ export const HomePage: React.FC = () => {
 
   return (
     <div className="relative overflow-x-clip pb-10 sm:pb-14">
-      {/* Top-right subtle ink-wash bamboo shadow (leaves space on right on desktop) */}
-      <BambooShadow className="absolute -right-4 -top-6 h-44 w-44 sm:h-60 sm:w-60 md:right-0 md:top-0 md:h-72 md:w-72" />
-
       {/* Left-aligned main column within max-w-[960px] container */}
       <div className="relative z-10 max-w-[740px] space-y-10 sm:space-y-14">
         {/* 1. Lời chào theo giờ */}
@@ -79,7 +76,17 @@ export const HomePage: React.FC = () => {
           style={staggerStyle(0)}
           className="animate-stagger-enter pt-1"
         >
-          <p className="zen-label">{dateLabel}</p>
+          <p className="zen-label flex flex-wrap items-baseline gap-x-1.5">
+            <span>{dateMeta.solarLabel}</span>
+            <span className="normal-case tracking-[0.04em]">
+              {dateMeta.lunarLabel}
+            </span>
+          </p>
+          {dateMeta.buddhistEvent && (
+            <p className="mt-1 text-[11px] italic text-ink-faint/70">
+              {dateMeta.buddhistEvent}
+            </p>
+          )}
           <h1 className="mt-2.5 font-serif-zen text-4xl font-medium tracking-tight text-ink sm:text-[3.1rem]">
             {greeting}
           </h1>

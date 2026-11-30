@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Pause, Play, Square } from 'lucide-react';
-import { BambooShadow, Enso, Seal } from '../../components/artwork/index.ts';
+import { Enso, Seal } from '../../components/artwork/index.ts';
 import { useMindfulnessBellDeferral } from '../../hooks/useMindfulnessBell.tsx';
 import { usePreferences } from '../../hooks/usePreferences.tsx';
 import { recordPracticeSession } from '../../services/storage/db.ts';
@@ -130,8 +130,6 @@ export const PracticePage: React.FC = () => {
   if (!selected) {
     return (
       <div className="relative space-y-12 overflow-x-clip">
-        <BambooShadow className="absolute -right-4 -top-6 h-44 w-44 sm:h-56 sm:w-56" />
-
         <header className="zen-prose relative z-10">
           <p className="zen-label">Thực tập chánh niệm</p>
           <h1 className="mt-2 font-serif-zen text-4xl font-medium text-ink sm:text-[2.65rem]">

@@ -5,6 +5,7 @@ import {
   formatLatestCheckInLine,
   formatRelativeTimeVi,
   formatVietnameseDateLabel,
+  getHomeDateMeta,
   getHomeGreetingByHour,
 } from './homeHelpers.ts';
 
@@ -17,6 +18,26 @@ test('formatVietnameseDateLabel formats weekday and DD.MM in uppercase Vietnames
 
   const singleDigit = new Date(2026, 0, 5, 9, 0, 0); // Mon Jan 5 2026
   assert.equal(formatVietnameseDateLabel(singleDigit), 'THỨ HAI · 05.01');
+});
+
+test('getHomeDateMeta computes accurate Vietnamese lunar date and Buddhist observance', () => {
+  const nov30 = new Date(2026, 10, 30, 9, 0, 0); // 22.10.Bính Ngọ
+  const metaNov30 = getHomeDateMeta(nov30);
+  assert.equal(metaNov30.solarLabel, 'THỨ HAI · 30.11');
+  assert.equal(metaNov30.lunarLabel, '(22.10.Bính Ngọ)');
+  assert.equal(metaNov30.buddhistEvent, null);
+
+  // 15.04.Bính Ngọ (Vesak 2026 = May 31, 2026)
+  const vesak2026 = new Date(2026, 4, 31, 9, 0, 0);
+  const metaVesak = getHomeDateMeta(vesak2026);
+  assert.equal(metaVesak.lunarLabel, '(15.04.Bính Ngọ)');
+  assert.equal(metaVesak.buddhistEvent, 'Đại lễ Phật Đản (Vesak)');
+
+  // 01.10.Bính Ngọ (Nov 9, 2026 = Mùng 1)
+  const firstDay = new Date(2026, 10, 9, 9, 0, 0);
+  const metaFirst = getHomeDateMeta(firstDay);
+  assert.equal(metaFirst.lunarLabel, '(01.10.Bính Ngọ)');
+  assert.equal(metaFirst.buddhistEvent, 'Ngày Sóc · Ngày trai giới');
 });
 
 test('getHomeGreetingByHour matches every requested time window', () => {
@@ -62,3 +83,4 @@ test('formatLatestCheckInLine caps emotion labels at 2 and returns null when emp
     'Lần gần nhất: 30 phút trước · Bình yên, Biết ơn'
   );
 });
+

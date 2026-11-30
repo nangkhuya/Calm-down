@@ -1,4 +1,3 @@
-export { BambooShadow } from './BambooShadow.tsx';
 export { Enso } from './Enso.tsx';
 export { MistHills } from './MistHills.tsx';
 export { Cairn } from './Cairn.tsx';
