@@ -1,0 +1,6 @@
+{
+  "name": "AN TÂM",
+  "description": "Một khoảng lặng dành cho tâm trí. Ứng dụng đồng hành chánh niệm ưu tiên quyền riêng tư.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

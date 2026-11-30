@@ -1,0 +1,31 @@
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AppShell } from './components/layout/AppShell.tsx';
+import { PreferencesProvider } from './hooks/usePreferences.tsx';
+import { CompanionPage } from './modules/ai-companion/CompanionPage.tsx';
+import { HomePage } from './modules/home/HomePage.tsx';
+import { PracticePage } from './modules/mindful-practice/PracticePage.tsx';
+import { MoodCheckInPage } from './modules/mood-checkin/MoodCheckInPage.tsx';
+import { PrivacyPage } from './modules/privacy/PrivacyPage.tsx';
+import { SanctuaryPage } from './modules/sanctuary/SanctuaryPage.tsx';
+import { WorryBoxPage } from './modules/worry-box/WorryBoxPage.tsx';
+
+export default function App() {
+  return (
+    <PreferencesProvider>
+      <BrowserRouter>
+        <AppShell>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/worry-box" element={<WorryBoxPage />} />
+            <Route path="/companion" element={<CompanionPage />} />
+            <Route path="/practice" element={<PracticePage />} />
+            <Route path="/sanctuary" element={<SanctuaryPage />} />
+            <Route path="/mood" element={<MoodCheckInPage />} />
+            <Route path="/privacy" element={<PrivacyPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </AppShell>
+      </BrowserRouter>
+    </PreferencesProvider>
+  );
+}

@@ -1,0 +1,91 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --an-night: #22221E;
+    --an-moss: #34362D;
+    --an-sand: #B9AA96;
+    --an-paper: #E7DFD1;
+    --an-wood: #9C8060;
+
+    --bg-canvas: #EFE9DC;
+    --bg-surface: #F7F3EA;
+    --bg-surface-elevated: #FAF7F0;
+    --text-primary: #22221E;
+    --text-secondary: #58554B;
+    --text-muted: #706B5E;
+    --border-hairline: rgba(34, 34, 30, 0.11);
+    --accent-primary: #7B6246;
+    --accent-hover: #644F37;
+    --accent-text: #FAF7F0;
+  }
+
+  .dark {
+    --bg-canvas: #22221E;
+    --bg-surface: #2B2D25;
+    --bg-surface-elevated: #34362D;
+    --text-primary: #E7DFD1;
+    --text-secondary: #B9AA96;
+    --text-muted: #988E7D;
+    --border-hairline: rgba(231, 223, 209, 0.12);
+    --accent-primary: #9C8060;
+    --accent-hover: #AD906E;
+    --accent-text: #1B1B17;
+  }
+
+  html {
+    font-family: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    transition: background-color 220ms ease, color 220ms ease;
+  }
+
+  h1, h2, h3, .font-serif-zen {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    text-wrap: balance;
+  }
+
+  .font-mono-tabular {
+    font-family: "JetBrains Mono", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+  }
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.reduced-motion *, .reduced-motion *::before, .reduced-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}

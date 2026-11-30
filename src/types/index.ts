@@ -1,0 +1,83 @@
+export type WorryStorageMode = 'ephemeral' | 'saved' | 'delete_after_fold';
+
+export interface WorryNote {
+  id: string;
+  content: string;
+  createdAt: number;
+  updatedAt: number;
+  storageMode: 'saved';
+}
+
+export type MoodState =
+  | 'binh_an'
+  | 'vui_ve'
+  | 'buon'
+  | 'lo_lang'
+  | 'cang_thang'
+  | 'tuc_gian'
+  | 'met_moi'
+  | 'khong_ro';
+
+export interface MoodEntry {
+  id: string;
+  mood: MoodState;
+  note?: string;
+  createdAt: number;
+}
+
+export interface PracticeSession {
+  id: string;
+  exerciseId: string;
+  completedAt: number;
+  durationSeconds: number;
+}
+
+export interface AppPreferences {
+  id: 'user-prefs';
+  theme: 'light' | 'dark';
+  reducedMotion: boolean;
+  masterVolume: number;
+  aiNoticeAccepted: boolean;
+  updatedAt: number;
+}
+
+export type CompanionMode = 'listen' | 'untangle' | 'ground';
+export type RequestedCompanionMode = 'auto' | CompanionMode;
+export type SafetyLevel = 'none' | 'watch' | 'urgent';
+export type SuggestedAction =
+  | 'continue'
+  | 'suggest_grounding'
+  | 'suggest_worry_box'
+  | 'suggest_practice'
+  | 'seek_human_support'
+  | 'gentle_close';
+
+export interface CompanionMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  mode?: CompanionMode;
+  suggestedMode?: CompanionMode;
+  safetyLevel?: SafetyLevel;
+  suggestedAction?: SuggestedAction;
+  createdAt: number;
+}
+
+export interface SanctuaryTrackConfig {
+  id: 'rain' | 'bamboo-night' | 'forest-stream' | 'tea-room';
+  title: string;
+  subtitle: string;
+  audioSrc: string;
+  imageSrc: string;
+  imageAlt: string;
+}
+
+export interface ExportBundle {
+  app: 'AN TÂM';
+  version: string;
+  exportedAt: string;
+  worryNotes: WorryNote[];
+  moodEntries: MoodEntry[];
+  practiceHistory: PracticeSession[];
+  preferences: Omit<AppPreferences, 'id'>;
+}
