@@ -1,4 +1,5 @@
 import type { SanctuaryTrackConfig } from '../../types/index.ts';
+import { resolveAssetSrc } from '../../utils/standaloneAssets.ts';
 import { RAIN_LAYERS } from './rainLayers.ts';
 import {
   computeOrganicFoleyParams,
@@ -119,9 +120,10 @@ export class SanctuaryAudioEngine {
   }
 
   private async fetchAndDecode(src: string, ctx: AudioContext): Promise<AudioBuffer> {
+    const resolvedSrc = resolveAssetSrc(src);
     const cached = this.decodedCache.get(src);
     if (cached) return cached;
-    const response = await fetch(src);
+    const response = await fetch(resolvedSrc);
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}`);
     }
@@ -163,7 +165,7 @@ export class SanctuaryAudioEngine {
       // Graceful HTMLAudio fallback if Web Audio API is unavailable
       try {
         if (!channel.fallbackAudio) {
-          const audio = new Audio(channel.src);
+          const audio = new Audio(resolveAssetSrc(channel.src));
           audio.loop = true;
           channel.fallbackAudio = audio;
         }
@@ -329,7 +331,7 @@ export class SanctuaryAudioEngine {
     const ctx = this.ensureContext();
     if (!ctx || !this.masterGain) {
       try {
-        const audio = new Audio(src);
+        const audio = new Audio(resolveAssetSrc(src));
         audio.volume = this.masterVolume;
         await audio.play();
         return { ok: true };

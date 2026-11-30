@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { registerSW } from 'virtual:pwa-register';
+import { isStandaloneHtml } from '../../utils/standaloneAssets.ts';
 
 export const PWAUpdatePrompt: React.FC = () => {
   const [needRefresh, setNeedRefresh] = useState(false);
   const [updateFn, setUpdateFn] = useState<((reloadPage?: boolean) => Promise<void>) | null>(null);
 
   useEffect(() => {
+    if (isStandaloneHtml()) return;
     const updateSW = registerSW({
       onNeedRefresh() {
         setNeedRefresh(true);

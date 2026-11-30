@@ -44,6 +44,20 @@ async function startServer() {
 
   app.use('/api', aiRouter);
 
+  app.get('/api/export/html', (_req, res) => {
+    const htmlFile = path.resolve(__dirname, 'dist-html', 'an-tam-standalone.html');
+    if (!fs.existsSync(htmlFile)) {
+      res.status(404).json({
+        error: 'EXPORT_NOT_FOUND',
+        message: 'Tệp HTML độc lập chưa được tạo. Hãy chạy npm run export:html trước.',
+      });
+      return;
+    }
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="an-tam-app.html"');
+    res.sendFile(htmlFile);
+  });
+
   if (!isProd) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({

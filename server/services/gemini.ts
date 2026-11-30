@@ -196,11 +196,22 @@ export async function generateCompanionReply(params: {
       throw err;
     }
     const status = (err as { status?: number })?.status;
+    console.error('[AN TÂM Server AI] Gemini error:', {
+      status: status ?? 'unknown',
+      message: err instanceof Error ? err.message : 'Unknown error',
+    });
     if (status === 401 || status === 403 || status === 400) {
       throw new AIUnavailableError(
         'AI_AUTH_ERROR',
         'Không thể kết nối dịch vụ AI lúc này. Vui lòng kiểm tra lại GEMINI_API_KEY trong phần Settings > Secrets.',
         503
+      );
+    }
+    if (status === 404) {
+      throw new AIUnavailableError(
+        'AI_MODEL_NOT_FOUND',
+        `Không tìm thấy model ${model}. Vui lòng kiểm tra lại cấu hình GEMINI_MODEL trên máy chủ.`,
+        502
       );
     }
     if (status === 429) {

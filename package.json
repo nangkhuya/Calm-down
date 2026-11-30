@@ -9,6 +9,7 @@
     "start": "node server.ts",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
+    "export:html": "tsx scripts/export-html.ts",
     "lint": "tsc --noEmit"
   },
   "dependencies": {

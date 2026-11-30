@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/layout/AppShell.tsx';
 import { WelcomeScreen } from './components/welcome/WelcomeScreen.tsx';
 import { PreferencesProvider } from './hooks/usePreferences.tsx';
@@ -12,6 +12,7 @@ import { PrivacyPage } from './modules/privacy/PrivacyPage.tsx';
 import { RemindersPage } from './modules/reminders/RemindersPage.tsx';
 import { SanctuaryPage } from './modules/sanctuary/SanctuaryPage.tsx';
 import { WorryBoxPage } from './modules/worry-box/WorryBoxPage.tsx';
+import { isStandaloneHtml } from './utils/standaloneAssets.ts';
 
 function AppRoutes() {
   const { isWelcomeVisible, enterApp } = useWelcome();
@@ -38,14 +39,16 @@ function AppRoutes() {
 }
 
 export default function App() {
+  const RouterComponent = isStandaloneHtml() ? HashRouter : BrowserRouter;
+
   return (
     <PreferencesProvider>
       <RemindersProvider>
-        <BrowserRouter>
+        <RouterComponent>
           <WelcomeProvider>
             <AppRoutes />
           </WelcomeProvider>
-        </BrowserRouter>
+        </RouterComponent>
       </RemindersProvider>
     </PreferencesProvider>
   );

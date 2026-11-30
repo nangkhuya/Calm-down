@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Download, RotateCcw, Shield, Trash2 } from 'lucide-react';
+import { Download, FileCode2, RotateCcw, Shield, Trash2 } from 'lucide-react';
 import { usePreferences } from '../../hooks/usePreferences.tsx';
 import { useReminders } from '../../hooks/useReminders.tsx';
 import {
@@ -14,6 +14,7 @@ import {
 } from '../../services/privacy/exportService.ts';
 import { ConfirmDialog } from '../../components/common/ConfirmDialog.tsx';
 import { PWAInstallButton } from '../../components/feedback/PWAInstallButton.tsx';
+import { isStandaloneHtml } from '../../utils/standaloneAssets.ts';
 
 export const PrivacyPage: React.FC = () => {
   const { preferences, updatePreferences, resetAllPreferences, refreshPreferences } =
@@ -21,7 +22,9 @@ export const PrivacyPage: React.FC = () => {
   const { state: reminderState, clearRemindersData } = useReminders();
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
   const [confirmResetOpen, setConfirmResetOpen] = useState(false);
+  const [exportingHtml, setExportingHtml] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const standaloneMode = isStandaloneHtml();
 
   const handleExportAll = async () => {
     const [worryNotes, moodEntries, practiceHistory] = await Promise.all([
@@ -55,6 +58,31 @@ export const PrivacyPage: React.FC = () => {
     await resetAllPreferences();
     setConfirmResetOpen(false);
     setStatusMessage('Đã khôi phục cài đặt giao diện và âm thanh về mặc định.');
+  };
+
+  const handleExportHtmlApp = async () => {
+    setExportingHtml(true);
+    setStatusMessage(null);
+    try {
+      const response = await fetch('/api/export/html');
+      if (!response.ok) {
+        throw new Error('EXPORT_FAILED');
+      }
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'an-tam-app.html';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setStatusMessage('Đã tải xuống bản ứng dụng HTML độc lập (an-tam-app.html).');
+    } catch {
+      setStatusMessage('Chưa thể tải bản HTML lúc này. Bạn có thể chạy lại lệnh xuất hoặc thử lại sau.');
+    } finally {
+      setExportingHtml(false);
+    }
   };
 
   return (
@@ -204,6 +232,18 @@ export const PrivacyPage: React.FC = () => {
             <Download className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
             <span>Xuất toàn bộ dữ liệu (JSON)</span>
           </button>
+
+          {!standaloneMode && (
+            <button
+              type="button"
+              disabled={exportingHtml}
+              onClick={() => void handleExportHtmlApp()}
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-elevated)] disabled:opacity-60"
+            >
+              <FileCode2 className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+              <span>{exportingHtml ? 'Đang tạo tệp HTML...' : 'Xuất ứng dụng (file .html)'}</span>
+            </button>
+          )}
 
           <button
             type="button"

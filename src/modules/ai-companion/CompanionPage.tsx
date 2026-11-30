@@ -107,6 +107,7 @@ export const CompanionPage: React.FC = () => {
         setLatestSafety(reply.safetyLevel);
       }
     } catch (err: unknown) {
+      console.error('[AN TÂM Companion] Lỗi xử lý hội thoại:', err);
       if (err instanceof CompanionClientError) {
         setErrorMsg(err.message);
       } else {

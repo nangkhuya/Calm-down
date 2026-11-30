@@ -12,6 +12,7 @@ import {
   type RainShadeId,
 } from '../../services/audio/rainLayers.ts';
 import { formatPracticeTime } from '../mindful-practice/practiceEngine.ts';
+import { resolveAssetSrc } from '../../utils/standaloneAssets.ts';
 
 const SLEEP_TIMER_OPTIONS = [0, 5, 10, 15, 30];
 
@@ -220,7 +221,7 @@ export const SanctuaryPage: React.FC = () => {
               <div className="relative aspect-4/3 w-full overflow-hidden rounded-t-3xl bg-[#22221E]">
                 {!imgFailed ? (
                   <img
-                    src={track.imageSrc}
+                    src={resolveAssetSrc(track.imageSrc)}
                     alt={track.imageAlt}
                     referrerPolicy="no-referrer"
                     onError={() =>
