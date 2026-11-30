@@ -7,10 +7,12 @@ import { WelcomeProvider, useWelcome } from './hooks/useWelcome.tsx';
 import { CompanionPage } from './modules/ai-companion/CompanionPage.tsx';
 import { HomePage } from './modules/home/HomePage.tsx';
 import { PracticePage } from './modules/mindful-practice/PracticePage.tsx';
-import { MoodCheckInPage } from './modules/mood-checkin/MoodCheckInPage.tsx';
 import { PrivacyPage } from './modules/privacy/PrivacyPage.tsx';
 import { RemindersPage } from './modules/reminders/RemindersPage.tsx';
 import { SanctuaryPage } from './modules/sanctuary/SanctuaryPage.tsx';
+import { CareHubPage } from './modules/self-care/CareHubPage.tsx';
+import { QuickCheckInPage } from './modules/self-care/QuickCheckInPage.tsx';
+import { StabilizeNowPage } from './modules/self-care/stabilize/StabilizeNowPage.tsx';
 import { WorryBoxPage } from './modules/worry-box/WorryBoxPage.tsx';
 import { isStandaloneHtml } from './utils/standaloneAssets.ts';
 
@@ -29,8 +31,11 @@ function AppRoutes() {
         <Route path="/companion" element={<CompanionPage />} />
         <Route path="/practice" element={<PracticePage />} />
         <Route path="/sanctuary" element={<SanctuaryPage />} />
-        <Route path="/mood" element={<MoodCheckInPage />} />
+        <Route path="/mood" element={<Navigate to="/care/check-in" replace />} />
         <Route path="/reminders" element={<RemindersPage />} />
+        <Route path="/care" element={<CareHubPage />} />
+        <Route path="/care/check-in" element={<QuickCheckInPage />} />
+        <Route path="/care/stabilize" element={<StabilizeNowPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

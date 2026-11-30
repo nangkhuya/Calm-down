@@ -1,0 +1,196 @@
+import type {
+  AppToolSuggestion,
+  CareToolDefinition,
+  EmotionOption,
+} from '../../types/selfCare.ts';
+
+/**
+ * Danh sách các công cụ trong không gian "Chăm sóc tâm".
+ * Công cụ nào chưa triển khai đặt enabled: false để ẩn khỏi giao diện trung tâm.
+ */
+export const CARE_TOOLS: CareToolDefinition[] = [
+  {
+    id: 'quick-checkin',
+    title: 'Check-in cảm xúc 30 giây & Xu hướng',
+    subtitle:
+      'Gọi tên cảm xúc, mức độ, bối cảnh và giấc ngủ chỉ trong vài chạm; theo dõi xu hướng tuần/tháng ngay trên thiết bị.',
+    approach: 'Check-in',
+    durationHint: '30 giây',
+    to: '/care/check-in',
+    enabled: true,
+  },
+  {
+    id: 'stabilize-now',
+    title: 'Ổn định ngay & Hiệu quả',
+    subtitle:
+      '5 bài tập xoa dịu tức thì (Grounding 5-4-3-2-1, Thở dài, Thư giãn cơ, TIPP, STOP) kèm theo dõi mức dịu lại.',
+    approach: 'DBT',
+    durationHint: '1–10 phút',
+    to: '/care/stabilize',
+    enabled: true,
+  },
+  {
+    id: 'cbt-thought-record',
+    title: 'Gỡ rối suy nghĩ (CBT)',
+    subtitle: 'Nhận diện bẫy tư duy và thử tìm một góc nhìn cân bằng hơn.',
+    approach: 'CBT',
+    durationHint: '3–5 phút',
+    to: '/care/cbt',
+    enabled: false,
+  },
+  {
+    id: 'dbt-skills',
+    title: 'Kỹ năng điều hòa dịu nhẹ (DBT)',
+    subtitle: 'Ổn định lại nhịp thân tâm qua nhận thức và chấp nhận thực tại.',
+    approach: 'DBT',
+    durationHint: '2–4 phút',
+    to: '/care/dbt',
+    enabled: false,
+  },
+  {
+    id: 'act-values',
+    title: 'Tách rời suy nghĩ & Giá trị sống (ACT)',
+    subtitle: 'Nhìn suy nghĩ như đám mây đi qua và bước một bước nhỏ theo điều bạn trân trọng.',
+    approach: 'ACT',
+    durationHint: '3–5 phút',
+    to: '/care/act',
+    enabled: false,
+  },
+  {
+    id: 'mbsr-body',
+    title: 'Quét thân tâm & Hiện diện (MBSR)',
+    subtitle: 'Lắng nghe cơ thể từng vùng nhẹ nhàng, không ép buộc thư giãn.',
+    approach: 'MBSR',
+    durationHint: '3–10 phút',
+    to: '/care/mbsr',
+    enabled: false,
+  },
+];
+
+export const CHECKIN_EMOTIONS: EmotionOption[] = [
+  { id: 'binh_yen', label: 'Bình yên', iconName: 'Sun', tone: 'gentle' },
+  { id: 'vui', label: 'Vui', iconName: 'Smile', tone: 'gentle' },
+  { id: 'biet_on', label: 'Biết ơn', iconName: 'Heart', tone: 'gentle' },
+  { id: 'hy_vong', label: 'Hy vọng', iconName: 'Sunrise', tone: 'gentle' },
+  { id: 'nhe_nhom', label: 'Nhẹ nhõm', iconName: 'Feather', tone: 'gentle' },
+  { id: 'lo_lang', label: 'Lo lắng', iconName: 'Wind', tone: 'activated' },
+  { id: 'cang_thang', label: 'Căng thẳng', iconName: 'Waves', tone: 'activated' },
+  { id: 'buon', label: 'Buồn', iconName: 'CloudRain', tone: 'heavy' },
+  { id: 'co_don', label: 'Cô đơn', iconName: 'Moon', tone: 'heavy' },
+  { id: 'gian', label: 'Giận', iconName: 'Flame', tone: 'activated' },
+  { id: 'met_moi', label: 'Mệt mỏi', iconName: 'BatteryLow', tone: 'heavy' },
+  { id: 'trong_rong', label: 'Trống rỗng', iconName: 'CircleDashed', tone: 'heavy' },
+  { id: 'boi_roi', label: 'Bối rối', iconName: 'Compass', tone: 'activated' },
+];
+
+export const DEFAULT_CONTEXT_TAGS: string[] = [
+  'Công việc / Học tập',
+  'Gia đình',
+  'Tình cảm',
+  'Sức khỏe',
+  'Tiền bạc',
+  'Một mình',
+  'Bạn bè',
+  'Chưa rõ',
+];
+
+export const SLEEP_QUALITY_LABELS: Record<number, string> = {
+  1: 'Rất chập chờn',
+  2: 'Chưa sâu',
+  3: 'Bình thường',
+  4: 'Khá êm',
+  5: 'Rất sâu',
+};
+
+export function getIntensityDescription(value: number): string {
+  if (value <= 2) return 'Nhẹ nhàng, thoảng qua';
+  if (value <= 5) return 'Hiện diện vừa phải';
+  if (value <= 7) return 'Khá rõ rệt';
+  return 'Rất mạnh mẽ lúc này';
+}
+
+export const CHECKIN_WARM_ACKNOWLEDGMENTS = [
+  'Cảm ơn bạn đã dừng lại 30 giây để lắng nghe chính mình.',
+  'Bạn vừa ghi lại một lát cắt trung thực của lòng mình lúc này. Mọi cảm xúc đều đáng được nhìn thấy nhẹ nhàng.',
+  'Không cần phải sửa ngay điều gì — chỉ riêng việc gọi tên cảm xúc đã là một sự chăm sóc dịu dàng rồi.',
+];
+
+/**
+ * Gợi ý 1–2 công cụ ĐÃ TỒN TẠI trong app sau khi check-in.
+ */
+export function getExistingToolSuggestions(
+  emotions: string[],
+  intensity: number
+): AppToolSuggestion[] {
+  const hasHeavyOrActivated = emotions.some((id) =>
+    ['lo_lang', 'cang_thang', 'gian', 'boi_roi', 'buon', 'co_don', 'met_moi', 'trong_rong'].includes(
+      id
+    )
+  );
+
+  if (intensity >= 7 || emotions.includes('cang_thang') || emotions.includes('gian')) {
+    return [
+      {
+        to: '/practice',
+        title: 'Thực tập thở 1–3 phút',
+        description: 'Quay về nhịp thở chậm rãi và thả lỏng cơ thể một chút.',
+        actionLabel: 'Mở Thực tập',
+      },
+      {
+        to: '/sanctuary',
+        title: 'Không gian Bình yên',
+        description: 'Nghe tiếng mưa bên hiên, rừng trúc hoặc góc trà tĩnh lặng.',
+        actionLabel: 'Nghe âm thanh',
+      },
+    ];
+  }
+
+  if (emotions.includes('lo_lang') || emotions.includes('boi_roi')) {
+    return [
+      {
+        to: '/worry-box',
+        title: 'Hộp lo lắng',
+        description: 'Viết ra điều đang bận tâm, gấp lại và tạm đặt sang một bên.',
+        actionLabel: 'Mở Hộp lo lắng',
+      },
+      {
+        to: '/practice',
+        title: 'Thực tập chánh niệm',
+        description: 'Một bài tập ngắn giúp đầu óc lắng dịu lại.',
+        actionLabel: 'Bắt đầu bài tập',
+      },
+    ];
+  }
+
+  if (hasHeavyOrActivated) {
+    return [
+      {
+        to: '/sanctuary',
+        title: 'Không gian Bình yên',
+        description: 'Để những thanh âm êm dịu đồng hành cùng bạn lúc này.',
+        actionLabel: 'Mở Bình yên',
+      },
+      {
+        to: '/companion',
+        title: 'Đồng hành',
+        description: 'Nếu muốn chia sẻ thêm vài dòng, bạn có thể ghé sang trò chuyện.',
+        actionLabel: 'Mở Đồng hành',
+      },
+    ];
+  }
+
+  return [
+    {
+      to: '/practice',
+      title: 'Thực tập ngắn',
+      description: 'Giữ nhịp tỉnh thức nhẹ nhàng với 1–3 phút thở chậm.',
+      actionLabel: 'Mở Thực tập',
+    },
+    {
+      to: '/reminders',
+      title: 'Nhắc lịch chánh niệm',
+      description: 'Gieo một nhịp nghỉ dịu dàng cho phần còn lại của ngày.',
+      actionLabel: 'Xem Nhắc lịch',
+    },
+  ];
+}

@@ -4,7 +4,7 @@ import {
   Archive,
   Bell,
   Compass,
-  Heart,
+  HeartHandshake,
   Home,
   MessageCircleHeart,
   MoonStar,
@@ -17,20 +17,20 @@ import { usePreferences } from '../../hooks/usePreferences.tsx';
 
 const PRIMARY_NAV_LINKS = [
   { to: '/worry-box', label: VI_COPY.nav.worryBox },
+  { to: '/care', label: VI_COPY.nav.care },
   { to: '/companion', label: VI_COPY.nav.companion },
   { to: '/practice', label: VI_COPY.nav.practice },
   { to: '/sanctuary', label: VI_COPY.nav.sanctuary },
-  { to: '/mood', label: VI_COPY.nav.mood },
   { to: '/reminders', label: VI_COPY.nav.reminders },
 ];
 
 const MOBILE_TABS = [
   { to: '/', label: VI_COPY.nav.home, icon: Home },
   { to: '/worry-box', label: VI_COPY.nav.worryBox, icon: Archive },
+  { to: '/care', label: VI_COPY.nav.care, icon: HeartHandshake },
   { to: '/companion', label: VI_COPY.nav.companion, icon: MessageCircleHeart },
   { to: '/practice', label: VI_COPY.nav.practice, icon: Compass },
   { to: '/sanctuary', label: VI_COPY.nav.sanctuary, icon: MoonStar },
-  { to: '/mood', label: VI_COPY.nav.mood, icon: Heart },
   { to: '/reminders', label: VI_COPY.nav.reminders, icon: Bell },
 ];
 
@@ -57,7 +57,7 @@ export const TopNavigation: React.FC = () => {
           {/* Zone 2: Clean single-line scrollable text navigation links */}
           <nav
             aria-label="Điều hướng chính"
-            className="no-scrollbar hidden min-w-0 items-center gap-6 overflow-x-auto text-sm md:flex"
+            className="no-scrollbar hidden min-w-0 items-center gap-4 overflow-x-auto text-sm md:flex lg:gap-6"
           >
             {PRIMARY_NAV_LINKS.map((item) => (
               <NavLink

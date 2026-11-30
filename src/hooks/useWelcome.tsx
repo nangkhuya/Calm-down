@@ -24,8 +24,8 @@ export const WelcomeProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const enterApp = useCallback(() => {
     setIsWelcomeVisible(false);
-    if (location.pathname !== '/mood') {
-      navigate('/mood');
+    if (location.pathname !== '/') {
+      navigate('/');
     }
   }, [location.pathname, navigate]);
 

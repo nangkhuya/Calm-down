@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   Archive,
   ArrowRight,
@@ -9,20 +9,30 @@ import {
   RefreshCw,
   ShieldCheck,
 } from 'lucide-react';
+import { SafetyNotice } from '../../components/safety/SafetyNotice.tsx';
 import { getGreetingByHour, VI_COPY } from '../../i18n/vi-VN.ts';
-import { saveMoodEntry } from '../../services/storage/db.ts';
-import type { MoodState } from '../../types/index.ts';
+import { saveEmotionCheckIn } from '../../services/storage/therapyStorage.ts';
+import {
+  CHECKIN_EMOTIONS,
+  getIntensityDescription,
+} from '../self-care/careToolsData.ts';
+import { EmotionIcon } from '../self-care/EmotionIcon.tsx';
+import { getEmotionLabel } from '../self-care/trendsUtils.ts';
 
 const CARD_ICONS = [Archive, MessageCircleHeart, Compass, MoonStar];
 
 export const HomePage: React.FC = () => {
+  const navigate = useNavigate();
   const greeting = useMemo(() => getGreetingByHour(new Date().getHours()), []);
   const [msgIndex, setMsgIndex] = useState(0);
-  const [selectedMood, setSelectedMood] = useState<MoodState | null>(null);
+
+  // Connected directly to "Chăm sóc tâm" Check-in 30s storage & vocabulary
+  const [selectedEmotions, setSelectedEmotions] = useState<string[]>([]);
+  const [intensity, setIntensity] = useState<number>(5);
   const [quickNote, setQuickNote] = useState('');
-  const [savingMood, setSavingMood] = useState(false);
+  const [savingCheckIn, setSavingCheckIn] = useState(false);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
-  const [moodError, setMoodError] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const supportiveMessages = VI_COPY.home.supportiveMessages;
   const currentMessage = supportiveMessages[msgIndex % supportiveMessages.length];
@@ -31,24 +41,56 @@ export const HomePage: React.FC = () => {
     setMsgIndex((prev) => (prev + 1) % supportiveMessages.length);
   };
 
-  const handleSaveMood = async (e: React.FormEvent) => {
+  const handleToggleEmotion = (emotionId: string) => {
+    setSavedNotice(null);
+    setSaveError(null);
+    setSelectedEmotions((prev) => {
+      if (prev.includes(emotionId)) {
+        return prev.filter((item) => item !== emotionId);
+      }
+      if (prev.length >= 3) return prev;
+      return [...prev, emotionId];
+    });
+  };
+
+  const handleSaveQuickCheckIn = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedMood) return;
-    setSavingMood(true);
-    setMoodError(null);
+    if (selectedEmotions.length === 0) return;
+
+    setSavingCheckIn(true);
+    setSaveError(null);
     setSavedNotice(null);
     try {
-      await saveMoodEntry(selectedMood, quickNote);
-      const moodLabel =
-        VI_COPY.moods.find((m) => m.id === selectedMood)?.label || 'cảm xúc của bạn';
-      setSavedNotice(`Đã ghi nhận trạng thái "${moodLabel}" vào bộ nhớ riêng trên thiết bị.`);
-      setSelectedMood(null);
+      await saveEmotionCheckIn({
+        emotions: selectedEmotions,
+        intensity,
+        contexts: [],
+        sleepHours: 7,
+        sleepQuality: 3,
+        note: quickNote,
+      });
+      const labels = selectedEmotions.map(getEmotionLabel).join(', ');
+      setSavedNotice(
+        `Đã ghi nhận "${labels}" (${intensity}/10) vào Chăm sóc tâm trên thiết bị của bạn.`
+      );
+      setSelectedEmotions([]);
+      setIntensity(5);
       setQuickNote('');
     } catch {
-      setMoodError('Chưa thể lưu ghi nhận lúc này. Vui lòng thử lại.');
+      setSaveError('Chưa thể lưu ghi nhận lúc này. Vui lòng thử lại.');
     } finally {
-      setSavingMood(false);
+      setSavingCheckIn(false);
     }
+  };
+
+  const handleContinueFullCheckIn = () => {
+    navigate('/care/check-in', {
+      state: {
+        prefillEmotions: selectedEmotions,
+        prefillIntensity: intensity,
+        prefillNote: quickNote,
+      },
+    });
   };
 
   return (
@@ -132,7 +174,7 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* Lightweight Emotional Check-in + Privacy Note */}
+      {/* Check-in connected to Chăm sóc tâm + Privacy Note */}
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 lg:col-span-2">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -141,86 +183,137 @@ export const HomePage: React.FC = () => {
                 {VI_COPY.home.checkInTitle}
               </h2>
               <p className="mt-1 text-sm text-[var(--text-secondary)]">
-                {VI_COPY.home.checkInSubtitle}
+                {VI_COPY.home.checkInSubtitle} Chọn tối đa 3 cảm xúc để lưu vào Chăm sóc tâm.
               </p>
             </div>
-            <Link
-              to="/mood"
-              className="text-xs font-medium text-[var(--accent-primary)] underline-offset-4 hover:underline"
-            >
-              Xem nhật ký cảm xúc
-            </Link>
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
+                to="/care/check-in"
+                className="text-xs font-medium text-[var(--accent-primary)] underline-offset-4 hover:underline"
+              >
+                Check-in 30 giây
+              </Link>
+              <Link
+                to="/care/check-in?tab=trends"
+                className="text-xs font-medium text-[var(--accent-primary)] underline-offset-4 hover:underline"
+              >
+                Xem xu hướng & lịch sử
+              </Link>
+            </div>
           </div>
 
-          <form onSubmit={(e) => void handleSaveMood(e)} className="mt-5 space-y-4">
+          <form onSubmit={(e) => void handleSaveQuickCheckIn(e)} className="mt-5 space-y-4">
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {VI_COPY.moods.map((mood) => {
-                const active = selectedMood === mood.id;
+              {CHECKIN_EMOTIONS.map((emotion) => {
+                const active = selectedEmotions.includes(emotion.id);
+                const disabled = !active && selectedEmotions.length >= 3;
                 return (
                   <button
-                    key={mood.id}
+                    key={emotion.id}
                     type="button"
                     aria-pressed={active}
-                    onClick={() => {
-                      setSelectedMood(active ? null : mood.id);
-                      setSavedNotice(null);
-                    }}
-                    className={`min-h-[44px] rounded-xl border px-3 py-2 text-left text-sm transition-colors ${
+                    disabled={disabled}
+                    onClick={() => handleToggleEmotion(emotion.id)}
+                    className={`flex min-h-[44px] items-center gap-2 rounded-xl border px-3 py-2 text-left text-sm transition-colors ${
                       active
-                        ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-text)] font-medium'
-                        : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)]'
+                        ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] font-medium text-[var(--accent-text)]'
+                        : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)] disabled:opacity-45'
                     }`}
                   >
-                    {mood.label}
+                    <EmotionIcon name={emotion.iconName} className="h-4 w-4 shrink-0" />
+                    <span className="truncate">{emotion.label}</span>
                   </button>
                 );
               })}
             </div>
 
-            {selectedMood && (
-              <div className="space-y-3 pt-1">
-                <label htmlFor="home-mood-note" className="sr-only">
-                  Ghi chú ngắn về cảm xúc hiện tại (tùy chọn)
-                </label>
-                <input
-                  id="home-mood-note"
-                  type="text"
-                  maxLength={240}
-                  value={quickNote}
-                  onChange={(e) => setQuickNote(e.target.value)}
-                  placeholder="Thêm một ghi chú ngắn nếu bạn muốn (tùy chọn)..."
-                  className="min-h-[44px] w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
-                />
-                <div className="flex items-center justify-end gap-3">
+            {selectedEmotions.length > 0 && (
+              <div className="space-y-4 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4">
+                <div>
+                  <div className="flex items-center justify-between text-xs">
+                    <label htmlFor="home-checkin-intensity" className="font-medium text-[var(--text-primary)]">
+                      Cường độ lúc này ({getIntensityDescription(intensity)})
+                    </label>
+                    <span className="font-mono-tabular font-semibold text-[var(--accent-primary)]">
+                      {intensity}/10
+                    </span>
+                  </div>
+                  <input
+                    id="home-checkin-intensity"
+                    type="range"
+                    min={0}
+                    max={10}
+                    step={1}
+                    value={intensity}
+                    onChange={(e) => setIntensity(Number(e.target.value))}
+                    className="mt-2 h-11 w-full cursor-pointer accent-[var(--accent-primary)]"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="home-mood-note" className="sr-only">
+                    Ghi chú ngắn về cảm xúc hiện tại (tùy chọn)
+                  </label>
+                  <input
+                    id="home-mood-note"
+                    type="text"
+                    maxLength={240}
+                    value={quickNote}
+                    onChange={(e) => setQuickNote(e.target.value)}
+                    placeholder="Thêm một ghi chú ngắn nếu bạn muốn (tùy chọn)..."
+                    className="min-h-[44px] w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+                  />
+                </div>
+
+                <SafetyNotice text={quickNote} />
+
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <button
                     type="button"
-                    onClick={() => {
-                      setSelectedMood(null);
-                      setQuickNote('');
-                    }}
-                    className="min-h-[44px] rounded-xl px-4 py-2 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    onClick={handleContinueFullCheckIn}
+                    className="min-h-[44px] rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-elevated)]"
                   >
-                    Bỏ chọn
+                    Thêm bối cảnh & giấc ngủ
                   </button>
-                  <button
-                    type="submit"
-                    disabled={savingMood}
-                    className="min-h-[44px] rounded-xl bg-[var(--accent-primary)] px-5 py-2 text-sm font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60"
-                  >
-                    {savingMood ? 'Đang lưu...' : 'Ghi nhận nhẹ nhàng'}
-                  </button>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedEmotions([]);
+                        setIntensity(5);
+                        setQuickNote('');
+                      }}
+                      className="min-h-[44px] rounded-xl px-4 py-2 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    >
+                      Bỏ chọn
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={savingCheckIn}
+                      className="min-h-[44px] rounded-xl bg-[var(--accent-primary)] px-5 py-2 text-sm font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60"
+                    >
+                      {savingCheckIn ? 'Đang lưu...' : 'Ghi nhận nhẹ nhàng'}
+                    </button>
+                  </div>
                 </div>
               </div>
             )}
 
             {savedNotice && (
-              <p role="status" className="text-sm text-[var(--accent-primary)]">
-                {savedNotice}
-              </p>
+              <div role="status" className="flex flex-wrap items-center justify-between gap-2 text-sm text-[var(--accent-primary)]">
+                <span>{savedNotice}</span>
+                <Link
+                  to="/care/check-in?tab=trends"
+                  className="text-xs font-medium underline underline-offset-4"
+                >
+                  Xem trong Xu hướng
+                </Link>
+              </div>
             )}
-            {moodError && (
+            {saveError && (
               <p role="alert" className="text-sm text-[#B85454]">
-                {moodError}
+                {saveError}
               </p>
             )}
           </form>
@@ -236,7 +329,7 @@ export const HomePage: React.FC = () => {
               </h2>
             </div>
             <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
-              Mọi ghi chép trong Hộp lo lắng và Nhật ký cảm xúc đều chỉ nằm trên thiết bị của bạn. Không tài khoản, không theo dõi, không chấm điểm.
+              Mọi ghi chép trong Hộp lo lắng và Chăm sóc tâm đều chỉ nằm trên thiết bị của bạn. Không tài khoản, không theo dõi, không chấm điểm.
             </p>
           </div>
           <div className="mt-6">

@@ -15,7 +15,7 @@ const ROUTE_LABELS: Record<string, string> = {
   '/worry-box': 'Mở Hộp lo lắng',
   '/practice': 'Mở bài tập Thực tập',
   '/sanctuary': 'Mở không gian Bình yên',
-  '/mood': 'Mở Nhật ký cảm xúc',
+  '/care/check-in': 'Mở Check-in cảm xúc',
 };
 
 export const MindfulPauseModal: React.FC = () => {

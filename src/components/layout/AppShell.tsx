@@ -4,6 +4,7 @@ import { OfflineIndicator } from '../feedback/OfflineIndicator.tsx';
 import { PWAUpdatePrompt } from '../feedback/PWAUpdatePrompt.tsx';
 import { ReminderBanner } from '../../modules/reminders/ReminderBanner.tsx';
 import { MindfulPauseModal } from '../../modules/reminders/MindfulPauseModal.tsx';
+import { DistressFloatingButton } from '../safety/DistressFloatingButton.tsx';
 
 export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return (
@@ -21,6 +22,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         </div>
       </footer>
       <MobileBottomNavigation />
+      <DistressFloatingButton />
       <PWAUpdatePrompt />
       <MindfulPauseModal />
     </div>
