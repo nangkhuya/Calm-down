@@ -1,370 +1,250 @@
-import React, { useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Cloud, Feather, Heart, Wind, type LucideIcon } from 'lucide-react';
+import { BambooShadow, Cairn, Enso, MistHills } from '../../components/artwork/index.ts';
+import { listEmotionCheckIns } from '../../services/storage/therapyStorage.ts';
+import { PRACTICE_EXERCISES } from '../mindful-practice/practiceEngine.ts';
 import {
-  Archive,
-  ArrowRight,
-  Compass,
-  MessageCircleHeart,
-  MoonStar,
-  RefreshCw,
-  ShieldCheck,
-} from 'lucide-react';
-import { SafetyNotice } from '../../components/safety/SafetyNotice.tsx';
-import { getGreetingByHour, VI_COPY } from '../../i18n/vi-VN.ts';
-import { saveEmotionCheckIn } from '../../services/storage/therapyStorage.ts';
-import type {
-  CheckInMode,
-  PracticeStateSelection,
-  VedanaId,
-} from '../../types/selfCare.ts';
-import { getIntensityDescription } from '../self-care/careToolsData.ts';
-import { EmotionSelectorPanel } from '../self-care/EmotionSelectorPanel.tsx';
-import {
-  formatEntryPrimarySummary,
-  loadCheckInMode,
-  saveCheckInMode,
-} from '../self-care/emotionCatalog.ts';
+  formatLatestCheckInLine,
+  formatVietnameseDateLabel,
+  getHomeGreetingByHour,
+} from './homeHelpers.ts';
 
-const CARD_ICONS = [Archive, MessageCircleHeart, Compass, MoonStar];
+const PRACTICE_VISUALS: Record<
+  string,
+  { icon: LucideIcon; tileClass: string }
+> = {
+  'breathing-space': {
+    icon: Wind,
+    tileClass: 'bg-tint-breath',
+  },
+  'body-awareness': {
+    icon: Feather,
+    tileClass: 'bg-tint-body',
+  },
+  'name-the-feeling': {
+    icon: Heart,
+    tileClass: 'bg-tint-emotion',
+  },
+  'let-thoughts-pass': {
+    icon: Cloud,
+    tileClass: 'bg-tint-thought',
+  },
+};
+
+function staggerStyle(step: number): React.CSSProperties {
+  return { ['--stagger-delay' as string]: `${step * 60}ms` };
+}
 
 export const HomePage: React.FC = () => {
-  const navigate = useNavigate();
-  const greeting = useMemo(() => getGreetingByHour(new Date().getHours()), []);
-  const [msgIndex, setMsgIndex] = useState(0);
+  const [latestCheckInLine, setLatestCheckInLine] = useState<string | null>(null);
 
-  const [mode, setMode] = useState<CheckInMode>(() => loadCheckInMode());
-  const [selectedEmotions, setSelectedEmotions] = useState<string[]>([]);
-  const [practiceIds, setPracticeIds] = useState<string[]>([]);
-  const [bodySensations, setBodySensations] = useState<string[]>([]);
-  const [vedana, setVedana] = useState<VedanaId | undefined>(undefined);
-  const [underneathFamilyId, setUnderneathFamilyId] = useState<string | undefined>(undefined);
-  const [intensity, setIntensity] = useState<number>(5);
-  const [quickNote, setQuickNote] = useState('');
-  const [savingCheckIn, setSavingCheckIn] = useState(false);
-  const [savedNotice, setSavedNotice] = useState<string | null>(null);
-  const [saveError, setSaveError] = useState<string | null>(null);
-  const [resetSignal, setResetSignal] = useState(0);
+  const now = useMemo(() => new Date(), []);
+  const dateLabel = useMemo(() => formatVietnameseDateLabel(now), [now]);
+  const greeting = useMemo(() => getHomeGreetingByHour(now.getHours()), [now]);
 
-  const supportiveMessages = VI_COPY.home.supportiveMessages;
-  const currentMessage = supportiveMessages[msgIndex % supportiveMessages.length];
-  const totalSelectedCount = selectedEmotions.length + practiceIds.length;
+  const heroExercise = useMemo(
+    () =>
+      PRACTICE_EXERCISES.find((ex) => ex.id === 'breathing-space') ??
+      PRACTICE_EXERCISES[0],
+    []
+  );
 
-  const handleCycleMessage = () => {
-    setMsgIndex((prev) => (prev + 1) % supportiveMessages.length);
-  };
-
-  const handleModeChange = (nextMode: CheckInMode) => {
-    setMode(nextMode);
-    saveCheckInMode(nextMode);
-  };
-
-  const resetCheckInSelection = () => {
-    setSelectedEmotions([]);
-    setPracticeIds([]);
-    setBodySensations([]);
-    setVedana(undefined);
-    setUnderneathFamilyId(undefined);
-    setIntensity(5);
-    setQuickNote('');
-    setResetSignal((n) => n + 1);
-  };
-
-  const handleSaveQuickCheckIn = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (totalSelectedCount === 0) return;
-
-    setSavingCheckIn(true);
-    setSaveError(null);
-    setSavedNotice(null);
-    try {
-      const practiceSelections: PracticeStateSelection[] = practiceIds.map((id) => ({
-        id,
-        group: 'practice',
-      }));
-
-      const saved = await saveEmotionCheckIn({
-        emotions: selectedEmotions,
-        intensity,
-        contexts: [],
-        sleepHours: 7,
-        sleepQuality: 3,
-        note: quickNote,
-        mode,
-        practice: practiceSelections.length > 0 ? practiceSelections : undefined,
-        vedana: mode === 'practitioner' ? vedana : undefined,
-        bodySensations: bodySensations.length > 0 ? bodySensations : undefined,
-        underneath:
-          mode !== 'simple' && underneathFamilyId
-            ? { familyId: underneathFamilyId }
-            : undefined,
+  useEffect(() => {
+    let active = true;
+    void listEmotionCheckIns()
+      .then((entries) => {
+        if (!active) return;
+        const latest = entries[0];
+        setLatestCheckInLine(formatLatestCheckInLine(latest));
+      })
+      .catch(() => {
+        if (!active) return;
+        setLatestCheckInLine(null);
       });
-
-      const summary = formatEntryPrimarySummary(saved, ', ');
-      setSavedNotice(
-        `Đã ghi nhận "${summary}" (${intensity}/10) vào Vườn Tâm trên thiết bị của bạn.`
-      );
-      resetCheckInSelection();
-    } catch {
-      setSaveError('Chưa thể lưu ghi nhận lúc này. Vui lòng thử lại.');
-    } finally {
-      setSavingCheckIn(false);
-    }
-  };
-
-  const handleContinueFullCheckIn = () => {
-    navigate('/care/check-in', {
-      state: {
-        prefillEmotions: selectedEmotions,
-        prefillPracticeIds: practiceIds,
-        prefillBodySensations: bodySensations,
-        prefillVedana: mode === 'practitioner' ? vedana : undefined,
-        prefillUnderneathFamilyId: mode !== 'simple' ? underneathFamilyId : undefined,
-        prefillIntensity: intensity,
-        prefillNote: quickNote,
-      },
-    });
-  };
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
-    <div className="space-y-11 sm:space-y-14">
-      {/* Hero & Gentle Greeting */}
-      <section className="zen-card relative overflow-hidden px-6 py-8 sm:px-10 sm:py-11">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-14 -top-14 h-48 w-48 rounded-full bg-mist opacity-60 blur-2xl"
-        />
-        <div className="zen-prose relative">
-          <p className="zen-label">{VI_COPY.brand.subtitleEn}</p>
-          <h1 className="mt-2.5 font-serif-zen text-4xl font-medium tracking-tight text-ink sm:text-[3rem]">
+    <div className="relative overflow-x-clip pb-10 sm:pb-14">
+      {/* Top-right subtle ink-wash bamboo shadow (leaves space on right on desktop) */}
+      <BambooShadow className="absolute -right-4 -top-6 h-44 w-44 sm:h-60 sm:w-60 md:right-0 md:top-0 md:h-72 md:w-72" />
+
+      {/* Bottom distant misty hills */}
+      <MistHills className="absolute inset-x-0 bottom-0 h-28 sm:h-36" />
+
+      {/* Left-aligned main column within max-w-[960px] container */}
+      <div className="relative z-10 max-w-[740px] space-y-10 sm:space-y-14">
+        {/* 1. Lời chào theo giờ */}
+        <header
+          style={staggerStyle(0)}
+          className="animate-stagger-enter pt-1"
+        >
+          <p className="zen-label">{dateLabel}</p>
+          <h1 className="mt-2.5 font-serif-zen text-4xl font-medium tracking-tight text-ink sm:text-[3.1rem]">
             {greeting}
           </h1>
-          <p className="mt-3 text-base leading-relaxed text-ink-soft">
-            {VI_COPY.brand.philosophy}
+          <p className="mt-2.5 text-base text-ink-soft">
+            Thở vào, thở ra.
           </p>
+        </header>
 
-          <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-hairline pt-5">
-            <p className="text-sm italic text-ink-soft">“{currentMessage}”</p>
-            <button
-              type="button"
-              onClick={handleCycleMessage}
-              aria-label="Xem một lời nhắn khác"
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium text-tea-deep transition-colors hover:bg-mist hover:text-ink"
-            >
-              <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
-              <span>Lời nhắn khác</span>
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* Check-in cảm xúc (ngay dưới banner) */}
-      <section aria-label="Check-in cảm xúc">
-        <div className="zen-card p-6 sm:p-8">
-          <form onSubmit={(e) => void handleSaveQuickCheckIn(e)} className="space-y-5">
-            <EmotionSelectorPanel
-              mode={mode}
-              onModeChange={handleModeChange}
-              emotions={selectedEmotions}
-              onEmotionsChange={(next) => {
-                setSavedNotice(null);
-                setSaveError(null);
-                setSelectedEmotions(next);
-              }}
-              practiceIds={practiceIds}
-              onPracticeIdsChange={(next) => {
-                setSavedNotice(null);
-                setSaveError(null);
-                setPracticeIds(next);
-              }}
-              bodySensations={bodySensations}
-              onBodySensationsChange={setBodySensations}
-              vedana={vedana}
-              onVedanaChange={setVedana}
-              underneathFamilyId={underneathFamilyId}
-              onUnderneathFamilyIdChange={setUnderneathFamilyId}
-              title={VI_COPY.home.checkInTitle}
-              subtitle={`${VI_COPY.home.checkInSubtitle} Chọn tối đa 3 cảm xúc để lưu vào Vườn Tâm.`}
-              resetSignal={resetSignal}
-              headerLinks={
-                <>
-                  <Link
-                    to="/care/check-in"
-                    className="text-xs font-medium text-sage-deep underline-offset-4 hover:underline"
-                  >
-                    Check-in 30 giây
-                  </Link>
-                  <Link
-                    to="/care/check-in?tab=trends"
-                    className="text-xs font-medium text-tea-deep underline-offset-4 hover:underline"
-                  >
-                    Xem xu hướng & lịch sử
-                  </Link>
-                </>
-              }
-            />
-
-            {totalSelectedCount > 0 && (
-              <div className="space-y-4 rounded-2xl border border-hairline bg-paper p-5">
-                <div>
-                  <div className="flex items-center justify-between text-xs">
-                    <label htmlFor="home-checkin-intensity" className="font-medium text-ink">
-                      Cường độ lúc này ({getIntensityDescription(intensity)})
-                    </label>
-                    <span className="font-mono-tabular font-medium text-sage-deep">
-                      {intensity}/10
-                    </span>
-                  </div>
-                  <input
-                    id="home-checkin-intensity"
-                    type="range"
-                    min={0}
-                    max={10}
-                    step={1}
-                    value={intensity}
-                    onChange={(e) => setIntensity(Number(e.target.value))}
-                    className="zen-slider mt-2 h-11 w-full cursor-pointer"
-                  />
-                </div>
-
-                <div>
-                  <label htmlFor="home-mood-note" className="sr-only">
-                    Ghi chú ngắn về cảm xúc hiện tại (tùy chọn)
-                  </label>
-                  <input
-                    id="home-mood-note"
-                    type="text"
-                    maxLength={240}
-                    value={quickNote}
-                    onChange={(e) => setQuickNote(e.target.value)}
-                    placeholder="Thêm một ghi chú ngắn nếu bạn muốn (tùy chọn)..."
-                    className="zen-input w-full text-sm"
-                  />
-                </div>
-
-                <SafetyNotice text={quickNote} />
-
-                <div className="flex flex-wrap items-center justify-between gap-2.5">
-                  <button
-                    type="button"
-                    onClick={handleContinueFullCheckIn}
-                    className="zen-btn-secondary text-xs"
-                  >
-                    Thêm bối cảnh & giấc ngủ
-                  </button>
-
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={resetCheckInSelection}
-                      className="zen-btn-link px-3 text-sm text-ink-soft"
-                    >
-                      Bỏ chọn
-                    </button>
-                    <button
-                      type="submit"
-                      disabled={savingCheckIn}
-                      className="zen-btn-primary text-sm disabled:opacity-60"
-                    >
-                      {savingCheckIn ? 'Đang lưu...' : 'Ghi nhận nhẹ nhàng'}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {savedNotice && (
-              <div
-                role="status"
-                className="zen-toast flex-wrap justify-between text-sm"
+        {/* 2. Thẻ tiêu điểm lớn "Điều nhỏ cho lúc này" (thẻ DUY NHẤT có nền khác) */}
+        <section
+          aria-labelledby="hero-focus-heading"
+          style={staggerStyle(1)}
+          className="animate-stagger-enter relative overflow-hidden rounded-[24px] border border-sage/20 bg-[color-mix(in_srgb,var(--mist)_56%,var(--surface))] px-6 py-7 sm:px-9 sm:py-9"
+        >
+          <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+            <div className="relative z-10 max-w-md">
+              <p className="zen-label">Điều nhỏ cho lúc này</p>
+              <h2
+                id="hero-focus-heading"
+                className="mt-2 font-serif-zen text-3xl font-medium text-ink sm:text-[2.25rem]"
               >
-                <span>{savedNotice}</span>
+                Trở về hơi thở
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-ink-soft sm:text-base">
+                Một phút dừng lại giữa guồng quay.
+              </p>
+              <div className="mt-6">
                 <Link
-                  to="/care/check-in?tab=trends"
-                  className="text-xs font-medium text-sage-deep underline underline-offset-4"
+                  to={`/practice?exercise=${heroExercise.id}`}
+                  className="zen-btn-primary text-sm"
                 >
-                  Xem trong Xu hướng
+                  Thở cùng nhau
                 </Link>
               </div>
-            )}
-            {saveError && (
-              <p role="alert" className="text-sm text-seal-text">
-                {saveError}
-              </p>
-            )}
-          </form>
-        </div>
-      </section>
-
-      {/* Four Primary Navigation Cards */}
-      <section aria-labelledby="modules-heading">
-        <div className="mb-5 flex items-baseline justify-between gap-4">
-          <h2
-            id="modules-heading"
-            className="font-serif-zen text-2xl font-medium text-ink sm:text-3xl"
-          >
-            Chọn một khoảng lặng cho riêng bạn
-          </h2>
-          <span className="hidden text-xs text-ink-faint sm:inline">
-            {VI_COPY.brand.tagline}
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:gap-5">
-          {VI_COPY.home.cards.map((card, index) => {
-            const Icon = CARD_ICONS[index];
-            return (
-              <Link
-                key={card.to}
-                to={card.to}
-                className="zen-card zen-card-interactive group flex flex-col justify-between p-6"
-              >
-                <div>
-                  <div className="flex items-center justify-between">
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-mist text-sage-deep">
-                      <Icon className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
-                    </span>
-                    <ArrowRight
-                      className="h-4 w-4 text-ink-faint transition-transform group-hover:translate-x-1"
-                      strokeWidth={1.5}
-                      aria-hidden="true"
-                    />
-                  </div>
-                  <h3 className="mt-4 font-serif-zen text-2xl font-medium text-ink">
-                    {card.title}
-                  </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">
-                    {card.description}
-                  </p>
-                </div>
-                <div className="mt-5 text-xs font-medium text-sage-deep">{card.action}</div>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Quiet Privacy Summary Card */}
-      <section aria-label="Quyền riêng tư">
-        <div className="zen-card flex flex-col justify-between gap-5 p-6 sm:flex-row sm:items-center">
-          <div className="zen-prose">
-            <div className="flex items-center gap-2 text-sage-deep">
-              <ShieldCheck className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
-              <h2 className="font-serif-zen text-xl font-medium text-ink">
-                Riêng tư là mặc định
-              </h2>
             </div>
-            <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-              Mọi ghi chép trong Hộp lo lắng và Vườn Tâm đều chỉ nằm trên thiết bị của bạn. Không tài khoản, không theo dõi, không chấm điểm.
-            </p>
+
+            {/* Right artwork slot: Cairn over soft faint Enso, kept clear of text */}
+            <div className="relative flex h-32 w-40 shrink-0 items-center justify-center self-end sm:h-36 sm:w-44 sm:self-center">
+              <Enso
+                tone="sage"
+                className="absolute inset-0 scale-110 opacity-[0.16]"
+              />
+              <Cairn className="relative h-28 w-36 sm:h-32 sm:w-40" />
+            </div>
           </div>
-          <div className="shrink-0">
-            <Link to="/privacy" className="zen-btn-secondary text-sm">
-              <span>Quản lý dữ liệu & Cài đặt</span>
-              <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+        </section>
+
+        {/* 3. Hàng mời check-in */}
+        <section
+          aria-label="Check-in cảm xúc"
+          style={staggerStyle(2)}
+          className="animate-stagger-enter border-y border-hairline py-6"
+        >
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="font-serif-zen text-2xl font-medium text-ink">
+                Lòng bạn đang thế nào?
+              </h2>
+              {latestCheckInLine && (
+                <p className="mt-1.5 text-xs text-ink-faint">
+                  {latestCheckInLine}
+                </p>
+              )}
+            </div>
+            <Link
+              to="/care/check-in"
+              className="zen-btn-secondary w-fit shrink-0 text-sm"
+            >
+              Check-in 30 giây
             </Link>
           </div>
-        </div>
-      </section>
+        </section>
+
+        {/* 4. Nhóm "Thực tập" */}
+        <section
+          aria-labelledby="home-practice-heading"
+          style={staggerStyle(3)}
+          className="animate-stagger-enter space-y-4"
+        >
+          <div className="flex items-baseline justify-between gap-4">
+            <h2 id="home-practice-heading" className="zen-label">
+              Thực tập
+            </h2>
+            <Link
+              to="/practice"
+              className="zen-btn-link px-0 text-xs"
+            >
+              Xem tất cả thực tập
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3.5 md:grid-cols-4 md:gap-4">
+            {PRACTICE_EXERCISES.map((exercise) => {
+              const visual = PRACTICE_VISUALS[exercise.id] ?? {
+                icon: Wind,
+                tileClass: 'bg-tint-breath',
+              };
+              const Icon = visual.icon;
+
+              return (
+                <Link
+                  key={exercise.id}
+                  to={`/practice?exercise=${exercise.id}`}
+                  className={`group flex flex-col justify-between rounded-[20px] border border-hairline p-4 transition-colors hover:border-sage/35 sm:p-5 ${visual.tileClass}`}
+                >
+                  <Icon
+                    className="h-5 w-5 text-sage-deep"
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                  />
+                  <div className="mt-5">
+                    <span className="block font-serif-zen text-xl font-medium leading-snug text-ink">
+                      {exercise.title}
+                    </span>
+                    <span className="mt-1.5 block font-mono-tabular text-xs text-ink-faint">
+                      {exercise.durationMinutes} phút
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* 5. "Vườn Tâm" */}
+        <section
+          aria-labelledby="home-garden-heading"
+          style={staggerStyle(4)}
+          className="animate-stagger-enter border-t border-hairline pt-6"
+        >
+          <h2 id="home-garden-heading" className="zen-label">
+            Vườn Tâm
+          </h2>
+          <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
+            <p className="text-base text-ink-soft">
+              Nơi cất giữ những khoảnh khắc của bạn.
+            </p>
+            <Link
+              to="/care/check-in?tab=trends"
+              className="zen-btn-link shrink-0 px-0 text-sm"
+            >
+              Xem xu hướng &amp; lịch sử
+            </Link>
+          </div>
+        </section>
+
+        {/* 6. Thẻ nhắc nhỏ cuối trang */}
+        <section
+          aria-label="Lời nhắc chánh niệm"
+          style={staggerStyle(5)}
+          className="animate-stagger-enter"
+        >
+          <div className="rounded-[24px] bg-surface px-6 py-7 sm:px-8">
+            <p className="font-serif-zen text-2xl font-medium text-ink">
+              Chánh Niệm - Tỉnh Giác
+            </p>
+            <p className="mt-1 font-serif-zen text-base italic text-ink-soft">
+              (thở vào, thở ra)
+            </p>
+          </div>
+        </section>
+      </div>
     </div>
   );
 };

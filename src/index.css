@@ -378,3 +378,82 @@
 .animate-view-enter {
   animation: gentleViewEnter 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
+
+.animate-stagger-enter {
+  animation: gentleViewEnter 420ms cubic-bezier(0.16, 1, 0.3, 1) var(--stagger-delay, 0ms) both;
+}
+
+@keyframes bambooSwaySoft {
+  0%, 100% {
+    transform: rotate(-0.6deg);
+  }
+  50% {
+    transform: rotate(0.8deg);
+  }
+}
+
+.animate-bamboo-sway {
+  transform-origin: top right;
+  animation: bambooSwaySoft 12s ease-in-out infinite;
+}
+
+@keyframes ensoBrushDraw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-enso-draw {
+  animation: ensoBrushDraw 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes ensoBreathCycle {
+  0%, 100% {
+    transform: scale(0.84);
+    opacity: 0.56;
+  }
+  40% {
+    transform: scale(1.14);
+    opacity: 0.96;
+  }
+}
+
+@keyframes ensoBreathCycle48 {
+  0%, 100% {
+    transform: scale(0.82);
+    opacity: 0.52;
+  }
+  33.33% {
+    transform: scale(1.14);
+    opacity: 0.95;
+  }
+}
+
+.animate-enso-breathe {
+  animation: ensoBreathCycle var(--breath-duration, 10s) ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-enso-breathe-48 {
+  animation: ensoBreathCycle48 var(--breath-duration, 12s) ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes sealFadeIn {
+  from {
+    opacity: 0;
+    transform: rotate(-3deg) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-3deg) scale(1);
+  }
+}
+
+.animate-seal-fade {
+  animation: sealFadeIn 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+

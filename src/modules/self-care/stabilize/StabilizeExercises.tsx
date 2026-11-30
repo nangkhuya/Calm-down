@@ -10,7 +10,7 @@ import {
   Square,
   Vibrate,
 } from 'lucide-react';
-import { motion } from 'motion/react';
+import { Enso } from '../../../components/artwork/index.ts';
 import type { StabilizeExerciseId } from '../../../types/selfCare.ts';
 import { playGentleChime, triggerGentleVibrate } from './sensoryCue.ts';
 import {
@@ -398,50 +398,36 @@ const LongExhaleBreathingRunner: React.FC<ExerciseRunnerProps> = ({
           {formatClock(remainingSeconds)}
         </div>
 
-        {prefersReduced ? (
-          <div className="w-full max-w-sm rounded-3xl border border-[var(--accent-primary)]/40 bg-[var(--bg-canvas)] p-8">
-            <div className="font-serif-zen text-3xl font-medium text-[var(--text-primary)]">
-              {running ? (isInhale ? 'Hít vào nhẹ nhàng' : 'Thở ra chậm rãi') : 'Sẵn sàng'}
-            </div>
-            <div className="mt-3 font-mono-tabular text-5xl font-semibold text-[var(--accent-primary)]">
-              {running ? `${phaseRemaining}s` : `${inhaleSecs} - ${exhaleSecs}`}
-            </div>
-            <p className="mt-2 text-xs text-[var(--text-muted)]">
-              Chế độ giảm chuyển động đang bật — dùng chữ đếm nhịp.
-            </p>
-          </div>
-        ) : (
-          <div className="relative flex h-56 w-56 items-center justify-center">
-            <motion.div
-              animate={
-                running
-                  ? {
-                      scale: isInhale ? 1.15 : 0.78,
-                      opacity: isInhale ? 0.85 : 0.52,
-                    }
-                  : { scale: 0.9, opacity: 0.65 }
-              }
-              transition={{
-                duration: isInhale ? inhaleSecs : exhaleSecs,
-                ease: 'easeInOut',
-              }}
-              className="h-44 w-44 rounded-full border-2 border-[var(--accent-primary)]/45 bg-[var(--accent-primary)]/15"
-            />
-            <div className="absolute flex flex-col items-center px-4">
-              <span
-                className={`font-serif-zen font-medium text-[var(--text-primary)] ${
-                  minimalText ? 'text-2xl' : 'text-xl'
-                }`}
-              >
-                {running ? (isInhale ? 'Hít vào' : 'Thở ra dài') : 'Nhấn Bắt đầu'}
+        <div className="relative flex h-56 w-56 items-center justify-center">
+          <Enso
+            tone="sage"
+            draw={running}
+            breathing
+            breathingPhase={running ? (isInhale ? 'inhale' : 'exhale') : elapsed > 0 ? 'paused' : 'idle'}
+            cycleDurationSeconds={cycleSecs}
+            cadencePreset={ratio}
+            reducedMotion={prefersReduced}
+            className="h-52 w-52"
+          />
+          <div className="absolute flex flex-col items-center px-4">
+            <span
+              className={`font-serif-zen font-medium text-[var(--text-primary)] ${
+                minimalText ? 'text-2xl' : 'text-xl'
+              }`}
+            >
+              {running ? (isInhale ? 'Thở vào' : 'Thở ra') : 'Nhấn Bắt đầu'}
+            </span>
+            {running && (
+              <span className="mt-1 font-mono-tabular text-2xl font-semibold text-[var(--accent-primary)]">
+                {phaseRemaining}s
               </span>
-              {running && (
-                <span className="mt-1 font-mono-tabular text-2xl font-semibold text-[var(--accent-primary)]">
-                  {phaseRemaining}s
-                </span>
-              )}
-            </div>
+            )}
           </div>
+        </div>
+        {prefersReduced && (
+          <p className="text-xs text-[var(--text-muted)]">
+            Chế độ giảm chuyển động đang bật — giữ vòng tĩnh, đổi chữ và độ đậm viền.
+          </p>
         )}
 
         {!minimalText && (

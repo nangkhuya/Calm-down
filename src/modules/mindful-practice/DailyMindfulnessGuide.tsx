@@ -12,6 +12,7 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
+import { Seal } from '../../components/artwork/index.ts';
 import { NarrationControls } from '../../components/audio/NarrationControls.tsx';
 import {
   formatCountdown,
@@ -394,6 +395,12 @@ export const DailyMindfulnessGuide: React.FC<DailyMindfulnessGuideProps> = ({
         {/* Stage 3: Gentle Closing (no rating, no streak, no data saved) */}
         {stage === 'completed' && (
           <div className="space-y-6 py-4 text-center">
+            <div className="flex flex-col items-center gap-3">
+              <Seal size="md" animate />
+              <p className="font-serif-zen text-lg italic text-ink-soft">
+                Một lần có mặt.
+              </p>
+            </div>
             <h2 className="font-serif-zen text-3xl font-medium text-[var(--text-primary)]">
               Khép lại một nhịp có mặt
             </h2>

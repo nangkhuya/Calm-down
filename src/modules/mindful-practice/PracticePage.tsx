@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { motion } from 'motion/react';
+import { useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Pause, Play, Square } from 'lucide-react';
+import { BambooShadow, Enso, Seal } from '../../components/artwork/index.ts';
 import { useMindfulnessBellDeferral } from '../../hooks/useMindfulnessBell.tsx';
 import { usePreferences } from '../../hooks/usePreferences.tsx';
 import { recordPracticeSession } from '../../services/storage/db.ts';
@@ -11,10 +12,10 @@ import {
 } from '../../data/dailyMindfulness.ts';
 import { DailyMindfulnessGuide } from './DailyMindfulnessGuide.tsx';
 import { PracticeExerciseCard, type PracticeCardTone } from './PracticeExerciseCard.tsx';
+import { getBreathingCycleTimings, getBreathingPhaseState } from './breathingCadence.ts';
 import {
   formatPracticeTime,
   getActiveCue,
-  getBreathingPhaseLabel,
   PRACTICE_EXERCISES,
   type PracticeExercise,
 } from './practiceEngine.ts';
@@ -25,10 +26,20 @@ const GROUP_TONES: readonly PracticeCardTone[] = ['breath', 'body', 'emotion', '
 
 export const PracticePage: React.FC = () => {
   const { preferences } = usePreferences();
-  const [selected, setSelected] = useState<PracticeExercise | null>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const exerciseParam = searchParams.get('exercise');
+
+  const [selected, setSelected] = useState<PracticeExercise | null>(() => {
+    if (!exerciseParam) return null;
+    return PRACTICE_EXERCISES.find((ex) => ex.id === exerciseParam) ?? null;
+  });
   const [selectedDaily, setSelectedDaily] = useState<DailyMindfulnessExercise | null>(null);
   const [status, setStatus] = useState<SessionStatus>('intro');
-  const [remainingSeconds, setRemainingSeconds] = useState(0);
+  const [remainingSeconds, setRemainingSeconds] = useState(() => {
+    if (!exerciseParam) return 0;
+    const matched = PRACTICE_EXERCISES.find((ex) => ex.id === exerciseParam);
+    return matched ? matched.durationSeconds : 0;
+  });
 
   useMindfulnessBellDeferral('practice-guide', selected !== null || selectedDaily !== null);
 
@@ -36,6 +47,23 @@ export const PracticePage: React.FC = () => {
     preferences.reducedMotion ||
     (typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  // Sync deep-link ?exercise=<id> with selected state (single source of truth)
+  useEffect(() => {
+    if (!exerciseParam) {
+      setSelected(null);
+      setStatus('intro');
+      setRemainingSeconds(0);
+      return;
+    }
+    const matched = PRACTICE_EXERCISES.find((ex) => ex.id === exerciseParam);
+    if (matched) {
+      setSelectedDaily(null);
+      setSelected(matched);
+      setRemainingSeconds(matched.durationSeconds);
+      setStatus('intro');
+    }
+  }, [exerciseParam]);
 
   useEffect(() => {
     if (status !== 'running' || !selected) return;
@@ -60,6 +88,7 @@ export const PracticePage: React.FC = () => {
     setSelected(ex);
     setRemainingSeconds(ex.durationSeconds);
     setStatus('intro');
+    setSearchParams({ exercise: ex.id });
   };
 
   const handleSelectDailyExercise = (ex: DailyMindfulnessExercise) => {
@@ -67,6 +96,7 @@ export const PracticePage: React.FC = () => {
     setStatus('intro');
     setRemainingSeconds(0);
     setSelectedDaily(ex);
+    setSearchParams({});
   };
 
   const handleStart = () => {
@@ -85,6 +115,7 @@ export const PracticePage: React.FC = () => {
     setSelected(null);
     setStatus('intro');
     setRemainingSeconds(0);
+    setSearchParams({});
   };
 
   if (selectedDaily) {
@@ -98,8 +129,10 @@ export const PracticePage: React.FC = () => {
 
   if (!selected) {
     return (
-      <div className="space-y-12">
-        <header className="zen-prose">
+      <div className="relative space-y-12 overflow-x-clip">
+        <BambooShadow className="absolute -right-4 -top-6 h-44 w-44 sm:h-56 sm:w-56" />
+
+        <header className="zen-prose relative z-10">
           <p className="zen-label">Thực tập chánh niệm</p>
           <h1 className="mt-2 font-serif-zen text-4xl font-medium text-ink sm:text-[2.65rem]">
             Thực tập chánh niệm
@@ -109,7 +142,7 @@ export const PracticePage: React.FC = () => {
           </p>
         </header>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="relative z-10 grid grid-cols-1 gap-4 sm:grid-cols-2">
           {PRACTICE_EXERCISES.map((ex, index) => (
             <PracticeExerciseCard
               key={ex.id}
@@ -122,7 +155,7 @@ export const PracticePage: React.FC = () => {
           ))}
         </div>
 
-        <section aria-labelledby="daily-mindfulness-heading" className="space-y-6 pt-2">
+        <section aria-labelledby="daily-mindfulness-heading" className="relative z-10 space-y-6 pt-2">
           <div className="zen-prose">
             <h2
               id="daily-mindfulness-heading"
@@ -159,7 +192,12 @@ export const PracticePage: React.FC = () => {
 
   const elapsed = selected.durationSeconds - remainingSeconds;
   const activeCue = getActiveCue(selected, elapsed);
-  const breathingLabel = getBreathingPhaseLabel(elapsed, selected.breathingCycleSeconds);
+  const timings = getBreathingCycleTimings(selected.breathingCycleSeconds);
+  const phaseState = getBreathingPhaseState(
+    elapsed,
+    timings.inhaleSeconds,
+    timings.exhaleSeconds
+  );
   const progressRatio = selected.durationSeconds > 0 ? elapsed / selected.durationSeconds : 0;
 
   return (
@@ -206,32 +244,26 @@ export const PracticePage: React.FC = () => {
               </p>
             </div>
 
-            {/* Gentle Breathing Circle */}
-            <div className="relative flex h-52 w-52 items-center justify-center">
-              <motion.div
-                animate={
-                  status === 'running' && !prefersReduced
-                    ? {
-                        scale: [0.82, 1.12, 0.82],
-                        opacity: [0.55, 0.88, 0.55],
-                      }
-                    : { scale: 0.95, opacity: 0.7 }
-                }
-                transition={
-                  status === 'running' && !prefersReduced
-                    ? {
-                        duration: selected.breathingCycleSeconds,
-                        repeat: Infinity,
-                        ease: 'easeInOut',
-                      }
-                    : { duration: 0.3 }
-                }
-                className="h-40 w-40 rounded-full border border-sage/45 bg-mist"
+            {/* Enso Breathing Frame (GPU transform: scale & opacity only) */}
+            <div className="relative flex h-56 w-56 items-center justify-center">
+              <Enso
+                tone="sage"
+                draw={status === 'running'}
+                breathing
+                breathingPhase={status === 'paused' ? 'paused' : phaseState.phase}
+                cycleDurationSeconds={timings.totalSeconds}
+                reducedMotion={prefersReduced}
+                className="h-52 w-52"
               />
               <div className="absolute flex flex-col items-center px-4">
-                <span className="text-xs font-medium text-ink">
-                  {status === 'paused' ? 'Đang tạm dừng' : breathingLabel}
+                <span className="font-serif-zen text-xl font-medium text-ink">
+                  {status === 'paused' ? 'Đang tạm dừng' : phaseState.label}
                 </span>
+                {status === 'running' && (
+                  <span className="mt-1 font-mono-tabular text-xs text-sage-deep">
+                    {phaseState.phaseRemainingSeconds}s
+                  </span>
+                )}
               </div>
             </div>
 
@@ -285,6 +317,13 @@ export const PracticePage: React.FC = () => {
 
         {status === 'completed' && (
           <div className="space-y-6 py-6 text-center">
+            <div className="flex flex-col items-center gap-3">
+              <Seal size="md" animate />
+              <p className="font-serif-zen text-lg italic text-ink-soft">
+                Một lần có mặt.
+              </p>
+            </div>
+
             <h1 className="font-serif-zen text-3xl font-medium text-ink">
               Đã khép lại bài thực tập
             </h1>

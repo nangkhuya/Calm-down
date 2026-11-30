@@ -16,6 +16,7 @@ import {
 import { VI_COPY } from '../../i18n/vi-VN.ts';
 import { useNarrationSettings } from '../../hooks/useNarrationSettings.ts';
 import { usePreferences } from '../../hooks/usePreferences.tsx';
+import { Seal } from '../artwork/Seal.tsx';
 
 const PRIMARY_NAV_LINKS = [
   { to: '/care', label: VI_COPY.nav.care },
@@ -35,6 +36,8 @@ const MOBILE_TABS = [
 ];
 
 export const TopNavigation: React.FC = () => {
+  const location = useLocation();
+  const isHome = location.pathname === '/';
   const { resolvedTheme, updatePreferences } = usePreferences();
   const { settings: narrationSettings, toggleMute } = useNarrationSettings();
   const isDark = resolvedTheme === 'dark';
@@ -46,13 +49,14 @@ export const TopNavigation: React.FC = () => {
   return (
     <>
       <header className="sticky top-0 z-30 border-b border-hairline bg-surface/92 backdrop-blur-md pt-safe">
-        <div className="mx-auto flex h-16 max-w-[960px] items-center justify-between gap-4 px-5 md:gap-6 md:px-12">
-          {/* Brand Wordmark */}
+        <div className="mx-auto flex h-16 max-w-[960px] items-center justify-between gap-2 px-4 sm:gap-4 sm:px-5 md:gap-6 md:px-12">
+          {/* Brand Wordmark + Home-only Seal */}
           <Link
             to="/"
-            className="font-serif-zen shrink-0 whitespace-nowrap text-2xl font-medium tracking-wider text-ink"
+            className="font-serif-zen inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xl font-medium tracking-wider text-ink sm:gap-2 sm:text-2xl"
           >
-            {VI_COPY.brand.name}
+            <span>{VI_COPY.brand.name}</span>
+            {isHome && <Seal size="sm" />}
           </Link>
 
           {/* Desktop Text Navigation with quiet leaf active dot */}
@@ -88,7 +92,7 @@ export const TopNavigation: React.FC = () => {
           </nav>
 
           {/* Utility Controls */}
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={toggleMute}
@@ -127,7 +131,7 @@ export const TopNavigation: React.FC = () => {
             <Link
               to="/privacy"
               aria-label="Riêng tư và Cài đặt"
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-hairline bg-paper px-3.5 py-2 text-xs font-medium text-ink transition-colors hover:border-sage/40 hover:bg-mist"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-hairline bg-paper px-2.5 py-2 text-xs font-medium text-ink transition-colors hover:border-sage/40 hover:bg-mist sm:px-3.5"
             >
               <Settings2 className="h-3.5 w-3.5 text-sage-deep" strokeWidth={1.5} aria-hidden="true" />
               <span>{VI_COPY.nav.privacy}</span>
@@ -189,7 +193,7 @@ export const MobileBottomNavigation: React.FC = () => {
               key={tab.to}
               to={tab.to}
               aria-current={active ? 'page' : undefined}
-              className={`flex min-h-[44px] min-w-[64px] flex-1 shrink-0 flex-col items-center justify-center gap-0.5 px-1.5 transition-colors ${
+              className={`flex min-h-[44px] min-w-[54px] flex-1 shrink-0 flex-col items-center justify-center gap-0.5 px-1 transition-colors ${
                 active ? 'font-medium text-sage-deep' : 'text-ink-faint hover:text-ink-soft'
               }`}
             >

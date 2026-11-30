@@ -172,8 +172,10 @@ export const VI_COPY = {
 };
 
 export function getGreetingByHour(hour: number): string {
-  if (hour >= 5 && hour < 11) return 'Chào buổi sáng bình an';
-  if (hour >= 11 && hour < 14) return 'Chúc bạn một buổi trưa nhẹ nhàng';
-  if (hour >= 14 && hour < 18) return 'Chiều dần trôi, hãy thả lỏng một chút';
-  return 'Đêm đã về, hãy để tâm trí được nghỉ ngơi';
+  const normalized = ((Math.floor(hour) % 24) + 24) % 24;
+  if (normalized >= 5 && normalized < 11) return 'Chào buổi sáng';
+  if (normalized >= 11 && normalized < 14) return 'Chào buổi trưa';
+  if (normalized >= 14 && normalized < 18) return 'Buổi chiều an lành';
+  if (normalized >= 18 && normalized < 22) return 'Chào buổi tối';
+  return 'Đêm yên';
 }
