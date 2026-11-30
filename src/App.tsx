@@ -12,7 +12,10 @@ import { RemindersPage } from './modules/reminders/RemindersPage.tsx';
 import { SanctuaryPage } from './modules/sanctuary/SanctuaryPage.tsx';
 import { CareHubPage } from './modules/self-care/CareHubPage.tsx';
 import { QuickCheckInPage } from './modules/self-care/QuickCheckInPage.tsx';
+import { CognitiveTrapsPage } from './modules/self-care/cbt/CognitiveTrapsPage.tsx';
+import { ThoughtRecordPage } from './modules/self-care/cbt/ThoughtRecordPage.tsx';
 import { StabilizeNowPage } from './modules/self-care/stabilize/StabilizeNowPage.tsx';
+import { WorryTimePage } from './modules/self-care/worry-time/WorryTimePage.tsx';
 import { WorryBoxPage } from './modules/worry-box/WorryBoxPage.tsx';
 import { isStandaloneHtml } from './utils/standaloneAssets.ts';
 
@@ -36,6 +39,9 @@ function AppRoutes() {
         <Route path="/care" element={<CareHubPage />} />
         <Route path="/care/check-in" element={<QuickCheckInPage />} />
         <Route path="/care/stabilize" element={<StabilizeNowPage />} />
+        <Route path="/care/cbt" element={<ThoughtRecordPage />} />
+        <Route path="/care/cognitive-traps" element={<CognitiveTrapsPage />} />
+        <Route path="/care/worry-time" element={<WorryTimePage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

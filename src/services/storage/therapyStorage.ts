@@ -5,6 +5,10 @@ import type {
   StoredTherapyRecord,
   TherapyExportPayload,
   TherapyModuleKey,
+  ThoughtRecordEntry,
+  WorryTimeItem,
+  WorryTimeSessionEntry,
+  WorryTimeSettings,
 } from '../../types/selfCare.ts';
 
 export const THERAPY_STORAGE_SCHEMA_VERSION = 1;
@@ -393,4 +397,198 @@ export async function saveStabilizeSession(
 export async function deleteStabilizeSession(id: string): Promise<void> {
   await deleteModuleRecord(id);
 }
+
+// --- Typed helpers for Thought Record (CBT) ---
+
+function clampPercentage(value: number): number {
+  return Math.max(0, Math.min(100, Math.round(value)));
+}
+
+function sanitizeThoughtRecord(input: ThoughtRecordEntry): ThoughtRecordEntry {
+  const thoughts = Array.isArray(input.automaticThoughts)
+    ? input.automaticThoughts
+        .map((item) => ({
+          id: item.id || createTherapyId(),
+          text: item.text.trim(),
+          isHot: Boolean(item.isHot),
+        }))
+        .filter((item) => item.text.length > 0)
+    : [];
+
+  // Ensure at most 1 hot thought, defaulting to first if none marked when thoughts exist
+  let foundHot = false;
+  const normalizedThoughts = thoughts.map((t) => {
+    if (t.isHot && !foundHot) {
+      foundHot = true;
+      return t;
+    }
+    return { ...t, isHot: false };
+  });
+  if (!foundHot && normalizedThoughts.length > 0) {
+    normalizedThoughts[0].isHot = true;
+  }
+
+  return {
+    id: input.id,
+    timestamp: input.timestamp,
+    updatedAt: input.updatedAt,
+    status: input.status === 'completed' ? 'completed' : 'draft',
+    currentStep: Math.max(1, Math.min(7, Math.round(input.currentStep || 1))),
+    situation: input.situation.trim(),
+    emotions: Array.from(new Set(input.emotions.map((e) => e.trim()).filter(Boolean))).slice(0, 3),
+    emotionIntensityBefore: clampDistress(input.emotionIntensityBefore),
+    automaticThoughts: normalizedThoughts,
+    beliefBefore: clampPercentage(input.beliefBefore),
+    evidenceFor: input.evidenceFor.trim(),
+    evidenceAgainst: input.evidenceAgainst.trim(),
+    cognitiveTrapIds: Array.from(
+      new Set(input.cognitiveTrapIds.map((id) => id.trim()).filter(Boolean))
+    ),
+    balancedThought: input.balancedThought.trim(),
+    emotionIntensityAfter: clampDistress(input.emotionIntensityAfter),
+    beliefAfter: clampPercentage(input.beliefAfter),
+  };
+}
+
+export async function listThoughtRecords(): Promise<ThoughtRecordEntry[]> {
+  const rows = await readModuleData<ThoughtRecordEntry>('cbt_records');
+  return rows.sort((a, b) => b.updatedAt - a.updatedAt);
+}
+
+export async function saveThoughtRecord(
+  payload: Omit<ThoughtRecordEntry, 'id' | 'timestamp' | 'updatedAt'> & {
+    id?: string;
+    timestamp?: number;
+  }
+): Promise<ThoughtRecordEntry> {
+  const now = Date.now();
+  const id = payload.id || createTherapyId();
+  const existing = payload.id ? await readRecordById<ThoughtRecordEntry>(id) : undefined;
+  const timestamp = payload.timestamp ?? existing?.timestamp ?? now;
+  const entry = sanitizeThoughtRecord({
+    ...payload,
+    id,
+    timestamp,
+    updatedAt: now,
+  });
+  await writeModuleRecord('cbt_records', id, entry, timestamp);
+  return entry;
+}
+
+export async function deleteThoughtRecord(id: string): Promise<void> {
+  await deleteModuleRecord(id);
+}
+
+// --- Typed helpers for "Giờ lo âu" (Worry Time CBT) ---
+
+const WORRY_TIME_SETTINGS_RECORD_ID = 'worry-time-config';
+
+export const DEFAULT_WORRY_TIME_SETTINGS: WorryTimeSettings = {
+  enabled: false,
+  startTime: '18:00',
+  durationMinutes: 20,
+  browserNotificationEnabled: false,
+};
+
+export async function getWorryTimeSettings(): Promise<WorryTimeSettings> {
+  const record = await readRecordById<WorryTimeSettings>(WORRY_TIME_SETTINGS_RECORD_ID);
+  if (!record?.data) {
+    return { ...DEFAULT_WORRY_TIME_SETTINGS };
+  }
+  return {
+    ...DEFAULT_WORRY_TIME_SETTINGS,
+    ...record.data,
+    durationMinutes: Math.max(5, Math.min(60, Math.round(record.data.durationMinutes || 20))),
+  };
+}
+
+export async function saveWorryTimeSettings(
+  patch: Partial<WorryTimeSettings>
+): Promise<WorryTimeSettings> {
+  const current = await getWorryTimeSettings();
+  const next: WorryTimeSettings = {
+    ...current,
+    ...patch,
+    durationMinutes: Math.max(
+      5,
+      Math.min(60, Math.round((patch.durationMinutes ?? current.durationMinutes) || 20))
+    ),
+  };
+  await writeModuleRecord('worry_time_settings', WORRY_TIME_SETTINGS_RECORD_ID, next);
+  return next;
+}
+
+export async function listWorryTimeItems(): Promise<WorryTimeItem[]> {
+  const rows = await readModuleData<WorryTimeItem>('worry_time_items');
+  return rows.sort((a, b) => b.createdAt - a.createdAt);
+}
+
+export async function addWorryTimeItem(text: string): Promise<WorryTimeItem> {
+  const clean = text.trim();
+  if (!clean) {
+    throw new Error('Nội dung điều bận tâm không được để trống.');
+  }
+  const now = Date.now();
+  const id = createTherapyId();
+  const item: WorryTimeItem = {
+    id,
+    createdAt: now,
+    updatedAt: now,
+    text: clean,
+    disposition: 'pending',
+  };
+  await writeModuleRecord('worry_time_items', id, item, now);
+  return item;
+}
+
+export async function updateWorryTimeItem(
+  id: string,
+  patch: Partial<Pick<WorryTimeItem, 'text' | 'disposition' | 'actionStep' | 'resolvedAt' | 'sessionId'>>
+): Promise<WorryTimeItem | undefined> {
+  const existing = await readRecordById<WorryTimeItem>(id);
+  if (!existing?.data) return undefined;
+  const now = Date.now();
+  const updated: WorryTimeItem = {
+    ...existing.data,
+    ...patch,
+    text: patch.text !== undefined ? patch.text.trim() || existing.data.text : existing.data.text,
+    actionStep:
+      patch.actionStep !== undefined ? patch.actionStep.trim() || undefined : existing.data.actionStep,
+    updatedAt: now,
+  };
+  await writeModuleRecord('worry_time_items', id, updated, existing.timestamp);
+  return updated;
+}
+
+export async function deleteWorryTimeItem(id: string): Promise<void> {
+  await deleteModuleRecord(id);
+}
+
+export async function listWorryTimeSessions(): Promise<WorryTimeSessionEntry[]> {
+  const rows = await readModuleData<WorryTimeSessionEntry>('worry_time_sessions');
+  return rows.sort((a, b) => b.timestamp - a.timestamp);
+}
+
+export async function saveWorryTimeSession(
+  payload: Omit<WorryTimeSessionEntry, 'id' | 'timestamp'> & { timestamp?: number }
+): Promise<WorryTimeSessionEntry> {
+  const id = createTherapyId();
+  const timestamp = payload.timestamp ?? Date.now();
+  const entry: WorryTimeSessionEntry = {
+    id,
+    timestamp,
+    durationSeconds: Math.max(1, Math.round(payload.durationSeconds)),
+    reviewedCount: Math.max(0, payload.reviewedCount),
+    actionableCount: Math.max(0, payload.actionableCount),
+    outOfControlCount: Math.max(0, payload.outOfControlCount),
+    itemsSnapshot: payload.itemsSnapshot,
+  };
+  await writeModuleRecord('worry_time_sessions', id, entry, timestamp);
+  return entry;
+}
+
+export async function deleteWorryTimeSession(id: string): Promise<void> {
+  await deleteModuleRecord(id);
+}
+
 

@@ -154,6 +154,24 @@ export const CareHubPage: React.FC = () => {
                     <span>Xem hiệu quả</span>
                   </Link>
                 )}
+                {tool.id === 'cbt-thought-record' && (
+                  <Link
+                    to="/care/cbt?tab=history"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-elevated)]"
+                  >
+                    <BarChart3 className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+                    <span>Lịch sử & nháp</span>
+                  </Link>
+                )}
+                {tool.id === 'cbt-worry-time' && (
+                  <Link
+                    to="/care/worry-time?tab=history"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-elevated)]"
+                  >
+                    <BarChart3 className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+                    <span>Lịch sử đóng hộp</span>
+                  </Link>
+                )}
               </div>
             </div>
           ))}

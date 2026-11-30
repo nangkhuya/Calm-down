@@ -32,11 +32,32 @@ export const CARE_TOOLS: CareToolDefinition[] = [
   {
     id: 'cbt-thought-record',
     title: 'Gỡ rối suy nghĩ (CBT)',
-    subtitle: 'Nhận diện bẫy tư duy và thử tìm một góc nhìn cân bằng hơn.',
+    subtitle:
+      'Ghi chép từng bước (lưu nháp được), tự nhận diện bẫy tư duy và thử tìm một góc nhìn cân bằng hơn.',
     approach: 'CBT',
-    durationHint: '3–5 phút',
+    durationHint: '3–7 phút',
     to: '/care/cbt',
-    enabled: false,
+    enabled: true,
+  },
+  {
+    id: 'cbt-cognitive-traps',
+    title: 'Tra cứu 10 bẫy tư duy',
+    subtitle:
+      'Từ điển nhỏ gọn với mô tả 1 câu, ví dụ đời thường và câu hỏi gợi ý nhẹ nhàng để tự soi lại khi cần.',
+    approach: 'CBT',
+    durationHint: '2 phút',
+    to: '/care/cognitive-traps',
+    enabled: true,
+  },
+  {
+    id: 'cbt-worry-time',
+    title: 'Giờ lo âu (Worry Time)',
+    subtitle:
+      'Gửi tạm điều bận tâm vào hộp trong ngày và dành một khung giờ cố định để xử lý từng điều hoặc thả đi.',
+    approach: 'CBT',
+    durationHint: '10–20 phút',
+    to: '/care/worry-time',
+    enabled: true,
   },
   {
     id: 'dbt-skills',
