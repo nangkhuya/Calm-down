@@ -15,17 +15,28 @@ import {
 import { triggerJsonDownload } from '../../services/privacy/exportService.ts';
 import type { WorryNote, WorryStorageMode } from '../../types/index.ts';
 import { ConfirmDialog } from '../../components/common/ConfirmDialog.tsx';
+import { SafetyNotice } from '../../components/safety/SafetyNotice.tsx';
 import { PaperFoldAnimation } from './PaperFoldAnimation.tsx';
 
 type ViewPhase = 'writing' | 'folding' | 'completed';
 
-export const WorryBoxPage: React.FC = () => {
+interface WorryBoxWorkspaceProps {
+  embedded?: boolean;
+  onSavedToWorryTime?: (trimmedContent: string) => Promise<void> | void;
+}
+
+export const WorryBoxWorkspace: React.FC<WorryBoxWorkspaceProps> = ({
+  embedded = false,
+  onSavedToWorryTime,
+}) => {
   const [phase, setPhase] = useState<ViewPhase>('writing');
   const [content, setContent] = useState('');
   const [storageMode, setStorageMode] = useState<WorryStorageMode>('saved');
+  const [queueForWorryTime, setQueueForWorryTime] = useState(true);
   const [formError, setFormError] = useState<string | null>(null);
   const [foldingSnippet, setFoldingSnippet] = useState('');
   const [pendingMode, setPendingMode] = useState<WorryStorageMode>('saved');
+  const [queuedNotice, setQueuedNotice] = useState(false);
 
   // Archived saved notes from IndexedDB
   const [notes, setNotes] = useState<WorryNote[]>([]);
@@ -71,10 +82,16 @@ export const WorryBoxPage: React.FC = () => {
     setPendingMode(storageMode);
     setFoldingSnippet(check.trimmedContent);
 
+    let didQueue = false;
     if (shouldPersistWorryMode(storageMode)) {
       const saved = await saveWorryNote(check.trimmedContent);
       setNotes((prev) => [saved, ...prev]);
+      if (embedded && queueForWorryTime && onSavedToWorryTime) {
+        await onSavedToWorryTime(check.trimmedContent);
+        didQueue = true;
+      }
     }
+    setQueuedNotice(didQueue);
     // For 'ephemeral' and 'delete_after_fold', content is NEVER written to IndexedDB.
     // Clear input immediately on transition.
     setContent('');
@@ -90,6 +107,7 @@ export const WorryBoxPage: React.FC = () => {
   const handleResetToWrite = () => {
     setContent('');
     setFormError(null);
+    setQueuedNotice(false);
     setPhase('writing');
   };
 
@@ -129,21 +147,28 @@ export const WorryBoxPage: React.FC = () => {
     }).format(new Date(ts));
 
   return (
-    <div className="space-y-10">
-      <header className="max-w-2xl">
-        <h1 className="font-serif-zen text-4xl font-medium text-[var(--text-primary)]">
-          {VI_COPY.worryBox.title}
-        </h1>
-        <p className="mt-2 text-base text-[var(--text-secondary)]">
-          {VI_COPY.worryBox.subtitle}
-        </p>
-      </header>
+    <div className={embedded ? 'space-y-6' : 'space-y-10'}>
+      {!embedded && (
+        <header className="max-w-2xl">
+          <h1 className="font-serif-zen text-4xl font-medium text-[var(--text-primary)]">
+            {VI_COPY.worryBox.title}
+          </h1>
+          <p className="mt-2 text-base text-[var(--text-secondary)]">
+            {VI_COPY.worryBox.subtitle}
+          </p>
+        </header>
+      )}
 
       {/* Main Worry Box Workspace */}
       <section className="rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 sm:p-8">
         {phase === 'writing' && (
           <form onSubmit={(e) => void handleSubmitWorry(e)} className="space-y-6">
             <div>
+              {embedded && (
+                <p className="mb-1 text-xs font-medium uppercase tracking-wider text-[var(--accent-primary)]">
+                  {VI_COPY.worryBox.title}
+                </p>
+              )}
               <label
                 htmlFor="worry-input"
                 className="block font-serif-zen text-2xl font-medium text-[var(--text-primary)]"
@@ -152,7 +177,7 @@ export const WorryBoxPage: React.FC = () => {
               </label>
               <textarea
                 id="worry-input"
-                rows={5}
+                rows={embedded ? 4 : 5}
                 maxLength={5000}
                 value={content}
                 onChange={(e) => {
@@ -172,6 +197,8 @@ export const WorryBoxPage: React.FC = () => {
                 </p>
               )}
             </div>
+
+            <SafetyNotice text={content} />
 
             <fieldset className="space-y-3">
               <legend className="text-sm font-medium text-[var(--text-primary)]">
@@ -211,6 +238,20 @@ export const WorryBoxPage: React.FC = () => {
               </div>
             </fieldset>
 
+            {embedded && storageMode === 'saved' && onSavedToWorryTime && (
+              <label className="flex cursor-pointer items-center gap-2.5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-3 text-xs text-[var(--text-primary)]">
+                <input
+                  type="checkbox"
+                  checked={queueForWorryTime}
+                  onChange={(e) => setQueueForWorryTime(e.target.checked)}
+                  className="h-4 w-4 accent-[var(--accent-primary)]"
+                />
+                <span>
+                  Đồng thời đưa vào danh sách chờ duyệt trong phiên Giờ lo âu bên dưới
+                </span>
+              </label>
+            )}
+
             <div className="flex justify-end">
               <button
                 type="submit"
@@ -242,7 +283,9 @@ export const WorryBoxPage: React.FC = () => {
             </p>
             <p className="mt-3 text-xs text-[var(--text-muted)]">
               {pendingMode === 'saved'
-                ? 'Tờ giấy đã được lưu an toàn trong hộp cá nhân ngay trên thiết bị của bạn.'
+                ? queuedNotice
+                  ? 'Tờ giấy đã được cất vào hộp cá nhân và hẹn xem lại trong Giờ lo âu nhé.'
+                  : 'Tờ giấy đã được lưu an toàn trong hộp cá nhân ngay trên thiết bị của bạn.'
                 : pendingMode === 'delete_after_fold'
                   ? 'Nội dung đã được xóa hoàn toàn sau khi gấp xong.'
                   : 'Nội dung không hề được lưu lại ở bất kỳ đâu.'}
@@ -413,3 +456,5 @@ export const WorryBoxPage: React.FC = () => {
     </div>
   );
 };
+
+export const WorryBoxPage: React.FC = () => <WorryBoxWorkspace />;

@@ -23,7 +23,6 @@ import { SelfCompassionPage } from './modules/self-care/self-compassion/SelfComp
 import { SleepPage } from './modules/self-care/sleep/SleepPage.tsx';
 import { StabilizeNowPage } from './modules/self-care/stabilize/StabilizeNowPage.tsx';
 import { WorryTimePage } from './modules/self-care/worry-time/WorryTimePage.tsx';
-import { WorryBoxPage } from './modules/worry-box/WorryBoxPage.tsx';
 import { readStoredPinConfig } from './services/privacy/pinLockService.ts';
 import { isStandaloneHtml } from './utils/standaloneAssets.ts';
 
@@ -61,7 +60,7 @@ function AppRoutes() {
     <AppShell>
       <Routes>
         <Route path="/" element={<HomePage />} />
-        <Route path="/worry-box" element={<WorryBoxPage />} />
+        <Route path="/worry-box" element={<Navigate to="/care/worry-time" replace />} />
         <Route path="/companion" element={<CompanionPage />} />
         <Route path="/practice" element={<PracticePage />} />
         <Route path="/sanctuary" element={<SanctuaryPage />} />

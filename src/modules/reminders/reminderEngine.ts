@@ -17,7 +17,7 @@ export const DEFAULT_REMINDER_ACTIVITIES: ReminderActivity[] = [
     customMessage:
       'Dành vài phút chép lại cảm xúc còn đọng hoặc một điều nhỏ bạn thấy biết ơn hôm nay.',
     isDefault: true,
-    targetRoute: '/worry-box',
+    targetRoute: '/care/worry-time',
   },
   {
     id: 'sit-breathe',

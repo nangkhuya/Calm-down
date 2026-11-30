@@ -12,7 +12,8 @@ const DURATION_OPTIONS = [
 ];
 
 const ROUTE_LABELS: Record<string, string> = {
-  '/worry-box': 'Mở Hộp lo lắng',
+  '/care/worry-time': 'Mở Hộp lo lắng & Giờ lo âu',
+  '/worry-box': 'Mở Hộp lo lắng & Giờ lo âu',
   '/practice': 'Mở bài tập Thực tập',
   '/sanctuary': 'Mở không gian Bình yên',
   '/care/check-in': 'Mở Check-in cảm xúc',

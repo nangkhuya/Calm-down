@@ -54,7 +54,7 @@ export const CareHubPage: React.FC = () => {
       document.body.removeChild(link);
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       setStatusMessage(
-        `Đã xuất dữ liệu Chăm sóc tâm ra tệp JSON (phiên bản cấu trúc v${THERAPY_STORAGE_SCHEMA_VERSION}).`
+        `Đã xuất dữ liệu Vườn Tâm ra tệp JSON (phiên bản cấu trúc v${THERAPY_STORAGE_SCHEMA_VERSION}).`
       );
     } catch {
       setErrorMessage('Chưa thể xuất tệp JSON lúc này. Xin hãy thử lại.');
@@ -88,7 +88,7 @@ export const CareHubPage: React.FC = () => {
           <span>Thực hành tự chăm sóc · Lưu hoàn toàn trên thiết bị</span>
         </div>
         <h1 className="mt-2 font-serif-zen text-4xl font-medium text-[var(--text-primary)]">
-          Chăm sóc tâm
+          Vườn Tâm
         </h1>
         <p className="mt-2 text-base leading-relaxed text-[var(--text-secondary)]">
           Những bài thực hành ngắn, dịu nhẹ để quan sát cảm xúc, lắng nghe cơ thể và chăm sóc tâm trí theo nhịp của riêng bạn. Không gửi máy chủ, không AI, không đánh giá.
@@ -224,7 +224,7 @@ export const CareHubPage: React.FC = () => {
                 Sao lưu & Khôi phục dữ liệu riêng
               </h2>
               <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-                Toàn bộ dữ liệu Chăm sóc tâm nằm hoàn toàn trên thiết bị (phiên bản lưu trữ v{THERAPY_STORAGE_SCHEMA_VERSION}). Bạn có thể xuất tệp JSON để sao lưu hoặc nhập lại khi đổi thiết bị.
+                Toàn bộ dữ liệu Vườn Tâm nằm hoàn toàn trên thiết bị (phiên bản lưu trữ v{THERAPY_STORAGE_SCHEMA_VERSION}). Bạn có thể xuất tệp JSON để sao lưu hoặc nhập lại khi đổi thiết bị.
               </p>
             </div>
 
@@ -244,7 +244,7 @@ export const CareHubPage: React.FC = () => {
                 accept="application/json,.json"
                 onChange={(e) => void handleImportFile(e)}
                 className="sr-only"
-                aria-label="Chọn tệp JSON để nhập dữ liệu Chăm sóc tâm"
+                aria-label="Chọn tệp JSON để nhập dữ liệu Vườn Tâm"
               />
               <button
                 type="button"

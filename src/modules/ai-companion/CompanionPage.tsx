@@ -358,7 +358,7 @@ export const CompanionPage: React.FC = () => {
               <Link
                 to={
                   lastAssistant.suggestedAction === 'suggest_worry_box'
-                    ? '/worry-box'
+                    ? '/care/worry-time'
                     : '/practice'
                 }
                 className="inline-flex items-center gap-1 font-medium text-[var(--accent-primary)] whitespace-nowrap shrink-0 hover:underline"

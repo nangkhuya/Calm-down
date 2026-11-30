@@ -100,7 +100,7 @@ export const PrivacyPage: React.FC = () => {
       const dateTag = new Date().toISOString().slice(0, 10);
       triggerJsonDownload(`antam-du-lieu-ca-nhan-${dateTag}.json`, bundle);
       setStatusMessage(
-        `Đã xuất toàn bộ dữ liệu cá nhân và Chăm sóc tâm (v${THERAPY_STORAGE_SCHEMA_VERSION}) thành tệp JSON.`
+        `Đã xuất toàn bộ dữ liệu cá nhân và Vườn Tâm (v${THERAPY_STORAGE_SCHEMA_VERSION}) thành tệp JSON.`
       );
     } catch {
       setErrorMessage('Chưa thể xuất tệp JSON lúc này. Vui lòng thử lại.');
@@ -169,7 +169,7 @@ export const PrivacyPage: React.FC = () => {
     await refreshPreferences();
     setConfirmClearStep2Open(false);
     setStatusMessage(
-      'Đã xóa vĩnh viễn toàn bộ dữ liệu cá nhân, Chăm sóc tâm, nhắc lịch và mã PIN khỏi thiết bị.'
+      'Đã xóa vĩnh viễn toàn bộ dữ liệu cá nhân, Vườn Tâm, nhắc lịch và mã PIN khỏi thiết bị.'
     );
   };
 
@@ -310,7 +310,7 @@ export const PrivacyPage: React.FC = () => {
               Ở lại hoàn toàn trên thiết bị của bạn
             </h3>
             <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
-              <li>· Toàn bộ Chăm sóc tâm (Check-in, CBT, ACT, Hộp cứu hộ, Giấc ngủ).</li>
+              <li>· Toàn bộ Vườn Tâm (Check-in, CBT, ACT, Hộp cứu hộ, Giấc ngủ).</li>
               <li>· Hộp lo lắng (chỉ khi bạn chọn "Cất vào hộp cá nhân").</li>
               <li>· Thời gian thực tập chánh niệm và Nhắc lịch trong ngày.</li>
               <li>· Cài đặt giao diện, cỡ chữ lớn, âm lượng và khóa PIN màn hình.</li>
@@ -325,7 +325,7 @@ export const PrivacyPage: React.FC = () => {
               <li>· Chỉ gửi khi bạn chủ động nhấn gửi tại mục Đồng hành.</li>
               <li>· Gửi qua máy chủ bảo mật để tạo phản hồi tiếng Việt phù hợp.</li>
               <li>· Không lưu lịch sử chat vào cơ sở dữ liệu ứng dụng.</li>
-              <li>· Không bao giờ gửi dữ liệu từ nhóm tính năng Chăm sóc tâm.</li>
+              <li>· Không bao giờ gửi dữ liệu từ nhóm tính năng Vườn Tâm.</li>
             </ul>
           </div>
         </div>
@@ -423,7 +423,7 @@ export const PrivacyPage: React.FC = () => {
               Cài đặt ứng dụng ngoại tuyến (PWA)
             </div>
             <div className="text-xs text-[var(--text-secondary)]">
-              Sử dụng Hộp lo lắng, Chăm sóc tâm và Bình yên ngay cả khi không có mạng.
+              Sử dụng Hộp lo lắng, Vườn Tâm và Bình yên ngay cả khi không có mạng.
             </div>
           </div>
           <PWAInstallButton />
@@ -616,7 +616,7 @@ export const PrivacyPage: React.FC = () => {
       <ConfirmDialog
         open={confirmResetOpen}
         title="Đặt lại cài đặt ứng dụng?"
-        description="Giao diện, cỡ chữ lớn, tùy chọn giảm chuyển động và thông báo AI sẽ quay về mặc định. Dữ liệu Hộp lo lắng và Chăm sóc tâm vẫn được giữ lại."
+        description="Giao diện, cỡ chữ lớn, tùy chọn giảm chuyển động và thông báo AI sẽ quay về mặc định. Dữ liệu Hộp lo lắng và Vườn Tâm vẫn được giữ lại."
         confirmLabel="Đặt lại cài đặt"
         onConfirm={() => void handleConfirmResetPrefs()}
         onCancel={() => setConfirmResetOpen(false)}

@@ -220,7 +220,7 @@ export const SelfCompassionPage: React.FC = () => {
           className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-2 py-1 text-sm text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          <span>Chăm sóc tâm</span>
+          <span>Vườn Tâm</span>
         </Link>
 
         <div

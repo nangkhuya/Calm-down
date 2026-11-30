@@ -15,7 +15,7 @@ export const VI_COPY = {
     sanctuary: 'Bình yên',
     mood: 'Cảm xúc',
     reminders: 'Nhắc lịch',
-    care: 'Chăm sóc tâm',
+    care: 'Vườn Tâm',
     privacy: 'Riêng tư',
   },
   home: {
@@ -29,9 +29,9 @@ export const VI_COPY = {
     checkInSubtitle: 'Chỉ cần nhận diện nhẹ nhàng, không cần đánh giá đúng hay sai.',
     cards: [
       {
-        to: '/worry-box',
-        title: 'Hộp lo lắng',
-        description: 'Viết ra điều đang nặng lòng, gấp gọn và tạm đặt sang một bên.',
+        to: '/care/worry-time',
+        title: 'Hộp lo lắng & Giờ lo âu',
+        description: 'Viết ra điều đang nặng lòng, gấp gọn và đặt sang một bên trong Vườn Tâm.',
         action: 'Mở hộp',
       },
       {

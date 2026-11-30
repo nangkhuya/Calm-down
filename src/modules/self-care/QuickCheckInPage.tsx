@@ -204,7 +204,7 @@ export const QuickCheckInPage: React.FC = () => {
           className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-2 py-1 text-sm text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          <span>Chăm sóc tâm</span>
+          <span>Vườn Tâm</span>
         </Link>
 
         <div
@@ -324,7 +324,7 @@ export const QuickCheckInPage: React.FC = () => {
                 onClick={() => navigate('/care')}
                 className="min-h-[44px] rounded-xl px-4 py-2.5 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               >
-                Về Chăm sóc tâm
+                Về Vườn Tâm
               </button>
             </div>
           </section>

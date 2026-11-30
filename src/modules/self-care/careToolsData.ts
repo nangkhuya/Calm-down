@@ -51,9 +51,9 @@ export const CARE_TOOLS: CareToolDefinition[] = [
   },
   {
     id: 'cbt-worry-time',
-    title: 'Giờ lo âu (Worry Time)',
+    title: 'Hộp lo lắng & Giờ lo âu',
     subtitle:
-      'Gửi tạm điều bận tâm vào hộp trong ngày và dành một khung giờ cố định để xử lý từng điều hoặc thả đi.',
+      'Viết, gấp gọn hoặc gửi điều bận tâm vào hộp cá nhân và hẹn một khung giờ cố định để xem xét bình tĩnh.',
     approach: 'CBT',
     durationHint: '10–20 phút',
     to: '/care/worry-time',
@@ -210,8 +210,8 @@ export function getExistingToolSuggestions(
   if (emotions.includes('lo_lang') || emotions.includes('boi_roi')) {
     return [
       {
-        to: '/worry-box',
-        title: 'Hộp lo lắng',
+        to: '/care/worry-time',
+        title: 'Hộp lo lắng & Giờ lo âu',
         description: 'Viết ra điều đang bận tâm, gấp lại và tạm đặt sang một bên.',
         actionLabel: 'Mở Hộp lo lắng',
       },

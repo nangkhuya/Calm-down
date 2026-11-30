@@ -71,7 +71,7 @@ export const HomePage: React.FC = () => {
       });
       const labels = selectedEmotions.map(getEmotionLabel).join(', ');
       setSavedNotice(
-        `Đã ghi nhận "${labels}" (${intensity}/10) vào Chăm sóc tâm trên thiết bị của bạn.`
+        `Đã ghi nhận "${labels}" (${intensity}/10) vào Vườn Tâm trên thiết bị của bạn.`
       );
       setSelectedEmotions([]);
       setIntensity(5);
@@ -183,7 +183,7 @@ export const HomePage: React.FC = () => {
                 {VI_COPY.home.checkInTitle}
               </h2>
               <p className="mt-1 text-sm text-[var(--text-secondary)]">
-                {VI_COPY.home.checkInSubtitle} Chọn tối đa 3 cảm xúc để lưu vào Chăm sóc tâm.
+                {VI_COPY.home.checkInSubtitle} Chọn tối đa 3 cảm xúc để lưu vào Vườn Tâm.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3">
@@ -329,7 +329,7 @@ export const HomePage: React.FC = () => {
               </h2>
             </div>
             <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
-              Mọi ghi chép trong Hộp lo lắng và Chăm sóc tâm đều chỉ nằm trên thiết bị của bạn. Không tài khoản, không theo dõi, không chấm điểm.
+              Mọi ghi chép trong Hộp lo lắng và Vườn Tâm đều chỉ nằm trên thiết bị của bạn. Không tài khoản, không theo dõi, không chấm điểm.
             </p>
           </div>
           <div className="mt-6">

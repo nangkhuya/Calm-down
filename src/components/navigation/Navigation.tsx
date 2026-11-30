@@ -1,7 +1,6 @@
 import React from 'react';
 import { NavLink, Link, useLocation } from 'react-router-dom';
 import {
-  Archive,
   Bell,
   Compass,
   HeartHandshake,
@@ -16,7 +15,6 @@ import { VI_COPY } from '../../i18n/vi-VN.ts';
 import { usePreferences } from '../../hooks/usePreferences.tsx';
 
 const PRIMARY_NAV_LINKS = [
-  { to: '/worry-box', label: VI_COPY.nav.worryBox },
   { to: '/care', label: VI_COPY.nav.care },
   { to: '/companion', label: VI_COPY.nav.companion },
   { to: '/practice', label: VI_COPY.nav.practice },
@@ -26,7 +24,6 @@ const PRIMARY_NAV_LINKS = [
 
 const MOBILE_TABS = [
   { to: '/', label: VI_COPY.nav.home, icon: Home },
-  { to: '/worry-box', label: VI_COPY.nav.worryBox, icon: Archive },
   { to: '/care', label: VI_COPY.nav.care, icon: HeartHandshake },
   { to: '/companion', label: VI_COPY.nav.companion, icon: MessageCircleHeart },
   { to: '/practice', label: VI_COPY.nav.practice, icon: Compass },

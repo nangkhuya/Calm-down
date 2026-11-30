@@ -12,7 +12,6 @@ import {
   ListChecks,
   Pause,
   Play,
-  Plus,
   SkipForward,
   Sparkles,
   Square,
@@ -21,6 +20,7 @@ import {
 } from 'lucide-react';
 import { ConfirmDialog } from '../../../components/common/ConfirmDialog.tsx';
 import { SafetyNotice, TherapyDisclaimer } from '../../../components/safety/SafetyNotice.tsx';
+import { WorryBoxWorkspace } from '../../worry-box/WorryBoxPage.tsx';
 import {
   type BrowserNotificationPermission,
   dispatchGentleNotification,
@@ -49,7 +49,6 @@ import {
   emitWorryTimeUpdated,
   formatEndTime,
   isWithinWorryTimeWindow,
-  WORRY_TIME_ADD_CONFIRMATION,
 } from './worryTimeSchedule.ts';
 
 type ActiveTab = 'box' | 'history';
@@ -77,9 +76,6 @@ export const WorryTimePage: React.FC = () => {
   const [sessions, setSessions] = useState<WorryTimeSessionEntry[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Quick capture
-  const [quickInput, setQuickInput] = useState('');
-  const [addedNotice, setAddedNotice] = useState<string | null>(null);
   const [itemToDelete, setItemToDelete] = useState<WorryTimeItem | null>(null);
   const [sessionToDelete, setSessionToDelete] = useState<WorryTimeSessionEntry | null>(null);
 
@@ -214,16 +210,13 @@ export const WorryTimePage: React.FC = () => {
     );
   };
 
-  const handleQuickAddWorry = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const clean = quickInput.trim();
+  const handleSavedToWorryTime = useCallback(async (text: string) => {
+    const clean = text.trim();
     if (!clean) return;
     const saved = await addWorryTimeItem(clean);
     setItems((prev) => [saved, ...prev]);
-    setQuickInput('');
-    setAddedNotice(WORRY_TIME_ADD_CONFIRMATION);
     emitWorryTimeUpdated();
-  };
+  }, []);
 
   const handleStartWorryTimeSession = () => {
     const initialSeconds = settings.durationMinutes * 60;
@@ -354,9 +347,8 @@ export const WorryTimePage: React.FC = () => {
     }).format(new Date(ts));
 
   const safetyCheckText = useMemo(() => {
-    const actionText = currentDecision?.actionStep ?? '';
-    return `${quickInput}\n${actionText}`;
-  }, [quickInput, currentDecision]);
+    return currentDecision?.actionStep ?? '';
+  }, [currentDecision]);
 
   return (
     <div className="animate-view-enter mx-auto max-w-4xl space-y-6">
@@ -367,7 +359,7 @@ export const WorryTimePage: React.FC = () => {
           className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-2 py-1 text-sm text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          <span>Chăm sóc tâm</span>
+          <span>Vườn Tâm</span>
         </Link>
 
         <div
@@ -682,56 +674,10 @@ export const WorryTimePage: React.FC = () => {
             </div>
           </section>
         ) : (
-          /* IDLE: SCHEDULE SETTINGS + QUICK CAPTURE + PENDING BOX */
+          /* IDLE: FULL WORRY BOX WORKSPACE + SCHEDULE SETTINGS + PENDING BOX */
           <div className="space-y-6">
-            {/* Quick Capture Box */}
-            <section className="space-y-4 rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 sm:p-7">
-              <div>
-                <h2 className="font-serif-zen text-2xl font-medium text-[var(--text-primary)]">
-                  Gửi tạm một điều lo nghĩ vào hộp
-                </h2>
-                <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-                  Ghi nhanh một dòng mỗi khi chợt bận tâm trong ngày để đầu óc rảnh rang quay về hiện tại.
-                </p>
-              </div>
-
-              <form onSubmit={(e) => void handleQuickAddWorry(e)} className="flex flex-col gap-3 sm:flex-row">
-                <label htmlFor="worry-time-quick-input" className="sr-only">
-                  Ghi nhanh điều lo nghĩ
-                </label>
-                <input
-                  id="worry-time-quick-input"
-                  type="text"
-                  maxLength={300}
-                  value={quickInput}
-                  onChange={(e) => {
-                    setQuickInput(e.target.value);
-                    if (addedNotice) setAddedNotice(null);
-                  }}
-                  placeholder="Viết một dòng ngắn điều bạn đang bận tâm..."
-                  className="min-h-[48px] flex-1 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
-                />
-                <button
-                  type="submit"
-                  disabled={!quickInput.trim()}
-                  className="inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-2xl bg-[var(--accent-primary)] px-6 py-2.5 text-sm font-medium text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-45"
-                >
-                  <Plus className="h-4 w-4" aria-hidden="true" />
-                  <span>Gửi vào hộp</span>
-                </button>
-              </form>
-
-              {addedNotice && (
-                <p
-                  role="status"
-                  className="rounded-xl border border-[var(--accent-primary)]/35 bg-[var(--bg-canvas)] px-4 py-3 text-sm text-[var(--accent-primary)]"
-                >
-                  {addedNotice}
-                </p>
-              )}
-
-              <SafetyNotice text={quickInput} />
-            </section>
+            {/* Moved full Hộp lo lắng here */}
+            <WorryBoxWorkspace embedded onSavedToWorryTime={handleSavedToWorryTime} />
 
             {/* Fixed Daily Worry Time Schedule */}
             <section className="space-y-4 rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 sm:p-7">
