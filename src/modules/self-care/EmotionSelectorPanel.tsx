@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronDown, ChevronUp, X } from 'lucide-react';
+import { usePreferences } from '../../hooks/usePreferences.tsx';
 import type { CheckInMode, VedanaId } from '../../types/selfCare.ts';
 import { EmotionIcon } from './EmotionIcon.tsx';
+import { EmotionStackWheel, PracticeStackWheel } from './EmotionStackWheel.tsx';
 import {
   BODY_SENSATIONS,
   CHECKIN_MODES,
@@ -55,6 +57,23 @@ export const EmotionSelectorPanel: React.FC<EmotionSelectorPanelProps> = ({
   headerLinks,
   resetSignal = 0,
 }) => {
+  const { preferences } = usePreferences();
+  const [osReducedMotion, setOsReducedMotion] = useState(() =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      : false
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const handleChange = (event: MediaQueryListEvent) => setOsReducedMotion(event.matches);
+    media.addEventListener('change', handleChange);
+    return () => media.removeEventListener('change', handleChange);
+  }, []);
+
+  const reducedMotion = preferences.reducedMotion || osReducedMotion;
+
   const [expandedFamilyId, setExpandedFamilyId] = useState<string | null>(null);
   const [bodySectionOpen, setBodySectionOpen] = useState(false);
   const [vedanaSectionOpen, setVedanaSectionOpen] = useState(false);
@@ -226,159 +245,103 @@ export const EmotionSelectorPanel: React.FC<EmotionSelectorPanelProps> = ({
         </div>
       )}
 
-      {/* Main Grid: 17 Emotion Families */}
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
-        {EMOTION_FAMILIES.map((family) => {
-          if (mode === 'simple') {
-            const active = emotions.includes(family.id);
-            const disabled = !active && totalSelectedCount >= 3;
-            return (
-              <button
-                key={family.id}
-                type="button"
-                aria-pressed={active}
-                disabled={disabled}
-                onClick={() => handleToggleMainSelection(family.id)}
-                className={`flex min-h-[48px] items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 text-left text-sm transition-colors ${
-                  active
-                    ? 'border-sage/50 bg-mist font-medium text-ink'
-                    : 'border-hairline bg-paper text-ink hover:border-sage/35 disabled:opacity-45'
-                }`}
-              >
-                <span className="flex min-w-0 items-center gap-2.5">
-                  <EmotionIcon
-                    name={family.iconName}
-                    className={`h-4 w-4 shrink-0 ${active ? 'text-sage-deep' : 'text-ink-soft'}`}
-                  />
-                  <span className="truncate">{family.label}</span>
-                </span>
-                {active && (
-                  <span className="h-2 w-2 shrink-0 rounded-full bg-leaf" aria-hidden="true" />
-                )}
-              </button>
-            );
-          }
-
-          const isExpanded = expandedFamilyId === family.id;
-          const hasSelectedInFamily = emotions.some(
-            (id) => id === family.id || getEmotionFamilyId(id) === family.id
-          );
-
-          return (
-            <button
-              key={family.id}
-              type="button"
-              aria-expanded={isExpanded}
-              aria-pressed={hasSelectedInFamily}
-              onClick={() =>
-                setExpandedFamilyId((prev) => (prev === family.id ? null : family.id))
-              }
-              className={`flex min-h-[70px] flex-col justify-between rounded-2xl border px-3.5 py-3 text-left transition-colors ${
-                hasSelectedInFamily
-                  ? 'border-sage/50 bg-mist text-ink'
-                  : isExpanded
-                    ? 'border-sage/45 bg-surface text-ink'
-                    : 'border-hairline bg-paper text-ink hover:border-sage/35'
-              }`}
-            >
-              <div className="flex w-full items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-2 text-sm font-medium">
-                  <EmotionIcon
-                    name={family.iconName}
-                    className={`h-4 w-4 shrink-0 ${
-                      hasSelectedInFamily ? 'text-sage-deep' : 'text-ink-soft'
-                    }`}
-                  />
-                  <span>{family.label}</span>
-                </span>
-                <span className="flex items-center gap-1.5">
-                  {hasSelectedInFamily && (
-                    <span className="h-1.5 w-1.5 rounded-full bg-leaf" aria-hidden="true" />
-                  )}
-                  {isExpanded ? (
-                    <ChevronUp className="h-3.5 w-3.5 shrink-0 text-ink-faint" strokeWidth={1.5} aria-hidden="true" />
-                  ) : (
-                    <ChevronDown className="h-3.5 w-3.5 shrink-0 text-ink-faint" strokeWidth={1.5} aria-hidden="true" />
-                  )}
-                </span>
-              </div>
-              <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-ink-soft">
-                {family.gloss}
-              </p>
-            </button>
-          );
-        })}
-      </div>
+      {/* Main Emotion Stack Wheel: 17 Emotion Families (all 3 modes) */}
+      <EmotionStackWheel
+        families={EMOTION_FAMILIES}
+        mode={mode}
+        selectedIds={emotions}
+        expandedFamilyId={expandedFamilyId}
+        totalSelectedCount={totalSelectedCount}
+        getFamilyIdForEmotion={getEmotionFamilyId}
+        onToggleSimple={handleToggleMainSelection}
+        onExpandFamily={(familyId) =>
+          setExpandedFamilyId((prev) => (prev === familyId ? null : familyId))
+        }
+        reducedMotion={reducedMotion}
+      />
 
       {/* Tier-2 Nuances Drawer */}
-      {mode !== 'simple' && expandedFamily && (
-        <div
-          aria-live="polite"
-          className="space-y-3 rounded-2xl border border-sage/35 bg-paper p-4"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <div className="text-sm font-medium text-ink">
-                Sắc thái của “{expandedFamily.label}”
+      {mode !== 'simple' && expandedFamily && (() => {
+        const isPositive = expandedFamily.tone === 'gentle';
+        const accentTextClass = isPositive
+          ? 'text-[#356B45] dark:text-[#8EC49B]'
+          : 'text-[#C25A42] dark:text-[#F09A84]';
+        const accentDotClass = isPositive
+          ? 'bg-[#5A8F69] dark:bg-[#7BB48A]'
+          : 'bg-[#E5846B] dark:bg-[#E58A73]';
+        const activeCardClass = isPositive
+          ? 'border-[#5A8F69]/55 bg-mist text-ink'
+          : 'border-[#E5846B]/55 bg-[#E5846B]/10 text-ink';
+
+        return (
+          <div
+            aria-live="polite"
+            className="space-y-3 rounded-2xl border border-sage/35 bg-paper p-4"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div className={`text-sm font-medium ${accentTextClass}`}>
+                  Sắc thái của “{expandedFamily.label}”
+                </div>
+                <p className="text-xs text-ink-soft">{expandedFamily.gloss}</p>
               </div>
-              <p className="text-xs text-ink-soft">{expandedFamily.gloss}</p>
+              <button
+                type="button"
+                aria-pressed={emotions.includes(expandedFamily.id)}
+                disabled={!emotions.includes(expandedFamily.id) && totalSelectedCount >= 3}
+                onClick={() => handleToggleMainSelection(expandedFamily.id)}
+                className={`min-h-[44px] px-4 py-2 text-xs font-medium disabled:opacity-45 ${
+                  emotions.includes(expandedFamily.id)
+                    ? 'zen-btn-glass-active'
+                    : 'zen-btn-glass'
+                }`}
+              >
+                {emotions.includes(expandedFamily.id) && (
+                  <span className={`h-1.5 w-1.5 rounded-full ${accentDotClass}`} aria-hidden="true" />
+                )}
+                <span>
+                  {emotions.includes(expandedFamily.id)
+                    ? `Đã chọn: ${expandedFamily.label}`
+                    : `Chọn chung: ${expandedFamily.label}`}
+                </span>
+              </button>
             </div>
-            <button
-              type="button"
-              aria-pressed={emotions.includes(expandedFamily.id)}
-              disabled={!emotions.includes(expandedFamily.id) && totalSelectedCount >= 3}
-              onClick={() => handleToggleMainSelection(expandedFamily.id)}
-              className={`min-h-[44px] px-4 py-2 text-xs font-medium disabled:opacity-45 ${
-                emotions.includes(expandedFamily.id)
-                  ? 'zen-btn-glass-active'
-                  : 'zen-btn-glass'
-              }`}
-            >
-              {emotions.includes(expandedFamily.id) && (
-                <span className="h-1.5 w-1.5 rounded-full bg-current opacity-70" aria-hidden="true" />
-              )}
-              <span>
-                {emotions.includes(expandedFamily.id)
-                  ? `Đã chọn: ${expandedFamily.label}`
-                  : `Chọn chung: ${expandedFamily.label}`}
-              </span>
-            </button>
-          </div>
 
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-            {expandedFamily.nuances.map((nuance) => {
-              const active = emotions.includes(nuance.id);
-              const disabled = !active && totalSelectedCount >= 3;
-              return (
-                <button
-                  key={nuance.id}
-                  type="button"
-                  aria-pressed={active}
-                  disabled={disabled}
-                  onClick={() => handleToggleMainSelection(nuance.id)}
-                  className={`flex min-h-[58px] flex-col justify-center rounded-2xl border px-3.5 py-2.5 text-left transition-colors ${
-                    active
-                      ? 'border-sage/50 bg-mist text-ink'
-                      : 'border-hairline bg-surface text-ink hover:border-sage/35 disabled:opacity-45'
-                  }`}
-                >
-                  <span className="flex items-center justify-between gap-2 text-xs font-medium">
-                    <span>{nuance.label}</span>
-                    {active && (
-                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-leaf" aria-hidden="true" />
-                    )}
-                  </span>
-                  <span className="mt-0.5 text-[11px] leading-snug text-ink-soft">
-                    {nuance.gloss}
-                  </span>
-                </button>
-              );
-            })}
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              {expandedFamily.nuances.map((nuance) => {
+                const active = emotions.includes(nuance.id);
+                const disabled = !active && totalSelectedCount >= 3;
+                return (
+                  <button
+                    key={nuance.id}
+                    type="button"
+                    aria-pressed={active}
+                    disabled={disabled}
+                    onClick={() => handleToggleMainSelection(nuance.id)}
+                    className={`flex min-h-[58px] flex-col justify-center rounded-2xl border px-3.5 py-2.5 text-left transition-colors ${
+                      active
+                        ? activeCardClass
+                        : 'border-hairline bg-surface text-ink hover:border-sage/35 disabled:opacity-45'
+                    }`}
+                  >
+                    <span className={`flex items-center justify-between gap-2 text-xs font-medium ${accentTextClass}`}>
+                      <span>{nuance.label}</span>
+                      {active && (
+                        <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${accentDotClass}`} aria-hidden="true" />
+                      )}
+                    </span>
+                    <span className="mt-0.5 text-[11px] leading-snug text-ink-soft">
+                      {nuance.gloss}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
-      {/* Practice States Sub-grid (Hành giả mode only) */}
+      {/* Practice States Stack Wheel (Hành giả mode only) */}
       {mode === 'practitioner' && (
         <div className="space-y-3 border-t border-hairline pt-5">
           <div>
@@ -388,37 +351,13 @@ export const EmotionSelectorPanel: React.FC<EmotionSelectorPanelProps> = ({
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-            {PRACTICE_STATES.map((item) => {
-              const active = practiceIds.includes(item.id);
-              const disabled = !active && totalSelectedCount >= 3;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  aria-pressed={active}
-                  disabled={disabled}
-                  onClick={() => handleTogglePracticeState(item.id)}
-                  className={`flex min-h-[68px] flex-col justify-between rounded-2xl border px-3.5 py-3 text-left transition-colors ${
-                    active
-                      ? 'border-sage/50 bg-mist text-ink'
-                      : 'border-hairline bg-paper text-ink hover:border-sage/35 disabled:opacity-45'
-                  }`}
-                >
-                  <div className="flex flex-wrap items-baseline justify-between gap-1.5">
-                    <span className="inline-flex items-center gap-1.5 text-sm font-medium">
-                      {active && (
-                        <span className="h-1.5 w-1.5 rounded-full bg-leaf" aria-hidden="true" />
-                      )}
-                      <span>{item.label}</span>
-                    </span>
-                    {item.sub && <span className="text-[11px] text-ink-faint">{item.sub}</span>}
-                  </div>
-                  <p className="mt-1 text-[11px] leading-snug text-ink-soft">{item.gloss}</p>
-                </button>
-              );
-            })}
-          </div>
+          <PracticeStackWheel
+            states={PRACTICE_STATES}
+            selectedIds={practiceIds}
+            totalSelectedCount={totalSelectedCount}
+            onToggle={handleTogglePracticeState}
+            reducedMotion={reducedMotion}
+          />
         </div>
       )}
 

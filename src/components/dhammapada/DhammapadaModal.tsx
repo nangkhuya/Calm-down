@@ -43,9 +43,10 @@ export const DhammapadaModal: React.FC<DhammapadaModalProps> = ({
       <div className="animate-view-enter relative inline-block overflow-hidden rounded-[28px] border border-hairline shadow-2xl">
         {/* Background letter sheet & pen artwork, harmonized softly for light/dark modes */}
         <img
-          src="/assets/aistudio/image_300ec886.png"
+          src="/src/assets/images/dhammapada_sheet_bg_1796062751009.jpg"
           alt=""
           aria-hidden="true"
+          referrerPolicy="no-referrer"
           draggable={false}
           className="block h-auto max-h-[90dvh] w-auto max-w-[92vw] select-none object-contain transition-[filter] duration-300 dark:brightness-[0.86] dark:contrast-[1.04] dark:sepia-[0.08] sm:max-w-[500px]"
         />
@@ -76,25 +77,25 @@ export const DhammapadaModal: React.FC<DhammapadaModalProps> = ({
         )}
 
         {/* VÙNG TRANG GIẤY (BÊN TRONG): Tiêu đề, số thứ tự kệ & nội dung bài kệ */}
-        <div className="absolute bottom-[19.5%] left-[18.5%] right-[21.5%] top-[18.5%] z-10 flex flex-col justify-between overflow-y-auto no-scrollbar text-[#2B2823]">
+        <div className="absolute bottom-[19%] left-[18%] right-[18%] top-[18.2%] z-10 flex flex-col items-center justify-between overflow-y-auto no-scrollbar text-center text-[#2B2823]">
           <div className="space-y-1.5">
             <h2
               id="dhammapada-modal-title"
-              className="font-script-zen text-2xl font-bold leading-none text-[#B04A3A] sm:text-[1.95rem]"
+              className="font-script-zen text-[1.5rem] font-bold leading-none text-[#B04A3A] sm:text-[1.85rem]"
             >
               Kinh Pháp Cú
             </h2>
-            <p className="font-mono-tabular text-[10px] uppercase tracking-[0.11em] text-[#5E5A52] sm:text-[11px]">
+            <p className="font-mono-tabular text-[9px] uppercase tracking-[0.03em] text-[#5E5A52] sm:text-[10px]">
               Kệ số {verse.number} · {verse.chapterVi} ({verse.chapterPali})
             </p>
           </div>
 
-          <div className="my-auto py-3 pr-3 sm:pr-6">
-            <blockquote className="font-serif-zen whitespace-pre-line text-[1.2rem] font-medium leading-[1.58] text-[#24211C] sm:text-[1.45rem]">
+          <div className="my-auto py-3">
+            <blockquote className="font-serif-zen whitespace-pre-line text-[clamp(0.9rem,3.6vw,1.08rem)] font-medium leading-[1.65] text-[#24211C] sm:text-[1.1rem]">
               {verse.verseVi}
             </blockquote>
             {verse.paliOpening && (
-              <p className="mt-3 pr-5 font-serif-zen text-[11px] italic leading-snug text-[#6B665C] sm:pr-8 sm:text-xs">
+              <p className="mt-3 font-serif-zen text-[11px] italic leading-snug text-[#6B665C] sm:text-xs">
                 {verse.paliOpening}
               </p>
             )}
@@ -102,14 +103,17 @@ export const DhammapadaModal: React.FC<DhammapadaModalProps> = ({
         </div>
 
         {/* VÙNG NGOÀI (DƯỚI): Chiêm nghiệm & Nguồn tham chiếu */}
-        <div className="absolute inset-x-[5%] bottom-[2.2%] top-[84.2%] z-20 flex items-center justify-center">
-          <div className="max-h-full w-full overflow-y-auto no-scrollbar rounded-2xl border border-[#5A4B32]/12 bg-[#FBF7EE]/78 px-3.5 py-2 text-center backdrop-blur-[3px] sm:px-4">
-            <p className="text-[10.5px] leading-snug text-[#35312A] sm:text-[11.5px]">
-              <span className="font-semibold text-[#55695A]">Chiêm nghiệm: </span>
+        <div className="absolute inset-x-[6%] bottom-[1.5%] top-[84.2%] z-20 flex items-center justify-center">
+          <div className="max-h-full w-full overflow-y-auto no-scrollbar px-2 py-0.5 text-center drop-shadow-[0_1px_1px_rgba(255,250,242,0.55)]">
+            <p className="text-[10.5px] leading-snug text-[#2D2923] sm:text-[11.5px]">
+              <span className="font-semibold text-[#3E5443]">Chiêm nghiệm: </span>
               {verse.reflection}
             </p>
-            <p className="mt-1 text-[9.5px] leading-tight text-[#6B665C] sm:text-[10px]">
-              {verse.sourceRef} · Bản dịch {verse.translator}
+            <p className="mt-1 text-[9.5px] leading-tight text-[#4F4A41] sm:text-[10px]">
+              {verse.sourceRef}
+            </p>
+            <p className="mt-0.5 text-[9.5px] leading-tight text-[#4F4A41] sm:text-[10px]">
+              Bản dịch {verse.translator}
             </p>
           </div>
         </div>
