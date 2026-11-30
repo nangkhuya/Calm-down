@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { NavLink, Link, useLocation } from 'react-router-dom';
 import {
   Bell,
@@ -36,9 +36,58 @@ const MOBILE_TABS = [
 ];
 
 export const TopNavigation: React.FC = () => {
+  const location = useLocation();
   const { resolvedTheme, updatePreferences } = usePreferences();
   const { settings: narrationSettings, toggleMute } = useNarrationSettings();
   const isDark = resolvedTheme === 'dark';
+
+  const navRef = useRef<HTMLElement | null>(null);
+  const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
+  const [indicator, setIndicator] = useState<{
+    left: number;
+    width: number;
+    visible: boolean;
+  }>({ left: 0, width: 0, visible: false });
+
+  const activePrimaryRoute =
+    PRIMARY_NAV_LINKS.find((item) => location.pathname.startsWith(item.to))?.to ?? null;
+
+  const updateIndicator = useCallback(() => {
+    const activeEl = activePrimaryRoute ? linkRefs.current[activePrimaryRoute] : null;
+    if (!activeEl || activeEl.offsetWidth === 0) {
+      setIndicator((prev) => (prev.visible ? { ...prev, visible: false } : prev));
+      return;
+    }
+    const nextLeft = activeEl.offsetLeft;
+    const nextWidth = activeEl.offsetWidth;
+    setIndicator((prev) => {
+      if (prev.visible && prev.left === nextLeft && prev.width === nextWidth) {
+        return prev;
+      }
+      return { left: nextLeft, width: nextWidth, visible: true };
+    });
+  }, [activePrimaryRoute]);
+
+  useLayoutEffect(() => {
+    updateIndicator();
+  }, [updateIndicator]);
+
+  useEffect(() => {
+    const navEl = navRef.current;
+    if (!navEl) return;
+
+    const resizeObserver = new ResizeObserver(() => {
+      updateIndicator();
+    });
+    resizeObserver.observe(navEl);
+    window.addEventListener('resize', updateIndicator);
+    document.fonts?.ready.then(updateIndicator).catch(() => {});
+
+    return () => {
+      resizeObserver.disconnect();
+      window.removeEventListener('resize', updateIndicator);
+    };
+  }, [updateIndicator]);
 
   const toggleTheme = () => {
     void updatePreferences({ theme: isDark ? 'light' : 'dark' });
@@ -47,7 +96,7 @@ export const TopNavigation: React.FC = () => {
   return (
     <>
       <header className="sticky top-0 z-30 border-b border-hairline bg-surface/92 backdrop-blur-md pt-safe">
-        <div className="mx-auto flex h-16 max-w-[960px] items-center justify-between gap-2 px-4 sm:gap-4 sm:px-5 md:gap-6 md:px-12">
+        <div className="mx-auto flex h-16 max-w-[960px] items-center justify-between gap-2 px-4 sm:gap-4 sm:px-5 md:gap-5 md:px-10">
           {/* Brand Wordmark */}
           <Link
             to="/"
@@ -56,34 +105,42 @@ export const TopNavigation: React.FC = () => {
             <span>{VI_COPY.brand.name}</span>
           </Link>
 
-          {/* Desktop Text Navigation with quiet leaf active dot */}
+          {/* Desktop Floating Pill Navigation with sliding elevated active indicator & bottom accent bar */}
           <nav
+            ref={navRef}
             aria-label="Điều hướng chính"
-            className="no-scrollbar hidden min-w-0 items-center gap-4 overflow-x-auto text-sm md:flex lg:gap-6"
+            className="no-scrollbar relative hidden min-w-0 items-center gap-0.5 overflow-x-auto rounded-full border border-[#2B2A26]/8 bg-[#FDFBF7]/95 px-1.5 py-1 text-[13px] shadow-[0_10px_26px_-10px_rgba(43,42,38,0.18),0_2px_6px_-2px_rgba(43,42,38,0.06)] dark:border-white/10 dark:bg-[#2B2923]/95 dark:shadow-[0_10px_26px_-10px_rgba(0,0,0,0.48)] md:flex lg:gap-1 lg:px-2 lg:text-sm"
           >
+            {/* Sliding elevated active tab highlight + bottom crimson underline */}
+            <span
+              aria-hidden="true"
+              style={{
+                width: `${indicator.width}px`,
+                transform: `translate3d(${indicator.left}px, 0, 0)`,
+              }}
+              className={`pointer-events-none absolute inset-y-1 left-0 z-0 rounded-xl bg-white shadow-[0_3px_10px_-3px_rgba(43,42,38,0.12),0_1px_2px_rgba(43,42,38,0.05)] transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] dark:bg-[#38352E] dark:shadow-[0_3px_10px_-3px_rgba(0,0,0,0.38)] ${
+                indicator.visible ? 'opacity-100' : 'opacity-0'
+              }`}
+            >
+              <span className="absolute bottom-0 left-1 right-1 h-[3px] rounded-full bg-[var(--seal)]" />
+            </span>
+
             {PRIMARY_NAV_LINKS.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
+                ref={(el) => {
+                  linkRefs.current[item.to] = el;
+                }}
                 className={({ isActive }) =>
-                  `relative inline-flex min-h-[44px] shrink-0 flex-col items-center justify-center whitespace-nowrap px-1 py-1.5 transition-colors ${
+                  `relative z-10 inline-flex min-h-[38px] shrink-0 items-center justify-center whitespace-nowrap rounded-xl px-2.5 py-1.5 transition-colors duration-200 lg:px-3.5 ${
                     isActive
-                      ? 'font-medium text-ink'
+                      ? 'font-medium text-seal-text'
                       : 'font-normal text-ink-soft hover:text-ink'
                   }`
                 }
               >
-                {({ isActive }) => (
-                  <>
-                    <span>{item.label}</span>
-                    <span
-                      aria-hidden="true"
-                      className={`mt-0.5 h-1.5 w-1.5 rounded-full transition-opacity ${
-                        isActive ? 'bg-leaf opacity-100' : 'opacity-0'
-                      }`}
-                    />
-                  </>
-                )}
+                <span>{item.label}</span>
               </NavLink>
             ))}
           </nav>
@@ -140,15 +197,17 @@ export const TopNavigation: React.FC = () => {
       {/* Mobile horizontal scrollable text nav bar */}
       <nav
         aria-label="Điều hướng chính trên di động"
-        className="no-scrollbar flex items-center gap-5 overflow-x-auto border-b border-hairline bg-surface/80 px-5 text-sm md:hidden"
+        className="no-scrollbar flex items-center gap-1.5 overflow-x-auto border-b border-hairline bg-surface/85 px-4 py-1.5 text-sm md:hidden"
       >
         {PRIMARY_NAV_LINKS.map((item) => (
           <NavLink
             key={item.to}
             to={item.to}
             className={({ isActive }) =>
-              `inline-flex min-h-[44px] shrink-0 flex-col items-center justify-center whitespace-nowrap py-2 transition-colors ${
-                isActive ? 'font-medium text-ink' : 'font-normal text-ink-soft hover:text-ink'
+              `relative inline-flex min-h-[40px] shrink-0 items-center justify-center whitespace-nowrap rounded-xl px-3 py-1.5 transition-all duration-200 ${
+                isActive
+                  ? 'bg-white font-medium text-seal-text shadow-[0_3px_10px_-3px_rgba(43,42,38,0.14)] dark:bg-[#35322B] dark:shadow-[0_3px_10px_-3px_rgba(0,0,0,0.4)]'
+                  : 'font-normal text-ink-soft hover:text-ink'
               }`
             }
           >
@@ -157,8 +216,8 @@ export const TopNavigation: React.FC = () => {
                 <span>{item.label}</span>
                 <span
                   aria-hidden="true"
-                  className={`mt-0.5 h-1.5 w-1.5 rounded-full transition-opacity ${
-                    isActive ? 'bg-leaf opacity-100' : 'opacity-0'
+                  className={`pointer-events-none absolute bottom-0 left-1.5 right-1.5 h-[3px] rounded-full bg-[var(--seal)] transition-all duration-200 ${
+                    isActive ? 'scale-x-100 opacity-100' : 'scale-x-50 opacity-0'
                   }`}
                 />
               </>
@@ -185,7 +244,7 @@ export const MobileBottomNavigation: React.FC = () => {
       aria-label="Thanh điều hướng di động"
       className="fixed bottom-0 left-0 right-0 z-30 border-t border-hairline bg-surface/95 backdrop-blur-md pb-safe md:hidden"
     >
-      <div className="no-scrollbar flex h-16 items-center overflow-x-auto px-1">
+      <div className="no-scrollbar flex h-16 items-center gap-0.5 overflow-x-auto px-1.5">
         {MOBILE_TABS.map((tab) => {
           const Icon = tab.icon;
           const active =
@@ -197,8 +256,10 @@ export const MobileBottomNavigation: React.FC = () => {
               key={tab.to}
               to={tab.to}
               aria-current={active ? 'page' : undefined}
-              className={`flex min-h-[44px] min-w-[54px] flex-1 shrink-0 flex-col items-center justify-center gap-0.5 px-1 transition-colors ${
-                active ? 'font-medium text-sage-deep' : 'text-ink-faint hover:text-ink-soft'
+              className={`relative flex min-h-[48px] min-w-[54px] flex-1 shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl px-1.5 py-1 transition-all duration-200 ${
+                active
+                  ? 'bg-white font-medium text-seal-text shadow-[0_3px_10px_-3px_rgba(43,42,38,0.14)] dark:bg-[#35322B] dark:shadow-[0_3px_10px_-3px_rgba(0,0,0,0.4)]'
+                  : 'text-ink-faint hover:text-ink-soft'
               }`}
             >
               <Icon className="h-[19px] w-[19px]" strokeWidth={1.5} aria-hidden="true" />
@@ -207,8 +268,8 @@ export const MobileBottomNavigation: React.FC = () => {
               </span>
               <span
                 aria-hidden="true"
-                className={`h-1 w-1 rounded-full transition-opacity ${
-                  active ? 'bg-leaf opacity-100' : 'opacity-0'
+                className={`pointer-events-none absolute bottom-0 left-2 right-2 h-[3px] rounded-full bg-[var(--seal)] transition-all duration-200 ${
+                  active ? 'scale-x-100 opacity-100' : 'scale-x-50 opacity-0'
                 }`}
               />
             </Link>
@@ -218,3 +279,4 @@ export const MobileBottomNavigation: React.FC = () => {
     </nav>
   );
 };
+

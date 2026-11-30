@@ -8,6 +8,7 @@ import { WorryTimeReminderBanner } from '../../modules/self-care/worry-time/Worr
 import { SelfKindnessReminderBanner } from '../../modules/self-care/self-compassion/SelfKindnessReminderBanner.tsx';
 import { DistressFloatingButton } from '../safety/DistressFloatingButton.tsx';
 import { MindfulnessBellPopup } from '../bell/MindfulnessBellPopup.tsx';
+import { BookPageTransition } from './BookPageTransition.tsx';
 
 export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return (
@@ -19,7 +20,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       <WorryTimeReminderBanner />
       <SelfKindnessReminderBanner />
       <main className="relative z-10 mx-auto w-full max-w-[960px] flex-1 px-5 pb-32 pt-7 sm:pt-10 md:px-12 md:pb-16">
-        {children}
+        <BookPageTransition>{children}</BookPageTransition>
       </main>
       <footer className="relative z-10 hidden border-t border-hairline py-7 md:block">
         <div className="mx-auto flex max-w-[960px] items-center justify-between px-5 text-xs text-ink-faint md:px-12">
