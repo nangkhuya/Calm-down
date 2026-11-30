@@ -43,6 +43,7 @@ export interface AppPreferences {
   id: 'user-prefs';
   theme: 'light' | 'dark';
   reducedMotion: boolean;
+  largeText: boolean;
   masterVolume: number;
   aiNoticeAccepted: boolean;
   updatedAt: number;
@@ -113,4 +114,5 @@ export interface ExportBundle {
   practiceHistory: PracticeSession[];
   preferences: Omit<AppPreferences, 'id'>;
   reminders?: ReminderStoreState;
+  selfCareTherapy?: unknown;
 }

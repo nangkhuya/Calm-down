@@ -90,6 +90,26 @@ export const CARE_TOOLS: CareToolDefinition[] = [
     enabled: true,
   },
   {
+    id: 'safety-plan',
+    title: 'Hộp đồ cứu hộ cá nhân',
+    subtitle:
+      'Kế hoạch an toàn 7 phần soạn lúc bình tĩnh cùng kho bài hát, ảnh, câu nói dịu dàng và nút gọi người tin cậy khi khó khăn.',
+    approach: 'An toàn',
+    durationHint: '5–10 phút',
+    to: '/care/safety-plan',
+    enabled: true,
+  },
+  {
+    id: 'sleep-care',
+    title: 'Giấc ngủ & Thư giãn trước ngủ',
+    subtitle:
+      'Nhật ký giấc ngủ liên kết Check-in, checklist 3–5 bước trước ngủ có hẹn giờ và bài thiền ngủ kèm âm nền tạo cục bộ.',
+    approach: 'Giấc ngủ',
+    durationHint: '5–45 phút',
+    to: '/care/sleep',
+    enabled: true,
+  },
+  {
     id: 'dbt-skills',
     title: 'Kỹ năng điều hòa dịu nhẹ (DBT)',
     subtitle: 'Ổn định lại nhịp thân tâm qua nhận thức và chấp nhận thực tại.',

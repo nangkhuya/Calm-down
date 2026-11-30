@@ -18,6 +18,7 @@ export const DEFAULT_PREFERENCES: AppPreferences = {
   id: 'user-prefs',
   theme: 'light',
   reducedMotion: false,
+  largeText: false,
   masterVolume: 0.75,
   aiNoticeAccepted: false,
   updatedAt: Date.now(),
@@ -179,7 +180,13 @@ export async function listPracticeHistory(): Promise<PracticeSession[]> {
 // Preferences
 export async function getPreferences(): Promise<AppPreferences> {
   const stored = await db.preferences.get('user-prefs');
-  if (stored) return stored;
+  if (stored) {
+    return {
+      ...DEFAULT_PREFERENCES,
+      ...stored,
+      largeText: Boolean(stored.largeText),
+    };
+  }
   const initial = { ...DEFAULT_PREFERENCES, updatedAt: Date.now() };
   await db.preferences.put(initial);
   return initial;
@@ -223,4 +230,56 @@ export async function clearAllPersonalData(): Promise<void> {
     }
   );
   clearMoodLocalMirror();
+}
+
+export async function restoreLegacyPersonalData(input: {
+  worryNotes?: WorryNote[];
+  moodEntries?: MoodEntry[];
+  practiceHistory?: PracticeSession[];
+  preferences?: Partial<Omit<AppPreferences, 'id'>>;
+}): Promise<{ count: number }> {
+  let count = 0;
+  const notes = Array.isArray(input.worryNotes)
+    ? input.worryNotes.filter((n) => n && typeof n.id === 'string' && typeof n.content === 'string')
+    : [];
+  const moods = Array.isArray(input.moodEntries)
+    ? input.moodEntries.filter((m) => m && typeof m.id === 'string' && typeof m.mood === 'string')
+    : [];
+  const practices = Array.isArray(input.practiceHistory)
+    ? input.practiceHistory.filter((p) => p && typeof p.id === 'string')
+    : [];
+
+  await db.transaction(
+    'rw',
+    [db.worryNotes, db.moodEntries, db.practiceHistory, db.preferences],
+    async () => {
+      if (notes.length > 0) {
+        await db.worryNotes.bulkPut(notes);
+        count += notes.length;
+      }
+      if (moods.length > 0) {
+        await db.moodEntries.bulkPut(moods);
+        count += moods.length;
+      }
+      if (practices.length > 0) {
+        await db.practiceHistory.bulkPut(practices);
+        count += practices.length;
+      }
+      if (input.preferences && typeof input.preferences === 'object') {
+        const current = await db.preferences.get('user-prefs');
+        await db.preferences.put({
+          ...DEFAULT_PREFERENCES,
+          ...current,
+          ...input.preferences,
+          id: 'user-prefs',
+          updatedAt: Date.now(),
+        });
+      }
+    }
+  );
+  if (moods.length > 0) {
+    const allMoods = await db.moodEntries.orderBy('createdAt').reverse().toArray();
+    writeMoodLocalMirror(allMoods);
+  }
+  return { count };
 }

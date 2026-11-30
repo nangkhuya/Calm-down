@@ -6,8 +6,12 @@ import type {
   EmotionCheckInEntry,
   GratitudeAchievementEntry,
   GratitudeItem,
+  SafetyPlanData,
   SelfCompassionLetterEntry,
   SelfCompassionSettings,
+  SleepLogEntry,
+  SleepRoutineConfig,
+  StabilizeExerciseId,
   StabilizeSessionEntry,
   StoredTherapyRecord,
   TherapyExportPayload,
@@ -872,6 +876,271 @@ export async function pickRandomSelfKindnessReminder(): Promise<SelfKindnessRemi
   if (!settings.selfKindnessReminderEnabled) return null;
   const entries = await listGratitudeAchievements();
   return selectRandomGratitudeItem(entries);
+}
+
+// --- Typed helpers for Hộp đồ cứu hộ cá nhân (Safety Plan) ---
+
+const SAFETY_PLAN_RECORD_ID = 'safety-plan-main';
+const SAFETY_PLAN_REMINDED_KEY = 'an_tam_safety_plan_reminded_once_v1';
+
+export const DEFAULT_SAFETY_PLAN: SafetyPlanData = {
+  updatedAt: 0,
+  warningSigns: [],
+  selfSoothingActions: [],
+  linkedStabilizeIds: ['long_exhale_breathing', 'grounding_54321'],
+  distractions: [],
+  contacts: [],
+  customHotlines: [],
+  environmentSafetyNote: '',
+  reasonsToStay: [],
+  personalKit: {
+    songs: [],
+    quotes: [],
+    images: [],
+    activities: [],
+  },
+};
+
+function cleanStringArray(arr: unknown): string[] {
+  if (!Array.isArray(arr)) return [];
+  return Array.from(
+    new Set(
+      arr
+        .filter((item): item is string => typeof item === 'string')
+        .map((s) => s.trim())
+        .filter(Boolean)
+    )
+  );
+}
+
+export function isSafetyPlanNonEmpty(plan: SafetyPlanData): boolean {
+  return (
+    plan.warningSigns.length > 0 ||
+    plan.selfSoothingActions.length > 0 ||
+    plan.distractions.length > 0 ||
+    plan.contacts.length > 0 ||
+    plan.customHotlines.length > 0 ||
+    plan.environmentSafetyNote.trim().length > 0 ||
+    plan.reasonsToStay.length > 0 ||
+    plan.personalKit.songs.length > 0 ||
+    plan.personalKit.quotes.length > 0 ||
+    plan.personalKit.images.length > 0 ||
+    plan.personalKit.activities.length > 0
+  );
+}
+
+export async function getSafetyPlan(): Promise<SafetyPlanData> {
+  const record = await readRecordById<SafetyPlanData>(SAFETY_PLAN_RECORD_ID);
+  if (!record?.data) {
+    return {
+      ...DEFAULT_SAFETY_PLAN,
+      personalKit: { ...DEFAULT_SAFETY_PLAN.personalKit },
+    };
+  }
+  const d = record.data;
+  return {
+    updatedAt: typeof d.updatedAt === 'number' ? d.updatedAt : record.updatedAt,
+    warningSigns: cleanStringArray(d.warningSigns),
+    selfSoothingActions: cleanStringArray(d.selfSoothingActions),
+    linkedStabilizeIds: Array.isArray(d.linkedStabilizeIds)
+      ? (d.linkedStabilizeIds as StabilizeExerciseId[])
+      : [...DEFAULT_SAFETY_PLAN.linkedStabilizeIds],
+    distractions: cleanStringArray(d.distractions),
+    contacts: Array.isArray(d.contacts)
+      ? d.contacts
+          .filter((c) => c && typeof c.name === 'string' && typeof c.phone === 'string')
+          .map((c) => ({
+            id: c.id || createTherapyId(),
+            name: c.name.trim(),
+            phone: c.phone.trim(),
+            note: c.note?.trim() || undefined,
+          }))
+          .filter((c) => c.name && c.phone)
+      : [],
+    customHotlines: Array.isArray(d.customHotlines)
+      ? d.customHotlines
+          .filter((h) => h && typeof h.name === 'string' && typeof h.phone === 'string')
+          .map((h) => ({
+            id: h.id || createTherapyId(),
+            name: h.name.trim(),
+            phone: h.phone.trim(),
+            description: h.description?.trim() || undefined,
+          }))
+          .filter((h) => h.name && h.phone)
+      : [],
+    environmentSafetyNote: typeof d.environmentSafetyNote === 'string' ? d.environmentSafetyNote.trim() : '',
+    reasonsToStay: cleanStringArray(d.reasonsToStay),
+    personalKit: {
+      songs: Array.isArray(d.personalKit?.songs)
+        ? d.personalKit.songs
+            .filter((s) => s && typeof s.title === 'string')
+            .map((s) => ({
+              id: s.id || createTherapyId(),
+              title: s.title.trim(),
+              link: s.link?.trim() || undefined,
+            }))
+            .filter((s) => s.title)
+        : [],
+      quotes: cleanStringArray(d.personalKit?.quotes),
+      images: Array.isArray(d.personalKit?.images)
+        ? d.personalKit.images.filter((img) => img && typeof img.dataUrl === 'string' && img.dataUrl.startsWith('data:image/'))
+        : [],
+      activities: cleanStringArray(d.personalKit?.activities),
+    },
+  };
+}
+
+export async function saveSafetyPlan(
+  payload: Omit<SafetyPlanData, 'updatedAt'>
+): Promise<SafetyPlanData> {
+  const now = Date.now();
+  const normalized: SafetyPlanData = {
+    updatedAt: now,
+    warningSigns: cleanStringArray(payload.warningSigns),
+    selfSoothingActions: cleanStringArray(payload.selfSoothingActions),
+    linkedStabilizeIds: Array.from(new Set(payload.linkedStabilizeIds)),
+    distractions: cleanStringArray(payload.distractions),
+    contacts: payload.contacts
+      .map((c) => ({
+        id: c.id || createTherapyId(),
+        name: c.name.trim(),
+        phone: c.phone.trim(),
+        note: c.note?.trim() || undefined,
+      }))
+      .filter((c) => c.name && c.phone),
+    customHotlines: payload.customHotlines
+      .map((h) => ({
+        id: h.id || createTherapyId(),
+        name: h.name.trim(),
+        phone: h.phone.trim(),
+        description: h.description?.trim() || undefined,
+      }))
+      .filter((h) => h.name && h.phone),
+    environmentSafetyNote: payload.environmentSafetyNote.trim(),
+    reasonsToStay: cleanStringArray(payload.reasonsToStay),
+    personalKit: {
+      songs: payload.personalKit.songs
+        .map((s) => ({
+          id: s.id || createTherapyId(),
+          title: s.title.trim(),
+          link: s.link?.trim() || undefined,
+        }))
+        .filter((s) => s.title),
+      quotes: cleanStringArray(payload.personalKit.quotes),
+      images: payload.personalKit.images.filter(
+        (img) => img && typeof img.dataUrl === 'string' && img.dataUrl.startsWith('data:image/')
+      ),
+      activities: cleanStringArray(payload.personalKit.activities),
+    },
+  };
+  await writeModuleRecord('safety_plan', SAFETY_PLAN_RECORD_ID, normalized, now);
+  return normalized;
+}
+
+export function hasSafetyPlanReminderBeenShown(): boolean {
+  if (typeof window === 'undefined' || !window.localStorage) return false;
+  return window.localStorage.getItem(SAFETY_PLAN_REMINDED_KEY) === '1';
+}
+
+export function markSafetyPlanReminderShown(): void {
+  if (typeof window === 'undefined' || !window.localStorage) return;
+  try {
+    window.localStorage.setItem(SAFETY_PLAN_REMINDED_KEY, '1');
+  } catch {
+    // Ignore storage error
+  }
+}
+
+// --- Typed helpers for Giấc ngủ (Sleep Diary & Routine) ---
+
+function clampSleepQuality(q: number): number {
+  return Math.max(1, Math.min(5, Math.round(q)));
+}
+
+function clampSleepHours(hours: number): number {
+  return Math.max(0, Math.min(24, Math.round(hours * 4) / 4));
+}
+
+export async function listSleepLogs(): Promise<SleepLogEntry[]> {
+  const rows = await readModuleData<SleepLogEntry>('sleep_logs');
+  return rows.sort((a, b) => b.dateKey.localeCompare(a.dateKey) || b.timestamp - a.timestamp);
+}
+
+export async function saveSleepLog(
+  payload: Omit<SleepLogEntry, 'id' | 'timestamp' | 'updatedAt'> & {
+    id?: string;
+    timestamp?: number;
+  }
+): Promise<SleepLogEntry> {
+  const now = Date.now();
+  const id = payload.id || createTherapyId();
+  const existing = payload.id ? await readRecordById<SleepLogEntry>(id) : undefined;
+  const timestamp = payload.timestamp ?? existing?.timestamp ?? now;
+  const entry: SleepLogEntry = {
+    id,
+    dateKey: payload.dateKey,
+    timestamp,
+    updatedAt: now,
+    bedtime: payload.bedtime,
+    wakeTime: payload.wakeTime,
+    durationHours: clampSleepHours(payload.durationHours),
+    quality: clampSleepQuality(payload.quality),
+    factors: cleanStringArray(payload.factors),
+    note: payload.note?.trim() ? payload.note.trim() : undefined,
+  };
+  await writeModuleRecord('sleep_logs', id, entry, timestamp);
+  return entry;
+}
+
+export async function deleteSleepLog(id: string): Promise<void> {
+  await deleteModuleRecord(id);
+}
+
+const SLEEP_ROUTINE_RECORD_ID = 'sleep-routine-config';
+
+export const DEFAULT_SLEEP_ROUTINE: SleepRoutineConfig = {
+  selectedStepIds: ['dim_lights', 'screen_off', 'gentle_breathing'],
+  stepDurationsSeconds: {
+    dim_lights: 60,
+    screen_off: 60,
+    gentle_stretch: 180,
+    gentle_breathing: 180,
+    worry_dump: 120,
+    sleep_meditation_prep: 180,
+  },
+  updatedAt: 0,
+};
+
+export async function getSleepRoutineConfig(): Promise<SleepRoutineConfig> {
+  const rec = await readRecordById<SleepRoutineConfig>(SLEEP_ROUTINE_RECORD_ID);
+  if (!rec?.data) {
+    return {
+      ...DEFAULT_SLEEP_ROUTINE,
+      stepDurationsSeconds: { ...DEFAULT_SLEEP_ROUTINE.stepDurationsSeconds },
+    };
+  }
+  return {
+    selectedStepIds: Array.isArray(rec.data.selectedStepIds)
+      ? rec.data.selectedStepIds.slice(0, 5)
+      : [...DEFAULT_SLEEP_ROUTINE.selectedStepIds],
+    stepDurationsSeconds: {
+      ...DEFAULT_SLEEP_ROUTINE.stepDurationsSeconds,
+      ...(rec.data.stepDurationsSeconds ?? {}),
+    },
+    updatedAt: typeof rec.data.updatedAt === 'number' ? rec.data.updatedAt : rec.updatedAt,
+  };
+}
+
+export async function saveSleepRoutineConfig(
+  payload: Omit<SleepRoutineConfig, 'updatedAt'>
+): Promise<SleepRoutineConfig> {
+  const next: SleepRoutineConfig = {
+    selectedStepIds: payload.selectedStepIds.slice(0, 5),
+    stepDurationsSeconds: payload.stepDurationsSeconds,
+    updatedAt: Date.now(),
+  };
+  await writeModuleRecord('sleep_routines', SLEEP_ROUTINE_RECORD_ID, next);
+  return next;
 }
 
 

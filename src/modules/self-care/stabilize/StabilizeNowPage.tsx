@@ -8,13 +8,18 @@ import {
   Eye,
   HeartHandshake,
   Phone,
+  ShieldCheck,
   Sparkles,
 } from 'lucide-react';
 import { TherapyDisclaimer } from '../../../components/safety/SafetyNotice.tsx';
 import { HOTLINES, SAFETY_NOTICE_COPY } from '../../../config/safetyConfig.ts';
 import { usePreferences } from '../../../hooks/usePreferences.tsx';
 import {
+  getSafetyPlan,
+  hasSafetyPlanReminderBeenShown,
+  isSafetyPlanNonEmpty,
   listStabilizeSessions,
+  markSafetyPlanReminderShown,
   saveStabilizeSession,
 } from '../../../services/storage/therapyStorage.ts';
 import type {
@@ -50,9 +55,10 @@ export const StabilizeNowPage: React.FC = () => {
   const [elapsedDuration, setElapsedDuration] = useState<number>(0);
   const [savingSession, setSavingSession] = useState(false);
 
-  // Stored sessions
+  // Stored sessions & once-only safety plan gentle reminder
   const [sessions, setSessions] = useState<StabilizeSessionEntry[]>([]);
   const [loading, setLoading] = useState(true);
+  const [showSafetyPlanGentleReminder, setShowSafetyPlanGentleReminder] = useState(false);
 
   const prefersReduced =
     preferences.reducedMotion ||
@@ -62,8 +68,12 @@ export const StabilizeNowPage: React.FC = () => {
   const loadSessions = useCallback(async () => {
     setLoading(true);
     try {
-      const rows = await listStabilizeSessions();
+      const [rows, safetyPlan] = await Promise.all([listStabilizeSessions(), getSafetyPlan()]);
       setSessions(rows);
+      if (!isSafetyPlanNonEmpty(safetyPlan) && !hasSafetyPlanReminderBeenShown()) {
+        setShowSafetyPlanGentleReminder(true);
+        markSafetyPlanReminderShown();
+      }
     } finally {
       setLoading(false);
     }
@@ -77,6 +87,14 @@ export const StabilizeNowPage: React.FC = () => {
     const param = searchParams.get('tab');
     if (param === 'efficacy') {
       setActiveTab('efficacy');
+    }
+    const exerciseParam = searchParams.get('exercise');
+    if (exerciseParam) {
+      const matched = STABILIZE_EXERCISES.find((ex) => ex.id === exerciseParam);
+      if (matched) {
+        setActiveExercise(matched);
+        setStage('before_rating');
+      }
     }
   }, [searchParams]);
 
@@ -147,6 +165,14 @@ export const StabilizeNowPage: React.FC = () => {
         </Link>
 
         <div className="flex flex-wrap items-center gap-2">
+          <Link
+            to="/care/safety-plan"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-elevated)]"
+          >
+            <ShieldCheck className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+            <span>Hộp đồ cứu hộ</span>
+          </Link>
+
           <button
             type="button"
             aria-pressed={minimalText}
@@ -218,6 +244,30 @@ export const StabilizeNowPage: React.FC = () => {
             : 'Quan sát xem bài tập nào thường giúp bạn dịu lại hơn qua các lần tự thực hành.'}
         </p>
       </header>
+
+      {showSafetyPlanGentleReminder && !minimalText && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-3 text-xs text-[var(--text-secondary)]">
+          <span>
+            Gợi ý nhẹ (chỉ hiện một lần): Khi có lúc bình tĩnh hơn, bạn có thể soạn sẵn{' '}
+            <strong className="text-[var(--text-primary)]">Hộp đồ cứu hộ cá nhân</strong> để mở nhanh lúc cần.
+          </span>
+          <div className="flex items-center gap-2">
+            <Link
+              to="/care/safety-plan"
+              className="inline-flex min-h-[40px] items-center rounded-xl border border-[var(--accent-primary)]/40 bg-[var(--bg-canvas)] px-3 py-1.5 font-medium text-[var(--accent-primary)]"
+            >
+              Xem hộp cứu hộ
+            </Link>
+            <button
+              type="button"
+              onClick={() => setShowSafetyPlanGentleReminder(false)}
+              className="inline-flex min-h-[40px] items-center rounded-xl px-2.5 py-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+            >
+              Ẩn
+            </button>
+          </div>
+        </div>
+      )}
 
       {activeTab === 'exercises' ? (
         stage === 'list' ? (

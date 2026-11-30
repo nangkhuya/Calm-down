@@ -199,6 +199,15 @@ export const CareHubPage: React.FC = () => {
                     <span>3 điều biết ơn</span>
                   </Link>
                 )}
+                {tool.id === 'sleep-care' && (
+                  <Link
+                    to="/care/sleep?tab=meditation"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-elevated)]"
+                  >
+                    <BarChart3 className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+                    <span>Thiền ngủ</span>
+                  </Link>
+                )}
               </div>
             </div>
           ))}

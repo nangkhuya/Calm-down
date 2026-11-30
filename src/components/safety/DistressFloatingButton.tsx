@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, LifeBuoy } from 'lucide-react';
+import { ChevronLeft, ChevronRight, LifeBuoy, ShieldCheck } from 'lucide-react';
 
 const COLLAPSE_STORAGE_KEY = 'an_tam_distress_fab_collapsed_v1';
 
@@ -51,7 +51,7 @@ export const DistressFloatingButton: React.FC = () => {
           </button>
         </div>
       ) : (
-        <div className="flex items-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)]/95 p-1 shadow-md backdrop-blur-sm">
+        <div className="flex items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)]/95 p-1 shadow-md backdrop-blur-sm">
           <button
             type="button"
             onClick={() => navigate('/care/stabilize')}
@@ -60,6 +60,18 @@ export const DistressFloatingButton: React.FC = () => {
             <LifeBuoy className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="whitespace-nowrap">Tôi đang khó chịu</span>
           </button>
+          {!location.pathname.startsWith('/care/safety-plan') && (
+            <button
+              type="button"
+              onClick={() => navigate('/care/safety-plan')}
+              aria-label="Mở nhanh Hộp đồ cứu hộ cá nhân"
+              title="Hộp đồ cứu hộ cá nhân"
+              className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-elevated)]"
+            >
+              <ShieldCheck className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+              <span className="hidden whitespace-nowrap sm:inline">Cứu hộ</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={toggleCollapse}

@@ -12,6 +12,9 @@ export type TherapyModuleKey =
   | 'self_compassion_letters'
   | 'gratitude_achievements'
   | 'self_compassion_settings'
+  | 'safety_plan'
+  | 'sleep_logs'
+  | 'sleep_routines'
   | 'dbt_skills'
   | 'act_exercises'
   | 'mbsr_logs';
@@ -145,7 +148,7 @@ export interface CareToolDefinition {
   id: string;
   title: string;
   subtitle: string;
-  approach: 'Check-in' | 'CBT' | 'DBT' | 'ACT' | 'MBSR' | 'Tự thương mình';
+  approach: 'Check-in' | 'CBT' | 'DBT' | 'ACT' | 'MBSR' | 'Tự thương mình' | 'An toàn' | 'Giấc ngủ';
   durationHint: string;
   to: string;
   enabled: boolean;
@@ -257,4 +260,68 @@ export interface AppToolSuggestion {
   title: string;
   description: string;
   actionLabel: string;
+}
+
+export interface SafetyPlanContact {
+  id: string;
+  name: string;
+  phone: string;
+  note?: string;
+}
+
+export interface SafetyPlanPersonalHotline {
+  id: string;
+  name: string;
+  phone: string;
+  description?: string;
+}
+
+export interface SafetyPlanSong {
+  id: string;
+  title: string;
+  link?: string;
+}
+
+export interface SafetyPlanImage {
+  id: string;
+  caption?: string;
+  dataUrl: string;
+  createdAt: number;
+}
+
+export interface SafetyPlanData {
+  updatedAt: number;
+  warningSigns: string[];
+  selfSoothingActions: string[];
+  linkedStabilizeIds: StabilizeExerciseId[];
+  distractions: string[];
+  contacts: SafetyPlanContact[];
+  customHotlines: SafetyPlanPersonalHotline[];
+  environmentSafetyNote: string;
+  reasonsToStay: string[];
+  personalKit: {
+    songs: SafetyPlanSong[];
+    quotes: string[];
+    images: SafetyPlanImage[];
+    activities: string[];
+  };
+}
+
+export interface SleepLogEntry {
+  id: string;
+  dateKey: string; // YYYY-MM-DD (morning wake date)
+  timestamp: number;
+  updatedAt: number;
+  bedtime: string; // HH:MM
+  wakeTime: string; // HH:MM
+  durationHours: number;
+  quality: number; // 1 - 5
+  factors: string[];
+  note?: string;
+}
+
+export interface SleepRoutineConfig {
+  selectedStepIds: string[];
+  stepDurationsSeconds: Record<string, number>;
+  updatedAt: number;
 }

@@ -39,6 +39,11 @@ export const PreferencesProvider: React.FC<{ children: React.ReactNode }> = ({ c
     } else {
       root.classList.remove('reduced-motion');
     }
+    if (prefs.largeText) {
+      root.classList.add('large-text');
+    } else {
+      root.classList.remove('large-text');
+    }
     const themeMeta = document.querySelector('meta[name="theme-color"]');
     if (themeMeta) {
       themeMeta.setAttribute('content', prefs.theme === 'dark' ? '#22221E' : '#FDFBF7');

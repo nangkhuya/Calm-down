@@ -1,5 +1,7 @@
+import { useEffect, useState } from 'react';
 import { BrowserRouter, HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/layout/AppShell.tsx';
+import { PinLockScreen } from './components/safety/PinLockScreen.tsx';
 import { WelcomeScreen } from './components/welcome/WelcomeScreen.tsx';
 import { PreferencesProvider } from './hooks/usePreferences.tsx';
 import { RemindersProvider } from './hooks/useReminders.tsx';
@@ -16,14 +18,40 @@ import { ActPage } from './modules/self-care/act/ActPage.tsx';
 import { BehavioralActivationPage } from './modules/self-care/behavioral-activation/BehavioralActivationPage.tsx';
 import { CognitiveTrapsPage } from './modules/self-care/cbt/CognitiveTrapsPage.tsx';
 import { ThoughtRecordPage } from './modules/self-care/cbt/ThoughtRecordPage.tsx';
+import { SafetyPlanPage } from './modules/self-care/safety-plan/SafetyPlanPage.tsx';
 import { SelfCompassionPage } from './modules/self-care/self-compassion/SelfCompassionPage.tsx';
+import { SleepPage } from './modules/self-care/sleep/SleepPage.tsx';
 import { StabilizeNowPage } from './modules/self-care/stabilize/StabilizeNowPage.tsx';
 import { WorryTimePage } from './modules/self-care/worry-time/WorryTimePage.tsx';
 import { WorryBoxPage } from './modules/worry-box/WorryBoxPage.tsx';
+import { readStoredPinConfig } from './services/privacy/pinLockService.ts';
 import { isStandaloneHtml } from './utils/standaloneAssets.ts';
 
 function AppRoutes() {
   const { isWelcomeVisible, enterApp } = useWelcome();
+  const [pinConfig, setPinConfig] = useState(() => readStoredPinConfig());
+  const [isUnlocked, setIsUnlocked] = useState(() => !readStoredPinConfig());
+
+  useEffect(() => {
+    const handleLockRequest = () => {
+      const latest = readStoredPinConfig();
+      setPinConfig(latest);
+      if (latest) {
+        setIsUnlocked(false);
+      }
+    };
+    window.addEventListener('antam:lock-screen', handleLockRequest);
+    return () => window.removeEventListener('antam:lock-screen', handleLockRequest);
+  }, []);
+
+  if (pinConfig && !isUnlocked) {
+    return (
+      <PinLockScreen
+        pinLengthHint={pinConfig.pinLength}
+        onUnlocked={() => setIsUnlocked(true)}
+      />
+    );
+  }
 
   if (isWelcomeVisible) {
     return <WelcomeScreen onEnter={enterApp} />;
@@ -48,6 +76,8 @@ function AppRoutes() {
         <Route path="/care/behavioral-activation" element={<BehavioralActivationPage />} />
         <Route path="/care/act" element={<ActPage />} />
         <Route path="/care/self-compassion" element={<SelfCompassionPage />} />
+        <Route path="/care/safety-plan" element={<SafetyPlanPage />} />
+        <Route path="/care/sleep" element={<SleepPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
