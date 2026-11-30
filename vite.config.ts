@@ -22,6 +22,15 @@ export default defineConfig(() => {
           'audio/bamboo-night.mp3',
           'audio/forest-stream.mp3',
           'audio/tea-room.mp3',
+          'audio/tea-room-ambience.mp3',
+          'audio/tea-kettle.mp3',
+          'audio/tea-fire.mp3',
+          'audio/tea-scoop.mp3',
+          'audio/tea-pour.mp3',
+          'audio/tea-cup.mp3',
+          'audio/rain-passing.mp3',
+          'audio/rain-yurt.mp3',
+          'audio/rain-windchimes.mp3',
         ],
         manifest: {
           id: '/',
@@ -57,6 +66,7 @@ export default defineConfig(() => {
         },
         workbox: {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,mp3,woff,woff2}'],
+          globIgnores: ['assets/aistudio/**'],
           navigateFallback: '/index.html',
           navigateFallbackDenylist: [/^\/api\//],
           cleanupOutdatedCaches: true,

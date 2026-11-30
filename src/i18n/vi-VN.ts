@@ -128,7 +128,7 @@ export const VI_COPY = {
   },
   sanctuary: {
     title: 'Bình yên',
-    subtitle: 'Lắng nghe hoặc hòa trộn những thanh âm dịu nhẹ ngoại tuyến.',
+    subtitle: 'Lắng nghe hoặc hòa trộn những thanh âm dịu nhẹ.',
     tracks: [
       {
         id: 'rain',
@@ -145,6 +145,7 @@ export const VI_COPY = {
         audioSrc: '/audio/bamboo-night.mp3',
         imageSrc: '/src/assets/images/sanctuary_bamboo_night_1795995823293.jpg',
         imageAlt: 'Rừng trúc xanh thẫm trong sương đêm yên tĩnh',
+        credit: 'Freesound: indieground (#404688 · CC0)',
       },
       {
         id: 'forest-stream',
@@ -153,14 +154,16 @@ export const VI_COPY = {
         audioSrc: '/audio/forest-stream.mp3',
         imageSrc: '/src/assets/images/sanctuary_forest_stream_1795995823530.jpg',
         imageAlt: 'Dòng suối nhỏ chảy êm đềm qua đá rêu trong rừng',
+        credit: 'Freesound: Kranhytt (#671947 · CC BY 4.0)',
       },
       {
         id: 'tea-room',
         title: 'Góc trà tĩnh lặng',
-        subtitle: 'Ấm nước sôi khẽ và không gian trà thất ấm áp',
+        subtitle: 'Tiếng cổ cầm êm dịu hòa cùng mưa rơi trên mái ngói và không gian trà thất ấm áp',
         audioSrc: '/audio/tea-room.mp3',
         imageSrc: '/src/assets/images/sanctuary_tea_room_1795995823228.jpg',
         imageAlt: 'Góc trà thất ấm cúng với ánh đèn giấy dịu mắt',
+        credit: 'Cổ cầm: Diêm Hạ Vũ Ý · Mưa trên mái: Freesound joshs (#82311 · CC0)',
       },
     ] as SanctuaryTrackConfig[],
   },

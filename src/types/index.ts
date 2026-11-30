@@ -70,6 +70,7 @@ export interface SanctuaryTrackConfig {
   audioSrc: string;
   imageSrc: string;
   imageAlt: string;
+  credit?: string;
 }
 
 export interface ExportBundle {

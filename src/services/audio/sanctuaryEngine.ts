@@ -1,4 +1,14 @@
 import type { SanctuaryTrackConfig } from '../../types/index.ts';
+import { RAIN_LAYERS } from './rainLayers.ts';
+import {
+  computeOrganicFoleyParams,
+  getTeaPresetVolumes,
+  TEA_FOLEY_ACTIONS,
+  TEA_ROOM_LAYERS,
+  type TeaFoleyId,
+  type TeaLayerId,
+  type TeaStatePresetId,
+} from './teaRoomPresets.ts';
 
 export type TrackStatus = 'idle' | 'loading' | 'playing' | 'paused' | 'error';
 
@@ -8,39 +18,75 @@ export interface TrackRuntimeState {
   errorMessage?: string;
 }
 
-interface InternalTrackNode {
-  audio: HTMLAudioElement;
-  gainNode: GainNode | null;
-  sourceNode: MediaElementAudioSourceNode | null;
+interface LoopChannel {
+  id: string;
+  src: string;
   volume: number;
   status: TrackStatus;
   errorMessage?: string;
+  buffer: AudioBuffer | null;
+  sourceNode: AudioBufferSourceNode | null;
+  gainNode: GainNode | null;
+  fallbackAudio: HTMLAudioElement | null;
 }
 
-const FADE_DURATION_SEC = 0.8;
+const FADE_DURATION_SEC = 0.9;
 
 export class SanctuaryAudioEngine {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
-  private tracks = new Map<string, InternalTrackNode>();
+  private channels = new Map<string, LoopChannel>();
+  private decodedCache = new Map<string, AudioBuffer>();
+  private foleyBuffers = new Map<string, AudioBuffer>();
+  private foleySrcs = new Map<string, string>();
   private masterVolume = 0.75;
   private onStateChange: (() => void) | null = null;
+  private disposed = false;
 
   constructor(configs: SanctuaryTrackConfig[], initialMasterVolume = 0.75) {
     this.masterVolume = initialMasterVolume;
+
     for (const cfg of configs) {
-      const audio = new Audio();
-      audio.src = cfg.audioSrc;
-      audio.loop = true;
-      audio.preload = 'none';
-      audio.crossOrigin = 'anonymous';
-      this.tracks.set(cfg.id, {
-        audio,
-        gainNode: null,
-        sourceNode: null,
+      this.channels.set(cfg.id, {
+        id: cfg.id,
+        src: cfg.audioSrc,
         volume: 0.7,
         status: 'idle',
+        buffer: null,
+        sourceNode: null,
+        gainNode: null,
+        fallbackAudio: null,
       });
+    }
+
+    for (const layer of TEA_ROOM_LAYERS) {
+      this.channels.set(layer.id, {
+        id: layer.id,
+        src: layer.audioSrc,
+        volume: layer.defaultVolume,
+        status: 'idle',
+        buffer: null,
+        sourceNode: null,
+        gainNode: null,
+        fallbackAudio: null,
+      });
+    }
+
+    for (const rainLayer of RAIN_LAYERS) {
+      this.channels.set(rainLayer.id, {
+        id: rainLayer.id,
+        src: rainLayer.audioSrc,
+        volume: rainLayer.defaultVolume,
+        status: 'idle',
+        buffer: null,
+        sourceNode: null,
+        gainNode: null,
+        fallbackAudio: null,
+      });
+    }
+
+    for (const foley of TEA_FOLEY_ACTIONS) {
+      this.foleySrcs.set(foley.id, foley.audioSrc);
     }
   }
 
@@ -49,7 +95,9 @@ export class SanctuaryAudioEngine {
   }
 
   private emit(): void {
-    this.onStateChange?.();
+    if (!this.disposed) {
+      this.onStateChange?.();
+    }
   }
 
   private ensureContext(): AudioContext | null {
@@ -70,97 +118,165 @@ export class SanctuaryAudioEngine {
     return this.ctx;
   }
 
-  private connectTrackGraph(id: string, node: InternalTrackNode): void {
-    const ctx = this.ensureContext();
-    if (!ctx || !this.masterGain) {
-      node.audio.volume = Math.max(0, Math.min(1, node.volume * this.masterVolume));
-      return;
+  private async fetchAndDecode(src: string, ctx: AudioContext): Promise<AudioBuffer> {
+    const cached = this.decodedCache.get(src);
+    if (cached) return cached;
+    const response = await fetch(src);
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
     }
-    if (!node.sourceNode) {
+    const arrayBuf = await response.arrayBuffer();
+    const decoded = await ctx.decodeAudioData(arrayBuf);
+    this.decodedCache.set(src, decoded);
+    return decoded;
+  }
+
+  private stopChannelNodes(channel: LoopChannel): void {
+    if (channel.sourceNode) {
       try {
-        node.sourceNode = ctx.createMediaElementSource(node.audio);
-        node.gainNode = ctx.createGain();
-        node.gainNode.gain.setValueAtTime(0, ctx.currentTime);
-        node.sourceNode.connect(node.gainNode);
-        node.gainNode.connect(this.masterGain);
+        channel.sourceNode.stop();
       } catch {
-        // Fallback if MediaElementAudioSourceNode cannot attach
-        node.audio.volume = Math.max(0, Math.min(1, node.volume * this.masterVolume));
+        // Ignore if already stopped
       }
+      channel.sourceNode.disconnect();
+      channel.sourceNode = null;
+    }
+    if (channel.gainNode) {
+      channel.gainNode.disconnect();
+      channel.gainNode = null;
+    }
+    if (channel.fallbackAudio) {
+      channel.fallbackAudio.pause();
     }
   }
 
   public async playTrack(id: string): Promise<void> {
-    const node = this.tracks.get(id);
-    if (!node) return;
+    const channel = this.channels.get(id);
+    if (!channel || this.disposed) return;
 
-    node.status = 'loading';
-    node.errorMessage = undefined;
+    channel.status = 'loading';
+    channel.errorMessage = undefined;
     this.emit();
 
-    this.connectTrackGraph(id, node);
+    const ctx = this.ensureContext();
+    if (!ctx || !this.masterGain) {
+      // Graceful HTMLAudio fallback if Web Audio API is unavailable
+      try {
+        if (!channel.fallbackAudio) {
+          const audio = new Audio(channel.src);
+          audio.loop = true;
+          channel.fallbackAudio = audio;
+        }
+        channel.fallbackAudio.volume = Math.max(0, Math.min(1, channel.volume * this.masterVolume));
+        await channel.fallbackAudio.play();
+        channel.status = 'playing';
+        this.emit();
+      } catch {
+        channel.status = 'error';
+        channel.errorMessage =
+          'Không thể phát tệp âm thanh này. Vui lòng kiểm tra kết nối hoặc bộ nhớ ngoại tuyến.';
+        this.emit();
+      }
+      return;
+    }
 
     try {
-      await node.audio.play();
-      node.status = 'playing';
-      if (this.ctx && node.gainNode) {
-        const now = this.ctx.currentTime;
-        node.gainNode.gain.cancelScheduledValues(now);
-        node.gainNode.gain.setValueAtTime(0, now);
-        node.gainNode.gain.linearRampToValueAtTime(node.volume, now + FADE_DURATION_SEC);
-      } else {
-        node.audio.volume = Math.max(0, Math.min(1, node.volume * this.masterVolume));
+      if (!channel.buffer) {
+        channel.buffer = await this.fetchAndDecode(channel.src, ctx);
       }
+      if (this.disposed) return;
+
+      this.stopChannelNodes(channel);
+
+      const source = ctx.createBufferSource();
+      source.buffer = channel.buffer;
+      source.loop = true;
+
+      const gainNode = ctx.createGain();
+      const now = ctx.currentTime;
+      gainNode.gain.setValueAtTime(0, now);
+      gainNode.gain.linearRampToValueAtTime(channel.volume, now + FADE_DURATION_SEC);
+
+      source.connect(gainNode);
+      gainNode.connect(this.masterGain);
+      source.start(0);
+
+      channel.sourceNode = source;
+      channel.gainNode = gainNode;
+      channel.status = 'playing';
       this.emit();
     } catch {
-      node.status = 'error';
-      node.errorMessage =
-        'Không thể tải hoặc phát tệp âm thanh này. Hãy kiểm tra tệp âm thanh hoặc bộ nhớ ngoại tuyến.';
+      channel.status = 'error';
+      channel.errorMessage =
+        'Không thể tải hoặc giải mã tệp âm thanh này. Hãy kiểm tra tệp âm thanh hoặc bộ nhớ ngoại tuyến.';
       this.emit();
     }
   }
 
   public pauseTrack(id: string): void {
-    const node = this.tracks.get(id);
-    if (!node) return;
+    const channel = this.channels.get(id);
+    if (!channel) return;
 
-    if (this.ctx && node.gainNode && node.status === 'playing') {
+    if (this.ctx && channel.gainNode && channel.status === 'playing') {
       const now = this.ctx.currentTime;
-      node.gainNode.gain.cancelScheduledValues(now);
-      node.gainNode.gain.setValueAtTime(node.gainNode.gain.value, now);
-      node.gainNode.gain.linearRampToValueAtTime(0, now + 0.35);
+      channel.gainNode.gain.cancelScheduledValues(now);
+      channel.gainNode.gain.setValueAtTime(channel.gainNode.gain.value, now);
+      channel.gainNode.gain.linearRampToValueAtTime(0, now + 0.35);
+      const sourceRef = channel.sourceNode;
       setTimeout(() => {
-        if (node.status === 'paused') {
-          node.audio.pause();
+        if (channel.status === 'paused' && channel.sourceNode === sourceRef) {
+          this.stopChannelNodes(channel);
         }
       }, 360);
     } else {
-      node.audio.pause();
+      this.stopChannelNodes(channel);
     }
 
-    node.status = 'paused';
+    channel.status = 'paused';
     this.emit();
   }
 
   public async toggleTrack(id: string): Promise<void> {
-    const node = this.tracks.get(id);
-    if (!node) return;
-    if (node.status === 'playing' || node.status === 'loading') {
+    const channel = this.channels.get(id);
+    if (!channel) return;
+    if (channel.status === 'playing' || channel.status === 'loading') {
       this.pauseTrack(id);
     } else {
       await this.playTrack(id);
     }
   }
 
+  public async setChannelSource(id: string, nextSrc: string): Promise<void> {
+    const channel = this.channels.get(id);
+    if (!channel || this.disposed) return;
+    if (channel.src === nextSrc) return;
+
+    const wasPlaying = channel.status === 'playing' || channel.status === 'loading';
+    this.stopChannelNodes(channel);
+    if (channel.fallbackAudio) {
+      channel.fallbackAudio = null;
+    }
+    channel.src = nextSrc;
+    channel.buffer = this.decodedCache.get(nextSrc) ?? null;
+
+    if (wasPlaying) {
+      await this.playTrack(id);
+    } else {
+      channel.status = 'idle';
+      channel.errorMessage = undefined;
+      this.emit();
+    }
+  }
+
   public setTrackVolume(id: string, volume: number): void {
     const clamped = Math.max(0, Math.min(1, volume));
-    const node = this.tracks.get(id);
-    if (!node) return;
-    node.volume = clamped;
-    if (this.ctx && node.gainNode) {
-      node.gainNode.gain.setTargetAtTime(clamped, this.ctx.currentTime, 0.08);
-    } else {
-      node.audio.volume = clamped * this.masterVolume;
+    const channel = this.channels.get(id);
+    if (!channel) return;
+    channel.volume = clamped;
+    if (this.ctx && channel.gainNode) {
+      channel.gainNode.gain.setTargetAtTime(clamped, this.ctx.currentTime, 0.08);
+    } else if (channel.fallbackAudio) {
+      channel.fallbackAudio.volume = Math.max(0, Math.min(1, clamped * this.masterVolume));
     }
     this.emit();
   }
@@ -171,16 +287,92 @@ export class SanctuaryAudioEngine {
     if (this.ctx && this.masterGain) {
       this.masterGain.gain.setTargetAtTime(clamped, this.ctx.currentTime, 0.08);
     } else {
-      for (const node of this.tracks.values()) {
-        node.audio.volume = node.volume * clamped;
+      for (const ch of this.channels.values()) {
+        if (ch.fallbackAudio) {
+          ch.fallbackAudio.volume = Math.max(0, Math.min(1, ch.volume * clamped));
+        }
       }
     }
     this.emit();
   }
 
+  public async applyTeaStatePreset(
+    presetId: Exclude<TeaStatePresetId, 'custom'>
+  ): Promise<void> {
+    const volumes = getTeaPresetVolumes(presetId);
+    const layerIds = Object.keys(volumes) as TeaLayerId[];
+
+    await Promise.all(
+      layerIds.map(async (layerId) => {
+        const ch = this.channels.get(layerId);
+        if (!ch) return;
+        ch.volume = volumes[layerId];
+        if (ch.status !== 'playing') {
+          await this.playTrack(layerId);
+        } else if (this.ctx && ch.gainNode) {
+          const now = this.ctx.currentTime;
+          ch.gainNode.gain.cancelScheduledValues(now);
+          ch.gainNode.gain.setValueAtTime(ch.gainNode.gain.value, now);
+          ch.gainNode.gain.linearRampToValueAtTime(volumes[layerId], now + 1.1);
+        }
+      })
+    );
+    this.emit();
+  }
+
+  public async playFoley(id: TeaFoleyId): Promise<{ ok: boolean; error?: string }> {
+    const src = this.foleySrcs.get(id);
+    if (!src || this.disposed) {
+      return { ok: false, error: 'Không tìm thấy hiệu ứng âm thanh.' };
+    }
+
+    const ctx = this.ensureContext();
+    if (!ctx || !this.masterGain) {
+      try {
+        const audio = new Audio(src);
+        audio.volume = this.masterVolume;
+        await audio.play();
+        return { ok: true };
+      } catch {
+        return { ok: false, error: 'Không thể phát hiệu ứng âm thanh này.' };
+      }
+    }
+
+    try {
+      let buffer = this.foleyBuffers.get(id);
+      if (!buffer) {
+        buffer = await this.fetchAndDecode(src, ctx);
+        this.foleyBuffers.set(id, buffer);
+      }
+      if (this.disposed) return { ok: false };
+
+      const { playbackRate, gain } = computeOrganicFoleyParams(Math.random(), Math.random());
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.playbackRate.value = playbackRate;
+
+      const gainNode = ctx.createGain();
+      gainNode.gain.value = gain;
+
+      source.connect(gainNode);
+      gainNode.connect(this.masterGain);
+      source.onended = () => {
+        source.disconnect();
+        gainNode.disconnect();
+      };
+      source.start(0);
+      return { ok: true };
+    } catch {
+      return {
+        ok: false,
+        error: 'Không thể tải hoặc phát hiệu ứng pha trà này.',
+      };
+    }
+  }
+
   public stopAllWithFade(): void {
-    for (const [id, node] of this.tracks.entries()) {
-      if (node.status === 'playing' || node.status === 'loading') {
+    for (const [id, ch] of this.channels.entries()) {
+      if (ch.status === 'playing' || ch.status === 'loading') {
         this.pauseTrack(id);
       }
     }
@@ -188,32 +380,24 @@ export class SanctuaryAudioEngine {
 
   public getTrackStates(): Record<string, TrackRuntimeState> {
     const out: Record<string, TrackRuntimeState> = {};
-    for (const [id, node] of this.tracks.entries()) {
+    for (const [id, ch] of this.channels.entries()) {
       out[id] = {
-        status: node.status,
-        volume: node.volume,
-        errorMessage: node.errorMessage,
+        status: ch.status,
+        volume: ch.volume,
+        errorMessage: ch.errorMessage,
       };
     }
     return out;
   }
 
-  public getActiveCount(): number {
-    let count = 0;
-    for (const node of this.tracks.values()) {
-      if (node.status === 'playing') count++;
-    }
-    return count;
-  }
-
   public dispose(): void {
-    for (const node of this.tracks.values()) {
-      node.audio.pause();
-      node.audio.src = '';
-      node.sourceNode?.disconnect();
-      node.gainNode?.disconnect();
+    this.disposed = true;
+    for (const ch of this.channels.values()) {
+      this.stopChannelNodes(ch);
     }
-    this.tracks.clear();
+    this.channels.clear();
+    this.decodedCache.clear();
+    this.foleyBuffers.clear();
     if (this.ctx) {
       void this.ctx.close();
       this.ctx = null;
