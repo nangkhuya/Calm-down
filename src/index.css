@@ -458,3 +458,16 @@
   animation: sealFadeIn 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+@keyframes nowClockBreathe {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.015);
+  }
+}
+
+.animate-clock-breathe {
+  animation: nowClockBreathe 6s ease-in-out infinite;
+  will-change: transform;
+}

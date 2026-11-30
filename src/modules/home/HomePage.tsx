@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Cloud, Feather, Heart, Wind, type LucideIcon } from 'lucide-react';
-import { BambooShadow, Cairn, Enso, Seal } from '../../components/artwork/index.ts';
+import { BambooShadow, NowClock, Seal } from '../../components/artwork/index.ts';
 import { listEmotionCheckIns } from '../../services/storage/therapyStorage.ts';
 import { PRACTICE_EXERCISES } from '../mindful-practice/practiceEngine.ts';
 import {
@@ -117,13 +117,9 @@ export const HomePage: React.FC = () => {
               </div>
             </div>
 
-            {/* Right artwork slot: Cairn over soft faint Enso, kept clear of text */}
-            <div className="relative flex h-32 w-40 shrink-0 items-center justify-center self-end sm:h-36 sm:w-44 sm:self-center">
-              <Enso
-                tone="sage"
-                className="absolute inset-0 scale-110 opacity-[0.16]"
-              />
-              <Cairn className="relative h-28 w-36 sm:h-32 sm:w-40" />
+            {/* Right artwork slot: Real-time hand-drawn "Now" clock */}
+            <div className="relative flex shrink-0 items-center justify-center self-center">
+              <NowClock className="h-48 w-48 sm:h-56 sm:w-56 md:h-60 md:w-60" />
             </div>
           </div>
         </section>
