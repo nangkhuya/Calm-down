@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Check, ChevronDown, Pause, Play, Square, Timer, Volume2 } from 'lucide-react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { Check, ChevronDown, Pause, Play, Sparkles, Square, Timer, Volume2 } from 'lucide-react';
 import { VI_COPY } from '../../i18n/vi-VN.ts';
 import { useMindfulnessBellDeferral } from '../../hooks/useMindfulnessBell.tsx';
 import { useNarrationSettings } from '../../hooks/useNarrationSettings.ts';
@@ -16,6 +16,8 @@ import {
 import { formatPracticeTime } from '../mindful-practice/practiceEngine.ts';
 import { resolveAssetSrc } from '../../utils/standaloneAssets.ts';
 
+const KoiPondView = lazy(() => import('./koi-pond/KoiPondView.tsx'));
+
 const SLEEP_TIMER_OPTIONS = [0, 5, 10, 15, 30];
 
 export const SanctuaryPage: React.FC = () => {
@@ -23,6 +25,7 @@ export const SanctuaryPage: React.FC = () => {
   const { settings: narrationSettings } = useNarrationSettings();
   const engineRef = useRef<SanctuaryAudioEngine | null>(null);
 
+  const [sanctuaryTab, setSanctuaryTab] = useState<'sounds' | 'koi'>('sounds');
   const [trackStates, setTrackStates] = useState<Record<string, TrackRuntimeState>>({});
   const [masterVolume, setMasterVolume] = useState(preferences.masterVolume);
   const [sleepMinutes, setSleepMinutes] = useState(0);
@@ -133,14 +136,69 @@ export const SanctuaryPage: React.FC = () => {
 
   return (
     <div className="animate-view-enter space-y-8">
-      <header className="max-w-2xl">
-        <h1 className="font-serif-zen text-4xl font-medium text-ink">
-          {VI_COPY.sanctuary.title}
-        </h1>
-        <p className="mt-2 text-base text-ink-soft">
-          {VI_COPY.sanctuary.subtitle}
-        </p>
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="max-w-2xl">
+          <h1 className="font-serif-zen text-4xl font-medium text-ink">
+            {VI_COPY.sanctuary.title}
+          </h1>
+          <p className="mt-2 text-base text-ink-soft">
+            {VI_COPY.sanctuary.subtitle}
+          </p>
+        </div>
+
+        {/* Switch between Soundscape Mixer and Lazy-loaded Hồ Koi */}
+        <div
+          role="tablist"
+          aria-label="Không gian Bình yên"
+          className="inline-flex w-fit items-center gap-1 rounded-full border border-hairline bg-surface p-1"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={sanctuaryTab === 'sounds'}
+            onClick={() => setSanctuaryTab('sounds')}
+            className={`min-h-[40px] whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-medium transition-colors ${
+              sanctuaryTab === 'sounds'
+                ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
+                : 'text-ink-soft hover:bg-mist/60 hover:text-ink'
+            }`}
+          >
+            Âm thanh tĩnh lặng
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={sanctuaryTab === 'koi'}
+            onClick={() => setSanctuaryTab('koi')}
+            className={`inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-medium transition-colors ${
+              sanctuaryTab === 'koi'
+                ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
+                : 'text-ink-soft hover:bg-mist/60 hover:text-ink'
+            }`}
+          >
+            <Sparkles className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
+            <span>Hồ Koi</span>
+          </button>
+        </div>
       </header>
+
+      {sanctuaryTab === 'koi' && (
+        <Suspense
+          fallback={
+            <div
+              role="status"
+              className="fixed inset-0 z-[35] flex items-center justify-center bg-paper text-ink"
+            >
+              <div className="space-y-2 text-center">
+                <p className="font-serif-zen text-2xl">Đang mở Hồ Koi...</p>
+                <p className="text-xs text-ink-soft">Một khoảng lặng đang hiện ra</p>
+              </div>
+            </div>
+          }
+        >
+          <KoiPondView onClose={() => setSanctuaryTab('sounds')} />
+        </Suspense>
+      )}
 
       {/* Master Volume & Sleep Timer Bar */}
       <section

@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Cloud, Feather, Heart, Wind, type LucideIcon } from 'lucide-react';
-import { BambooShadow, Cairn, Enso, MistHills } from '../../components/artwork/index.ts';
+import { BambooShadow, Cairn, Enso } from '../../components/artwork/index.ts';
 import { listEmotionCheckIns } from '../../services/storage/therapyStorage.ts';
 import { PRACTICE_EXERCISES } from '../mindful-practice/practiceEngine.ts';
 import {
@@ -71,9 +71,6 @@ export const HomePage: React.FC = () => {
     <div className="relative overflow-x-clip pb-10 sm:pb-14">
       {/* Top-right subtle ink-wash bamboo shadow (leaves space on right on desktop) */}
       <BambooShadow className="absolute -right-4 -top-6 h-44 w-44 sm:h-60 sm:w-60 md:right-0 md:top-0 md:h-72 md:w-72" />
-
-      {/* Bottom distant misty hills */}
-      <MistHills className="absolute inset-x-0 bottom-0 h-28 sm:h-36" />
 
       {/* Left-aligned main column within max-w-[960px] container */}
       <div className="relative z-10 max-w-[740px] space-y-10 sm:space-y-14">

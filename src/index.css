@@ -305,6 +305,82 @@
   background-repeat: repeat;
 }
 
+/* Reference sumi-e paper & distant mountain monk background */
+.app-ink-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.app-ink-artwork {
+  position: absolute;
+  inset: 0;
+  background-image: url("/assets/aistudio/image_5c418b9c.png");
+  background-repeat: no-repeat;
+  background-position: center bottom;
+  background-size: cover;
+  mix-blend-mode: multiply;
+  opacity: 0.36;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.18) 0%,
+    rgba(0, 0, 0, 0.58) 50%,
+    rgba(0, 0, 0, 0.92) 86%,
+    rgb(0 0 0) 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.18) 0%,
+    rgba(0, 0, 0, 0.58) 50%,
+    rgba(0, 0, 0, 0.92) 86%,
+    rgb(0 0 0) 100%
+  );
+  transition: opacity 300ms ease, filter 300ms ease;
+}
+
+@media (min-width: 768px) {
+  .app-ink-artwork {
+    inset: auto 0 0 auto;
+    height: min(124dvh, 1040px);
+    width: auto;
+    aspect-ratio: 736 / 1318;
+    max-width: 66vw;
+    background-position: right bottom;
+    background-size: 100% 100%;
+    opacity: 0.44;
+    -webkit-mask-image: radial-gradient(
+      112% 106% at 88% 85%,
+      rgb(0 0 0) 0%,
+      rgba(0, 0, 0, 0.88) 42%,
+      rgba(0, 0, 0, 0.32) 68%,
+      transparent 96%
+    );
+    mask-image: radial-gradient(
+      112% 106% at 88% 85%,
+      rgb(0 0 0) 0%,
+      rgba(0, 0, 0, 0.88) 42%,
+      rgba(0, 0, 0, 0.32) 68%,
+      transparent 96%
+    );
+  }
+}
+
+[data-theme="dark"] .app-ink-artwork,
+.dark .app-ink-artwork {
+  filter: invert(1) contrast(1.06);
+  mix-blend-mode: screen;
+  opacity: 0.17;
+}
+
+@media (min-width: 768px) {
+  [data-theme="dark"] .app-ink-artwork,
+  .dark .app-ink-artwork {
+    opacity: 0.21;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

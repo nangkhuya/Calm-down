@@ -54,6 +54,9 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onEnter, onPrepare
         isExiting ? 'scale-[0.985] -translate-y-2 opacity-0' : 'scale-100 translate-y-0 opacity-100'
       }`}
     >
+      <div className="app-ink-backdrop" aria-hidden="true">
+        <div className="app-ink-artwork" />
+      </div>
       <div className="paper-grain-overlay" aria-hidden="true" />
 
       {/* Subtle warm-mist aura behind medallion */}
