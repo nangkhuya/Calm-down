@@ -43,8 +43,63 @@ export interface AppUpdateCheckResult {
 
 export const APP_UPDATE_CHECK_STORAGE_KEY = 'antam:app-update-check:v1';
 export const APP_JUST_UPDATED_SESSION_KEY = 'antam:app-just-updated:v1';
+export const APP_AUTO_UPDATE_STORAGE_KEY = 'antam:app-auto-update:v1';
+export const APP_AUTO_RELOAD_ATTEMPT_KEY = 'antam:auto-update-reloaded-target:v1';
 
 const FALLBACK_BUILD_TIME = '2026-12-01T00:00:00.000Z';
+
+export function readAutoUpdateEnabled(storage?: Storage): boolean {
+  const store =
+    storage ?? (typeof window !== 'undefined' ? window.localStorage : null);
+  if (!store) return true;
+  try {
+    const raw = store.getItem(APP_AUTO_UPDATE_STORAGE_KEY);
+    if (raw === null) return true;
+    return raw !== 'false' && raw !== '0';
+  } catch {
+    return true;
+  }
+}
+
+export function saveAutoUpdateEnabled(enabled: boolean, storage?: Storage): void {
+  const store =
+    storage ?? (typeof window !== 'undefined' ? window.localStorage : null);
+  if (!store) return;
+  try {
+    store.setItem(APP_AUTO_UPDATE_STORAGE_KEY, enabled ? 'true' : 'false');
+  } catch {
+    // Ignore storage quota errors gracefully
+  }
+}
+
+export function getUpdateTargetSignature(target: Partial<AppBuildInfo> | null | undefined): string {
+  if (!target) return '';
+  const version = typeof target.version === 'string' ? target.version.trim() : '';
+  const buildTime = typeof target.buildTime === 'string' ? target.buildTime.trim() : '';
+  return `${version}::${buildTime}`;
+}
+
+export function canAttemptAutoReload(target: Partial<AppBuildInfo> | null | undefined): boolean {
+  if (typeof window === 'undefined' || !window.sessionStorage) return false;
+  const sig = getUpdateTargetSignature(target);
+  if (!sig) return false;
+  try {
+    return window.sessionStorage.getItem(APP_AUTO_RELOAD_ATTEMPT_KEY) !== sig;
+  } catch {
+    return false;
+  }
+}
+
+export function markAutoReloadAttempt(target: Partial<AppBuildInfo> | null | undefined): void {
+  if (typeof window === 'undefined' || !window.sessionStorage) return;
+  const sig = getUpdateTargetSignature(target);
+  if (!sig) return;
+  try {
+    window.sessionStorage.setItem(APP_AUTO_RELOAD_ATTEMPT_KEY, sig);
+  } catch {
+    // Ignore sessionStorage errors
+  }
+}
 
 export function getComputedAppVersionSummary(): AppVersionCalculation {
   return calculateVersionSummary(RELEASE_CHANGES.length);

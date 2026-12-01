@@ -12,6 +12,7 @@ import {
 import { PreferencesProvider } from './hooks/usePreferences.tsx';
 import { RemindersProvider } from './hooks/useReminders.tsx';
 import { WelcomeProvider, useWelcome } from './hooks/useWelcome.tsx';
+import { AppUpdateProvider } from './hooks/useAppUpdate.tsx';
 import { CompanionPage } from './modules/ai-companion/CompanionPage.tsx';
 import { HomePage } from './modules/home/HomePage.tsx';
 import { PracticePage } from './modules/mindful-practice/PracticePage.tsx';
@@ -135,9 +136,11 @@ export default function App() {
       <RemindersProvider>
         <MindfulnessBellProvider>
           <RouterComponent>
-            <WelcomeProvider>
-              <AppRoutes />
-            </WelcomeProvider>
+            <AppUpdateProvider>
+              <WelcomeProvider>
+                <AppRoutes />
+              </WelcomeProvider>
+            </AppUpdateProvider>
           </RouterComponent>
         </MindfulnessBellProvider>
       </RemindersProvider>

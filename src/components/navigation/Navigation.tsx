@@ -20,6 +20,7 @@ import {
 import { VI_COPY } from '../../i18n/vi-VN.ts';
 import { useNarrationSettings } from '../../hooks/useNarrationSettings.ts';
 import { usePreferences } from '../../hooks/usePreferences.tsx';
+import { useAppUpdate } from '../../hooks/useAppUpdate.tsx';
 import { shareAppLink } from '../../services/app/appShareService.ts';
 import { GlobalSearchBar } from '../search/GlobalSearchBar.tsx';
 import { RemindersQuickBell } from './RemindersQuickBell.tsx';
@@ -62,6 +63,7 @@ export const TopNavigation: React.FC = () => {
   const location = useLocation();
   const { resolvedTheme, updatePreferences } = usePreferences();
   const { settings: narrationSettings, toggleMute } = useNarrationSettings();
+  const { hasUpdateAvailable } = useAppUpdate();
   const isDark = resolvedTheme === 'dark';
 
   const navRef = useRef<HTMLElement | null>(null);
@@ -222,12 +224,22 @@ export const TopNavigation: React.FC = () => {
 
           <Link
             to="/privacy"
-            aria-label="Riêng tư và Cài đặt"
-            title="Riêng tư & Cài đặt"
-            className="zen-btn-glass min-h-[42px] min-w-[42px] shrink-0 whitespace-nowrap px-2.5 py-1.5 text-xs font-medium text-ink sm:min-h-[44px] sm:px-3.5 sm:py-2"
+            aria-label={
+              hasUpdateAvailable ? 'Riêng tư và Cài đặt — Có phiên bản mới' : 'Riêng tư và Cài đặt'
+            }
+            title={
+              hasUpdateAvailable ? 'Riêng tư & Cài đặt · Có phiên bản mới' : 'Riêng tư & Cài đặt'
+            }
+            className="zen-btn-glass relative min-h-[42px] min-w-[42px] shrink-0 whitespace-nowrap px-2.5 py-1.5 text-xs font-medium text-ink sm:min-h-[44px] sm:px-3.5 sm:py-2"
           >
             <Settings2 className="h-4 w-4 text-sage-deep sm:h-3.5 sm:w-3.5" strokeWidth={1.6} aria-hidden="true" />
             <span className="hidden min-[400px]:inline">{VI_COPY.nav.privacy}</span>
+            {hasUpdateAvailable && (
+              <span
+                aria-hidden="true"
+                className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full bg-[#B91C1C] ring-2 ring-surface dark:bg-[#EF4444]"
+              />
+            )}
           </Link>
         </div>
       </div>

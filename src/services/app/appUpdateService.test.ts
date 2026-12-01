@@ -178,3 +178,15 @@ test('calculateVersionSummary increments patch once per 5 changes from v1.2.0', 
   assert.equal(resolveNewestBuildVersion('1.2.0', '1.2.1', '1.2.0'), '1.2.1');
 });
 
+test('readAutoUpdateEnabled defaults to true and persists toggle values', async () => {
+  const { readAutoUpdateEnabled, saveAutoUpdateEnabled } = await import('./appUpdateService.ts');
+  const storage = createMemoryStorage();
+
+  assert.equal(readAutoUpdateEnabled(storage), true);
+  saveAutoUpdateEnabled(false, storage);
+  assert.equal(readAutoUpdateEnabled(storage), false);
+  saveAutoUpdateEnabled(true, storage);
+  assert.equal(readAutoUpdateEnabled(storage), true);
+});
+
+

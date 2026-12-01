@@ -18,6 +18,7 @@ import {
 import { useMindfulnessBell, useMindfulnessBellDeferral } from '../../hooks/useMindfulnessBell.tsx';
 import { usePreferences } from '../../hooks/usePreferences.tsx';
 import { useReminders } from '../../hooks/useReminders.tsx';
+import { useAppUpdate } from '../../hooks/useAppUpdate.tsx';
 import {
   clearAllPersonalData,
   listMoodEntries,
@@ -49,16 +50,10 @@ import { PWAInstallButton } from '../../components/feedback/PWAInstallButton.tsx
 import { resetNarrationSettings } from '../../services/audio/narrationService.ts';
 import { isStandaloneHtml } from '../../utils/standaloneAssets.ts';
 import {
-  checkForAppUpdate,
-  consumeJustUpdatedNotice,
   formatAppDateTime,
   getComputedAppVersionSummary,
   getCurrentAppBuildInfo,
-  readStoredUpdateCheck,
   resolveNewestBuildVersion,
-  type AppUpdateCheckResult,
-  type JustUpdatedNotice,
-  type StoredUpdateCheckRecord,
 } from '../../services/app/appUpdateService.ts';
 import { getGroupedReleaseHistory } from '../../services/app/appReleaseNotes.ts';
 import { shareAppLink } from '../../services/app/appShareService.ts';
@@ -95,14 +90,15 @@ export const PrivacyPage: React.FC = () => {
   const releaseHistoryGroups = getGroupedReleaseHistory();
 
   // App version & refresh check state
-  const [justUpdated, setJustUpdated] = useState<JustUpdatedNotice | null>(() =>
-    consumeJustUpdatedNotice()
-  );
-  const [lastCheckRecord, setLastCheckRecord] = useState<StoredUpdateCheckRecord | null>(() =>
-    readStoredUpdateCheck()
-  );
-  const [updateResult, setUpdateResult] = useState<AppUpdateCheckResult | null>(null);
-  const [updateChecking, setUpdateChecking] = useState(false);
+  const {
+    autoUpdateEnabled,
+    toggleAutoUpdate,
+    updateResult,
+    lastCheckRecord,
+    justUpdated,
+    updateChecking,
+    refreshAndApplyUpdate,
+  } = useAppUpdate();
   const [changelogOpen, setChangelogOpen] = useState(false);
   const [shareCopied, setShareCopied] = useState(false);
   const shareResetTimerRef = useRef<number | null>(null);
@@ -128,18 +124,6 @@ export const PrivacyPage: React.FC = () => {
   }, [confirmClearStep2Open]);
 
   useEffect(() => {
-    let active = true;
-    void checkForAppUpdate({ applyIfAvailable: false }).then((res) => {
-      if (!active) return;
-      setUpdateResult(res);
-      setLastCheckRecord(readStoredUpdateCheck());
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  useEffect(() => {
     return () => {
       if (shareResetTimerRef.current !== null) {
         window.clearTimeout(shareResetTimerRef.current);
@@ -148,21 +132,7 @@ export const PrivacyPage: React.FC = () => {
   }, []);
 
   const handleRefreshAppUpdate = async () => {
-    if (updateChecking) return;
-    setUpdateChecking(true);
-    setJustUpdated(null);
-    try {
-      const res = await checkForAppUpdate({ applyIfAvailable: true });
-      setUpdateResult(res);
-      setLastCheckRecord(readStoredUpdateCheck());
-      if (res.status === 'update-applied') {
-        window.setTimeout(() => {
-          window.location.reload();
-        }, 450);
-      }
-    } finally {
-      setUpdateChecking(false);
-    }
+    await refreshAndApplyUpdate();
   };
 
   const handleShareApp = async () => {
@@ -440,20 +410,49 @@ export const PrivacyPage: React.FC = () => {
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => void handleRefreshAppUpdate()}
-            disabled={updateChecking}
-            aria-label="Làm mới và kiểm tra phiên bản mới nhất của ứng dụng"
-            className="zen-btn-primary !min-h-[42px] shrink-0 px-4 py-2 text-xs disabled:opacity-65"
-          >
-            <RefreshCw
-              className={`h-3.5 w-3.5 ${updateChecking ? 'animate-spin' : ''}`}
-              strokeWidth={1.7}
-              aria-hidden="true"
-            />
-            <span>{updateChecking ? 'Đang kiểm tra…' : 'Làm mới & Cập nhật'}</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={autoUpdateEnabled}
+              onClick={toggleAutoUpdate}
+              aria-label={`Tự động cập nhật: ${autoUpdateEnabled ? 'Đang mở' : 'Đang tắt'}`}
+              className={`inline-flex min-h-[42px] shrink-0 cursor-pointer items-center gap-2.5 rounded-full border px-3.5 py-2 text-xs font-medium transition-colors ${
+                autoUpdateEnabled
+                  ? 'border-sage/45 bg-mist/65 text-sage-deep hover:border-sage/65'
+                  : 'border-hairline bg-paper text-ink-soft hover:border-sage/35 hover:text-ink'
+              }`}
+            >
+              <span className="whitespace-nowrap">Tự động cập nhật</span>
+              <span
+                aria-hidden="true"
+                className={`inline-flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors ${
+                  autoUpdateEnabled ? 'bg-sage-deep' : 'bg-hairline'
+                }`}
+              >
+                <span
+                  className={`h-4 w-4 rounded-full bg-white shadow-xs transition-transform duration-200 ${
+                    autoUpdateEnabled ? 'translate-x-4' : 'translate-x-0'
+                  }`}
+                />
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => void handleRefreshAppUpdate()}
+              disabled={updateChecking}
+              aria-label="Làm mới và kiểm tra phiên bản mới nhất của ứng dụng"
+              className="zen-btn-primary !min-h-[42px] shrink-0 px-4 py-2 text-xs disabled:opacity-65"
+            >
+              <RefreshCw
+                className={`h-3.5 w-3.5 ${updateChecking ? 'animate-spin' : ''}`}
+                strokeWidth={1.7}
+                aria-hidden="true"
+              />
+              <span>{updateChecking ? 'Đang kiểm tra…' : 'Làm mới & Cập nhật'}</span>
+            </button>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 gap-3 border-t border-hairline pt-4 sm:grid-cols-3">
