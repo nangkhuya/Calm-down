@@ -189,12 +189,24 @@ export function playReminderNotificationSound(
     globalMuted?: boolean;
     forcePlayEvenIfDisabled?: boolean;
     overrideSoundId?: ReminderSoundId;
+    requireUserActivation?: boolean;
   }
 ): boolean {
   if (options?.globalMuted) return false;
   const soundId = options?.overrideSoundId ?? preference.soundId;
   if (!options?.forcePlayEvenIfDisabled && !preference.enabled) return false;
   if (soundId === 'silent') return false;
+
+  if (
+    options?.requireUserActivation &&
+    !sharedReminderAudioCtx &&
+    typeof navigator !== 'undefined' &&
+    'userActivation' in navigator &&
+    navigator.userActivation &&
+    !navigator.userActivation.hasBeenActive
+  ) {
+    return false;
+  }
 
   const ctx = getReminderAudioContext();
   if (!ctx) return false;

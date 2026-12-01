@@ -10,6 +10,8 @@ import {
 } from 'lucide-react';
 import { ConfirmDialog } from '../../../components/common/ConfirmDialog.tsx';
 import { SafetyNotice, TherapyDisclaimer } from '../../../components/safety/SafetyNotice.tsx';
+import { useReminders } from '../../../hooks/useReminders.tsx';
+import { getReminderSoundOption } from '../../reminders/reminderSoundService.ts';
 import {
   createTherapyId,
   DEFAULT_SELF_COMPASSION_SETTINGS,
@@ -66,6 +68,7 @@ export const SelfCompassionPage: React.FC = () => {
   const [settings, setSettings] = useState<SelfCompassionSettings>(DEFAULT_SELF_COMPASSION_SETTINGS);
   const [gratitudeNotice, setGratitudeNotice] = useState<string | null>(null);
   const [entryToDelete, setEntryToDelete] = useState<GratitudeAchievementEntry | null>(null);
+  const { soundPreference } = useReminders();
 
   const todayKey = useMemo(() => getLocalDateKey(), []);
 
@@ -421,13 +424,28 @@ export const SelfCompassionPage: React.FC = () => {
         <div className="space-y-6">
           {/* Self-Kindness Reminder Toggle */}
           <section className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6">
-            <div className="max-w-xl space-y-1">
+            <div className="max-w-xl space-y-1.5">
               <div className="flex items-center gap-2 text-sm font-medium text-[var(--text-primary)]">
                 <Sparkles className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
                 <span>Lời nhắc từ chính bạn khi mở app</span>
               </div>
               <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
                 Khi bật, mỗi lần mở AN TÂM sẽ hiện ngẫu nhiên 1 điều cũ trong mục biết ơn / điều đã làm được dưới đây. Tuyệt đối KHÔNG lấy từ nhật ký cảm xúc hay Thought Record.
+              </p>
+              <p className="text-xs text-[var(--text-muted)]">
+                Hiển thị chung qua popup lời nhắc · Âm thanh:{' '}
+                <span className="font-medium text-[var(--text-secondary)]">
+                  {soundPreference.enabled && soundPreference.soundId !== 'silent'
+                    ? getReminderSoundOption(soundPreference.soundId).label
+                    : 'Im lặng'}
+                </span>
+                .{' '}
+                <Link
+                  to="/privacy#notification-sound"
+                  className="font-medium text-[var(--accent-primary)] underline-offset-4 hover:underline"
+                >
+                  Chỉnh Thông báo &amp; Âm thanh
+                </Link>
               </p>
             </div>
 

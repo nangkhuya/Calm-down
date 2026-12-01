@@ -1,6 +1,6 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Clock, X } from 'lucide-react';
+import { useReminders } from '../../../hooks/useReminders.tsx';
 import {
   dispatchGentleNotification,
   getNotificationPermission,
@@ -11,7 +11,6 @@ import {
   listWorryTimeSessions,
   saveWorryTimeSettings,
 } from '../../../services/storage/therapyStorage.ts';
-import type { WorryTimeSettings } from '../../../types/selfCare.ts';
 import {
   formatEndTime,
   getLocalDateKey,
@@ -21,13 +20,16 @@ import {
   WORRY_TIME_UPDATED_EVENT,
 } from './worryTimeSchedule.ts';
 
+const WORRY_TIME_ALERT_ID = 'worry-time';
+
 export const WorryTimeReminderBanner: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
-
-  const [showBanner, setShowBanner] = useState(false);
-  const [settings, setSettings] = useState<WorryTimeSettings | null>(null);
-  const [pendingCount, setPendingCount] = useState(0);
+  const {
+    state: reminderState,
+    pushUnifiedAlert,
+    dismissAlertById,
+  } = useReminders();
 
   const checkSchedule = useCallback(async () => {
     try {
@@ -40,14 +42,15 @@ export const WorryTimeReminderBanner: React.FC = () => {
 
       const pending = items.filter((i) => i.disposition === 'pending').length;
       const closedToday = hasClosedWorryTimeToday(sessions, now);
+      const unifiedConfig = {
+        ...cfg,
+        browserNotificationEnabled: reminderState.browserNotificationEnabled,
+      };
+      const endLabel = formatEndTime(cfg.startTime, cfg.durationMinutes);
 
-      setSettings(cfg);
-      setPendingCount(pending);
-
-      if (shouldDispatchWorryTimeNotification(cfg, now)) {
+      if (shouldDispatchWorryTimeNotification(unifiedConfig, now)) {
         const perm = getNotificationPermission();
         if (perm === 'granted') {
-          const endLabel = formatEndTime(cfg.startTime, cfg.durationMinutes);
           const result = await dispatchGentleNotification({
             title: 'AN TÂM · Đã đến Giờ lo âu',
             body:
@@ -63,22 +66,35 @@ export const WorryTimeReminderBanner: React.FC = () => {
         }
       }
 
-      const canNotifyViaBrowser =
-        cfg.browserNotificationEnabled && getNotificationPermission() === 'granted';
-
       if (
-        !canNotifyViaBrowser &&
         !location.pathname.startsWith('/care/worry-time') &&
-        shouldShowWorryTimeAppReminder(cfg, pending, closedToday, now)
+        shouldShowWorryTimeAppReminder(unifiedConfig, pending, closedToday, now)
       ) {
-        setShowBanner(true);
+        pushUnifiedAlert(
+          {
+            id: WORRY_TIME_ALERT_ID,
+            kind: 'worry-time',
+            startTime: cfg.startTime,
+            endTime: endLabel,
+            pendingCount: pending,
+            triggeredAt: now.getTime(),
+            reason: 'scheduled',
+          },
+          { playSound: true, requireUserActivation: true }
+        );
       } else {
-        setShowBanner(false);
+        dismissAlertById(WORRY_TIME_ALERT_ID);
       }
     } catch {
       // Silent fail for non-blocking background reminder check
     }
-  }, [location.pathname, navigate]);
+  }, [
+    dismissAlertById,
+    location.pathname,
+    navigate,
+    pushUnifiedAlert,
+    reminderState.browserNotificationEnabled,
+  ]);
 
   useEffect(() => {
     void checkSchedule();
@@ -91,54 +107,6 @@ export const WorryTimeReminderBanner: React.FC = () => {
     };
   }, [checkSchedule]);
 
-  if (!showBanner || !settings) return null;
-
-  const endTimeLabel = formatEndTime(settings.startTime, settings.durationMinutes);
-
-  const handleDismissToday = async () => {
-    setShowBanner(false);
-    await saveWorryTimeSettings({ lastBannerDismissedDate: getLocalDateKey() });
-  };
-
-  return (
-    <div
-      role="status"
-      aria-live="polite"
-      className="border-b border-[var(--border-hairline)] bg-[var(--bg-surface)]"
-    >
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 text-xs sm:px-6 lg:px-8">
-        <div className="flex items-center gap-2 text-[var(--text-primary)]">
-          <Clock className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" aria-hidden="true" />
-          <span>
-            Khung <strong>Giờ lo âu</strong> ({settings.startTime}–{endTimeLabel}) đã đến
-            {pendingCount > 0
-              ? ` · bạn đang có ${pendingCount} điều gửi tạm trong hộp.`
-              : ' · mở xem khi nào bạn thấy sẵn sàng nhé.'}
-          </span>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              setShowBanner(false);
-              navigate('/care/worry-time');
-            }}
-            className="zen-btn-primary !min-h-[40px] px-4 py-1.5 text-xs"
-          >
-            Mở Giờ lo âu
-          </button>
-          <button
-            type="button"
-            onClick={() => void handleDismissToday()}
-            aria-label="Để sau"
-            className="zen-btn-secondary !min-h-[40px] gap-1 px-3.5 py-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-          >
-            <X className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Để sau</span>
-          </button>
-        </div>
-      </div>
-    </div>
-  );
+  return null;
 };
+

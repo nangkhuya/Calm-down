@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Check,
   Clock,
@@ -6,12 +7,14 @@ import {
   Play,
   Plus,
   Trash2,
+  Volume2,
   X,
 } from 'lucide-react';
 import { ConfirmDialog } from '../../components/common/ConfirmDialog.tsx';
 import { useReminders } from '../../hooks/useReminders.tsx';
 import type { ReminderActivity } from '../../types/index.ts';
 import { isValidTimeSlot, normalizeTimes } from './reminderEngine.ts';
+import { getReminderSoundOption } from './reminderSoundService.ts';
 
 function formatClockFromTimestamp(ts: number): string {
   const date = new Date(ts);
@@ -25,6 +28,8 @@ export const RemindersPage: React.FC = () => {
     state,
     progress,
     nextReminder,
+    soundPreference,
+    notificationPermission,
     toggleActivityEnabled,
     updateActivity,
     addCustomActivity,
@@ -182,24 +187,41 @@ export const RemindersPage: React.FC = () => {
           />
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-ink-soft">
-          {nextReminder ? (
-            <>
-              <Clock className="h-3.5 w-3.5 text-sage-deep" strokeWidth={1.5} aria-hidden="true" />
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-soft">
+          <div className="flex flex-wrap items-center gap-2">
+            {nextReminder ? (
+              <>
+                <Clock className="h-3.5 w-3.5 text-sage-deep" strokeWidth={1.5} aria-hidden="true" />
+                <span>
+                  Nhịp nhắc tiếp theo lúc{' '}
+                  <strong className="font-mono-tabular font-medium text-ink">
+                    {nextReminder.time}
+                  </strong>
+                </span>
+                <span aria-hidden="true">·</span>
+                <span>{nextReminder.activity.title}</span>
+              </>
+            ) : (
               <span>
-                Nhịp nhắc tiếp theo lúc{' '}
-                <strong className="font-mono-tabular font-medium text-ink">
-                  {nextReminder.time}
-                </strong>
+                Không còn giờ nhắc nào sắp tới trong hôm nay. Bạn có thể tự chọn thực hành bất cứ lúc nào thấy thoải mái.
               </span>
-              <span aria-hidden="true">·</span>
-              <span>{nextReminder.activity.title}</span>
-            </>
-          ) : (
+            )}
+          </div>
+
+          <Link
+            to="/privacy#notification-sound"
+            className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-paper px-3 py-1 text-xs font-medium text-sage-deep transition-colors hover:border-sage/45 hover:bg-mist/50"
+          >
+            <Volume2 className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
             <span>
-              Không còn giờ nhắc nào sắp tới trong hôm nay. Bạn có thể tự chọn thực hành bất cứ lúc nào thấy thoải mái.
+              {soundPreference.enabled && soundPreference.soundId !== 'silent'
+                ? getReminderSoundOption(soundPreference.soundId).shortLabel
+                : 'Im lặng'}
+              {state.browserNotificationEnabled && notificationPermission === 'granted'
+                ? ' · Hệ thống bật'
+                : ''}
             </span>
-          )}
+          </Link>
         </div>
       </section>
 

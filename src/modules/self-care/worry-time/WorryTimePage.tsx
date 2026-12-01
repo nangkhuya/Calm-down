@@ -19,13 +19,9 @@ import {
 import { ConfirmDialog } from '../../../components/common/ConfirmDialog.tsx';
 import { SafetyNotice, TherapyDisclaimer } from '../../../components/safety/SafetyNotice.tsx';
 import { useMindfulnessBellDeferral } from '../../../hooks/useMindfulnessBell.tsx';
+import { useReminders } from '../../../hooks/useReminders.tsx';
 import { WorryBoxWorkspace } from '../../worry-box/WorryBoxPage.tsx';
-import {
-  type BrowserNotificationPermission,
-  dispatchGentleNotification,
-  getNotificationPermission,
-  requestNotificationPermission,
-} from '../../reminders/notificationService.ts';
+import { getReminderSoundOption } from '../../reminders/reminderSoundService.ts';
 import {
   addWorryTimeItem,
   DEFAULT_WORRY_TIME_SETTINGS,
@@ -78,10 +74,14 @@ export const WorryTimePage: React.FC = () => {
   const [itemToDelete, setItemToDelete] = useState<WorryTimeItem | null>(null);
   const [sessionToDelete, setSessionToDelete] = useState<WorryTimeSessionEntry | null>(null);
 
-  // Notifications status
-  const [notifPerm, setNotifPerm] = useState<BrowserNotificationPermission>(() =>
-    getNotificationPermission()
-  );
+  // Unified notifications status (shared with Thông báo & Âm thanh)
+  const {
+    state: reminderState,
+    notificationPermission: notifPerm,
+    soundPreference,
+    toggleBrowserNotifications,
+    sendTestNotification,
+  } = useReminders();
   const [notifStatusMessage, setNotifStatusMessage] = useState<string | null>(null);
 
   // Worry time active session
@@ -166,49 +166,16 @@ export const WorryTimePage: React.FC = () => {
   };
 
   const handleToggleBrowserNotification = async () => {
-    setNotifStatusMessage(null);
-    const current = getNotificationPermission();
-    setNotifPerm(current);
-
-    if (current === 'unsupported') {
-      setNotifStatusMessage(
-        'Trình duyệt chưa hỗ trợ thông báo đẩy. AN TÂM sẽ nhắc nhẹ ngay khi bạn mở ứng dụng.'
-      );
-      return;
+    const res = await toggleBrowserNotifications();
+    if (res.ok && !reminderState.browserNotificationEnabled) {
+      await updateSettings({ enabled: true });
     }
-
-    if (settings.browserNotificationEnabled) {
-      await updateSettings({ browserNotificationEnabled: false });
-      setNotifStatusMessage(
-        'Đã tắt thông báo trình duyệt. Lời nhắc nhẹ khi mở app vẫn giữ nguyên.'
-      );
-      return;
-    }
-
-    const perm = await requestNotificationPermission();
-    setNotifPerm(perm);
-    if (perm === 'granted') {
-      await updateSettings({ browserNotificationEnabled: true, enabled: true });
-      setNotifStatusMessage('Đã bật thông báo nhẹ nhàng khi đến khung giờ lo âu.');
-    } else {
-      await updateSettings({ browserNotificationEnabled: false });
-      setNotifStatusMessage(
-        'Chưa có quyền thông báo trình duyệt — không sao cả, AN TÂM sẽ hiện lời nhắc nhẹ khi bạn mở app.'
-      );
-    }
+    setNotifStatusMessage(res.message);
   };
 
   const handleSendTestNotif = async () => {
-    const res = await dispatchGentleNotification({
-      title: 'AN TÂM · Giờ lo âu',
-      body: `Khung giờ ${settings.startTime}–${endTimeLabel} đã sẵn sàng để bạn mở hộp lo âu nhẹ nhàng.`,
-      tag: 'antam-worry-time-test',
-    });
-    setNotifStatusMessage(
-      res.sent
-        ? 'Đã gửi một thông báo thử qua trình duyệt.'
-        : 'Chưa thể gửi thông báo trình duyệt (chưa cấp quyền hoặc chưa hỗ trợ). AN TÂM vẫn nhắc trong app.'
-    );
+    const res = await sendTestNotification();
+    setNotifStatusMessage(res.message);
   };
 
   const handleSavedToWorryTime = useCallback(async (text: string) => {
@@ -755,14 +722,27 @@ export const WorryTimePage: React.FC = () => {
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4">
-                <div className="space-y-0.5 text-xs">
+                <div className="space-y-1 text-xs">
                   <div className="font-medium text-[var(--text-primary)]">
-                    Thông báo trình duyệt (tùy chọn)
+                    Thông báo &amp; Âm thanh (dùng chung toàn ứng dụng)
                   </div>
                   <p className="text-[var(--text-muted)]">
-                    {notifPerm === 'granted' && settings.browserNotificationEnabled
-                      ? 'Đã cấp quyền và đang bật nhắc nhẹ đúng giờ.'
-                      : 'Nếu chưa bật, AN TÂM chỉ nhắc nhẹ trên màn hình khi bạn mở app.'}
+                    {notifPerm === 'granted' && reminderState.browserNotificationEnabled
+                      ? 'Đang bật thông báo trình duyệt và popup trong ứng dụng.'
+                      : 'Đang nhắc bằng popup nhẹ khi mở ứng dụng.'}{' '}
+                    Âm thanh:{' '}
+                    <span className="font-medium text-[var(--text-secondary)]">
+                      {soundPreference.enabled && soundPreference.soundId !== 'silent'
+                        ? getReminderSoundOption(soundPreference.soundId).label
+                        : 'Im lặng'}
+                    </span>
+                    .{' '}
+                    <Link
+                      to="/privacy#notification-sound"
+                      className="font-medium text-[var(--accent-primary)] underline-offset-4 hover:underline"
+                    >
+                      Chỉnh âm thanh &amp; thông báo
+                    </Link>
                   </p>
                 </div>
 
@@ -770,17 +750,19 @@ export const WorryTimePage: React.FC = () => {
                   <button
                     type="button"
                     role="switch"
-                    aria-checked={settings.browserNotificationEnabled}
+                    aria-checked={reminderState.browserNotificationEnabled && notifPerm === 'granted'}
                     aria-label="Bật hoặc tắt thông báo trình duyệt"
                     onClick={() => void handleToggleBrowserNotification()}
-                    className="zen-switch"
+                    disabled={notifPerm === 'unsupported'}
+                    className="zen-switch disabled:cursor-not-allowed disabled:opacity-45"
                   >
                     <span className="zen-switch-thumb" aria-hidden="true" />
                   </button>
 
-                  {settings.browserNotificationEnabled && notifPerm === 'granted' && (
+                  {reminderState.browserNotificationEnabled && notifPerm === 'granted' && (
                     <button
                       type="button"
+                      data-reminder-popup-trigger="true"
                       onClick={() => void handleSendTestNotif()}
                       className="zen-btn-secondary min-h-[44px] px-3.5 py-2 text-xs"
                     >

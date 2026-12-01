@@ -1,9 +1,25 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Bell, Check, Clock, Play, Volume2, VolumeX, X } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import {
+  ArrowRight,
+  Bell,
+  Check,
+  Clock,
+  Play,
+  Sparkles,
+  Volume2,
+  VolumeX,
+  X,
+} from 'lucide-react';
 import { useNarrationSettings } from '../../hooks/useNarrationSettings.ts';
 import { usePreferences } from '../../hooks/usePreferences.tsx';
 import { useReminders } from '../../hooks/useReminders.tsx';
+import { saveWorryTimeSettings } from '../../services/storage/therapyStorage.ts';
+import {
+  emitWorryTimeUpdated,
+  getLocalDateKey,
+} from '../self-care/worry-time/worryTimeSchedule.ts';
 import {
   getReminderSoundOption,
   REMINDER_SOUND_OPTIONS,
@@ -20,13 +36,16 @@ function formatAlertClock(ts: number): string {
 }
 
 export const ReminderBanner: React.FC = () => {
+  const navigate = useNavigate();
   const {
     activeAlert,
+    alertQueueCount,
     soundPreference,
     markCompletedToday,
     snooze10Minutes,
     openPracticeModal,
     dismissAlert,
+    dismissAlertById,
     updateSoundPreference,
     previewReminderSound,
   } = useReminders();
@@ -110,7 +129,6 @@ export const ReminderBanner: React.FC = () => {
 
   if (!activeAlert || typeof document === 'undefined') return null;
 
-  const { activity, triggeredAt, reason } = activeAlert;
   const isSoundActive =
     soundPreference.enabled &&
     soundPreference.soundId !== 'silent' &&
@@ -143,11 +161,29 @@ export const ReminderBanner: React.FC = () => {
       ? 'animate-reminder-slide-out'
       : 'animate-reminder-slide-in';
 
+  const headerTagLabel =
+    activeAlert.kind === 'activity'
+      ? activeAlert.reason === 'snoozed'
+        ? 'Nhắc lại'
+        : activeAlert.reason === 'preview'
+          ? 'Thử'
+          : null
+      : activeAlert.kind === 'worry-time'
+        ? `${activeAlert.startTime}–${activeAlert.endTime}`
+        : activeAlert.sample.dateKey;
+
+  const alertAriaTitle =
+    activeAlert.kind === 'activity'
+      ? activeAlert.activity.title
+      : activeAlert.kind === 'worry-time'
+        ? 'Đã đến Giờ lo âu'
+        : 'Lời nhắc từ chính bạn';
+
   return createPortal(
     <aside
       role="status"
       aria-live="polite"
-      aria-label={`Thông báo nhắc lịch: ${activity.title}`}
+      aria-label={`Thông báo lời nhắc: ${alertAriaTitle}`}
       className={`fixed right-3 top-[calc(4.15rem+env(safe-area-inset-top))] z-[95] w-[min(372px,calc(100vw-1.5rem))] sm:right-5 sm:top-[calc(4.75rem+env(safe-area-inset-top))] ${animationClass}`}
     >
       <div
@@ -158,24 +194,30 @@ export const ReminderBanner: React.FC = () => {
         <div className="flex items-center justify-between gap-2 px-4 pt-3.5">
           <div className="flex min-w-0 items-center gap-2">
             <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[10px] border border-hairline bg-mist text-sage-deep">
-              <Bell className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+              {activeAlert.kind === 'self-kindness' ? (
+                <Sparkles className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+              ) : activeAlert.kind === 'worry-time' ? (
+                <Clock className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+              ) : (
+                <Bell className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+              )}
             </span>
             <div className="flex min-w-0 items-center gap-1.5 text-[11px] text-ink-faint">
-              <span className="font-semibold uppercase tracking-[0.14em] text-ink-soft">
+              <span className="shrink-0 whitespace-nowrap font-semibold uppercase tracking-[0.14em] text-ink-soft">
                 AN TÂM
               </span>
-              <span aria-hidden="true">·</span>
-              <span className="font-mono-tabular">{formatAlertClock(triggeredAt)}</span>
-              {reason === 'snoozed' && (
+              <span className="shrink-0" aria-hidden="true">·</span>
+              <span className="font-mono-tabular shrink-0 whitespace-nowrap">{formatAlertClock(activeAlert.triggeredAt)}</span>
+              {headerTagLabel && (
                 <>
-                  <span aria-hidden="true">·</span>
-                  <span>Nhắc lại</span>
+                  <span className="shrink-0" aria-hidden="true">·</span>
+                  <span className="truncate">{headerTagLabel}</span>
                 </>
               )}
-              {reason === 'preview' && (
+              {alertQueueCount > 1 && (
                 <>
-                  <span aria-hidden="true">·</span>
-                  <span>Thử</span>
+                  <span className="shrink-0" aria-hidden="true">·</span>
+                  <span className="font-mono-tabular shrink-0 whitespace-nowrap">+{alertQueueCount - 1}</span>
                 </>
               )}
             </div>
@@ -223,42 +265,137 @@ export const ReminderBanner: React.FC = () => {
 
         {/* Body */}
         <div className="px-4 pb-3.5 pt-2.5">
-          <h3 className="font-serif-zen text-[1.25rem] font-medium leading-snug text-ink">
-            {activity.title}
-          </h3>
-          <p className="mt-1 text-[13px] leading-relaxed text-ink-soft">
-            {activity.customMessage || activity.description}
-          </p>
+          {activeAlert.kind === 'activity' && (
+            <>
+              <h3 className="font-serif-zen text-[1.25rem] font-medium leading-snug text-ink">
+                {activeAlert.activity.title}
+              </h3>
+              <p className="mt-1 text-[13px] leading-relaxed text-ink-soft">
+                {activeAlert.activity.customMessage || activeAlert.activity.description}
+              </p>
 
-          {/* Compact Action Strip */}
-          <div className="mt-3 flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => handleCloseWithTransition(() => openPracticeModal(activity))}
-              className="zen-btn-primary !min-h-[36px] whitespace-nowrap px-3.5 py-1 text-xs"
-            >
-              <Play className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
-              <span>Thực hành ngay</span>
-            </button>
+              <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleCloseWithTransition(() => openPracticeModal(activeAlert.activity))
+                  }
+                  className="zen-btn-primary !min-h-[36px] whitespace-nowrap px-3.5 py-1 text-xs"
+                >
+                  <Play className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
+                  <span>Thực hành ngay</span>
+                </button>
 
-            <button
-              type="button"
-              onClick={() => handleCloseWithTransition(() => markCompletedToday(activity.id))}
-              className="zen-btn-secondary !min-h-[36px] whitespace-nowrap px-3 py-1 text-xs"
-            >
-              <Check className="h-3.5 w-3.5 text-sage-deep" strokeWidth={1.7} aria-hidden="true" />
-              <span>Đã xong</span>
-            </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleCloseWithTransition(() => markCompletedToday(activeAlert.activity.id))
+                  }
+                  className="zen-btn-secondary !min-h-[36px] whitespace-nowrap px-3 py-1 text-xs"
+                >
+                  <Check className="h-3.5 w-3.5 text-sage-deep" strokeWidth={1.7} aria-hidden="true" />
+                  <span>Đã xong</span>
+                </button>
 
-            <button
-              type="button"
-              onClick={() => handleCloseWithTransition(() => snooze10Minutes(activity.id))}
-              className="zen-btn-glass min-h-[36px] whitespace-nowrap px-2.5 py-1 text-xs text-ink-soft hover:text-ink"
-            >
-              <Clock className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
-              <span>10 phút</span>
-            </button>
-          </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleCloseWithTransition(() => snooze10Minutes(activeAlert.activity.id))
+                  }
+                  className="zen-btn-glass min-h-[36px] whitespace-nowrap px-2.5 py-1 text-xs text-ink-soft hover:text-ink"
+                >
+                  <Clock className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
+                  <span>10 phút</span>
+                </button>
+              </div>
+            </>
+          )}
+
+          {activeAlert.kind === 'self-kindness' && (
+            <>
+              <h3 className="font-serif-zen text-[1.25rem] font-medium leading-snug text-ink">
+                Lời nhắc từ chính bạn
+              </h3>
+              <p className="mt-1 text-[13px] leading-relaxed text-ink-soft">
+                {activeAlert.sample.kind === 'achievement'
+                  ? 'Bạn từng làm được: '
+                  : 'Bạn từng biết ơn: '}
+                <span className="text-ink">“{activeAlert.sample.text}”</span>
+              </p>
+
+              <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleCloseWithTransition(() => {
+                      dismissAlertById(activeAlert.id);
+                      navigate('/care/self-compassion');
+                    })
+                  }
+                  className="zen-btn-primary !min-h-[36px] whitespace-nowrap px-3.5 py-1 text-xs"
+                >
+                  <span>Mở Tự bi &amp; Biết ơn</span>
+                  <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleCloseWithTransition(() => dismissAlertById(activeAlert.id))
+                  }
+                  className="zen-btn-secondary !min-h-[36px] whitespace-nowrap px-3 py-1 text-xs"
+                >
+                  <Check className="h-3.5 w-3.5 text-sage-deep" strokeWidth={1.7} aria-hidden="true" />
+                  <span>Đã nhận</span>
+                </button>
+              </div>
+            </>
+          )}
+
+          {activeAlert.kind === 'worry-time' && (
+            <>
+              <h3 className="font-serif-zen text-[1.25rem] font-medium leading-snug text-ink">
+                Đã đến khung Giờ lo âu
+              </h3>
+              <p className="mt-1 text-[13px] leading-relaxed text-ink-soft">
+                {activeAlert.pendingCount > 0
+                  ? `Bạn đang có ${activeAlert.pendingCount} điều gửi tạm trong hộp (${activeAlert.startTime}–${activeAlert.endTime}).`
+                  : `Khung giờ ${activeAlert.startTime}–${activeAlert.endTime} đã sẵn sàng — mở xem khi bạn muốn nhé.`}
+              </p>
+
+              <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleCloseWithTransition(() => {
+                      dismissAlertById(activeAlert.id);
+                      navigate('/care/worry-time');
+                    })
+                  }
+                  className="zen-btn-primary !min-h-[36px] whitespace-nowrap px-3.5 py-1 text-xs"
+                >
+                  <span>Mở Giờ lo âu</span>
+                  <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleCloseWithTransition(() => {
+                      dismissAlertById(activeAlert.id);
+                      void saveWorryTimeSettings({
+                        lastBannerDismissedDate: getLocalDateKey(),
+                      }).then(() => emitWorryTimeUpdated());
+                    })
+                  }
+                  className="zen-btn-secondary !min-h-[36px] whitespace-nowrap px-3 py-1 text-xs"
+                >
+                  <Clock className="h-3.5 w-3.5 text-sage-deep" strokeWidth={1.6} aria-hidden="true" />
+                  <span>Để sau</span>
+                </button>
+              </div>
+            </>
+          )}
 
           {/* Inline Notification Sound Options Drawer */}
           {soundDrawerOpen && (
@@ -315,3 +452,4 @@ export const ReminderBanner: React.FC = () => {
     document.body
   );
 };
+

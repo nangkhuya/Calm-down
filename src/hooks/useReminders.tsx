@@ -39,18 +39,45 @@ import {
 } from '../modules/reminders/reminderSoundService.ts';
 import { loadNarrationSettings } from '../services/audio/narrationService.ts';
 import type { ReminderActivity, ReminderStoreState } from '../types/index.ts';
+import type { SelfKindnessReminderSample } from '../services/storage/therapyStorage.ts';
 
 export type { BrowserNotificationPermission, ReminderSoundId, ReminderSoundPreference };
 
-export interface ActiveReminderAlert {
-  activity: ReminderActivity;
-  triggeredAt: number;
-  reason: 'scheduled' | 'snoozed' | 'preview';
+export type ActiveReminderAlert =
+  | {
+      id: string;
+      kind: 'activity';
+      activity: ReminderActivity;
+      triggeredAt: number;
+      reason: 'scheduled' | 'snoozed' | 'preview';
+    }
+  | {
+      id: string;
+      kind: 'worry-time';
+      startTime: string;
+      endTime: string;
+      pendingCount: number;
+      triggeredAt: number;
+      reason: 'scheduled' | 'preview';
+    }
+  | {
+      id: string;
+      kind: 'self-kindness';
+      sample: SelfKindnessReminderSample;
+      triggeredAt: number;
+      reason: 'app-open' | 'preview';
+    };
+
+export interface PushUnifiedAlertOptions {
+  playSound?: boolean;
+  priorityFront?: boolean;
+  requireUserActivation?: boolean;
 }
 
 interface RemindersContextValue {
   state: ReminderStoreState;
   activeAlert: ActiveReminderAlert | null;
+  alertQueueCount: number;
   practicingActivity: ReminderActivity | null;
   notificationPermission: BrowserNotificationPermission;
   soundPreference: ReminderSoundPreference;
@@ -72,6 +99,8 @@ interface RemindersContextValue {
   markCompletedToday: (id: string) => void;
   snooze10Minutes: (id: string) => void;
   dismissAlert: () => void;
+  dismissAlertById: (id: string) => void;
+  pushUnifiedAlert: (alert: ActiveReminderAlert, options?: PushUnifiedAlertOptions) => void;
   openPracticeModal: (activity: ReminderActivity) => void;
   closePracticeModal: () => void;
   toggleBrowserNotifications: () => Promise<{ ok: boolean; message: string }>;
@@ -87,8 +116,9 @@ const RemindersContext = createContext<RemindersContextValue | null>(null);
 export const RemindersProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [state, setState] = useState<ReminderStoreState>(() => loadReminderState());
   const stateRef = useRef<ReminderStoreState>(state);
-  const [activeAlert, setActiveAlert] = useState<ActiveReminderAlert | null>(null);
+  const [alertQueue, setAlertQueue] = useState<ActiveReminderAlert[]>([]);
   const [practicingActivity, setPracticingActivity] = useState<ReminderActivity | null>(null);
+  const activeAlert = alertQueue[0] ?? null;
   const [notificationPermission, setNotificationPermission] =
     useState<BrowserNotificationPermission>(() => getNotificationPermission());
   const [soundPreference, setSoundPreference] = useState<ReminderSoundPreference>(() =>
@@ -140,9 +170,38 @@ export const RemindersProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     };
   }, []);
 
+  const pushUnifiedAlert = useCallback(
+    (alert: ActiveReminderAlert, options?: PushUnifiedAlertOptions) => {
+      let inserted = false;
+      setAlertQueue((prev) => {
+        const alreadyExists = prev.some((item) => item.id === alert.id);
+        if (alreadyExists && !options?.priorityFront) {
+          // Keep existing position while updating payload quietly
+          return prev.map((item) => (item.id === alert.id ? alert : item));
+        }
+        inserted = true;
+        const filtered = prev.filter((item) => item.id !== alert.id);
+        return options?.priorityFront ? [alert, ...filtered] : [...filtered, alert];
+      });
+
+      if (options?.playSound !== false && (inserted || options?.priorityFront)) {
+        const globalMuted = loadNarrationSettings().muted;
+        playReminderNotificationSound(soundPreferenceRef.current, {
+          globalMuted,
+          requireUserActivation: options?.requireUserActivation ?? true,
+        });
+      }
+    },
+    []
+  );
+
+  const dismissAlertById = useCallback((id: string) => {
+    setAlertQueue((prev) => prev.filter((item) => item.id !== id));
+  }, []);
+
   const openPracticeModal = useCallback((activity: ReminderActivity) => {
     setPracticingActivity(activity);
-    setActiveAlert((curr) => (curr?.activity.id === activity.id ? null : curr));
+    setAlertQueue((prev) => prev.filter((item) => item.id !== `activity:${activity.id}`));
   }, []);
 
   // Evaluate due reminders and midnight local rollover cleanly outside state updater
@@ -181,14 +240,16 @@ export const RemindersProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
     stateRef.current = nextState;
     setState(nextState);
-    setActiveAlert({
-      activity: due.activity,
-      triggeredAt: now.getTime(),
-      reason: due.reason,
-    });
-
-    const globalMuted = loadNarrationSettings().muted;
-    playReminderNotificationSound(soundPreferenceRef.current, { globalMuted });
+    pushUnifiedAlert(
+      {
+        id: `activity:${due.activity.id}`,
+        kind: 'activity',
+        activity: due.activity,
+        triggeredAt: now.getTime(),
+        reason: due.reason,
+      },
+      { playSound: true, requireUserActivation: true }
+    );
 
     if (nextState.browserNotificationEnabled) {
       const currentPerm = getNotificationPermission();
@@ -199,7 +260,7 @@ export const RemindersProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         });
       }
     }
-  }, [openPracticeModal]);
+  }, [openPracticeModal, pushUnifiedAlert]);
 
   useEffect(() => {
     evaluateReminders();
@@ -313,7 +374,7 @@ export const RemindersProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         completedIds: prev.daily.completedIds.filter((cid) => cid !== id),
       },
     }));
-    setActiveAlert((curr) => (curr?.activity.id === id ? null : curr));
+    setAlertQueue((prev) => prev.filter((item) => item.id !== `activity:${id}`));
   }, []);
 
   const markCompletedToday = useCallback((id: string) => {
@@ -332,7 +393,7 @@ export const RemindersProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         },
       };
     });
-    setActiveAlert((curr) => (curr?.activity.id === id ? null : curr));
+    setAlertQueue((prev) => prev.filter((item) => item.id !== `activity:${id}`));
   }, []);
 
   const toggleCompletedToday = useCallback((id: string) => {
@@ -355,7 +416,7 @@ export const RemindersProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         },
       };
     });
-    setActiveAlert((curr) => (curr?.activity.id === id ? null : curr));
+    setAlertQueue((prev) => prev.filter((item) => item.id !== `activity:${id}`));
   }, []);
 
   const snooze10Minutes = useCallback((id: string) => {
@@ -373,11 +434,11 @@ export const RemindersProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         },
       };
     });
-    setActiveAlert((curr) => (curr?.activity.id === id ? null : curr));
+    setAlertQueue((prev) => prev.filter((item) => item.id !== `activity:${id}`));
   }, []);
 
   const dismissAlert = useCallback(() => {
-    setActiveAlert(null);
+    setAlertQueue((prev) => prev.slice(1));
   }, []);
 
   const closePracticeModal = useCallback(() => {
@@ -468,11 +529,16 @@ export const RemindersProvider: React.FC<{ children: React.ReactNode }> = ({ chi
           isDefault: true,
         };
 
-      setActiveAlert({
-        activity: targetActivity,
-        triggeredAt: Date.now(),
-        reason: 'preview',
-      });
+      pushUnifiedAlert(
+        {
+          id: `activity:${targetActivity.id}`,
+          kind: 'activity',
+          activity: targetActivity,
+          triggeredAt: Date.now(),
+          reason: 'preview',
+        },
+        { playSound: false, priorityFront: true }
+      );
 
       const globalMuted = loadNarrationSettings().muted;
       const playedSound = playReminderNotificationSound(soundPreferenceRef.current, {
@@ -480,7 +546,7 @@ export const RemindersProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       });
       return { playedSound, globalMuted };
     },
-    []
+    [pushUnifiedAlert]
   );
 
   const sendTestNotification = useCallback(async (): Promise<{
@@ -534,7 +600,7 @@ export const RemindersProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     soundPreferenceRef.current = resetSound;
     setSoundPreference(resetSound);
     setState(createDefaultReminderState());
-    setActiveAlert(null);
+    setAlertQueue([]);
     setPracticingActivity(null);
   }, []);
 
@@ -544,6 +610,7 @@ export const RemindersProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const value: RemindersContextValue = {
     state,
     activeAlert,
+    alertQueueCount: alertQueue.length,
     practicingActivity,
     notificationPermission,
     soundPreference,
@@ -557,6 +624,8 @@ export const RemindersProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     markCompletedToday,
     snooze10Minutes,
     dismissAlert,
+    dismissAlertById,
+    pushUnifiedAlert,
     openPracticeModal,
     closePracticeModal,
     toggleBrowserNotifications,

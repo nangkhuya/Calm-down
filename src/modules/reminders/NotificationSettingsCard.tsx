@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Bell, BellOff, Volume2, VolumeX } from 'lucide-react';
 import { useNarrationSettings } from '../../hooks/useNarrationSettings.ts';
 import { useReminders } from '../../hooks/useReminders.tsx';
@@ -15,6 +16,8 @@ interface NotificationSettingsCardProps {
 export const NotificationSettingsCard: React.FC<NotificationSettingsCardProps> = ({
   onStatusMessage,
 }) => {
+  const location = useLocation();
+  const sectionRef = useRef<HTMLElement | null>(null);
   const {
     state,
     notificationPermission,
@@ -26,6 +29,12 @@ export const NotificationSettingsCard: React.FC<NotificationSettingsCardProps> =
     previewReminderSound,
   } = useReminders();
   const { settings: narrationSettings } = useNarrationSettings();
+
+  useEffect(() => {
+    if (location.hash === '#notification-sound' && sectionRef.current) {
+      sectionRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [location.hash]);
 
   const handleToggleBrowserNotification = async () => {
     const res = await toggleBrowserNotifications();
@@ -91,6 +100,8 @@ export const NotificationSettingsCard: React.FC<NotificationSettingsCardProps> =
 
   return (
     <section
+      id="notification-sound"
+      ref={sectionRef}
       aria-labelledby="notification-sound-heading"
       className="zen-card flex flex-col justify-between gap-4 p-5 sm:p-8"
     >
@@ -110,9 +121,11 @@ export const NotificationSettingsCard: React.FC<NotificationSettingsCardProps> =
                 Thông báo &amp; Âm thanh
               </h2>
             </div>
-            {soundDescription ? (
-              <p className="mt-1 text-xs leading-relaxed text-ink-soft">{soundDescription}</p>
-            ) : null}
+            <p className="mt-1 text-xs leading-relaxed text-ink-soft">
+              {soundDescription
+                ? `${soundDescription} · Áp dụng chung cho Nhắc lịch, Giờ lo âu và Lời nhắc từ chính bạn.`
+                : 'Áp dụng chung cho tất cả popup lời nhắc (Nhắc lịch, Giờ lo âu, Lời nhắc từ chính bạn).'}
+            </p>
           </div>
 
           <button
