@@ -14,6 +14,7 @@ import {
 } from '../../services/storage/therapyStorage.ts';
 import { CareToolCard } from './CareToolCard.tsx';
 import { CARE_TOOLS } from './careToolsData.ts';
+import { MindGardenSection } from './mind-garden/MindGardenSection.tsx';
 
 export const CareHubPage: React.FC = () => {
   const [checkInCount, setCheckInCount] = useState(0);
@@ -83,23 +84,18 @@ export const CareHubPage: React.FC = () => {
 
   return (
     <div className="animate-view-enter space-y-10">
-      <header className="zen-prose">
-        <div className="inline-flex items-center gap-1.5 text-xs font-medium text-sage-deep">
-          <HeartHandshake className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-          <span>Thực hành tự chăm sóc · Lưu hoàn toàn trên thiết bị</span>
-        </div>
-        <h1 className="mt-2 font-serif-zen text-4xl font-medium text-ink sm:text-[2.65rem]">
-          Vườn Tâm
-        </h1>
-        <p className="mt-2.5 text-base leading-relaxed text-ink-soft">
-          Những bài thực hành ngắn, dịu nhẹ để quan sát cảm xúc, lắng nghe cơ thể và chăm sóc tâm trí theo nhịp của riêng bạn. Không gửi máy chủ, không AI, không đánh giá.
-        </p>
-      </header>
+      <MindGardenSection />
 
-      <section aria-labelledby="care-tools-heading">
-        <h2 id="care-tools-heading" className="sr-only">
-          Danh sách công cụ chăm sóc tâm
-        </h2>
+      <section aria-labelledby="care-tools-heading" className="space-y-4 border-t border-hairline pt-8">
+        <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+          <div className="inline-flex items-center gap-1.5 text-xs font-medium text-sage-deep">
+            <HeartHandshake className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+            <h2 id="care-tools-heading" className="font-sans text-xs font-medium uppercase tracking-[0.14em] text-ink-faint">
+              Thực hành tự chăm sóc · Lưu hoàn toàn trên thiết bị
+            </h2>
+          </div>
+          <p className="text-xs text-ink-faint">Không gửi máy chủ · Không đánh giá</p>
+        </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {enabledTools.map((tool) => (
             <CareToolCard key={tool.id} tool={tool} checkInCount={checkInCount} />
