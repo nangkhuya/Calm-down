@@ -1,15 +1,59 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import fs from 'fs';
-import path from 'path';
-import {defineConfig} from 'vite';
+import fs from 'node:fs';
+import path from 'node:path';
+import {defineConfig, type Plugin} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 
-export default defineConfig(() => {
+function readPackageVersion(): string {
+  try {
+    const pkgPath = path.resolve(__dirname, 'package.json');
+    const raw = fs.readFileSync(pkgPath, 'utf-8');
+    const parsed = JSON.parse(raw) as {version?: string};
+    if (typeof parsed.version === 'string' && parsed.version.trim()) {
+      return parsed.version.trim();
+    }
+  } catch {
+    // Fallback below
+  }
+  return '1.2.0';
+}
+
+function appVersionManifestPlugin(version: string, buildTime: string): Plugin {
+  const payload = JSON.stringify({version, buildTime}, null, 2);
+
   return {
+    name: 'antam-app-version-manifest',
+    configureServer(server) {
+      server.middlewares.use('/version.json', (_req, res) => {
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+        res.end(payload);
+      });
+    },
+    generateBundle() {
+      this.emitFile({
+        type: 'asset',
+        fileName: 'version.json',
+        source: payload,
+      });
+    },
+  };
+}
+
+export default defineConfig(() => {
+  const appVersion = readPackageVersion();
+  const appBuildTime = new Date().toISOString();
+
+  return {
+    define: {
+      __APP_VERSION__: JSON.stringify(appVersion),
+      __APP_BUILD_TIME__: JSON.stringify(appBuildTime),
+    },
     plugins: [
       react(),
       tailwindcss(),
+      appVersionManifestPlugin(appVersion, appBuildTime),
       VitePWA({
         registerType: 'autoUpdate',
         includeAssets: [
@@ -68,12 +112,16 @@ export default defineConfig(() => {
         },
         workbox: {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,mp3,woff,woff2}'],
-          globIgnores: ['assets/aistudio/**/*.mp3'],
+          globIgnores: ['assets/aistudio/**/*.mp3', 'version.json'],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           navigateFallback: '/index.html',
-          navigateFallbackDenylist: [/^\/api\//],
+          navigateFallbackDenylist: [/^\/api\//, /^\/version\.json$/],
           cleanupOutdatedCaches: true,
           runtimeCaching: [
+            {
+              urlPattern: ({url}) => url.pathname === '/version.json',
+              handler: 'NetworkOnly',
+            },
             {
               urlPattern: ({url}) => url.pathname.startsWith('/api/'),
               handler: 'NetworkOnly',

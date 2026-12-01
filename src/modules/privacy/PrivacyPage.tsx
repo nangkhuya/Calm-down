@@ -1,9 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  CheckCircle2,
   Download,
   FileCode2,
   KeyRound,
   Lock,
+  RefreshCw,
   RotateCcw,
   Shield,
   Trash2,
@@ -43,6 +45,16 @@ import { MindfulnessBellCard } from '../../components/bell/MindfulnessBellCard.t
 import { PWAInstallButton } from '../../components/feedback/PWAInstallButton.tsx';
 import { resetNarrationSettings } from '../../services/audio/narrationService.ts';
 import { isStandaloneHtml } from '../../utils/standaloneAssets.ts';
+import {
+  checkForAppUpdate,
+  consumeJustUpdatedNotice,
+  formatAppDateTime,
+  getCurrentAppBuildInfo,
+  readStoredUpdateCheck,
+  type AppUpdateCheckResult,
+  type JustUpdatedNotice,
+  type StoredUpdateCheckRecord,
+} from '../../services/app/appUpdateService.ts';
 
 export const PrivacyPage: React.FC = () => {
   const { preferences, updatePreferences, resetAllPreferences, refreshPreferences } =
@@ -71,6 +83,17 @@ export const PrivacyPage: React.FC = () => {
   const [pinError, setPinError] = useState<string | null>(null);
 
   const standaloneMode = isStandaloneHtml();
+  const buildInfo = getCurrentAppBuildInfo();
+
+  // App version & refresh check state
+  const [justUpdated, setJustUpdated] = useState<JustUpdatedNotice | null>(() =>
+    consumeJustUpdatedNotice()
+  );
+  const [lastCheckRecord, setLastCheckRecord] = useState<StoredUpdateCheckRecord | null>(() =>
+    readStoredUpdateCheck()
+  );
+  const [updateResult, setUpdateResult] = useState<AppUpdateCheckResult | null>(null);
+  const [updateChecking, setUpdateChecking] = useState(false);
 
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
@@ -81,6 +104,36 @@ export const PrivacyPage: React.FC = () => {
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
   }, [confirmClearStep2Open]);
+
+  useEffect(() => {
+    let active = true;
+    void checkForAppUpdate({ applyIfAvailable: false }).then((res) => {
+      if (!active) return;
+      setUpdateResult(res);
+      setLastCheckRecord(readStoredUpdateCheck());
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleRefreshAppUpdate = async () => {
+    if (updateChecking) return;
+    setUpdateChecking(true);
+    setJustUpdated(null);
+    try {
+      const res = await checkForAppUpdate({ applyIfAvailable: true });
+      setUpdateResult(res);
+      setLastCheckRecord(readStoredUpdateCheck());
+      if (res.status === 'update-applied') {
+        window.setTimeout(() => {
+          window.location.reload();
+        }, 450);
+      }
+    } finally {
+      setUpdateChecking(false);
+    }
+  };
 
   const handleExportAll = async () => {
     setErrorMessage(null);
@@ -301,6 +354,155 @@ export const PrivacyPage: React.FC = () => {
           {errorMessage}
         </div>
       )}
+
+      {/* App Version & Refresh Update Control */}
+      <section aria-labelledby="app-update-heading" className="zen-card space-y-5 p-6 sm:p-8">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="min-w-0 space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2
+                id="app-update-heading"
+                className="font-serif-zen text-2xl font-medium text-ink"
+              >
+                Phiên bản & Cập nhật ứng dụng
+              </h2>
+              {updateResult?.status === 'update-available' ? (
+                <span className="rounded-md border border-[var(--seal-border)] bg-[var(--seal-tint)] px-2 py-0.5 text-[11px] font-medium text-seal-text">
+                  Có bản cập nhật mới
+                </span>
+              ) : updateResult?.status === 'offline' ? (
+                <span className="rounded-md border border-hairline bg-paper px-2 py-0.5 text-[11px] font-medium text-ink-soft">
+                  Ngoại tuyến
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 rounded-md border border-sage/35 bg-mist/60 px-2 py-0.5 text-[11px] font-medium text-sage-deep">
+                  <CheckCircle2 className="h-3 w-3" strokeWidth={1.8} aria-hidden="true" />
+                  <span>Up-to-date</span>
+                </span>
+              )}
+            </div>
+            <p className="text-xs leading-relaxed text-ink-soft">
+              Làm mới để nhận các tính năng mới nhất của AN TÂM mà vẫn giữ nguyên toàn bộ dữ liệu trên thiết bị.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => void handleRefreshAppUpdate()}
+            disabled={updateChecking}
+            aria-label="Làm mới và kiểm tra phiên bản mới nhất của ứng dụng"
+            className="zen-btn-primary !min-h-[42px] shrink-0 px-4 py-2 text-xs disabled:opacity-65"
+          >
+            <RefreshCw
+              className={`h-3.5 w-3.5 ${updateChecking ? 'animate-spin' : ''}`}
+              strokeWidth={1.7}
+              aria-hidden="true"
+            />
+            <span>{updateChecking ? 'Đang kiểm tra…' : 'Làm mới & Cập nhật'}</span>
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 border-y border-hairline py-4 sm:grid-cols-3">
+          <div className="rounded-xl border border-hairline bg-paper/70 px-3.5 py-2.5">
+            <div className="text-[11px] font-medium uppercase tracking-wider text-ink-faint">
+              Phiên bản hiện tại
+            </div>
+            <div className="mt-1 font-mono-tabular text-sm font-medium text-ink">
+              v{buildInfo.version}
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-hairline bg-paper/70 px-3.5 py-2.5">
+            <div className="text-[11px] font-medium uppercase tracking-wider text-ink-faint">
+              Thời gian phiên bản
+            </div>
+            <div className="mt-1 font-mono-tabular text-xs font-medium text-ink">
+              {formatAppDateTime(buildInfo.buildTime) || '—'}
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-hairline bg-paper/70 px-3.5 py-2.5">
+            <div className="text-[11px] font-medium uppercase tracking-wider text-ink-faint">
+              Kiểm tra gần nhất
+            </div>
+            <div className="mt-1 font-mono-tabular text-xs font-medium text-ink">
+              {lastCheckRecord?.checkedAt
+                ? formatAppDateTime(lastCheckRecord.checkedAt)
+                : 'Đang kiểm tra…'}
+            </div>
+          </div>
+        </div>
+
+        <div
+          role="status"
+          aria-live="polite"
+          className="rounded-2xl border border-sage/25 bg-mist/45 px-4 py-3 text-xs leading-relaxed text-ink"
+        >
+          {justUpdated ? (
+            <span>
+              <strong className="font-medium text-sage-deep">Đã cập nhật mới nhất: </strong>
+              Ứng dụng vừa làm mới sang phiên bản{' '}
+              <span className="font-mono-tabular font-medium">v{justUpdated.version}</span> lúc{' '}
+              <span className="font-mono-tabular">
+                {formatAppDateTime(justUpdated.updatedAt)}
+              </span>
+              . Dữ liệu cá nhân của bạn vẫn được giữ nguyên vẹn.
+            </span>
+          ) : updateResult?.status === 'update-applied' ? (
+            <span>
+              <strong className="font-medium text-sage-deep">Đang cập nhật phiên bản mới: </strong>
+              Phát hiện bản{' '}
+              <span className="font-mono-tabular font-medium">
+                v{updateResult.latest?.version ?? buildInfo.version}
+              </span>
+              {updateResult.latest?.buildTime
+                ? ` (${formatAppDateTime(updateResult.latest.buildTime)})`
+                : ''}
+              . Ứng dụng đang tải lại để áp dụng các tính năng mới…
+            </span>
+          ) : updateResult?.status === 'update-available' ? (
+            <span>
+              <strong className="font-medium text-seal-text">Có bản cập nhật mới: </strong>
+              Phiên bản{' '}
+              <span className="font-mono-tabular font-medium">
+                v{updateResult.latest?.version ?? buildInfo.version}
+              </span>
+              {updateResult.latest?.buildTime
+                ? ` (${formatAppDateTime(updateResult.latest.buildTime)})`
+                : ''}{' '}
+              đã sẵn sàng. Nhấn <strong>Làm mới &amp; Cập nhật</strong> để áp dụng ngay.
+            </span>
+          ) : updateResult?.status === 'offline' ? (
+            <span>
+              <strong className="font-medium text-ink">Đang ngoại tuyến: </strong>
+              Chưa thể kết nối máy chủ để kiểm tra bản mới. Bạn vẫn đang dùng ổn định phiên bản{' '}
+              <span className="font-mono-tabular font-medium">v{buildInfo.version}</span>.
+            </span>
+          ) : updateResult?.status === 'standalone' ? (
+            <span>
+              <strong className="font-medium text-sage-deep">Bản HTML độc lập (Up-to-date): </strong>
+              Phiên bản{' '}
+              <span className="font-mono-tabular font-medium">v{buildInfo.version}</span> · phát hành{' '}
+              <span className="font-mono-tabular">
+                {formatAppDateTime(buildInfo.buildTime)}
+              </span>
+              .
+            </span>
+          ) : (
+            <span>
+              <strong className="font-medium text-sage-deep">
+                Đã cập nhật mới nhất (Up-to-date):{' '}
+              </strong>
+              Bạn đang sử dụng phiên bản mới nhất{' '}
+              <span className="font-mono-tabular font-medium">v{buildInfo.version}</span>
+              {updateResult?.checkedAt
+                ? ` · kiểm tra lúc ${formatAppDateTime(updateResult.checkedAt)}`
+                : ''}
+              .
+            </span>
+          )}
+        </div>
+      </section>
 
       {/* Privacy Architecture Disclosure */}
       <section className="zen-card space-y-5 p-6 sm:p-8">

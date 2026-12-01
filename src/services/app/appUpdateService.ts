@@ -1,0 +1,332 @@
+import { isStandaloneHtml } from '../../utils/standaloneAssets.ts';
+
+export interface AppBuildInfo {
+  version: string;
+  buildTime: string;
+}
+
+export interface StoredUpdateCheckRecord {
+  checkedAt: string;
+  version: string;
+  buildTime: string;
+}
+
+export interface JustUpdatedNotice {
+  version: string;
+  buildTime: string;
+  updatedAt: string;
+}
+
+export type AppUpdateCheckStatus =
+  | 'up-to-date'
+  | 'update-available'
+  | 'update-applied'
+  | 'offline'
+  | 'standalone';
+
+export interface AppUpdateCheckResult {
+  status: AppUpdateCheckStatus;
+  current: AppBuildInfo;
+  latest?: AppBuildInfo;
+  checkedAt: string;
+}
+
+export const APP_UPDATE_CHECK_STORAGE_KEY = 'antam:app-update-check:v1';
+export const APP_JUST_UPDATED_SESSION_KEY = 'antam:app-just-updated:v1';
+
+const FALLBACK_APP_VERSION = '1.2.0';
+const FALLBACK_BUILD_TIME = '2026-12-01T00:00:00.000Z';
+
+export function getCurrentAppBuildInfo(): AppBuildInfo {
+  const version =
+    typeof __APP_VERSION__ !== 'undefined' && __APP_VERSION__.trim()
+      ? __APP_VERSION__.trim()
+      : FALLBACK_APP_VERSION;
+  const buildTime =
+    typeof __APP_BUILD_TIME__ !== 'undefined' && __APP_BUILD_TIME__.trim()
+      ? __APP_BUILD_TIME__.trim()
+      : FALLBACK_BUILD_TIME;
+  return { version, buildTime };
+}
+
+export function formatAppDateTime(isoString?: string | null): string {
+  if (!isoString) return '';
+  const dt = new Date(isoString);
+  if (Number.isNaN(dt.getTime())) return '';
+  const day = String(dt.getDate()).padStart(2, '0');
+  const month = String(dt.getMonth() + 1).padStart(2, '0');
+  const year = dt.getFullYear();
+  const hours = String(dt.getHours()).padStart(2, '0');
+  const minutes = String(dt.getMinutes()).padStart(2, '0');
+  const seconds = String(dt.getSeconds()).padStart(2, '0');
+  return `${day}/${month}/${year} · ${hours}:${minutes}:${seconds}`;
+}
+
+export function isRemoteBuildNewerOrDifferent(
+  current: AppBuildInfo,
+  remote: Partial<AppBuildInfo> | null | undefined
+): boolean {
+  if (!remote) return false;
+  const remoteVersion = typeof remote.version === 'string' ? remote.version.trim() : '';
+  const remoteBuildTime = typeof remote.buildTime === 'string' ? remote.buildTime.trim() : '';
+  if (remoteVersion && remoteVersion !== current.version) {
+    return true;
+  }
+  if (remoteBuildTime && remoteBuildTime !== current.buildTime) {
+    return true;
+  }
+  return false;
+}
+
+export function readStoredUpdateCheck(storage?: Storage): StoredUpdateCheckRecord | null {
+  const store =
+    storage ?? (typeof window !== 'undefined' ? window.localStorage : null);
+  if (!store) return null;
+  try {
+    const raw = store.getItem(APP_UPDATE_CHECK_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<StoredUpdateCheckRecord>;
+    if (
+      typeof parsed.checkedAt !== 'string' ||
+      Number.isNaN(Date.parse(parsed.checkedAt)) ||
+      typeof parsed.version !== 'string'
+    ) {
+      return null;
+    }
+    return {
+      checkedAt: parsed.checkedAt,
+      version: parsed.version,
+      buildTime: typeof parsed.buildTime === 'string' ? parsed.buildTime : '',
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function saveStoredUpdateCheck(
+  record: StoredUpdateCheckRecord,
+  storage?: Storage
+): void {
+  const store =
+    storage ?? (typeof window !== 'undefined' ? window.localStorage : null);
+  if (!store) return;
+  try {
+    store.setItem(APP_UPDATE_CHECK_STORAGE_KEY, JSON.stringify(record));
+  } catch {
+    // Ignore storage quota errors gracefully
+  }
+}
+
+export function saveJustUpdatedNotice(notice: JustUpdatedNotice): void {
+  if (typeof window === 'undefined' || !window.sessionStorage) return;
+  try {
+    window.sessionStorage.setItem(APP_JUST_UPDATED_SESSION_KEY, JSON.stringify(notice));
+  } catch {
+    // Ignore sessionStorage errors
+  }
+}
+
+export function consumeJustUpdatedNotice(): JustUpdatedNotice | null {
+  if (typeof window === 'undefined' || !window.sessionStorage) return null;
+  try {
+    const raw = window.sessionStorage.getItem(APP_JUST_UPDATED_SESSION_KEY);
+    if (!raw) return null;
+    window.sessionStorage.removeItem(APP_JUST_UPDATED_SESSION_KEY);
+    const parsed = JSON.parse(raw) as Partial<JustUpdatedNotice>;
+    if (typeof parsed.version !== 'string' || typeof parsed.updatedAt !== 'string') {
+      return null;
+    }
+    return {
+      version: parsed.version,
+      buildTime: typeof parsed.buildTime === 'string' ? parsed.buildTime : '',
+      updatedAt: parsed.updatedAt,
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function waitForInstallingWorker(
+  registration: ServiceWorkerRegistration,
+  timeoutMs = 1500
+): Promise<boolean> {
+  if (registration.waiting) return true;
+  const installing = registration.installing;
+  if (!installing) return false;
+
+  return new Promise<boolean>((resolve) => {
+    const timer = window.setTimeout(() => {
+      installing.removeEventListener('statechange', onStateChange);
+      resolve(Boolean(registration.waiting));
+    }, timeoutMs);
+
+    const onStateChange = () => {
+      if (installing.state === 'installed' || installing.state === 'activated') {
+        window.clearTimeout(timer);
+        installing.removeEventListener('statechange', onStateChange);
+        resolve(true);
+      } else if (installing.state === 'redundant') {
+        window.clearTimeout(timer);
+        installing.removeEventListener('statechange', onStateChange);
+        resolve(false);
+      }
+    };
+
+    installing.addEventListener('statechange', onStateChange);
+  });
+}
+
+async function activateWaitingWorker(registration: ServiceWorkerRegistration): Promise<void> {
+  const waiting = registration.waiting;
+  if (!waiting) return;
+
+  await new Promise<void>((resolve) => {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      navigator.serviceWorker?.removeEventListener('controllerchange', onControllerChange);
+      resolve();
+    };
+    const onControllerChange = () => finish();
+    navigator.serviceWorker?.addEventListener('controllerchange', onControllerChange);
+    window.setTimeout(finish, 700);
+    waiting.postMessage({ type: 'SKIP_WAITING' });
+  });
+}
+
+export interface CheckAppUpdateOptions {
+  applyIfAvailable?: boolean;
+  now?: Date;
+  currentBuild?: AppBuildInfo;
+  fetchImpl?: typeof fetch;
+  storage?: Storage;
+  standalone?: boolean;
+}
+
+export async function checkForAppUpdate(
+  options: CheckAppUpdateOptions = {}
+): Promise<AppUpdateCheckResult> {
+  const now = options.now ?? new Date();
+  const checkedAt = now.toISOString();
+  const current = options.currentBuild ?? getCurrentAppBuildInfo();
+  const standalone = options.standalone ?? isStandaloneHtml();
+
+  if (standalone) {
+    saveStoredUpdateCheck(
+      { checkedAt, version: current.version, buildTime: current.buildTime },
+      options.storage
+    );
+    return {
+      status: 'standalone',
+      current,
+      checkedAt,
+    };
+  }
+
+  let registration: ServiceWorkerRegistration | undefined;
+  let hasPendingSwUpdate = false;
+
+  if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+    try {
+      registration = await navigator.serviceWorker.getRegistration();
+      if (registration) {
+        await registration.update();
+        hasPendingSwUpdate = await waitForInstallingWorker(registration);
+      }
+    } catch {
+      // Service worker might be inactive in dev or unsupported context
+    }
+  }
+
+  let remoteBuild: AppBuildInfo | undefined;
+  let networkFailed = false;
+
+  const fetchFn =
+    options.fetchImpl ?? (typeof fetch === 'function' ? fetch.bind(globalThis) : undefined);
+
+  if (fetchFn) {
+    try {
+      const response = await fetchFn(`/version.json?t=${Date.now()}`, {
+        cache: 'no-store',
+        headers: {
+          'Cache-Control': 'no-cache',
+        },
+      });
+      if (response.ok) {
+        const data = (await response.json()) as Partial<AppBuildInfo>;
+        if (typeof data.version === 'string' && typeof data.buildTime === 'string') {
+          remoteBuild = {
+            version: data.version.trim(),
+            buildTime: data.buildTime.trim(),
+          };
+        }
+      } else {
+        networkFailed = true;
+      }
+    } catch {
+      networkFailed = true;
+    }
+  }
+
+  const hasNewerManifest = isRemoteBuildNewerOrDifferent(current, remoteBuild);
+
+  if (hasPendingSwUpdate || hasNewerManifest) {
+    const latest = remoteBuild ?? current;
+    if (options.applyIfAvailable) {
+      saveStoredUpdateCheck(
+        { checkedAt, version: latest.version, buildTime: latest.buildTime },
+        options.storage
+      );
+      saveJustUpdatedNotice({
+        version: latest.version,
+        buildTime: latest.buildTime,
+        updatedAt: checkedAt,
+      });
+      if (registration?.waiting) {
+        await activateWaitingWorker(registration);
+      }
+      return {
+        status: 'update-applied',
+        current,
+        latest,
+        checkedAt,
+      };
+    }
+
+    return {
+      status: 'update-available',
+      current,
+      latest,
+      checkedAt,
+    };
+  }
+
+  const isNavigatorOffline =
+    typeof navigator !== 'undefined' && navigator.onLine === false;
+
+  if (networkFailed || isNavigatorOffline) {
+    return {
+      status: 'offline',
+      current,
+      checkedAt,
+    };
+  }
+
+  const verifiedLatest = remoteBuild ?? current;
+  saveStoredUpdateCheck(
+    {
+      checkedAt,
+      version: verifiedLatest.version,
+      buildTime: verifiedLatest.buildTime,
+    },
+    options.storage
+  );
+
+  return {
+    status: 'up-to-date',
+    current,
+    latest: verifiedLatest,
+    checkedAt,
+  };
+}

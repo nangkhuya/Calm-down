@@ -69,11 +69,26 @@ async function exportStandaloneHtml(): Promise<void> {
   fs.rmSync(TEMP_OUT_DIR, { recursive: true, force: true });
   fs.mkdirSync(DIST_HTML_DIR, { recursive: true });
 
+  let appVersion = '1.2.0';
+  try {
+    const pkg = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'package.json'), 'utf-8')) as {
+      version?: string;
+    };
+    if (typeof pkg.version === 'string' && pkg.version.trim()) {
+      appVersion = pkg.version.trim();
+    }
+  } catch {
+    // Fallback to default version
+  }
+  const appBuildTime = new Date().toISOString();
+
   await build({
     configFile: false,
     root: ROOT_DIR,
     define: {
       'process.env.NODE_ENV': JSON.stringify('production'),
+      __APP_VERSION__: JSON.stringify(appVersion),
+      __APP_BUILD_TIME__: JSON.stringify(appBuildTime),
     },
     plugins: [
       react(),
