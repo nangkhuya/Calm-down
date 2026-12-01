@@ -1,5 +1,5 @@
 {
-  "lastUpdatedAt": "2026-12-01T14:21:58.169Z",
+  "lastUpdatedAt": "2026-12-01T15:03:58.306Z",
   "autoChanges": [
     {
       "id": "auto-1796125049664-0-e73942",
@@ -228,6 +228,54 @@
       "area": "Vườn Tâm",
       "summary": "Cập nhật EmotionStackWheel.",
       "date": "01/12/2026"
+    },
+    {
+      "id": "auto-1796136925724-0-ddd192",
+      "area": "Trang chủ",
+      "summary": "Cập nhật HomeTodayWidgetCard, homeHelpers.",
+      "date": "01/12/2026"
+    },
+    {
+      "id": "auto-1796136925724-1-866235",
+      "area": "Bình yên",
+      "summary": "Cập nhật SanctuaryPage.",
+      "date": "01/12/2026"
+    },
+    {
+      "id": "auto-1796137028908-0-9f9332",
+      "area": "Ứng dụng",
+      "summary": "Cập nhật db.",
+      "date": "01/12/2026"
+    },
+    {
+      "id": "auto-1796137053897-0-06bc56",
+      "area": "Ứng dụng",
+      "summary": "Cập nhật usePreferences.",
+      "date": "01/12/2026"
+    },
+    {
+      "id": "auto-1796137053897-1-190747",
+      "area": "Riêng tư",
+      "summary": "Cập nhật PrivacyPage.",
+      "date": "01/12/2026"
+    },
+    {
+      "id": "auto-1796137196866-0-031a98",
+      "area": "Riêng tư",
+      "summary": "Cập nhật PrivacyPage.",
+      "date": "01/12/2026"
+    },
+    {
+      "id": "auto-1796137337349-0-5aa510",
+      "area": "Riêng tư",
+      "summary": "Cập nhật PrivacyPage.",
+      "date": "01/12/2026"
+    },
+    {
+      "id": "auto-1796137438306-0-86b06a",
+      "area": "Riêng tư",
+      "summary": "Cập nhật PrivacyPage.",
+      "date": "01/12/2026"
     }
   ],
   "fileHashes": {
@@ -280,7 +328,7 @@
     "src/hooks/useNarrationSettings.ts": "0d565888fcfb",
     "src/hooks/useOnlineStatus.ts": "8829d034155b",
     "src/hooks/usePWAInstall.ts": "d877eb8e385f",
-    "src/hooks/usePreferences.tsx": "6bfedd6d591f",
+    "src/hooks/usePreferences.tsx": "0613d62b832c",
     "src/hooks/useReminders.tsx": "24544b807c7e",
     "src/hooks/useWelcome.tsx": "9048c5c8ed6d",
     "src/i18n/vi-VN.ts": "dcca2a0d394a",
@@ -288,10 +336,10 @@
     "src/main.tsx": "30d02ee59cb6",
     "src/modules/ai-companion/CompanionPage.tsx": "2e63d1eb2892",
     "src/modules/home/HomePage.tsx": "bb1a2e31d3df",
-    "src/modules/home/HomeTodayWidgetCard.tsx": "78a58e2ab30c",
+    "src/modules/home/HomeTodayWidgetCard.tsx": "ce82e857fce9",
     "src/modules/home/PracticeDockGrid.tsx": "bbffa08c80b6",
     "src/modules/home/WidgetTodayPage.tsx": "750e6a5ea475",
-    "src/modules/home/homeHelpers.ts": "5af00f0b786d",
+    "src/modules/home/homeHelpers.ts": "c6aa7269931e",
     "src/modules/mindful-practice/DailyMindfulnessGuide.tsx": "d67ae79df173",
     "src/modules/mindful-practice/JournalLinksEditor.tsx": "6777931589f3",
     "src/modules/mindful-practice/MindfulnessJournalCard.tsx": "0be3dbce8816",
@@ -301,7 +349,7 @@
     "src/modules/mindful-practice/breathingCadence.ts": "56589969886d",
     "src/modules/mindful-practice/practiceEngine.ts": "1b2e45390346",
     "src/modules/mood-checkin/moodGauge.ts": "324a34e337bd",
-    "src/modules/privacy/PrivacyPage.tsx": "c18852d76b28",
+    "src/modules/privacy/PrivacyPage.tsx": "b686b6f4fd28",
     "src/modules/reminders/MindfulPauseModal.tsx": "be99d58454d8",
     "src/modules/reminders/NotificationSettingsCard.tsx": "130c0f42f558",
     "src/modules/reminders/ReminderBanner.tsx": "e5931630afae",
@@ -309,7 +357,7 @@
     "src/modules/reminders/notificationService.ts": "11adfd484d18",
     "src/modules/reminders/reminderEngine.ts": "6e88c17107e9",
     "src/modules/reminders/reminderSoundService.ts": "fd82f260ecb6",
-    "src/modules/sanctuary/SanctuaryPage.tsx": "a49318aa2203",
+    "src/modules/sanctuary/SanctuaryPage.tsx": "4a1e9f50d442",
     "src/modules/sanctuary/koi-pond/KoiPondEngine.ts": "7e16d15c0c0b",
     "src/modules/sanctuary/koi-pond/KoiPondView.tsx": "ee4274c79580",
     "src/modules/sanctuary/koi-pond/koiAudio.ts": "fd9698382bd3",
@@ -391,7 +439,7 @@
     "src/services/privacy/pinLockService.ts": "6f73e512c4c0",
     "src/services/search/globalSearch.ts": "6a2c96d2b9ad",
     "src/services/search/localRecordsSearch.ts": "58da34f7ca09",
-    "src/services/storage/db.ts": "69967e1ffcf2",
+    "src/services/storage/db.ts": "b07b18db4cee",
     "src/services/storage/mindfulnessJournalStorage.ts": "611e60503228",
     "src/services/storage/therapyStorage.ts": "dab7cad1ea47",
     "src/services/storage/worryLogic.ts": "d526203b6c9f",

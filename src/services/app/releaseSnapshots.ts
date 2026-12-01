@@ -1,7 +1,7 @@
 // Auto-maintained by scripts/releaseSnapshotSync.ts during Vite dev/build.
 import type { AppChangeEntry } from './appReleaseNotes.ts';
 
-export const RELEASE_SNAPSHOT_LAST_UPDATED_AT = "2026-12-01T14:21:58.169Z";
+export const RELEASE_SNAPSHOT_LAST_UPDATED_AT = "2026-12-01T14:59:56.866Z";
 
 export const AUTO_RELEASE_CHANGES: readonly AppChangeEntry[] = [
   {
@@ -230,6 +230,42 @@ export const AUTO_RELEASE_CHANGES: readonly AppChangeEntry[] = [
     "id": "auto-1796134918169-1-c8f5c5",
     "area": "Vườn Tâm",
     "summary": "Cập nhật EmotionStackWheel.",
+    "date": "01/12/2026"
+  },
+  {
+    "id": "auto-1796136925724-0-ddd192",
+    "area": "Trang chủ",
+    "summary": "Cập nhật HomeTodayWidgetCard, homeHelpers.",
+    "date": "01/12/2026"
+  },
+  {
+    "id": "auto-1796136925724-1-866235",
+    "area": "Bình yên",
+    "summary": "Cập nhật SanctuaryPage.",
+    "date": "01/12/2026"
+  },
+  {
+    "id": "auto-1796137028908-0-9f9332",
+    "area": "Ứng dụng",
+    "summary": "Cập nhật db.",
+    "date": "01/12/2026"
+  },
+  {
+    "id": "auto-1796137053897-0-06bc56",
+    "area": "Ứng dụng",
+    "summary": "Cập nhật usePreferences.",
+    "date": "01/12/2026"
+  },
+  {
+    "id": "auto-1796137053897-1-190747",
+    "area": "Riêng tư",
+    "summary": "Cập nhật PrivacyPage.",
+    "date": "01/12/2026"
+  },
+  {
+    "id": "auto-1796137196866-0-031a98",
+    "area": "Riêng tư",
+    "summary": "Cập nhật PrivacyPage.",
     "date": "01/12/2026"
   }
 ];

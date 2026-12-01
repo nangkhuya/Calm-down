@@ -18,7 +18,7 @@ import {
 export const DEFAULT_PREFERENCES: AppPreferences = {
   id: 'user-prefs',
   theme: DEFAULT_THEME,
-  reducedMotion: false,
+  reducedMotion: true,
   largeText: false,
   masterVolume: 0.75,
   aiNoticeAccepted: false,

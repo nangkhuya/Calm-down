@@ -88,6 +88,16 @@ export const PreferencesProvider: React.FC<{ children: React.ReactNode }> = ({ c
       if (typeof window !== 'undefined' && !window.localStorage.getItem(migrationKey)) {
         window.localStorage.setItem(migrationKey, '1');
       }
+      const reducedMotionDefaultKey = 'an_tam_reduced_motion_default_v1';
+      if (
+        typeof window !== 'undefined' &&
+        !window.localStorage.getItem(reducedMotionDefaultKey)
+      ) {
+        if (!prefs.reducedMotion) {
+          prefs = await dbSavePreferences({ reducedMotion: true });
+        }
+        window.localStorage.setItem(reducedMotionDefaultKey, '1');
+      }
       setPreferences(prefs);
       applyDomEffects(prefs);
     } catch {

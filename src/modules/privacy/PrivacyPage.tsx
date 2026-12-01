@@ -8,6 +8,7 @@ import {
   ChevronDown,
   Download,
   FileCode2,
+  HelpCircle,
   KeyRound,
   LayoutGrid,
   Lock,
@@ -18,6 +19,7 @@ import {
   Trash2,
   Type,
   Upload,
+  X,
 } from 'lucide-react';
 import { useMindfulnessBell, useMindfulnessBellDeferral } from '../../hooks/useMindfulnessBell.tsx';
 import { usePreferences } from '../../hooks/usePreferences.tsx';
@@ -121,6 +123,9 @@ export const PrivacyPage: React.FC = () => {
     refreshAndApplyUpdate,
   } = useAppUpdate();
   const [changelogOpen, setChangelogOpen] = useState(false);
+  const [dataDisclosureOpen, setDataDisclosureOpen] = useState(false);
+  const [installGuideOpen, setInstallGuideOpen] = useState(false);
+  useMindfulnessBellDeferral('install-guide-dialog', installGuideOpen);
   const [shareCopied, setShareCopied] = useState(false);
   const shareResetTimerRef = useRef<number | null>(null);
   const [widgetNow] = useState(() => new Date());
@@ -150,13 +155,18 @@ export const PrivacyPage: React.FC = () => {
 
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && confirmClearStep2Open) {
-        setConfirmClearStep2Open(false);
+      if (e.key === 'Escape') {
+        if (confirmClearStep2Open) {
+          setConfirmClearStep2Open(false);
+        }
+        if (installGuideOpen) {
+          setInstallGuideOpen(false);
+        }
       }
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [confirmClearStep2Open]);
+  }, [confirmClearStep2Open, installGuideOpen]);
 
   useEffect(() => {
     return () => {
@@ -390,8 +400,7 @@ export const PrivacyPage: React.FC = () => {
   return (
     <div className="mx-auto max-w-[740px] space-y-8 sm:space-y-10">
       <header>
-        <p className="zen-label">Không gian riêng tư</p>
-        <h1 className="mt-1.5 font-serif-zen text-[2rem] font-medium text-ink sm:mt-2 sm:text-[2.65rem]">
+        <h1 className="font-serif-zen text-[2rem] font-medium text-ink sm:text-[2.65rem]">
           Quyền riêng tư & Cài đặt
         </h1>
         <p className="zen-prose mt-2 text-sm leading-relaxed text-ink-soft sm:mt-2.5 sm:text-base">
@@ -654,44 +663,72 @@ export const PrivacyPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Privacy Architecture Disclosure */}
-      <section className="zen-card space-y-5 p-5 sm:p-8">
-        <div className="flex items-center gap-2.5 text-sage-deep">
-          <Shield className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
-          <h2 className="font-serif-zen text-2xl font-medium text-ink">
-            Dữ liệu của bạn đi đâu?
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
-          <div className="rounded-2xl border border-hairline bg-paper p-4">
-            <h3 className="text-sm font-medium text-ink">
-              Ở lại hoàn toàn trên thiết bị của bạn
-            </h3>
-            <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-ink-soft">
-              <li>· Toàn bộ Vườn Tâm (Check-in, CBT, ACT, Hộp cứu hộ, Giấc ngủ).</li>
-              <li>· Hộp lo lắng (chỉ khi bạn chọn "Cất vào hộp cá nhân").</li>
-              <li>· Thời gian thực tập chánh niệm, Chuông chánh niệm và Nhắc lịch trong ngày.</li>
-              <li>· Cài đặt giao diện, cỡ chữ lớn, âm lượng và khóa PIN màn hình.</li>
-            </ul>
+      {/* Privacy Architecture Disclosure (Collapsed by default) */}
+      <section aria-labelledby="data-disclosure-heading" className="zen-card p-5 sm:p-8">
+        <button
+          type="button"
+          onClick={() => setDataDisclosureOpen((prev) => !prev)}
+          aria-expanded={dataDisclosureOpen}
+          aria-controls="privacy-data-disclosure-panel"
+          className="flex w-full cursor-pointer items-center justify-between gap-3 text-left"
+        >
+          <div className="flex items-center gap-2.5 text-sage-deep">
+            <Shield className="h-5 w-5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+            <h2
+              id="data-disclosure-heading"
+              className="font-serif-zen text-2xl font-medium text-ink"
+            >
+              Dữ liệu của bạn đi đâu?
+            </h2>
           </div>
+          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-hairline bg-paper text-ink-soft transition-colors hover:border-sage/45 hover:text-ink">
+            <ChevronDown
+              className={`h-4 w-4 transition-transform duration-200 ${
+                dataDisclosureOpen ? 'rotate-180' : ''
+              }`}
+              strokeWidth={1.7}
+              aria-hidden="true"
+            />
+          </span>
+        </button>
 
-          <div className="rounded-2xl border border-hairline bg-paper p-4">
-            <h3 className="text-sm font-medium text-ink">
-              Gửi tới Google Gemini khi bạn trò chuyện với AI
-            </h3>
-            <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-ink-soft">
-              <li>· Chỉ gửi khi bạn chủ động nhấn gửi tại mục 'Trò chuyện cùng AI' trong trang Đồng hành.</li>
-              <li>· Gửi qua máy chủ bảo mật để tạo phản hồi tiếng Việt phù hợp.</li>
-              <li>· Không lưu lịch sử chat vào cơ sở dữ liệu ứng dụng.</li>
-              <li>· Không bao giờ gửi dữ liệu từ nhóm tính năng Vườn Tâm.</li>
-            </ul>
+        {dataDisclosureOpen && (
+          <div
+            id="privacy-data-disclosure-panel"
+            className="mt-5 grid grid-cols-1 gap-4 border-t border-hairline pt-5 sm:grid-cols-2 sm:gap-5"
+          >
+            <div className="rounded-2xl border border-hairline bg-paper p-4">
+              <h3 className="text-sm font-medium text-ink">
+                Ở lại hoàn toàn trên thiết bị của bạn
+              </h3>
+              <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-ink-soft">
+                <li>· Toàn bộ Vườn Tâm (Check-in, CBT, ACT, Hộp cứu hộ, Giấc ngủ).</li>
+                <li>· Hộp lo lắng (chỉ khi bạn chọn "Cất vào hộp cá nhân").</li>
+                <li>· Thời gian thực tập chánh niệm, Chuông chánh niệm và Nhắc lịch trong ngày.</li>
+                <li>· Cài đặt giao diện, cỡ chữ lớn, âm lượng và khóa PIN màn hình.</li>
+              </ul>
+            </div>
+
+            <div className="rounded-2xl border border-hairline bg-paper p-4">
+              <h3 className="text-sm font-medium text-ink">
+                Gửi tới Google Gemini khi bạn trò chuyện với AI
+              </h3>
+              <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-ink-soft">
+                <li>· Chỉ gửi khi bạn chủ động nhấn gửi tại mục 'Trò chuyện cùng AI' trong trang Đồng hành.</li>
+                <li>· Gửi qua máy chủ bảo mật để tạo phản hồi tiếng Việt phù hợp.</li>
+                <li>· Không lưu lịch sử chat vào cơ sở dữ liệu ứng dụng.</li>
+                <li>· Không bao giờ gửi dữ liệu từ nhóm tính năng Vườn Tâm.</li>
+              </ul>
+            </div>
           </div>
-        </div>
+        )}
       </section>
 
       {/* Notification & Sound Settings Card */}
       <NotificationSettingsCard onStatusMessage={setStatusMessage} />
+
+      {/* Mindfulness Bell Settings Card (right after Notification & Sound) */}
+      <MindfulnessBellCard />
 
       {/* Appearance & Accessibility Preferences */}
       <section className="zen-card space-y-6 p-5 sm:p-8">
@@ -808,7 +845,7 @@ export const PrivacyPage: React.FC = () => {
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                 <button
                   type="button"
                   onClick={() => {
@@ -820,19 +857,29 @@ export const PrivacyPage: React.FC = () => {
                       );
                     });
                   }}
-                  className="zen-btn-glass min-h-[36px] whitespace-nowrap px-3.5 py-1 text-xs text-ink-soft hover:text-ink"
+                  className="zen-btn-glass min-h-[36px] whitespace-nowrap px-2.5 py-1 text-[11.5px] text-ink-soft hover:text-ink sm:px-3.5 sm:text-xs"
                 >
-                  <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
+                  <RefreshCw className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} aria-hidden="true" />
                   <span>Đồng bộ Widget</span>
                 </button>
 
                 <Link
                   to={WIDGET_1_ROUTE}
-                  className="zen-btn-secondary !min-h-[36px] whitespace-nowrap px-3.5 py-1 text-xs"
+                  className="zen-btn-secondary min-h-[36px]! whitespace-nowrap px-2.5! py-1! text-[11.5px] sm:px-3.5! sm:text-xs"
                 >
                   <span>Mở Widget 1</span>
-                  <ArrowUpRight className="h-3.5 w-3.5 text-sage-deep" strokeWidth={1.6} aria-hidden="true" />
+                  <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-sage-deep" strokeWidth={1.6} aria-hidden="true" />
                 </Link>
+
+                <button
+                  type="button"
+                  onClick={() => setInstallGuideOpen(true)}
+                  aria-label="Cách dùng sau khi cài"
+                  title="Cách dùng sau khi cài"
+                  className="zen-btn-glass inline-flex h-9 w-9 min-h-[36px] min-w-[36px] shrink-0 items-center justify-center p-0! text-ink-soft hover:text-ink"
+                >
+                  <HelpCircle className="h-4 w-4 text-sage-deep" strokeWidth={1.7} aria-hidden="true" />
+                </button>
               </div>
             </div>
 
@@ -852,27 +899,9 @@ export const PrivacyPage: React.FC = () => {
               }}
               prefersReduced={prefersReduced}
             />
-
-            <div className="space-y-1.5 text-xs leading-relaxed text-ink-faint">
-              <p className="font-medium text-ink-soft">Cách dùng sau khi cài:</p>
-              <ul className="space-y-1 pl-4 list-disc">
-                <li>
-                  <strong className="font-medium text-ink-soft">Windows (Edge / Chrome / Cốc Cốc):</strong> Trên Windows 11 (Edge/Chrome), mở bảng Widgets (<span className="font-mono-tabular">Win + W</span>) và chọn thêm <em>AN TÂM · Ngày giờ &amp; Kinh</em>. Trên Cốc Cốc, nhấn biểu tượng cài đặt trên thanh địa chỉ (hoặc <em>Menu → Lưu và chia sẻ → Cài đặt AN TÂM</em>) rồi chuột phải vào biểu tượng ứng dụng để mở nhanh <em>Widget 1</em>, hoặc tạo lối tắt mở thẳng trang <span className="font-mono-tabular">/widget/1</span>.
-                </li>
-                <li>
-                  <strong className="font-medium text-ink-soft">macOS (Safari / Cốc Cốc / Chrome):</strong> Trên Safari (macOS Sonoma trở lên), chọn <em>Tệp (File) → Thêm vào Dock (Add to Dock)</em> hoặc nút <em>Chia sẻ → Thêm vào Dock</em>. Trên Cốc Cốc hoặc Chrome, bấm biểu tượng cài đặt ở cuối thanh địa chỉ (hoặc <em>Menu → Tạo lối tắt…</em>). Bạn có thể mở trang <span className="font-mono-tabular">/widget/1</span> rồi thêm riêng vào Dock để xem nhanh như một thẻ đồng hành tối giản.
-                </li>
-                <li>
-                  <strong className="font-medium text-ink-soft">iPhone / iPad / Android (Safari / Chrome / Cốc Cốc):</strong> Nhấn giữ biểu tượng ứng dụng đã cài để mở nhanh lối tắt <em>Widget 1</em>, hoặc mở trang <span className="font-mono-tabular">/widget/1</span> rồi chọn <em>Chia sẻ → Thêm vào Màn hình chính</em> (Safari) hay <em>Menu → Thêm vào Màn hình chính</em> (Chrome/Cốc Cốc).
-                </li>
-              </ul>
-            </div>
           </div>
         </div>
       </section>
-
-      {/* Mindfulness Bell Settings Card */}
-      <MindfulnessBellCard />
 
       {/* Screen-Lock PIN (4-6 digits, WebCrypto salted PBKDF2 hash) */}
       <section className="zen-card space-y-4 p-5 sm:p-8">
@@ -1138,6 +1167,68 @@ export const PrivacyPage: React.FC = () => {
                   className="zen-btn-seal px-5 text-sm disabled:opacity-40"
                 >
                   Xóa vĩnh viễn toàn bộ
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
+      {/* Install & Widget Usage Guide Popup */}
+      {installGuideOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-[var(--backdrop-scrim)] p-3 backdrop-blur-xs sm:p-5"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="install-guide-title"
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') setInstallGuideOpen(false);
+            }}
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setInstallGuideOpen(false);
+            }}
+          >
+            <div className="zen-card zen-scrollbar max-h-[calc(100dvh-1.5rem)] w-full max-w-lg space-y-4 overflow-y-auto p-5 sm:max-h-[calc(100dvh-2.5rem)] sm:p-6">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-2 text-sage-deep">
+                  <HelpCircle className="h-5 w-5 shrink-0" strokeWidth={1.6} aria-hidden="true" />
+                  <h2
+                    id="install-guide-title"
+                    className="font-serif-zen text-xl font-medium text-ink sm:text-2xl"
+                  >
+                    Cách dùng sau khi cài
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setInstallGuideOpen(false)}
+                  aria-label="Đóng hướng dẫn"
+                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-hairline bg-paper text-ink-soft transition-colors hover:border-sage/45 hover:text-ink"
+                >
+                  <X className="h-4 w-4" strokeWidth={1.7} aria-hidden="true" />
+                </button>
+              </div>
+
+              <ul className="list-disc space-y-2.5 pl-4 text-xs leading-relaxed text-ink-soft sm:text-sm">
+                <li>
+                  <strong className="font-medium text-ink">Windows (Edge / Chrome / Cốc Cốc):</strong> Trên Windows 11 (Edge/Chrome), mở bảng Widgets (<span className="font-mono-tabular">Win + W</span>) và chọn thêm <em>AN TÂM · Ngày giờ &amp; Kinh</em>. Trên Cốc Cốc, nhấn biểu tượng cài đặt trên thanh địa chỉ (hoặc <em>Menu → Lưu và chia sẻ → Cài đặt AN TÂM</em>) rồi chuột phải vào biểu tượng ứng dụng để mở nhanh <em>Widget 1</em>, hoặc tạo lối tắt mở thẳng trang <span className="font-mono-tabular">/widget/1</span>.
+                </li>
+                <li>
+                  <strong className="font-medium text-ink">macOS (Safari / Cốc Cốc / Chrome):</strong> Trên Safari (macOS Sonoma trở lên), chọn <em>Tệp (File) → Thêm vào Dock (Add to Dock)</em> hoặc nút <em>Chia sẻ → Thêm vào Dock</em>. Trên Cốc Cốc hoặc Chrome, bấm biểu tượng cài đặt ở cuối thanh địa chỉ (hoặc <em>Menu → Tạo lối tắt…</em>). Bạn có thể mở trang <span className="font-mono-tabular">/widget/1</span> rồi thêm riêng vào Dock để xem nhanh như một thẻ đồng hành tối giản.
+                </li>
+                <li>
+                  <strong className="font-medium text-ink">iPhone / iPad / Android (Safari / Chrome / Cốc Cốc):</strong> Nhấn giữ biểu tượng ứng dụng đã cài để mở nhanh lối tắt <em>Widget 1</em>, hoặc mở trang <span className="font-mono-tabular">/widget/1</span> rồi chọn <em>Chia sẻ → Thêm vào Màn hình chính</em> (Safari) hay <em>Menu → Thêm vào Màn hình chính</em> (Chrome/Cốc Cốc).
+                </li>
+              </ul>
+
+              <div className="flex justify-end pt-1">
+                <button
+                  type="button"
+                  onClick={() => setInstallGuideOpen(false)}
+                  className="zen-btn-primary !min-h-[40px] px-5 text-xs sm:text-sm"
+                >
+                  Đã hiểu
                 </button>
               </div>
             </div>
