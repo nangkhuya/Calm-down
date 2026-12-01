@@ -41,9 +41,9 @@ import {
   getBambooShadeConfig,
   type BambooShadeId,
 } from '../../services/audio/bambooLayers.ts';
+import { ZEN_CALLIGRAPHY_ITEMS, type ZenCalligraphyItem } from '../../data/zenCalligraphy.ts';
 import { formatPracticeTime } from '../mindful-practice/practiceEngine.ts';
 import { resolveAssetSrc } from '../../utils/standaloneAssets.ts';
-import { CalligraphyModal } from './CalligraphyModal.tsx';
 
 const KoiPondView = lazy(() => import('./koi-pond/KoiPondView.tsx'));
 
@@ -60,8 +60,8 @@ export const SanctuaryPage: React.FC = () => {
   const rainShadeParam = searchParams.get('rainShade') as RainShadeId | null;
   const bambooShadeParam = searchParams.get('bambooShade') as BambooShadeId | null;
 
-  const [sanctuaryTab, setSanctuaryTab] = useState<'sounds' | 'koi'>(() =>
-    tabParam === 'koi' ? 'koi' : 'sounds'
+  const [sanctuaryTab, setSanctuaryTab] = useState<'sounds' | 'calligraphy' | 'koi'>(() =>
+    tabParam === 'koi' ? 'koi' : tabParam === 'calligraphy' ? 'calligraphy' : 'sounds'
   );
   const [trackStates, setTrackStates] = useState<Record<string, TrackRuntimeState>>({});
   const [masterVolume, setMasterVolume] = useState(preferences.masterVolume);
@@ -86,14 +86,14 @@ export const SanctuaryPage: React.FC = () => {
     registerAudioBridge,
   } = useOneSutraPage();
   const oneSutraButtonRef = useRef<HTMLButtonElement | null>(null);
-  const calligraphyButtonRef = useRef<HTMLButtonElement | null>(null);
-  const [calligraphyModalOpen, setCalligraphyModalOpen] = useState(false);
   const pausedTracksBySutraRef = useRef<string[]>([]);
   const [restoreAudioToastTracks, setRestoreAudioToastTracks] = useState<string[] | null>(null);
   const restoreToastTimerRef = useRef<number | null>(null);
 
   const carouselRef = useRef<HTMLDivElement | null>(null);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const calligraphyCarouselRef = useRef<HTMLDivElement | null>(null);
+  const calligraphyCardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const scrollRafRef = useRef<number | null>(null);
   const mouseDragRef = useRef<{
     active: boolean;
@@ -108,10 +108,13 @@ export const SanctuaryPage: React.FC = () => {
     const idx = VI_COPY.sanctuary.tracks.findIndex((t) => t.id === trackParam);
     return idx >= 0 ? idx : 0;
   });
+  const [activeCalligraphyIndex, setActiveCalligraphyIndex] = useState(0);
 
   useEffect(() => {
     if (tabParam === 'koi') {
       setSanctuaryTab('koi');
+    } else if (tabParam === 'calligraphy') {
+      setSanctuaryTab('calligraphy');
     } else if (tabParam === 'sounds') {
       setSanctuaryTab('sounds');
     }
@@ -306,7 +309,7 @@ export const SanctuaryPage: React.FC = () => {
     (typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
-  const scrollToCard = (index: number) => {
+  const scrollToCard = (index: number, instant = false) => {
     const clamped = Math.max(0, Math.min(VI_COPY.sanctuary.tracks.length - 1, index));
     setActiveCardIndex(clamped);
     const container = carouselRef.current;
@@ -317,18 +320,45 @@ export const SanctuaryPage: React.FC = () => {
       targetCard.offsetLeft - (container.clientWidth - targetCard.offsetWidth) / 2;
     container.scrollTo({
       left: Math.max(0, targetLeft),
-      behavior: prefersReduced ? 'auto' : 'smooth',
+      behavior: instant || prefersReduced ? 'auto' : 'smooth',
     });
   };
 
-  const syncNearestCardFromScroll = () => {
-    const container = carouselRef.current;
+  const scrollToCalligraphyCard = (index: number, instant = false) => {
+    const clamped = Math.max(0, Math.min(ZEN_CALLIGRAPHY_ITEMS.length - 1, index));
+    setActiveCalligraphyIndex(clamped);
+    const container = calligraphyCarouselRef.current;
+    const targetCard = calligraphyCardRefs.current[clamped];
+    if (!container || !targetCard) return;
+
+    const targetLeft =
+      targetCard.offsetLeft - (container.clientWidth - targetCard.offsetWidth) / 2;
+    container.scrollTo({
+      left: Math.max(0, targetLeft),
+      behavior: instant || prefersReduced ? 'auto' : 'smooth',
+    });
+  };
+
+  useEffect(() => {
+    if (sanctuaryTab === 'sounds') {
+      scrollToCard(activeCardIndex, true);
+    } else if (sanctuaryTab === 'calligraphy') {
+      scrollToCalligraphyCard(activeCalligraphyIndex, true);
+    }
+    // Sync initial card alignment when switching between inline carousels
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sanctuaryTab]);
+
+  const syncNearestCardFromScroll = (mode: 'sounds' | 'calligraphy') => {
+    const container =
+      mode === 'calligraphy' ? calligraphyCarouselRef.current : carouselRef.current;
+    const cards = mode === 'calligraphy' ? calligraphyCardRefs.current : cardRefs.current;
     if (!container) return;
     const viewportCenter = container.scrollLeft + container.clientWidth / 2;
     let bestIdx = 0;
     let bestDist = Number.POSITIVE_INFINITY;
 
-    cardRefs.current.forEach((cardEl, idx) => {
+    cards.forEach((cardEl, idx) => {
       if (!cardEl) return;
       const cardCenter = cardEl.offsetLeft + cardEl.offsetWidth / 2;
       const dist = Math.abs(cardCenter - viewportCenter);
@@ -338,16 +368,20 @@ export const SanctuaryPage: React.FC = () => {
       }
     });
 
-    setActiveCardIndex((prev) => (prev === bestIdx ? prev : bestIdx));
+    if (mode === 'calligraphy') {
+      setActiveCalligraphyIndex((prev) => (prev === bestIdx ? prev : bestIdx));
+    } else {
+      setActiveCardIndex((prev) => (prev === bestIdx ? prev : bestIdx));
+    }
   };
 
-  const handleCarouselScroll = () => {
+  const handleCarouselScroll = (mode: 'sounds' | 'calligraphy') => {
     if (scrollRafRef.current !== null) {
       window.cancelAnimationFrame(scrollRafRef.current);
     }
     scrollRafRef.current = window.requestAnimationFrame(() => {
       scrollRafRef.current = null;
-      syncNearestCardFromScroll();
+      syncNearestCardFromScroll(mode);
     });
   };
 
@@ -363,7 +397,8 @@ export const SanctuaryPage: React.FC = () => {
     if (event.button !== 0) return;
     const target = event.target as HTMLElement | null;
     if (target?.closest('button, input, a, label, [role="listbox"], [role="option"]')) return;
-    const container = carouselRef.current;
+    const container =
+      sanctuaryTab === 'calligraphy' ? calligraphyCarouselRef.current : carouselRef.current;
     if (!container) return;
 
     mouseDragRef.current = {
@@ -377,7 +412,8 @@ export const SanctuaryPage: React.FC = () => {
   useEffect(() => {
     const handleWindowMouseMove = (event: MouseEvent) => {
       const drag = mouseDragRef.current;
-      const container = carouselRef.current;
+      const container =
+        sanctuaryTab === 'calligraphy' ? calligraphyCarouselRef.current : carouselRef.current;
       if (!drag.active || !container) return;
 
       const deltaX = event.clientX - drag.startX;
@@ -404,12 +440,14 @@ export const SanctuaryPage: React.FC = () => {
           suppressNextCardClickRef.current = false;
         }, 80);
 
-        const container = carouselRef.current;
+        const isCalligraphy = sanctuaryTab === 'calligraphy';
+        const container = isCalligraphy ? calligraphyCarouselRef.current : carouselRef.current;
+        const cards = isCalligraphy ? calligraphyCardRefs.current : cardRefs.current;
         if (container) {
           const viewportCenter = container.scrollLeft + container.clientWidth / 2;
           let bestIdx = 0;
           let bestDist = Number.POSITIVE_INFINITY;
-          cardRefs.current.forEach((cardEl, idx) => {
+          cards.forEach((cardEl, idx) => {
             if (!cardEl) return;
             const dist = Math.abs(cardEl.offsetLeft + cardEl.offsetWidth / 2 - viewportCenter);
             if (dist < bestDist) {
@@ -417,7 +455,11 @@ export const SanctuaryPage: React.FC = () => {
               bestIdx = idx;
             }
           });
-          scrollToCard(bestIdx);
+          if (isCalligraphy) {
+            scrollToCalligraphyCard(bestIdx);
+          } else {
+            scrollToCard(bestIdx);
+          }
         }
       }
     };
@@ -429,7 +471,7 @@ export const SanctuaryPage: React.FC = () => {
       window.removeEventListener('mouseup', handleWindowMouseUp);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [prefersReduced]);
+  }, [prefersReduced, sanctuaryTab]);
 
   const activeCount = Object.values(trackStates).filter((s) => s.status === 'playing').length;
   const anyAudioLoadingOrPlaying = Object.values(trackStates).some(
@@ -462,8 +504,9 @@ export const SanctuaryPage: React.FC = () => {
     <div className="animate-view-enter space-y-5 sm:space-y-6">
       <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-2xl">
-          <h1 className="font-serif-zen text-[2rem] font-medium text-ink sm:text-4xl">
-            {VI_COPY.sanctuary.title}
+          <h1 className="font-serif-zen inline-flex items-center gap-2.5 text-[2rem] font-medium text-ink sm:text-4xl">
+            <TeaIcon className="h-7 w-7 shrink-0 text-sage-deep sm:h-8 sm:w-8" />
+            <span>{VI_COPY.sanctuary.title}</span>
           </h1>
           <p className="mt-1.5 text-sm leading-relaxed text-ink-soft sm:mt-2 sm:text-base">
             {VI_COPY.sanctuary.subtitle}
@@ -489,28 +532,30 @@ export const SanctuaryPage: React.FC = () => {
               <span>{VI_COPY.sanctuary.oneSutraPage.buttonLabel}</span>
             </button>
 
-            <button
-              ref={calligraphyButtonRef}
-              type="button"
-              aria-haspopup="dialog"
-              aria-expanded={calligraphyModalOpen}
-              onClick={() => setCalligraphyModalOpen(true)}
-              className={`inline-flex min-h-[42px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition-all sm:min-h-[40px] sm:px-4 ${
-                calligraphyModalOpen
-                  ? 'zen-btn-glass-active'
-                  : 'text-ink-soft hover:bg-mist/40 hover:text-ink'
-              }`}
-            >
-              <Feather className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} aria-hidden="true" />
-              <span>Thư pháp</span>
-            </button>
-
             <span
               aria-hidden="true"
               className="mx-0.5 hidden h-4 w-px bg-[var(--hairline)] sm:block"
             />
 
             <div role="tablist" aria-label="Không gian Bình yên" className="contents">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={sanctuaryTab === 'calligraphy'}
+                onClick={() => {
+                  setSanctuaryTab('calligraphy');
+                  setSearchParams({ tab: 'calligraphy' });
+                }}
+                className={`inline-flex min-h-[42px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition-all sm:min-h-[40px] sm:px-4 ${
+                  sanctuaryTab === 'calligraphy'
+                    ? 'zen-btn-glass-active'
+                    : 'text-ink-soft hover:bg-mist/40 hover:text-ink'
+                }`}
+              >
+                <Feather className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} aria-hidden="true" />
+                <span>Thư pháp</span>
+              </button>
+
               <div role="presentation" className="relative flex min-w-0 items-center justify-center">
                 <button
                   type="button"
@@ -758,154 +803,283 @@ export const SanctuaryPage: React.FC = () => {
         </div>
       </motion.section>
 
-      {/* Four Soundscape Cards (Horizontal Swipe Carousel with Pagination Dots) */}
-      <section aria-label="Âm thanh tĩnh lặng" className="space-y-3 sm:space-y-4">
-        <div
-          ref={carouselRef}
-          onScroll={handleCarouselScroll}
-          onMouseDown={handleCarouselMouseDown}
-          onKeyDown={(event) => {
-            if (event.key === 'ArrowRight') {
-              event.preventDefault();
-              scrollToCard(activeCardIndex + 1);
-            } else if (event.key === 'ArrowLeft') {
-              event.preventDefault();
-              scrollToCard(activeCardIndex - 1);
-            }
-          }}
-          tabIndex={0}
-          aria-roledescription="carousel"
-          aria-label="Danh sách âm thanh tĩnh lặng — vuốt ngang để chuyển"
-          className={`no-scrollbar -mx-4 flex items-start gap-3.5 overflow-x-auto overscroll-x-contain py-3 pb-6 pl-[9%] focus-visible:outline-none sm:-mx-6 sm:gap-5 sm:pl-[16%] md:mx-0 md:pl-[18%] lg:gap-6 lg:pl-[24%] ${
-            isDraggingCarousel ? 'cursor-grabbing select-none snap-none' : 'snap-x snap-mandatory cursor-grab'
-          }`}
-        >
-          {VI_COPY.sanctuary.tracks.map((track, idx) => {
-            const state = trackStates[track.id] || { status: 'idle', volume: 0.7 };
-            const isRainCard = track.id === 'rain';
-            const isBambooCard = track.id === 'bamboo-night';
-            const isActiveSlide = activeCardIndex === idx;
-
-            return (
-              <div
-                key={track.id}
-                ref={(el) => {
-                  cardRefs.current[idx] = el;
-                }}
-                onClick={(event) => {
-                  if (suppressNextCardClickRef.current) {
-                    event.stopPropagation();
-                    return;
-                  }
-                  if (!isActiveSlide) {
-                    scrollToCard(idx);
-                  }
-                }}
-                className={`w-[82%] shrink-0 snap-center transition-[transform,opacity] ${
-                  prefersReduced ? 'duration-0' : 'duration-300 ease-out'
-                } sm:w-[68%] md:w-[64%] lg:w-[52%] ${
-                  isActiveSlide
-                    ? 'scale-100 opacity-100'
-                    : 'scale-[0.95] opacity-85 hover:opacity-95 sm:scale-[0.97] sm:opacity-90'
-                }`}
-              >
-                <SoundTrackCard
-                  track={track}
-                  state={state}
-                  isHighlighted={trackParam === track.id}
-                  imgFailed={Boolean(brokenImages[track.id])}
-                  onImageError={() =>
-                    setBrokenImages((prev) => ({ ...prev, [track.id]: true }))
-                  }
-                  onToggleTrack={() => {
-                    if (!isActiveSlide) scrollToCard(idx);
-                    handleToggleTrack(track.id);
-                  }}
-                  onTrackVolume={(val) => handleTrackVolume(track.id, val)}
-                  onFocusCard={() => scrollToCard(idx)}
-                  prefersReduced={prefersReduced}
-                  shades={
-                    isRainCard ? RAIN_SHADES : isBambooCard ? BAMBOO_SHADES : undefined
-                  }
-                  selectedShadeId={
-                    isRainCard
-                      ? selectedRainShade
-                      : isBambooCard
-                        ? selectedBambooShade
-                        : undefined
-                  }
-                  onSelectShade={
-                    isRainCard
-                      ? (shadeId) => handleSelectRainShade(shadeId as RainShadeId)
-                      : isBambooCard
-                        ? (shadeId) => handleSelectBambooShade(shadeId as BambooShadeId)
-                        : undefined
-                  }
-                />
-              </div>
-            );
-          })}
-
-          {/* Symmetric trailing spacer so the last card also snaps dead-center */}
+      {/* Four Soundscape Cards OR Calligraphy Cards (Horizontal Swipe Carousel with Pagination Dots) */}
+      {sanctuaryTab === 'calligraphy' ? (
+        <section aria-label="Thư pháp" className="space-y-3 sm:space-y-4">
           <div
-            aria-hidden="true"
-            className="w-[calc(9%-0.875rem)] shrink-0 sm:w-[calc(16%-1.25rem)] md:w-[calc(18%-1.25rem)] lg:w-[calc(24%-1.5rem)]"
-          />
-        </div>
-
-        {/* Pagination Dots + Optional Desktop Prev/Next Arrows */}
-        <div className="flex items-center justify-center gap-3">
-          <button
-            type="button"
-            onClick={() => scrollToCard(activeCardIndex - 1)}
-            disabled={activeCardIndex <= 0}
-            aria-label="Âm thanh trước"
-            className="zen-btn-glass hidden !min-h-[36px] !min-w-[36px] !p-0 text-ink-soft hover:text-ink disabled:pointer-events-none disabled:opacity-30 sm:inline-flex"
+            key="calligraphy-carousel"
+            ref={calligraphyCarouselRef}
+            onScroll={() => handleCarouselScroll('calligraphy')}
+            onMouseDown={handleCarouselMouseDown}
+            onKeyDown={(event) => {
+              if (event.key === 'ArrowRight') {
+                event.preventDefault();
+                scrollToCalligraphyCard(activeCalligraphyIndex + 1);
+              } else if (event.key === 'ArrowLeft') {
+                event.preventDefault();
+                scrollToCalligraphyCard(activeCalligraphyIndex - 1);
+              }
+            }}
+            tabIndex={0}
+            aria-roledescription="carousel"
+            aria-label="Bộ sưu tập thư pháp tĩnh tâm — vuốt ngang để chuyển"
+            className={`no-scrollbar -mx-4 flex items-start gap-3.5 overflow-x-auto overscroll-x-contain py-3 pb-6 pl-[9%] focus-visible:outline-none sm:-mx-6 sm:gap-5 sm:pl-[16%] md:mx-0 md:pl-[18%] lg:gap-6 lg:pl-[24%] ${
+              isDraggingCarousel ? 'cursor-grabbing select-none snap-none' : 'snap-x snap-mandatory cursor-grab'
+            }`}
           >
-            <ChevronLeft className="h-4 w-4" strokeWidth={1.7} aria-hidden="true" />
-          </button>
+            {ZEN_CALLIGRAPHY_ITEMS.map((item, idx) => {
+              const isActiveSlide = activeCalligraphyIndex === idx;
 
-          <div
-            role="tablist"
-            aria-label="Chọn thẻ âm thanh"
-            className="flex items-center gap-1"
-          >
-            {VI_COPY.sanctuary.tracks.map((track, idx) => {
-              const selected = activeCardIndex === idx;
               return (
-                <button
-                  key={track.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={selected}
-                  aria-label={`Chuyển đến ${track.title}`}
-                  onClick={() => scrollToCard(idx)}
-                  className="inline-flex h-8 cursor-pointer items-center justify-center px-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sage-deep)]"
+                <div
+                  key={item.id}
+                  ref={(el) => {
+                    calligraphyCardRefs.current[idx] = el;
+                  }}
+                  onClick={(event) => {
+                    if (suppressNextCardClickRef.current) {
+                      event.stopPropagation();
+                      return;
+                    }
+                    if (!isActiveSlide) {
+                      scrollToCalligraphyCard(idx);
+                    }
+                  }}
+                  className={`w-[82%] shrink-0 snap-center transition-[transform,opacity] ${
+                    prefersReduced ? 'duration-0' : 'duration-300 ease-out'
+                  } sm:w-[68%] md:w-[64%] lg:w-[52%] ${
+                    isActiveSlide
+                      ? 'scale-100 opacity-100'
+                      : 'scale-[0.95] opacity-85 hover:opacity-95 sm:scale-[0.97] sm:opacity-90'
+                  }`}
                 >
-                  <span
-                    aria-hidden="true"
-                    className={`block h-2 rounded-full transition-all duration-300 ${
-                      selected
-                        ? 'w-7 bg-sage-deep'
-                        : 'w-2 bg-ink/20 hover:bg-ink/40'
-                    }`}
+                  <CalligraphyCard
+                    item={item}
+                    index={idx}
+                    total={ZEN_CALLIGRAPHY_ITEMS.length}
+                    isActive={isActiveSlide}
+                    imgFailed={Boolean(brokenImages[`calligraphy-${item.id}`])}
+                    onImageError={() =>
+                      setBrokenImages((prev) => ({
+                        ...prev,
+                        [`calligraphy-${item.id}`]: true,
+                      }))
+                    }
                   />
-                </button>
+                </div>
               );
             })}
+
+            {/* Symmetric trailing spacer so the last card also snaps dead-center */}
+            <div
+              aria-hidden="true"
+              className="w-[calc(9%-0.875rem)] shrink-0 sm:w-[calc(16%-1.25rem)] md:w-[calc(18%-1.25rem)] lg:w-[calc(24%-1.5rem)]"
+            />
           </div>
 
-          <button
-            type="button"
-            onClick={() => scrollToCard(activeCardIndex + 1)}
-            disabled={activeCardIndex >= VI_COPY.sanctuary.tracks.length - 1}
-            aria-label="Âm thanh tiếp theo"
-            className="zen-btn-glass hidden !min-h-[36px] !min-w-[36px] !p-0 text-ink-soft hover:text-ink disabled:pointer-events-none disabled:opacity-30 sm:inline-flex"
+          {/* Pagination Dots + Desktop Prev/Next Arrows */}
+          <div className="flex items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => scrollToCalligraphyCard(activeCalligraphyIndex - 1)}
+              disabled={activeCalligraphyIndex <= 0}
+              aria-label="Thư pháp trước"
+              className="zen-btn-glass hidden !min-h-[36px] !min-w-[36px] !p-0 text-ink-soft hover:text-ink disabled:pointer-events-none disabled:opacity-30 sm:inline-flex"
+            >
+              <ChevronLeft className="h-4 w-4" strokeWidth={1.7} aria-hidden="true" />
+            </button>
+
+            <div
+              role="tablist"
+              aria-label="Chọn bức thư pháp"
+              className="flex flex-wrap items-center justify-center gap-0.5 sm:gap-1"
+            >
+              {ZEN_CALLIGRAPHY_ITEMS.map((item, idx) => {
+                const selected = activeCalligraphyIndex === idx;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    aria-label={`Chuyển đến ${item.title}`}
+                    onClick={() => scrollToCalligraphyCard(idx)}
+                    className="inline-flex h-8 cursor-pointer items-center justify-center px-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sage-deep)] sm:px-1"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`block h-2 rounded-full transition-all duration-300 ${
+                        selected
+                          ? 'w-7 bg-sage-deep'
+                          : 'w-2 bg-ink/20 hover:bg-ink/40'
+                      }`}
+                    />
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => scrollToCalligraphyCard(activeCalligraphyIndex + 1)}
+              disabled={activeCalligraphyIndex >= ZEN_CALLIGRAPHY_ITEMS.length - 1}
+              aria-label="Thư pháp tiếp theo"
+              className="zen-btn-glass hidden !min-h-[36px] !min-w-[36px] !p-0 text-ink-soft hover:text-ink disabled:pointer-events-none disabled:opacity-30 sm:inline-flex"
+            >
+              <ChevronRight className="h-4 w-4" strokeWidth={1.7} aria-hidden="true" />
+            </button>
+          </div>
+        </section>
+      ) : (
+        <section aria-label="Âm thanh tĩnh lặng" className="space-y-3 sm:space-y-4">
+          <div
+            key="sounds-carousel"
+            ref={carouselRef}
+            onScroll={() => handleCarouselScroll('sounds')}
+            onMouseDown={handleCarouselMouseDown}
+            onKeyDown={(event) => {
+              if (event.key === 'ArrowRight') {
+                event.preventDefault();
+                scrollToCard(activeCardIndex + 1);
+              } else if (event.key === 'ArrowLeft') {
+                event.preventDefault();
+                scrollToCard(activeCardIndex - 1);
+              }
+            }}
+            tabIndex={0}
+            aria-roledescription="carousel"
+            aria-label="Danh sách âm thanh tĩnh lặng — vuốt ngang để chuyển"
+            className={`no-scrollbar -mx-4 flex items-start gap-3.5 overflow-x-auto overscroll-x-contain py-3 pb-6 pl-[9%] focus-visible:outline-none sm:-mx-6 sm:gap-5 sm:pl-[16%] md:mx-0 md:pl-[18%] lg:gap-6 lg:pl-[24%] ${
+              isDraggingCarousel ? 'cursor-grabbing select-none snap-none' : 'snap-x snap-mandatory cursor-grab'
+            }`}
           >
-            <ChevronRight className="h-4 w-4" strokeWidth={1.7} aria-hidden="true" />
-          </button>
-        </div>
-      </section>
+            {VI_COPY.sanctuary.tracks.map((track, idx) => {
+              const state = trackStates[track.id] || { status: 'idle', volume: 0.7 };
+              const isRainCard = track.id === 'rain';
+              const isBambooCard = track.id === 'bamboo-night';
+              const isActiveSlide = activeCardIndex === idx;
+
+              return (
+                <div
+                  key={track.id}
+                  ref={(el) => {
+                    cardRefs.current[idx] = el;
+                  }}
+                  onClick={(event) => {
+                    if (suppressNextCardClickRef.current) {
+                      event.stopPropagation();
+                      return;
+                    }
+                    if (!isActiveSlide) {
+                      scrollToCard(idx);
+                    }
+                  }}
+                  className={`w-[82%] shrink-0 snap-center transition-[transform,opacity] ${
+                    prefersReduced ? 'duration-0' : 'duration-300 ease-out'
+                  } sm:w-[68%] md:w-[64%] lg:w-[52%] ${
+                    isActiveSlide
+                      ? 'scale-100 opacity-100'
+                      : 'scale-[0.95] opacity-85 hover:opacity-95 sm:scale-[0.97] sm:opacity-90'
+                  }`}
+                >
+                  <SoundTrackCard
+                    track={track}
+                    state={state}
+                    isHighlighted={trackParam === track.id}
+                    imgFailed={Boolean(brokenImages[track.id])}
+                    onImageError={() =>
+                      setBrokenImages((prev) => ({ ...prev, [track.id]: true }))
+                    }
+                    onToggleTrack={() => {
+                      if (!isActiveSlide) scrollToCard(idx);
+                      handleToggleTrack(track.id);
+                    }}
+                    onTrackVolume={(val) => handleTrackVolume(track.id, val)}
+                    onFocusCard={() => scrollToCard(idx)}
+                    prefersReduced={prefersReduced}
+                    shades={
+                      isRainCard ? RAIN_SHADES : isBambooCard ? BAMBOO_SHADES : undefined
+                    }
+                    selectedShadeId={
+                      isRainCard
+                        ? selectedRainShade
+                        : isBambooCard
+                          ? selectedBambooShade
+                          : undefined
+                    }
+                    onSelectShade={
+                      isRainCard
+                        ? (shadeId) => handleSelectRainShade(shadeId as RainShadeId)
+                        : isBambooCard
+                          ? (shadeId) => handleSelectBambooShade(shadeId as BambooShadeId)
+                          : undefined
+                    }
+                  />
+                </div>
+              );
+            })}
+
+            {/* Symmetric trailing spacer so the last card also snaps dead-center */}
+            <div
+              aria-hidden="true"
+              className="w-[calc(9%-0.875rem)] shrink-0 sm:w-[calc(16%-1.25rem)] md:w-[calc(18%-1.25rem)] lg:w-[calc(24%-1.5rem)]"
+            />
+          </div>
+
+          {/* Pagination Dots + Optional Desktop Prev/Next Arrows */}
+          <div className="flex items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => scrollToCard(activeCardIndex - 1)}
+              disabled={activeCardIndex <= 0}
+              aria-label="Âm thanh trước"
+              className="zen-btn-glass hidden !min-h-[36px] !min-w-[36px] !p-0 text-ink-soft hover:text-ink disabled:pointer-events-none disabled:opacity-30 sm:inline-flex"
+            >
+              <ChevronLeft className="h-4 w-4" strokeWidth={1.7} aria-hidden="true" />
+            </button>
+
+            <div
+              role="tablist"
+              aria-label="Chọn thẻ âm thanh"
+              className="flex items-center gap-1"
+            >
+              {VI_COPY.sanctuary.tracks.map((track, idx) => {
+                const selected = activeCardIndex === idx;
+                return (
+                  <button
+                    key={track.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    aria-label={`Chuyển đến ${track.title}`}
+                    onClick={() => scrollToCard(idx)}
+                    className="inline-flex h-8 cursor-pointer items-center justify-center px-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sage-deep)]"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`block h-2 rounded-full transition-all duration-300 ${
+                        selected
+                          ? 'w-7 bg-sage-deep'
+                          : 'w-2 bg-ink/20 hover:bg-ink/40'
+                      }`}
+                    />
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => scrollToCard(activeCardIndex + 1)}
+              disabled={activeCardIndex >= VI_COPY.sanctuary.tracks.length - 1}
+              aria-label="Âm thanh tiếp theo"
+              className="zen-btn-glass hidden !min-h-[36px] !min-w-[36px] !p-0 text-ink-soft hover:text-ink disabled:pointer-events-none disabled:opacity-30 sm:inline-flex"
+            >
+              <ChevronRight className="h-4 w-4" strokeWidth={1.7} aria-hidden="true" />
+            </button>
+          </div>
+        </section>
+      )}
 
       {/* Restore Background Audio Prompt Toast after closing "Nghe" */}
       <AnimatePresence>
@@ -946,13 +1120,89 @@ export const SanctuaryPage: React.FC = () => {
           </motion.div>
         )}
       </AnimatePresence>
-
-      <CalligraphyModal
-        open={calligraphyModalOpen}
-        onClose={() => setCalligraphyModalOpen(false)}
-        triggerRef={calligraphyButtonRef}
-      />
     </div>
+  );
+};
+
+interface CalligraphyCardProps {
+  item: ZenCalligraphyItem;
+  index: number;
+  total: number;
+  isActive: boolean;
+  imgFailed: boolean;
+  onImageError: () => void;
+}
+
+const CalligraphyCard: React.FC<CalligraphyCardProps> = ({
+  item,
+  index,
+  total,
+  isActive,
+  imgFailed,
+  onImageError,
+}) => {
+  return (
+    <article
+      id={`sanctuary-calligraphy-${item.id}`}
+      className={`relative flex flex-col rounded-[24px] border border-white/75 bg-[linear-gradient(155deg,rgba(255,253,248,0.74)_0%,rgba(232,222,207,0.50)_55%,rgba(218,207,190,0.46)_100%)] p-4 shadow-[inset_0_1.5px_2px_rgba(255,255,255,0.88),0_20px_44px_-16px_rgba(70,56,38,0.22)] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 fresh:border-white/85 fresh:bg-[linear-gradient(155deg,rgba(255,255,255,0.88)_0%,rgba(233,242,249,0.70)_55%,rgba(218,232,243,0.62)_100%)] fresh:shadow-[inset_0_1.5px_2px_rgba(255,255,255,0.96),0_20px_44px_-16px_rgba(15,28,46,0.14)] dark:border-white/15 dark:bg-[linear-gradient(155deg,rgba(56,53,46,0.76)_0%,rgba(34,32,27,0.78)_100%)] dark:shadow-[inset_0_1px_1.5px_rgba(255,255,255,0.16),0_20px_44px_-16px_rgba(0,0,0,0.55)] sm:rounded-[30px] sm:p-6 ${
+        isActive ? 'ring-1 ring-sage/45 dark:ring-sage/40' : ''
+      }`}
+    >
+      {/* Subtle frosted glass ambient aura & diagonal specular sheen */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 overflow-hidden rounded-[24px] sm:rounded-[30px]"
+      >
+        {!imgFailed && (
+          <img
+            src={resolveAssetSrc(item.imageSrc)}
+            alt=""
+            referrerPolicy="no-referrer"
+            className="h-full w-full scale-125 object-cover opacity-[0.15] blur-2xl dark:opacity-[0.18]"
+          />
+        )}
+        <div className="absolute inset-0 bg-[linear-gradient(130deg,rgba(255,255,255,0.34)_0%,transparent_44%,rgba(255,255,255,0.10)_100%)] dark:bg-[linear-gradient(130deg,rgba(255,255,255,0.08)_0%,transparent_45%)]" />
+      </div>
+
+      {/* Minimal top glass bar indicator */}
+      <div
+        aria-hidden="true"
+        className="relative z-10 mx-auto mb-4 h-1 w-9 rounded-full bg-ink/15 dark:bg-white/20"
+      />
+
+      {/* Full-size Framed Artwork matching outer mat dimensions */}
+      <div className="relative z-10 mx-auto aspect-[4/4.8] w-full max-w-[248px] overflow-hidden rounded-[18px] bg-[#FAF7F0] p-1.5 shadow-[0_14px_30px_-10px_rgba(48,38,24,0.28)] ring-1 ring-black/10 fresh:shadow-[0_14px_30px_-10px_rgba(15,28,46,0.18)] dark:bg-[#24221E] dark:shadow-[0_14px_30px_-10px_rgba(0,0,0,0.55)] dark:ring-white/10 sm:max-w-[270px]">
+        {!imgFailed ? (
+          <img
+            src={resolveAssetSrc(item.imageSrc)}
+            alt={item.imageAlt}
+            loading="lazy"
+            draggable={false}
+            onError={onImageError}
+            className="h-full w-full select-none rounded-[13px] object-contain transition-[filter] duration-300 dark:brightness-[0.9] dark:contrast-[1.03]"
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center rounded-[13px] bg-gradient-to-br from-[var(--media-bg-from)] to-[var(--media-bg)] p-4 text-center text-[var(--media-ink)]">
+            <span className="font-serif-zen text-lg">{item.title}</span>
+          </div>
+        )}
+      </div>
+
+      {/* Centered Title & Parenthesized Subtitle */}
+      <div className="relative z-10 mt-4 flex flex-col items-center text-center">
+        <h2 className="font-serif-zen text-[1.0625rem] font-medium leading-snug text-ink sm:text-xl lg:text-[1.375rem]">
+          {item.title}
+        </h2>
+        {item.subtitle && (
+          <p className="mt-1 text-xs text-ink-soft">
+            ({item.subtitle.charAt(0).toLowerCase() + item.subtitle.slice(1)})
+          </p>
+        )}
+        <span className="mt-1.5 font-mono-tabular text-[11px] text-ink-faint">
+          {index + 1} / {total}
+        </span>
+      </div>
+    </article>
   );
 };
 
