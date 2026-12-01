@@ -6,7 +6,11 @@ import {
   canWaterFlower,
   createEmptyGardenState,
   dissolvePlantIntoEmptiness,
+  getCategoryStageLabel,
+  getCategoryWiltLabel,
+  getDisplayPlantLabel,
   getFlowerWiltState,
+  inferDharmaLandscapeCategory,
   recognizeWeedInGarden,
   sowSeedInGarden,
   syncGardenState,
@@ -201,4 +205,102 @@ test('offline catch-up caps elapsed delta at 72 garden days and JSON backup roun
   const restored = parseGardenBackupJson(json, t0 + 500 * GARDEN_DAY_MS);
   assert.equal(restored.plots[4]!.name, 'trì hoãn');
   assert.equal(restored.plots[4]!.gardenAgeDays, MAX_OFFLINE_GARDEN_DAYS);
+});
+
+test('Dharma landscape classification maps 5 categories accurately and persists through backup', () => {
+  assert.equal(inferDharmaLandscapeCategory('kham nhẫn'), 'mountain');
+  assert.equal(inferDharmaLandscapeCategory('tinh tấn'), 'mountain');
+  assert.equal(inferDharmaLandscapeCategory('chánh kiến'), 'celestial');
+  assert.equal(inferDharmaLandscapeCategory('chánh tư duy'), 'celestial');
+  assert.equal(inferDharmaLandscapeCategory('trí tuệ'), 'celestial');
+  assert.equal(inferDharmaLandscapeCategory('trạch pháp'), 'celestial');
+  assert.equal(inferDharmaLandscapeCategory('từ'), 'water');
+  assert.equal(inferDharmaLandscapeCategory('bi'), 'water');
+  assert.equal(inferDharmaLandscapeCategory('hỷ'), 'water');
+  assert.equal(inferDharmaLandscapeCategory('xả'), 'water');
+  assert.equal(inferDharmaLandscapeCategory('chánh ngữ'), 'tree');
+  assert.equal(inferDharmaLandscapeCategory('chánh nghiệp'), 'tree');
+  assert.equal(inferDharmaLandscapeCategory('chánh mạng'), 'tree');
+  assert.equal(inferDharmaLandscapeCategory('chánh niệm'), 'tree');
+  assert.equal(inferDharmaLandscapeCategory('chánh định'), 'tree');
+  assert.equal(inferDharmaLandscapeCategory('ngũ giới'), 'flower');
+  assert.equal(inferDharmaLandscapeCategory('bát giới'), 'flower');
+  assert.equal(inferDharmaLandscapeCategory('thập thiện'), 'flower');
+  assert.equal(inferDharmaLandscapeCategory('hỷ giác chi'), 'flower');
+
+  const t0 = 1_700_000_000_000;
+  let state = createEmptyGardenState(t0);
+  state = sowSeedInGarden(state, { plotIndex: 0, type: 'flower', name: 'kham nhẫn', nowMs: t0 });
+  state = sowSeedInGarden(state, { plotIndex: 1, type: 'flower', name: 'trí tuệ', nowMs: t0 });
+  state = sowSeedInGarden(state, { plotIndex: 2, type: 'flower', name: 'từ', nowMs: t0 });
+  state = sowSeedInGarden(state, { plotIndex: 3, type: 'flower', name: 'chánh niệm', nowMs: t0 });
+  state = sowSeedInGarden(state, { plotIndex: 4, type: 'flower', name: 'ngũ giới', nowMs: t0 });
+
+  assert.equal(getDisplayPlantLabel(state.plots[0]!), 'Núi kham nhẫn');
+  assert.equal(getDisplayPlantLabel(state.plots[1]!), 'Ánh trí tuệ');
+  assert.equal(getDisplayPlantLabel(state.plots[2]!), 'Suối từ');
+  assert.equal(getDisplayPlantLabel(state.plots[3]!), 'Cây chánh niệm');
+  assert.equal(getDisplayPlantLabel(state.plots[4]!), 'Hoa ngũ giới');
+
+  const restored = parseGardenBackupJson(exportGardenBackupJson(state, t0), t0);
+  assert.equal(restored.plots[0]!.landscapeCategory, 'mountain');
+  assert.equal(restored.plots[1]!.landscapeCategory, 'celestial');
+  assert.equal(restored.plots[2]!.landscapeCategory, 'water');
+  assert.equal(restored.plots[3]!.landscapeCategory, 'tree');
+  assert.equal(restored.plots[4]!.landscapeCategory, 'flower');
+});
+
+test('All 5 landscape categories have distinct growth and waning labels as vitality fluctuates', () => {
+  const t0 = 1_700_000_000_000;
+  let state = createEmptyGardenState(t0);
+  state = sowSeedInGarden(state, { plotIndex: 0, type: 'flower', name: 'tinh tấn', nowMs: t0 });
+  state = sowSeedInGarden(state, { plotIndex: 1, type: 'flower', name: 'chánh kiến', nowMs: t0 });
+  state = sowSeedInGarden(state, { plotIndex: 2, type: 'flower', name: 'từ', nowMs: t0 });
+  state = sowSeedInGarden(state, { plotIndex: 3, type: 'flower', name: 'chánh định', nowMs: t0 });
+  state = sowSeedInGarden(state, { plotIndex: 4, type: 'flower', name: 'ngũ giới', nowMs: t0 });
+
+  assert.equal(getCategoryStageLabel(state.plots[0]!), 'Viên đá nhỏ');
+  assert.equal(getCategoryStageLabel(state.plots[1]!), 'Tia sáng nhỏ');
+  assert.equal(getCategoryStageLabel(state.plots[2]!), 'Giọt nước');
+  assert.equal(getCategoryStageLabel(state.plots[3]!), 'Hạt mầm');
+  assert.equal(getCategoryStageLabel(state.plots[4]!), 'Hạt');
+
+  // Nuôi dưỡng đến nở hoa/toàn mãn rồi để khô dần
+  for (let i = 0; i < 5; i += 1) {
+    state = waterFlowerInGarden(state, { plotIndex: i, stillPresent: 'Còn', nowMs: t0 + 1 * GARDEN_DAY_MS }).state;
+    state = waterFlowerInGarden(state, { plotIndex: i, stillPresent: 'Còn', nowMs: t0 + 4.6 * GARDEN_DAY_MS }).state;
+    state = waterFlowerInGarden(state, {
+      plotIndex: i,
+      stillPresent: 'Còn',
+      bringsJoyToOthers: 'Có',
+      nowMs: t0 + 5.7 * GARDEN_DAY_MS,
+    }).state;
+  }
+
+  assert.equal(getCategoryStageLabel(state.plots[0]!), 'Đỉnh tuyết sáng');
+  assert.equal(getCategoryStageLabel(state.plots[1]!), 'Rạng rỡ');
+  assert.equal(getCategoryStageLabel(state.plots[2]!), 'Suối thác trong');
+  assert.equal(getCategoryStageLabel(state.plots[3]!), 'Cây to tỏa bóng');
+  assert.equal(getCategoryStageLabel(state.plots[4]!), 'Nở hoa');
+
+  // Sau 6 ngày vườn không tưới: vitality 100 - 48 = 52 (drooping)
+  const droopingState = syncGardenState(state, t0 + 11.7 * GARDEN_DAY_MS);
+  assert.equal(getCategoryWiltLabel(droopingState.plots[0]!), 'Mờ đỉnh tuyết');
+  assert.equal(getCategoryWiltLabel(droopingState.plots[1]!), 'Dịu mờ');
+  assert.equal(getCategoryWiltLabel(droopingState.plots[2]!), 'Nước vơi dần');
+  assert.equal(getCategoryWiltLabel(droopingState.plots[3]!), 'Úa lá nhẹ');
+  assert.equal(getCategoryWiltLabel(droopingState.plots[4]!), 'Hơi rũ lá');
+
+  // Sau 10 ngày vườn không tưới: vitality 100 - 80 = 20 (dried)
+  const driedState = syncGardenState(state, t0 + 15.7 * GARDEN_DAY_MS);
+  assert.equal(getCategoryWiltLabel(driedState.plots[0]!), 'Xói mòn nhẹ');
+  assert.equal(getCategoryWiltLabel(driedState.plots[1]!), 'Khuất ánh');
+  assert.equal(getCategoryWiltLabel(driedState.plots[2]!), 'Suối cạn dần');
+  assert.equal(getCategoryWiltLabel(driedState.plots[3]!), 'Rụng lá khô');
+  assert.equal(getCategoryWiltLabel(driedState.plots[4]!), 'Khô héo nhẹ');
+
+  // Sau 13 ngày vườn không tưới: vitality = 0 (humus)
+  const humusState = syncGardenState(state, t0 + 18.7 * GARDEN_DAY_MS);
+  assert.equal(humusState.plots[0]!.stage, 'humus');
+  assert.equal(getCategoryWiltLabel(humusState.plots[1]!), 'Tan vào hư không');
 });

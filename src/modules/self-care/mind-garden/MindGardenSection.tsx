@@ -9,16 +9,21 @@ import {
   Droplets,
   Eye,
   Flower2,
+  HelpCircle,
   Layers,
   LayoutGrid,
   Leaf,
   Maximize2,
   Minimize2,
+  Mountain,
   RotateCcw,
   SlidersHorizontal,
   Sparkles,
   Sprout,
+  SunMoon,
+  Trees,
   Upload,
+  Waves,
   X,
 } from 'lucide-react';
 import { usePreferences } from '../../../hooks/usePreferences.tsx';
@@ -29,19 +34,22 @@ import {
   isValidTimeSlot,
 } from '../../reminders/reminderEngine.ts';
 import {
-  FLOWER_SUGGESTIONS,
+  DHARMA_LANDSCAPE_CATEGORIES,
   GARDEN_PLOT_COUNT,
-  STAGE_LABELS,
+  LANDSCAPE_CATEGORY_LABELS,
   WEED_SUGGESTIONS,
-  WILT_LABELS,
   canWaterFlower,
   dissolvePlantIntoEmptiness,
   formatGardenDaysElapsed,
   formatRemainingCooldown,
+  getCategoryStageLabel,
+  getCategoryWiltLabel,
   getDisplayPlantLabel,
   getFlowerWiltState,
   getGentleGardenReminderNotice,
+  getPlantLandscapeCategory,
   getStageReflectionQuestion,
+  inferDharmaLandscapeCategory,
   recognizeWeedInGarden,
   sowSeedInGarden,
   syncGardenState,
@@ -57,11 +65,28 @@ import { playGardenChime } from './gardenAudio.ts';
 import { GardenCanvas3D, isWebGLSupported } from './GardenCanvas3D.tsx';
 import type {
   ChildFlowerSuggestion,
+  DharmaLandscapeCategory,
   GardenPlant,
   GardenVisualFxEvent,
   MindGardenState,
   PlantType,
 } from './types.ts';
+
+function renderCategoryIcon(category: DharmaLandscapeCategory, className = 'h-3.5 w-3.5') {
+  switch (category) {
+    case 'mountain':
+      return <Mountain className={className} strokeWidth={1.6} aria-hidden="true" />;
+    case 'celestial':
+      return <SunMoon className={className} strokeWidth={1.6} aria-hidden="true" />;
+    case 'water':
+      return <Waves className={className} strokeWidth={1.6} aria-hidden="true" />;
+    case 'tree':
+      return <Trees className={className} strokeWidth={1.6} aria-hidden="true" />;
+    case 'flower':
+    default:
+      return <Flower2 className={className} strokeWidth={1.6} aria-hidden="true" />;
+  }
+}
 
 function formatHistoryActionLabel(action: string): string {
   switch (action) {
@@ -109,9 +134,11 @@ export const MindGardenSection: React.FC = () => {
   const [mindDiagramOpen, setMindDiagramOpen] = useState(false);
   const [mindDiagramExpanded, setMindDiagramExpanded] = useState(false);
   const [gardenMenuOpen, setGardenMenuOpen] = useState(false);
+  const [legendOpen, setLegendOpen] = useState(false);
 
   // Sow form state
   const [sowType, setSowType] = useState<PlantType>('flower');
+  const [sowCategory, setSowCategory] = useState<DharmaLandscapeCategory>('mountain');
   const [sowName, setSowName] = useState('');
   const [sowNote, setSowNote] = useState('');
 
@@ -124,6 +151,7 @@ export const MindGardenSection: React.FC = () => {
   const backupInputRef = useRef<HTMLInputElement | null>(null);
   const gardenStageRef = useRef<HTMLDivElement | null>(null);
   const gardenMenuRef = useRef<HTMLDivElement | null>(null);
+  const legendMenuRef = useRef<HTMLDivElement | null>(null);
 
   // Sync timestamp-driven progression on mount and periodically
   useEffect(() => {
@@ -192,6 +220,27 @@ export const MindGardenSection: React.FC = () => {
     };
   }, [gardenMenuOpen]);
 
+  useEffect(() => {
+    if (!legendOpen) return;
+    const handlePointerDown = (event: PointerEvent) => {
+      if (legendMenuRef.current && !legendMenuRef.current.contains(event.target as Node)) {
+        setLegendOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.stopImmediatePropagation();
+        setLegendOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('keydown', handleKeyDown, true);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown, true);
+    };
+  }, [legendOpen]);
+
   const emitFx = useCallback(
     (plotIndex: number, kind: GardenVisualFxEvent['kind'], plantType: PlantType) => {
       setLastFx({
@@ -212,6 +261,7 @@ export const MindGardenSection: React.FC = () => {
       setSowNote('');
       setSowName('');
       setSowType('flower');
+      setSowCategory('mountain');
       setStillPresent('Còn');
       setBringsJoy('Có');
       setWeedPushing('Vẫn còn');
@@ -301,6 +351,7 @@ export const MindGardenSection: React.FC = () => {
     const next = sowSeedInGarden(garden, {
       plotIndex: selectedPlot,
       type: sowType,
+      landscapeCategory: sowType === 'flower' ? sowCategory : undefined,
       name: cleanName,
       note: sowNote,
       nowMs,
@@ -310,7 +361,7 @@ export const MindGardenSection: React.FC = () => {
     void playGardenChime('sow');
     setStatusMessage(
       sowType === 'flower'
-        ? `Đã gieo hạt "${cleanName}" vào ô đất ${selectedPlot + 1}.`
+        ? `Đã gieo "${cleanName}" (${LANDSCAPE_CATEGORY_LABELS[sowCategory]}) vào ô đất ${selectedPlot + 1}.`
         : `Đã ghi nhận "${cleanName}" trên ô đất ${selectedPlot + 1}.`
     );
     setSelectedPlot(null);
@@ -335,8 +386,8 @@ export const MindGardenSection: React.FC = () => {
     void playGardenChime(bloomed ? 'bloom' : 'water');
     setStatusMessage(
       bloomed
-        ? `Đóa hoa "${selectedPlant.name}" đang nở dịu dàng.`
-        : `Đã tưới nước nhẹ nhàng cho ${getDisplayPlantLabel(selectedPlant)}.`
+        ? `${getDisplayPlantLabel(selectedPlant)} đang tỏa rạng dịu dàng trong vườn.`
+        : `Đã nuôi dưỡng nhẹ nhàng cho ${getDisplayPlantLabel(selectedPlant)}.`
     );
     setCareNote('');
   };
@@ -453,7 +504,11 @@ export const MindGardenSection: React.FC = () => {
   };
 
   const show3D = webglAvailable && !prefer2DView;
-  const suggestions = sowType === 'flower' ? FLOWER_SUGGESTIONS : WEED_SUGGESTIONS;
+  const isGardenEmpty = garden.plots.every((p) => p === null);
+  const activeCategoryMeta =
+    DHARMA_LANDSCAPE_CATEGORIES.find((c) => c.id === sowCategory) ??
+    DHARMA_LANDSCAPE_CATEGORIES[0];
+  const suggestions = sowType === 'flower' ? activeCategoryMeta.suggestions : WEED_SUGGESTIONS;
 
   const gardenOptionsMenu = (inCanvasOverlay: boolean) => (
     <div
@@ -629,6 +684,98 @@ export const MindGardenSection: React.FC = () => {
     </div>
   );
 
+  const gardenLegendTrigger = (inCanvasOverlay: boolean) => (
+    <div
+      ref={legendMenuRef}
+      onPointerDown={(e) => e.stopPropagation()}
+      onPointerUp={(e) => e.stopPropagation()}
+      className={inCanvasOverlay ? 'absolute right-3 bottom-2.5 z-30' : 'relative shrink-0'}
+    >
+      {legendOpen && (
+        <div
+          role="dialog"
+          aria-modal="false"
+          aria-labelledby="garden-legend-title"
+          className="animate-view-enter absolute right-0 bottom-full z-30 mb-2 max-h-[255px] w-[min(340px,calc(100vw-2.5rem))] overflow-y-auto rounded-2xl border border-hairline bg-surface p-3.5 shadow-[0_14px_34px_-10px_rgba(43,42,38,0.26)] zen-scrollbar sm:max-h-[325px] sm:w-[375px] dark:shadow-[0_14px_34px_-10px_rgba(0,0,0,0.62)]"
+        >
+          <div className="mb-2.5 flex items-center justify-between gap-2 border-b border-hairline/80 pb-2">
+            <h2
+              id="garden-legend-title"
+              className="font-serif-zen text-base font-medium text-ink"
+            >
+              Hướng dẫn Vườn Tâm
+            </h2>
+            <button
+              type="button"
+              onClick={() => setLegendOpen(false)}
+              aria-label="Đóng hướng dẫn"
+              className="-mr-1 rounded-full p-1 text-ink-faint transition-colors hover:bg-mist/60 hover:text-ink"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="space-y-2.5 text-[11.5px] leading-relaxed text-ink-soft">
+            <p className="rounded-xl border border-hairline/80 bg-paper/70 px-2.5 py-1.5 text-ink">
+              {show3D
+                ? 'Kéo xoay nhẹ · Chạm vào thảm cỏ để gieo trồng'
+                : 'Chạm vào từng ô đất để gieo trồng và chăm sóc'}
+            </p>
+
+            <div className="space-y-1.5">
+              {DHARMA_LANDSCAPE_CATEGORIES.map((cat) => (
+                <div key={cat.id} className="flex items-start gap-2">
+                  <span className="mt-0.5 shrink-0 text-sage-deep">
+                    {renderCategoryIcon(cat.id, 'h-3.5 w-3.5')}
+                  </span>
+                  <p className="min-w-0">
+                    <strong className="font-medium text-ink">{cat.label}:</strong>{' '}
+                    <span>{cat.subtitle}</span>
+                  </p>
+                </div>
+              ))}
+              <div className="flex items-start gap-2">
+                <Leaf
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-tea-deep"
+                  strokeWidth={1.6}
+                  aria-hidden="true"
+                />
+                <p className="min-w-0">
+                  <strong className="font-medium text-ink">Cỏ dại:</strong>{' '}
+                  <span>Bất thiện nhen nhóm; chỉ cần gọi tên và nhận biết nhẹ nhàng.</span>
+                </p>
+              </div>
+            </div>
+
+            <p className="border-t border-hairline/75 pt-2 text-[11px] text-ink-faint">
+              Vườn chỉ lưu trên thiết bị này, không gửi đi đâu. (1 giờ thực = 1 ngày vườn)
+            </p>
+          </div>
+        </div>
+      )}
+
+      <button
+        type="button"
+        aria-expanded={legendOpen}
+        aria-haspopup="dialog"
+        aria-label={legendOpen ? 'Ẩn hướng dẫn Vườn Tâm' : 'Xem hướng dẫn Vườn Tâm'}
+        onClick={() => setLegendOpen((open) => !open)}
+        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border text-xs font-medium shadow-sm transition-colors ${
+          legendOpen
+            ? 'border-sage bg-mist/90 text-ink'
+            : 'border-hairline bg-surface/95 text-ink hover:border-sage/45'
+        } px-2.5 py-1.5`}
+      >
+        <HelpCircle
+          className="h-3.5 w-3.5 text-sage-deep"
+          strokeWidth={1.6}
+          aria-hidden="true"
+        />
+        <span>Hướng dẫn</span>
+      </button>
+    </div>
+  );
+
   return (
     <section aria-labelledby="mind-garden-title" className="space-y-4 sm:space-y-5">
       <input
@@ -720,6 +867,16 @@ export const MindGardenSection: React.FC = () => {
                 onWebGLUnavailable={() => setWebglAvailable(false)}
               />
               {gardenOptionsMenu(true)}
+              {legendOpen && (
+                <div
+                  aria-hidden="true"
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onPointerUp={(e) => e.stopPropagation()}
+                  onClick={() => setLegendOpen(false)}
+                  className="absolute inset-0 z-20 rounded-[22px]"
+                />
+              )}
+              {gardenLegendTrigger(true)}
             </>
           ) : (
             <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-[22px] border border-hairline bg-surface px-4 py-3 text-xs text-ink-soft">
@@ -852,7 +1009,7 @@ export const MindGardenSection: React.FC = () => {
                     <Flower2 className="h-3.5 w-3.5 shrink-0 text-sage-deep" aria-hidden="true" />
                     Thiện pháp
                   </span>
-                  <span className="mt-0.5 block text-[10.5px] text-ink-faint">Nở thành hoa</span>
+                  <span className="mt-0.5 block text-[10.5px] text-ink-faint">5 cảnh giới vườn</span>
                 </button>
 
                 <button
@@ -876,6 +1033,46 @@ export const MindGardenSection: React.FC = () => {
                 </button>
               </div>
 
+              {sowType === 'flower' && (
+                <div className="space-y-1.5">
+                  <div
+                    role="tablist"
+                    aria-label="Chọn cảnh giới vườn cho thiện pháp"
+                    className="grid grid-cols-3 gap-1 sm:grid-cols-2"
+                  >
+                    {DHARMA_LANDSCAPE_CATEGORIES.map((cat) => {
+                      const active = sowCategory === cat.id;
+                      return (
+                        <button
+                          key={cat.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          onClick={() => {
+                            setSowCategory(cat.id);
+                            setSowName('');
+                            setErrorMessage(null);
+                          }}
+                          className={`flex items-center gap-1.5 rounded-xl border px-2 py-1.5 text-left text-[11px] transition-colors ${
+                            active
+                              ? 'border-sage bg-mist/80 font-medium text-ink'
+                              : 'border-hairline bg-paper/55 text-ink-soft hover:border-sage/45 hover:text-ink'
+                          }`}
+                        >
+                          <span className={active ? 'text-sage-deep' : 'text-ink-faint'}>
+                            {renderCategoryIcon(cat.id, 'h-3.5 w-3.5 shrink-0')}
+                          </span>
+                          <span className="truncate">{cat.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="text-[11px] leading-snug text-ink-soft">
+                    {activeCategoryMeta.subtitle}
+                  </p>
+                </div>
+              )}
+
               <div className="space-y-1.5">
                 <div className="flex flex-wrap gap-1">
                   {suggestions.map((item) => {
@@ -888,9 +1085,9 @@ export const MindGardenSection: React.FC = () => {
                           setSowName(item);
                           setErrorMessage(null);
                         }}
-                        className={`rounded-full border px-2 py-0.5 text-[11px] transition-colors ${
+                        className={`rounded-lg border px-2 py-1 text-[11px] transition-colors ${
                           active
-                            ? 'border-sage bg-mist text-ink font-medium'
+                            ? 'border-sage bg-mist font-medium text-ink'
                             : 'border-hairline bg-paper/70 text-ink-soft hover:border-sage/45 hover:text-ink'
                         }`}
                       >
@@ -903,13 +1100,17 @@ export const MindGardenSection: React.FC = () => {
                   type="text"
                   value={sowName}
                   onChange={(e) => {
-                    setSowName(e.target.value);
+                    const nextVal = e.target.value;
+                    setSowName(nextVal);
+                    if (sowType === 'flower' && nextVal.trim()) {
+                      setSowCategory(inferDharmaLandscapeCategory(nextVal));
+                    }
                     setErrorMessage(null);
                   }}
                   maxLength={50}
                   placeholder={
                     sowType === 'flower'
-                      ? 'Tên thiện pháp (vd: lắng nghe...)'
+                      ? `Tên thiện pháp (${activeCategoryMeta.label.toLowerCase()})...`
                       : 'Tên điều hiện diện (vd: nóng vội...)'
                   }
                   className="zen-input min-h-[38px] w-full px-3 py-1.5 text-xs"
@@ -966,13 +1167,22 @@ export const MindGardenSection: React.FC = () => {
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <p className="font-mono-tabular text-[11px] uppercase tracking-[0.12em] text-ink-faint">
-                  Ô {selectedPlot + 1} · {selectedPlant.type === 'flower' ? 'Thiện pháp' : 'Bất thiện'}
+                  Ô {selectedPlot + 1} ·{' '}
+                  {selectedPlant.type === 'flower'
+                    ? LANDSCAPE_CATEGORY_LABELS[getPlantLandscapeCategory(selectedPlant)]
+                    : 'Bất thiện'}
                 </p>
                 <h2 id="care-dialog-title" className="mt-0.5 truncate font-serif-zen text-xl font-medium text-ink">
                   {getDisplayPlantLabel(selectedPlant)}
                 </h2>
                 <p className="text-[11px] text-ink-soft">
-                  {STAGE_LABELS[selectedPlant.stage]} · {formatGardenDaysElapsed(selectedPlant.plantedAt)}
+                  {getCategoryStageLabel(selectedPlant)}
+                  {selectedPlant.type === 'flower' &&
+                  getFlowerWiltState(selectedPlant) !== 'fresh' &&
+                  selectedPlant.stage !== 'humus'
+                    ? ` · ${getCategoryWiltLabel(selectedPlant)}`
+                    : ''}{' '}
+                  · {formatGardenDaysElapsed(selectedPlant.plantedAt)}
                 </p>
               </div>
               <button
@@ -1018,11 +1228,11 @@ export const MindGardenSection: React.FC = () => {
               </p>
             </div>
 
-            {/* Hành động HOA */}
+            {/* Hành động THIỆN PHÁP (Núi, Trăng · Trời, Suối · Thác, Cây to, Hoa) */}
             {selectedPlant.type === 'flower' && selectedPlant.stage === 'seeds-fallen' && (
               <div className="space-y-2">
                 <p className="text-[11px] leading-relaxed text-ink-soft">
-                  Hoa đã kết hạt và gửi lại hạt mới trên đất.
+                  Chu kỳ đã viên mãn và gửi lại hạt mầm mới trên đất.
                 </p>
                 <button
                   type="button"
@@ -1030,7 +1240,7 @@ export const MindGardenSection: React.FC = () => {
                   className="zen-btn-primary min-h-[38px] w-full text-xs"
                 >
                   <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Để hoa tan vào hư không</span>
+                  <span>Để tan vào hư không</span>
                 </button>
               </div>
             )}
@@ -1038,7 +1248,7 @@ export const MindGardenSection: React.FC = () => {
             {selectedPlant.type === 'flower' && selectedPlant.stage === 'humus' && (
               <div className="space-y-2">
                 <p className="text-[11px] leading-relaxed text-ink-soft">
-                  Cây đã lặng lẽ trở về làm đất mùn nuôi mùa sau.
+                  Yếu tố này đã lặng lẽ trở về làm đất mùn nuôi mùa sau.
                 </p>
                 <button
                   type="button"
@@ -1121,11 +1331,15 @@ export const MindGardenSection: React.FC = () => {
                           className="zen-btn-primary min-h-[38px] w-full text-xs disabled:cursor-not-allowed disabled:opacity-55"
                         >
                           <Droplets className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Tưới cây (+35)</span>
+                          <span>
+                            {getPlantLandscapeCategory(selectedPlant) === 'flower'
+                              ? 'Tưới cây (+35)'
+                              : 'Nuôi dưỡng (+35)'}
+                          </span>
                         </button>
                         {!waterCheck.allowed && (
                           <p className="text-center text-[10.5px] text-ink-faint">
-                            Tưới lại sau {formatRemainingCooldown(waterCheck.remainingMs)}
+                            Nuôi dưỡng lại sau {formatRemainingCooldown(waterCheck.remainingMs)}
                           </p>
                         )}
                       </div>
@@ -1244,7 +1458,7 @@ export const MindGardenSection: React.FC = () => {
                 onClick={() => openPlot(idx, true)}
                 aria-label={
                   plant
-                    ? `Ô đất ${idx + 1}: ${getDisplayPlantLabel(plant)}, giai đoạn ${STAGE_LABELS[plant.stage]}, sinh lực ${Math.round(plant.vitality)}%`
+                    ? `Ô đất ${idx + 1}: ${getDisplayPlantLabel(plant)}, giai đoạn ${getCategoryStageLabel(plant)}, sinh lực ${Math.round(plant.vitality)}%`
                     : `Ô đất ${idx + 1}: trống, nhấn để gieo hạt`
                 }
                 className={`group flex flex-col justify-between rounded-2xl border p-3 text-left transition-colors focus-visible:outline-2 ${
@@ -1259,7 +1473,10 @@ export const MindGardenSection: React.FC = () => {
                   </span>
                   {plant ? (
                     plant.type === 'flower' ? (
-                      <Flower2 className="h-3.5 w-3.5 shrink-0 text-sage-deep" strokeWidth={1.6} aria-hidden="true" />
+                      renderCategoryIcon(
+                        getPlantLandscapeCategory(plant),
+                        'h-3.5 w-3.5 shrink-0 text-sage-deep'
+                      )
                     ) : (
                       <Leaf className="h-3.5 w-3.5 shrink-0 text-tea-deep" strokeWidth={1.6} aria-hidden="true" />
                     )
@@ -1274,9 +1491,9 @@ export const MindGardenSection: React.FC = () => {
                       {getDisplayPlantLabel(plant)}
                     </p>
                     <p className="text-[11px] text-ink-soft">
-                      {STAGE_LABELS[plant.stage]}
+                      {getCategoryStageLabel(plant)}
                       {plant.type === 'flower' && wilt && wilt !== 'fresh' && plant.stage !== 'humus'
-                        ? ` · ${WILT_LABELS[wilt]}`
+                        ? ` · ${getCategoryWiltLabel(plant)}`
                         : ''}
                     </p>
                     <div className="h-1 w-full overflow-hidden rounded-full bg-hairline">
@@ -1300,22 +1517,33 @@ export const MindGardenSection: React.FC = () => {
         </div>
       )}
 
-      {/* Dòng ghi chú nhỏ & phản hồi trạng thái */}
-      <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-xs text-ink-faint">
-          Vườn chỉ lưu trên thiết bị này, không gửi đi đâu. (1 giờ thực = 1 ngày vườn)
+      {/* Lời mời nhẹ khi khu vườn đang trống mở */}
+      {isGardenEmpty && selectedPlot === null && (
+        <p className="text-xs leading-relaxed text-ink-soft">
+          Mảnh đất đang mở rộng chờ bạn — hãy chạm vào bất kỳ ô đất nào trên thảm cỏ để tự tay gieo{' '}
+          <span className="font-medium text-ink">Núi đồi, Trăng · Trời, Suối · Thác, Cây to, Hoa</span>{' '}
+          hoặc nhận diện <span className="font-medium text-ink">Cỏ dại</span>.
         </p>
-        {statusMessage && (
-          <p role="status" className="text-xs text-sage-deep">
-            {statusMessage}
-          </p>
-        )}
-        {errorMessage && selectedPlot === null && (
-          <p role="alert" className="text-xs text-seal-text">
-            {errorMessage}
-          </p>
-        )}
-      </div>
+      )}
+
+      {/* Phản hồi trạng thái & nút Hướng dẫn (khi ở chế độ thẻ 2D) */}
+      {(statusMessage || (errorMessage && selectedPlot === null) || !show3D) && (
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div className="min-w-0 flex-1">
+            {statusMessage && (
+              <p role="status" className="text-xs text-sage-deep">
+                {statusMessage}
+              </p>
+            )}
+            {errorMessage && selectedPlot === null && (
+              <p role="alert" className="text-xs text-seal-text">
+                {errorMessage}
+              </p>
+            )}
+          </div>
+          {!show3D && gardenLegendTrigger(false)}
+        </div>
+      )}
 
       {/* Popup sơ đồ Tâm thức (chế độ phóng to hoặc 2D dự phòng — render qua Portal để luôn căn giữa màn hình) */}
       {mindDiagramOpen &&

@@ -11,6 +11,7 @@ type VisitorKind =
 
 interface PlotCoord {
   x: number;
+  y?: number;
   z: number;
 }
 
@@ -358,7 +359,7 @@ export class GardenVisitorsManager {
 
     const coord = this.plotCoords[plotIndex];
     if (coord) {
-      instance.root.position.set(coord.x, instance.baseHeight + 1.1, coord.z);
+      instance.root.position.set(coord.x, (coord.y ?? 0) + instance.baseHeight + 1.1, coord.z);
     }
     instance.root.scale.setScalar(0.01);
     this.rootGroup.add(instance.root);
@@ -665,8 +666,9 @@ export class GardenVisitorsManager {
       this.computeTargetPosition(v, time + 0.05, coord, _nextPos);
 
       // Gentle fly-in/out vertical lift offset based on arrival/departure progress
+      const terrainY = coord.y ?? 0;
       const arrivalLift = (1 - v.presence) * (v.kind === 'caterpillar' || v.kind === 'beetle' ? 0.15 : 1.05);
-      v.root.position.set(_pos.x, _pos.y + arrivalLift, _pos.z);
+      v.root.position.set(_pos.x, terrainY + _pos.y + arrivalLift, _pos.z);
 
       const scaleFactor = THREE.MathUtils.clamp(v.presence, 0.01, 1);
       v.root.scale.setScalar(scaleFactor);

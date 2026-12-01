@@ -1,5 +1,6 @@
 import type {
   ChildFlowerSuggestion,
+  DharmaLandscapeCategory,
   FlowerStage,
   GardenHistoryAction,
   GardenHistoryEntry,
@@ -21,18 +22,174 @@ export const FLOWER_WATER_BOOST = 35;
 export const WEED_RECOGNIZE_REDUCTION = 30;
 export const WATER_COOLDOWN_MS = GARDEN_DAY_MS; // 1 ngày vườn (1 giờ thực)
 
-export const FLOWER_SUGGESTIONS: readonly string[] = [
-  'tùy hỷ',
-  'biết ơn',
-  'bố thí',
-  'chánh niệm',
-  'thiền định',
-  'chánh ngữ',
-  'từ bi',
-  'nhẫn nhục',
-  'tinh tấn',
-  'trì giới',
+export interface DharmaLandscapeCategoryMeta {
+  id: DharmaLandscapeCategory;
+  label: string;
+  prefixLabel: string;
+  subtitle: string;
+  suggestions: readonly string[];
+}
+
+export const DHARMA_LANDSCAPE_CATEGORIES: readonly DharmaLandscapeCategoryMeta[] = [
+  {
+    id: 'mountain',
+    label: 'Núi đồi',
+    prefixLabel: 'Núi',
+    subtitle: 'Kham nhẫn, Tinh tấn',
+    suggestions: ['kham nhẫn', 'tinh tấn', 'nhẫn nhục', 'chánh tinh tấn'],
+  },
+  {
+    id: 'celestial',
+    label: 'Trăng · Trời',
+    prefixLabel: 'Ánh',
+    subtitle: 'Chánh kiến, Chánh tư duy, Trí tuệ, Trạch pháp',
+    suggestions: ['chánh kiến', 'chánh tư duy', 'trí tuệ', 'trạch pháp'],
+  },
+  {
+    id: 'water',
+    label: 'Suối · Thác',
+    prefixLabel: 'Suối',
+    subtitle: '4 vô lượng tâm (Từ, Bi, Hỷ, Xả)',
+    suggestions: ['từ', 'bi', 'hỷ', 'xả', 'từ bi'],
+  },
+  {
+    id: 'tree',
+    label: 'Cây to',
+    prefixLabel: 'Cây',
+    subtitle: 'Các pháp còn lại trong Bát Chánh Đạo',
+    suggestions: ['chánh ngữ', 'chánh nghiệp', 'chánh mạng', 'chánh niệm', 'chánh định'],
+  },
+  {
+    id: 'flower',
+    label: 'Hoa',
+    prefixLabel: 'Hoa',
+    subtitle: '37 phẩm trợ đạo còn lại, 5 giới, 8 giới, thập thiện…',
+    suggestions: [
+      'ngũ giới',
+      'bát giới',
+      'thập thiện',
+      'tứ niệm xứ',
+      'tứ chánh cần',
+      'tứ như ý túc',
+      'tín',
+      'khinh an',
+      'hỷ giác chi',
+      'bố thí',
+      'biết ơn',
+    ],
+  },
 ];
+
+export const LANDSCAPE_CATEGORY_LABELS: Record<DharmaLandscapeCategory, string> = {
+  mountain: 'Núi đồi',
+  celestial: 'Trăng · Trời',
+  water: 'Suối · Thác',
+  tree: 'Cây to',
+  flower: 'Hoa',
+};
+
+export const FLOWER_SUGGESTIONS: readonly string[] = DHARMA_LANDSCAPE_CATEGORIES.flatMap(
+  (c) => c.suggestions
+);
+
+function normalizeDharmaName(raw: string): string {
+  return raw
+    .trim()
+    .toLowerCase()
+    .replace(/^hoa con\s*[—–-]\s*/i, '')
+    .replace(/^(hoa|núi|cây|suối|ánh)\s+/i, '')
+    .replace(/\s+/g, ' ');
+}
+
+export function inferDharmaLandscapeCategory(
+  name: string,
+  explicitCategory?: DharmaLandscapeCategory
+): DharmaLandscapeCategory {
+  if (explicitCategory) return explicitCategory;
+
+  const clean = normalizeDharmaName(name);
+  if (!clean) return 'flower';
+
+  // 1. Núi đồi: kham nhẫn, tinh tấn
+  if (
+    clean === 'kham nhẫn' ||
+    clean === 'nhẫn nhục' ||
+    clean === 'nhẫn' ||
+    clean === 'tinh tấn' ||
+    clean === 'chánh tinh tấn' ||
+    clean.includes('kham nhẫn') ||
+    clean.includes('nhẫn nhục') ||
+    clean.includes('tinh tấn')
+  ) {
+    return 'mountain';
+  }
+
+  // 2. Mặt trăng / Mặt trời: chánh kiến, chánh tư duy, trí tuệ, trạch pháp
+  if (
+    clean === 'chánh kiến' ||
+    clean === 'chánh tư duy' ||
+    clean === 'trí tuệ' ||
+    clean === 'trạch pháp' ||
+    clean === 'tuệ' ||
+    clean.includes('chánh kiến') ||
+    clean.includes('chánh tư duy') ||
+    clean.includes('trí tuệ') ||
+    clean.includes('trạch pháp')
+  ) {
+    return 'celestial';
+  }
+
+  // Giữ 'hỷ giác chi' (trong 7 giác chi / 37 phẩm trợ đạo) ở nhóm Hoa
+  if (clean.includes('giác chi') && !clean.includes('trạch pháp')) {
+    return 'flower';
+  }
+
+  // 3. Suối, thác: 4 vô lượng tâm (từ, bi, hỷ, xả)
+  if (
+    clean === 'từ' ||
+    clean === 'bi' ||
+    clean === 'hỷ' ||
+    clean === 'xả' ||
+    clean === 'từ bi' ||
+    clean === 'từ tâm' ||
+    clean === 'bi tâm' ||
+    clean === 'tùy hỷ' ||
+    clean === 'tâm xả' ||
+    clean === 'buông xả' ||
+    clean === 'tứ vô lượng tâm' ||
+    clean.includes('vô lượng tâm') ||
+    clean.includes('từ bi') ||
+    clean.includes('tùy hỷ')
+  ) {
+    return 'water';
+  }
+
+  // 4. Cây: còn lại của các pháp trong Bát Chánh Đạo
+  if (
+    clean === 'chánh ngữ' ||
+    clean === 'chánh nghiệp' ||
+    clean === 'chánh mạng' ||
+    clean === 'chánh niệm' ||
+    clean === 'chánh định' ||
+    clean === 'thiền định' ||
+    clean.includes('chánh ngữ') ||
+    clean.includes('chánh nghiệp') ||
+    clean.includes('chánh mạng') ||
+    clean.includes('chánh niệm') ||
+    clean.includes('chánh định') ||
+    clean.includes('bát chánh đạo')
+  ) {
+    return 'tree';
+  }
+
+  // 5. Hoa: còn lại các pháp của 37 phẩm trợ đạo, 5 giới, 8 giới, thập thiện,...
+  return 'flower';
+}
+
+export function getPlantLandscapeCategory(plant: GardenPlant): DharmaLandscapeCategory {
+  if (plant.type !== 'flower') return 'flower';
+  return inferDharmaLandscapeCategory(plant.name, plant.landscapeCategory);
+}
 
 export const WEED_SUGGESTIONS: readonly string[] = [
   'tham',
@@ -69,6 +226,102 @@ export const WILT_LABELS: Record<WiltState, string> = {
   dried: 'Khô héo nhẹ',
   humus: 'Hóa đất mùn',
 };
+
+const CATEGORY_STAGE_LABELS: Record<DharmaLandscapeCategory, Record<FlowerStage, string>> = {
+  mountain: {
+    seed: 'Viên đá nhỏ',
+    sprout: 'Gò đất nổi',
+    sapling: 'Đồi xanh',
+    mature: 'Núi hình thành',
+    blooming: 'Đỉnh tuyết sáng',
+    fruiting: 'Núi hùng vĩ',
+    'seeds-fallen': 'Đá lắng dịu',
+    humus: 'Đất mùn',
+  },
+  celestial: {
+    seed: 'Tia sáng nhỏ',
+    sprout: 'Ánh bình minh',
+    sapling: 'Vầng sáng lên',
+    mature: 'Trăng trời tỏ',
+    blooming: 'Rạng rỡ',
+    fruiting: 'Soi khắp vườn',
+    'seeds-fallen': 'Lắng ánh',
+    humus: 'Hư không',
+  },
+  water: {
+    seed: 'Giọt nước',
+    sprout: 'Mạch suối nhỏ',
+    sapling: 'Suối róc rách',
+    mature: 'Thác đổ êm',
+    blooming: 'Suối thác trong',
+    fruiting: 'Sen nở trên suối',
+    'seeds-fallen': 'Nước lắng trong',
+    humus: 'Đất mùn',
+  },
+  tree: {
+    seed: 'Hạt mầm',
+    sprout: 'Chồi non',
+    sapling: 'Cây non',
+    mature: 'Cây lớn dần',
+    blooming: 'Cây to tỏa bóng',
+    fruiting: 'Cây sai quả',
+    'seeds-fallen': 'Lá rụng nhẹ',
+    humus: 'Đất mùn',
+  },
+  flower: {
+    seed: 'Hạt',
+    sprout: 'Nảy mầm',
+    sapling: 'Cây non',
+    mature: 'Trưởng thành',
+    blooming: 'Nở hoa',
+    fruiting: 'Kết trái',
+    'seeds-fallen': 'Hạt rơi',
+    humus: 'Đất mùn',
+  },
+};
+
+const CATEGORY_WILT_LABELS: Record<DharmaLandscapeCategory, Record<WiltState, string>> = {
+  mountain: {
+    fresh: 'Vững chãi',
+    drooping: 'Mờ đỉnh tuyết',
+    dried: 'Xói mòn nhẹ',
+    humus: 'Hóa đất mùn',
+  },
+  celestial: {
+    fresh: 'Sáng tỏ',
+    drooping: 'Dịu mờ',
+    dried: 'Khuất ánh',
+    humus: 'Tan vào hư không',
+  },
+  water: {
+    fresh: 'Tuôn chảy',
+    drooping: 'Nước vơi dần',
+    dried: 'Suối cạn dần',
+    humus: 'Hóa đất mùn',
+  },
+  tree: {
+    fresh: 'Xanh tươi',
+    drooping: 'Úa lá nhẹ',
+    dried: 'Rụng lá khô',
+    humus: 'Hóa đất mùn',
+  },
+  flower: WILT_LABELS,
+};
+
+export function getCategoryStageLabel(plant: GardenPlant): string {
+  if (plant.type !== 'flower') {
+    return STAGE_LABELS[plant.stage];
+  }
+  const cat = getPlantLandscapeCategory(plant);
+  return CATEGORY_STAGE_LABELS[cat][plant.stage as FlowerStage] ?? STAGE_LABELS[plant.stage];
+}
+
+export function getCategoryWiltLabel(plant: GardenPlant): string {
+  const wilt = getFlowerWiltState(plant);
+  if (plant.type !== 'flower') return WILT_LABELS[wilt];
+  const cat = getPlantLandscapeCategory(plant);
+  return CATEGORY_WILT_LABELS[cat][wilt];
+}
 
 // Lưới 2 hàng x 4 cột: 0..3 hàng sau, 4..7 hàng trước
 export function getAdjacentPlotIndices(plotIndex: number): number[] {
@@ -283,6 +536,7 @@ export function sowSeedInGarden(
   input: {
     plotIndex: number;
     type: PlantType;
+    landscapeCategory?: DharmaLandscapeCategory;
     name: string;
     note?: string;
     nowMs?: number;
@@ -296,11 +550,16 @@ export function sowSeedInGarden(
   const trimmedName = input.name.trim();
   if (!trimmedName) return state;
   const trimmedNote = (input.note ?? '').trim();
+  const resolvedCategory =
+    type === 'flower'
+      ? inferDharmaLandscapeCategory(trimmedName, input.landscapeCategory)
+      : undefined;
 
   const plant: GardenPlant = {
     id: makeEntryId('plant', nowMs),
     plotIndex,
     type,
+    landscapeCategory: resolvedCategory,
     name: trimmedName,
     note: trimmedNote,
     plantedAt: nowMs,
@@ -528,13 +787,29 @@ export function dissolvePlantIntoEmptiness(
 }
 
 export function getDisplayPlantLabel(plant: GardenPlant): string {
-  const lower = plant.name.trim();
-  if (plant.type === 'flower') {
-    if (lower.toLowerCase().startsWith('hoa ')) return lower;
-    return `Hoa ${lower}`;
+  const raw = plant.name.trim();
+  if (plant.type !== 'flower') {
+    if (raw.toLowerCase().startsWith('cỏ ')) return raw;
+    return `Cỏ ${raw}`;
   }
-  if (lower.toLowerCase().startsWith('cỏ ')) return lower;
-  return `Cỏ ${lower}`;
+
+  const category = getPlantLandscapeCategory(plant);
+  const lower = raw.toLowerCase();
+  switch (category) {
+    case 'mountain':
+      return lower.startsWith('núi ') ? raw : `Núi ${raw}`;
+    case 'celestial':
+      return lower.startsWith('ánh ') || lower.startsWith('trăng ') || lower.startsWith('mặt ')
+        ? raw
+        : `Ánh ${raw}`;
+    case 'water':
+      return lower.startsWith('suối ') || lower.startsWith('thác ') ? raw : `Suối ${raw}`;
+    case 'tree':
+      return lower.startsWith('cây ') ? raw : `Cây ${raw}`;
+    case 'flower':
+    default:
+      return lower.startsWith('hoa ') ? raw : `Hoa ${raw}`;
+  }
 }
 
 export function getStageReflectionQuestion(plant: GardenPlant): string {
@@ -553,23 +828,53 @@ export function getStageReflectionQuestion(plant: GardenPlant): string {
     }
   }
 
+  const category = getPlantLandscapeCategory(plant);
+
+  if (plant.stage === 'humus') {
+    return 'Mọi sự đến rồi đi, trở về làm đất lành nuôi mùa sau.';
+  }
+
+  if (plant.stage === 'seeds-fallen') {
+    switch (category) {
+      case 'mountain':
+        return 'Ngọn núi đã hoàn thành một chu kỳ nâng đỡ. Bạn có thể để nó lắng xuống làm đất lành.';
+      case 'celestial':
+        return 'Ánh sáng đã hoàn tất một vòng soi chiếu. Đã đến lúc buông nhẹ để trời đất nghỉ ngơi.';
+      case 'water':
+        return 'Dòng suối đã tưới mát cả khu vườn. Đã đến lúc để mặt nước lắng xuống vào hư không.';
+      case 'tree':
+        return 'Cây to đã rụng những hạt giống mới. Đã đến lúc để cây trở về đất mẹ nhẹ nhàng.';
+      default:
+        return 'Hạt mới đã rơi xuống đất. Đã đến lúc để hoa tan vào hư không nhẹ nhàng.';
+    }
+  }
+
+  if (plant.stage === 'blooming') {
+    switch (category) {
+      case 'mountain':
+        return 'Núi đồi đang đứng vững vàng giữa trời đất. Bạn cảm nhận sự bình an nào từ sức bền ấy?';
+      case 'celestial':
+        return 'Vầng sáng trí tuệ đang soi tỏ. Có góc khuất nào trong lòng vừa trở nên sáng rõ hơn?';
+      case 'water':
+        return 'Suối thác đang tuôn chảy mát lành. Bạn muốn gửi dòng tâm từ bi ấy đến ai lúc này?';
+      case 'tree':
+        return 'Tán cây đang vươn rộng che mát khu vườn. Sự vững chãi này giúp ích gì cho bạn và quanh bạn?';
+      default:
+        return 'Đóa hoa đang nở dịu dàng. Bạn muốn gửi lời biết ơn nhỏ nào lúc này?';
+    }
+  }
+
   switch (plant.stage) {
     case 'seed':
       return 'Hạt giống này đang được ươm từ điều nhỏ bé nào hôm nay?';
     case 'sprout':
       return 'Hôm nay thiện pháp này còn hiện diện trong một khoảnh khắc nào không?';
     case 'sapling':
-      return 'Bạn có thấy mình nhẹ hơn một chút khi giữ tâm ý này không?';
+      return 'Bạn có thấy mình nhẹ và vững hơn một chút khi nuôi dưỡng tâm ý này không?';
     case 'mature':
-      return 'Nó có mang lại niềm vui cho người khác không?';
-    case 'blooming':
-      return 'Đóa hoa đang nở dịu dàng. Bạn muốn gửi lời biết ơn nhỏ nào lúc này?';
+      return 'Nó có mang lại niềm vui và sự bình an cho người khác không?';
     case 'fruiting':
       return 'Thành quả thầm lặng này đang nuôi dưỡng điều gì quanh bạn?';
-    case 'seeds-fallen':
-      return 'Hạt mới đã rơi xuống đất. Đã đến lúc để hoa tan vào hư không nhẹ nhàng.';
-    case 'humus':
-      return 'Mọi sự đến rồi đi, trở về làm đất lành nuôi mùa sau.';
     default:
       return 'Trong tâm lúc này, điều gì đang hiện diện?';
   }
@@ -601,7 +906,7 @@ export function getGentleGardenReminderNotice(
     (p) => p && p.type === 'flower' && p.stage === 'seeds-fallen'
   );
   if (hasSeedFallen) {
-    return 'Vườn có một đóa hoa đã rơi hạt và sẵn sàng tan vào hư không.';
+    return 'Vườn có một yếu tố đã viên mãn chu kỳ và sẵn sàng tan vào hư không.';
   }
   const needsLook = state.plots.some(
     (p) =>
@@ -611,7 +916,7 @@ export function getGentleGardenReminderNotice(
       (p.vitality <= 55 || nowMs - p.lastCaredAt >= GARDEN_DAY_MS * 2)
   );
   if (needsLook) {
-    return 'Vườn có một cây đang cần được nhìn lại.';
+    return 'Vườn có một cảnh giới đang cần được bạn ghé thăm và nuôi dưỡng.';
   }
   return null;
 }

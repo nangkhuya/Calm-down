@@ -2,9 +2,31 @@ import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { ChevronUp, Flower2, Layers, LayoutGrid, Leaf, Sprout } from 'lucide-react';
-import type { GardenPlant, GardenVisualFxEvent } from './types.ts';
-import { GARDEN_PLOT_COUNT, getDisplayPlantLabel, STAGE_LABELS } from './gardenEngine.ts';
+import {
+  ChevronUp,
+  Flower2,
+  Layers,
+  LayoutGrid,
+  Leaf,
+  Mountain,
+  Sprout,
+  SunMoon,
+  Trees,
+  Waves,
+} from 'lucide-react';
+import type {
+  DharmaLandscapeCategory,
+  GardenPlant,
+  GardenVisualFxEvent,
+} from './types.ts';
+import {
+  GARDEN_PLOT_COUNT,
+  getCategoryStageLabel,
+  getCategoryWiltLabel,
+  getDisplayPlantLabel,
+  getFlowerWiltState,
+  getPlantLandscapeCategory,
+} from './gardenEngine.ts';
 import { PlantMeshFactory } from './plantModels.ts';
 import { GardenParticleSystem } from './gardenParticles.ts';
 import { GardenVisitorsManager } from './gardenVisitors.ts';
@@ -20,45 +42,55 @@ interface GardenCanvas3DProps {
   onWebGLUnavailable: () => void;
 }
 
-// 8 ô đất xếp thành 2 hàng nhẹ nhàng (4 cột x 2 hàng) trên nền Đất Tâm bo tròn
-export const PLOT_COORDS: ReadonlyArray<{ x: number; z: number }> = [
-  { x: -2.25, z: -0.95 },
-  { x: -0.75, z: -1.1 },
-  { x: 0.75, z: -1.1 },
-  { x: 2.25, z: -0.95 },
-  { x: -2.25, z: 0.95 },
-  { x: -0.75, z: 1.1 },
-  { x: 0.75, z: 1.1 },
-  { x: 2.25, z: 0.95 },
+// 8 ô đất trải đều trên thảm cỏ mở (2 hàng x 4 cột khớp với getAdjacentPlotIndices)
+export const PLOT_COORDS: ReadonlyArray<{ x: number; y: number; z: number }> = [
+  // Hàng sau (Ô 1–4)
+  { x: -2.15, y: 0.09, z: -1.45 },
+  { x: -0.72, y: 0.09, z: -1.65 },
+  { x: 0.75, y: 0.09, z: -1.55 },
+  { x: 2.15, y: 0.09, z: -1.25 },
+  // Hàng trước (Ô 5–8)
+  { x: -2.1, y: 0.09, z: 1.2 },
+  { x: -0.7, y: 0.09, z: 1.45 },
+  { x: 0.85, y: 0.09, z: 1.35 },
+  { x: 2.2, y: 0.09, z: 1.05 },
 ];
 
 const THEME_LIGHT = {
-  bg: new THREE.Color(0xf4efe3),
-  fog: new THREE.Color(0xf4efe3),
-  hemiSky: new THREE.Color(0xfff5e0),
-  hemiGround: new THREE.Color(0x9a8870),
-  hemiIntensity: 0.82,
-  dirColor: new THREE.Color(0xfff1d6),
+  bg: new THREE.Color(0xdbe8d3),
+  fog: new THREE.Color(0xdbe8d3),
+  ground: new THREE.Color(0xc2d8b6),
+  stoneRim: new THREE.Color(0xede7da),
+  stoneGroove: new THREE.Color(0xd6cfc0),
+  meadow: new THREE.Color(0x8bb652),
+  hemiSky: new THREE.Color(0xfff8e8),
+  hemiGround: new THREE.Color(0x8d9b79),
+  hemiIntensity: 0.92,
+  dirColor: new THREE.Color(0xfff4dd),
   dirIntensity: 1.35,
-  rimColor: new THREE.Color(0xdce8dc),
-  rimIntensity: 0.42,
-  envIntensity: 0.42,
+  rimColor: new THREE.Color(0xdff0e3),
+  rimIntensity: 0.45,
+  envIntensity: 0.44,
 };
 
 const THEME_DARK = {
-  bg: new THREE.Color(0x162019), // Xanh rêu đậm dịu mắt
-  fog: new THREE.Color(0x162019),
-  hemiSky: new THREE.Color(0x88a392),
-  hemiGround: new THREE.Color(0x28261e),
-  hemiIntensity: 0.62,
-  dirColor: new THREE.Color(0xf5dfba), // Ánh trăng ấm
+  bg: new THREE.Color(0x16221a),
+  fog: new THREE.Color(0x16221a),
+  ground: new THREE.Color(0x131d16),
+  stoneRim: new THREE.Color(0x3a4239),
+  stoneGroove: new THREE.Color(0x282f27),
+  meadow: new THREE.Color(0x2e4c32),
+  hemiSky: new THREE.Color(0x88a89a),
+  hemiGround: new THREE.Color(0x212920),
+  hemiIntensity: 0.68,
+  dirColor: new THREE.Color(0xf0dec0),
   dirIntensity: 1.05,
-  rimColor: new THREE.Color(0x557564),
-  rimIntensity: 0.35,
+  rimColor: new THREE.Color(0x527468),
+  rimIntensity: 0.36,
   envIntensity: 0.24,
 };
 
-// Pre-allocated scratch math objects (no allocations inside animation loop)
+// Pre-allocated scratch math objects (zero allocations inside animation loop)
 const _vec3 = new THREE.Vector3();
 const _ndc = new THREE.Vector2();
 const _tempColorA = new THREE.Color();
@@ -92,6 +124,44 @@ export function isWebGLSupported(): boolean {
   }
 }
 
+function createRoundedSquareShape(size: number, radius: number): THREE.Shape {
+  const shape = new THREE.Shape();
+  const half = size / 2;
+  shape.moveTo(-half + radius, -half);
+  shape.lineTo(half - radius, -half);
+  shape.quadraticCurveTo(half, -half, half, -half + radius);
+  shape.lineTo(half, half - radius);
+  shape.quadraticCurveTo(half, half, half - radius, half);
+  shape.lineTo(-half + radius, half);
+  shape.quadraticCurveTo(-half, half, -half, half - radius);
+  shape.lineTo(-half, -half + radius);
+  shape.quadraticCurveTo(-half, -half, -half + radius, -half);
+  return shape;
+}
+
+function renderCategoryMenuIcon(plant: GardenPlant | null) {
+  if (!plant) {
+    return <Sprout className="h-3.5 w-3.5 text-ink-faint" strokeWidth={1.5} aria-hidden="true" />;
+  }
+  if (plant.type === 'weed') {
+    return <Leaf className="h-3.5 w-3.5 text-tea-deep" strokeWidth={1.6} aria-hidden="true" />;
+  }
+  const cat: DharmaLandscapeCategory = getPlantLandscapeCategory(plant);
+  switch (cat) {
+    case 'mountain':
+      return <Mountain className="h-3.5 w-3.5 text-sage-deep" strokeWidth={1.6} aria-hidden="true" />;
+    case 'celestial':
+      return <SunMoon className="h-3.5 w-3.5 text-sage-deep" strokeWidth={1.6} aria-hidden="true" />;
+    case 'water':
+      return <Waves className="h-3.5 w-3.5 text-sage-deep" strokeWidth={1.6} aria-hidden="true" />;
+    case 'tree':
+      return <Trees className="h-3.5 w-3.5 text-sage-deep" strokeWidth={1.6} aria-hidden="true" />;
+    case 'flower':
+    default:
+      return <Flower2 className="h-3.5 w-3.5 text-sage-deep" strokeWidth={1.6} aria-hidden="true" />;
+  }
+}
+
 export const GardenCanvas3D: React.FC<GardenCanvas3DProps> = ({
   plots,
   selectedPlotIndex,
@@ -109,7 +179,6 @@ export const GardenCanvas3D: React.FC<GardenCanvas3DProps> = ({
   const [contextLost, setContextLost] = useState(false);
   const [plotMenuOpen, setPlotMenuOpen] = useState(false);
 
-  // Refs synced cleanly into the WebGL loop without re-creating renderer/context
   const plotsRef = useRef(plots);
   plotsRef.current = plots;
   const selectedRef = useRef(selectedPlotIndex);
@@ -123,7 +192,6 @@ export const GardenCanvas3D: React.FC<GardenCanvas3DProps> = ({
   const onUnavailableRef = useRef(onWebGLUnavailable);
   onUnavailableRef.current = onWebGLUnavailable;
 
-  // Imperative bridge so plot or FX updates reflect immediately inside the live scene
   const sceneSyncRef = useRef<{
     syncPlants: () => void;
     triggerFx: (fx: GardenVisualFxEvent) => void;
@@ -174,7 +242,7 @@ export const GardenCanvas3D: React.FC<GardenCanvas3DProps> = ({
 
     const initBg = initialBlend === 1 ? THEME_DARK.bg : THEME_LIGHT.bg;
     scene.background = initBg.clone();
-    scene.fog = new THREE.FogExp2(initBg.getHex(), 0.032);
+    scene.fog = new THREE.FogExp2(initBg.getHex(), 0.022);
 
     const rect = container.getBoundingClientRect();
     const initW = Math.max(260, rect.width || 640);
@@ -183,39 +251,38 @@ export const GardenCanvas3D: React.FC<GardenCanvas3DProps> = ({
     const computeAdaptiveFov = (aspect: number) =>
       aspect < 1.5
         ? Math.min(
-            54,
+            52,
             THREE.MathUtils.radToDeg(
-              2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(38 / 2)) * (1.5 / Math.max(0.85, aspect)))
+              2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(36 / 2)) * (1.5 / Math.max(0.85, aspect)))
             )
           )
-        : 38;
+        : 36;
 
     renderer.setSize(initW, initH, false);
 
-    const camera = new THREE.PerspectiveCamera(computeAdaptiveFov(initAspect), initAspect, 0.1, 60);
-    camera.position.set(0, 5.4, 7.6);
+    // Classic 3/4 isometric diamond framing matching reference model
+    const camera = new THREE.PerspectiveCamera(computeAdaptiveFov(initAspect), initAspect, 0.1, 70);
+    camera.position.set(6.75, 6.1, 6.75);
 
     const controls = new OrbitControls(camera, canvas);
-    controls.target.set(0, 0.15, 0);
+    controls.target.set(0, 0.3, 0);
     controls.enablePan = false;
     controls.enableDamping = !isSoftwareGl && !reducedMotionRef.current;
     controls.dampingFactor = 0.06;
-    controls.minPolarAngle = 0.42;
+    controls.minPolarAngle = 0.38;
     controls.maxPolarAngle = 1.15;
-    controls.minDistance = 6.0;
-    controls.maxDistance = 12.6;
+    controls.minDistance = 6.6;
+    controls.maxDistance = 14.5;
     controls.rotateSpeed = 0.65;
     controls.zoomSpeed = 0.7;
     controls.update();
 
-    // Subtle PBR environment reflections
     const pmrem = new THREE.PMREMGenerator(renderer);
     const roomEnv = new RoomEnvironment();
     const envTarget = pmrem.fromScene(roomEnv, 0.04);
     scene.environment = envTarget.texture;
     scene.environmentIntensity = initialBlend === 1 ? THEME_DARK.envIntensity : THEME_LIGHT.envIntensity;
 
-    // Warm/cool Zen lighting
     const hemiLight = new THREE.HemisphereLight(
       initialBlend === 1 ? THEME_DARK.hemiSky : THEME_LIGHT.hemiSky,
       initialBlend === 1 ? THEME_DARK.hemiGround : THEME_LIGHT.hemiGround,
@@ -227,15 +294,15 @@ export const GardenCanvas3D: React.FC<GardenCanvas3DProps> = ({
       initialBlend === 1 ? THEME_DARK.dirColor : THEME_LIGHT.dirColor,
       initialBlend === 1 ? THEME_DARK.dirIntensity : THEME_LIGHT.dirIntensity
     );
-    dirLight.position.set(4.5, 8.2, 4.2);
+    dirLight.position.set(4.8, 9.2, 5.2);
     dirLight.castShadow = !isSoftwareGl;
     dirLight.shadow.mapSize.set(1024, 1024);
     dirLight.shadow.camera.near = 1;
-    dirLight.shadow.camera.far = 24;
-    dirLight.shadow.camera.left = -5.5;
-    dirLight.shadow.camera.right = 5.5;
-    dirLight.shadow.camera.top = 5.5;
-    dirLight.shadow.camera.bottom = -5.5;
+    dirLight.shadow.camera.far = 26;
+    dirLight.shadow.camera.left = -6.2;
+    dirLight.shadow.camera.right = 6.2;
+    dirLight.shadow.camera.top = 6.2;
+    dirLight.shadow.camera.bottom = -6.2;
     dirLight.shadow.bias = -0.0005;
     dirLight.shadow.normalBias = 0.025;
     scene.add(dirLight);
@@ -244,147 +311,186 @@ export const GardenCanvas3D: React.FC<GardenCanvas3DProps> = ({
       initialBlend === 1 ? THEME_DARK.rimColor : THEME_LIGHT.rimColor,
       initialBlend === 1 ? THEME_DARK.rimIntensity : THEME_LIGHT.rimIntensity
     );
-    rimLight.position.set(-4.5, 4.2, -5.0);
+    rimLight.position.set(-5.0, 5.2, -5.0);
     scene.add(rimLight);
 
-    // Track disposable scene resources
     const disposableGeos: THREE.BufferGeometry[] = [];
     const disposableMats: THREE.Material[] = [];
 
-    // 1. Nền đất mở rộng dịu mắt & gò "Đất tâm"
-    const groundGeo = new THREE.CircleGeometry(14, 36);
+    const trackGeo = <T extends THREE.BufferGeometry>(g: T): T => {
+      disposableGeos.push(g);
+      return g;
+    };
+    const trackMat = <T extends THREE.Material>(m: T): T => {
+      disposableMats.push(m);
+      return m;
+    };
+
+    // -------------------------------------------------------------------------
+    // 1. NỀN ĐẤT MỞ & BỆ ĐÁ VUÔNG ĐẲNG CỰ (ISOMETRIC STONE PLINTH)
+    // -------------------------------------------------------------------------
+    const groundGeo = trackGeo(new THREE.CircleGeometry(22, 40));
     groundGeo.rotateX(-Math.PI / 2);
-    const groundMat = new THREE.MeshStandardMaterial({
-      color: 0x8ea083,
-      roughness: 0.96,
-      metalness: 0.0,
-    });
+    const groundMat = trackMat(
+      new THREE.MeshStandardMaterial({
+        color: initialBlend === 1 ? THEME_DARK.ground : THEME_LIGHT.ground,
+        roughness: 0.96,
+        metalness: 0.0,
+      })
+    );
     const groundMesh = new THREE.Mesh(groundGeo, groundMat);
-    groundMesh.position.y = -0.14;
+    groundMesh.position.y = -0.34;
     groundMesh.receiveShadow = true;
     scene.add(groundMesh);
-    disposableGeos.push(groundGeo);
-    disposableMats.push(groundMat);
 
-    // Gò đất tâm bo tròn mềm mại (ExtrudeGeometry từ rounded rect)
-    const moundShape = new THREE.Shape();
-    const mw = 6.9;
-    const mh = 3.9;
-    const mr = 1.25;
-    moundShape.moveTo(-mw / 2 + mr, -mh / 2);
-    moundShape.lineTo(mw / 2 - mr, -mh / 2);
-    moundShape.quadraticCurveTo(mw / 2, -mh / 2, mw / 2, -mh / 2 + mr);
-    moundShape.lineTo(mw / 2, mh / 2 - mr);
-    moundShape.quadraticCurveTo(mw / 2, mh / 2, mw / 2 - mr, mh / 2);
-    moundShape.lineTo(-mw / 2 + mr, mh / 2);
-    moundShape.quadraticCurveTo(-mw / 2, mh / 2, -mw / 2, mh / 2 - mr);
-    moundShape.lineTo(-mw / 2, -mh / 2 + mr);
-    moundShape.quadraticCurveTo(-mw / 2, -mh / 2, -mw / 2 + mr, -mh / 2);
+    const plinthShape = createRoundedSquareShape(7.72, 0.24);
+    const plinthGeo = trackGeo(
+      new THREE.ExtrudeGeometry(plinthShape, {
+        depth: 0.3,
+        bevelEnabled: true,
+        bevelThickness: 0.05,
+        bevelSize: 0.06,
+        bevelSegments: 2,
+      })
+    );
+    plinthGeo.rotateX(Math.PI / 2);
+    const stoneRimMat = trackMat(
+      new THREE.MeshStandardMaterial({
+        color: initialBlend === 1 ? THEME_DARK.stoneRim : THEME_LIGHT.stoneRim,
+        roughness: 0.84,
+        metalness: 0.02,
+      })
+    );
+    const plinthMesh = new THREE.Mesh(plinthGeo, stoneRimMat);
+    plinthMesh.position.y = 0.0;
+    plinthMesh.receiveShadow = true;
+    plinthMesh.castShadow = true;
+    scene.add(plinthMesh);
 
-    const moundGeo = new THREE.ExtrudeGeometry(moundShape, {
-      depth: 0.14,
-      bevelEnabled: true,
-      bevelThickness: 0.1,
-      bevelSize: 0.16,
-      bevelSegments: 4,
-    });
-    moundGeo.rotateX(Math.PI / 2);
-    const moundMat = new THREE.MeshStandardMaterial({
-      color: 0x7b634b,
-      roughness: 0.93,
-      metalness: 0.0,
-    });
-    const moundMesh = new THREE.Mesh(moundGeo, moundMat);
-    moundMesh.position.y = 0.02;
-    moundMesh.receiveShadow = true;
-    moundMesh.castShadow = true;
-    scene.add(moundMesh);
-    disposableGeos.push(moundGeo);
-    disposableMats.push(moundMat);
-
-    // 2. Viền đá cuội & cỏ rìa bằng InstancedMesh (hiệu năng cao)
-    const pebbleGeo = new THREE.DodecahedronGeometry(0.18, 1);
-    const pebbleMat = new THREE.MeshStandardMaterial({
-      color: 0x9b978c,
-      roughness: 0.88,
-      metalness: 0.02,
-    });
-    const pebbleCount = 26;
-    const pebbleInst = new THREE.InstancedMesh(pebbleGeo, pebbleMat, pebbleCount);
-    pebbleInst.receiveShadow = true;
-    pebbleInst.castShadow = true;
+    // Các mạch đá dọc 4 cạnh viền
+    const grooveMat = trackMat(
+      new THREE.MeshStandardMaterial({
+        color: initialBlend === 1 ? THEME_DARK.stoneGroove : THEME_LIGHT.stoneGroove,
+        roughness: 0.88,
+        metalness: 0.0,
+      })
+    );
+    const grooveGeo = trackGeo(new THREE.BoxGeometry(0.028, 0.34, 0.14));
+    const grooveInst = new THREE.InstancedMesh(grooveGeo, grooveMat, 24);
     const dummy = new THREE.Object3D();
-    for (let i = 0; i < pebbleCount; i += 1) {
-      const ang = (i / pebbleCount) * Math.PI * 2;
-      const rx = 3.72 + Math.sin(i * 2.3) * 0.14;
-      const rz = 2.22 + Math.cos(i * 1.7) * 0.12;
-      dummy.position.set(Math.cos(ang) * rx, -0.05, Math.sin(ang) * rz);
-      dummy.rotation.set(i * 0.3, i * 1.1, i * 0.2);
-      dummy.scale.set(1.1 + (i % 3) * 0.22, 0.55 + (i % 2) * 0.15, 0.95);
+    let gIdx = 0;
+    for (let s = 0; s < 6; s += 1) {
+      const offset = -2.6 + s * 1.04;
+      dummy.position.set(offset, -0.15, 3.88);
+      dummy.rotation.set(0, 0, 0);
       dummy.updateMatrix();
-      pebbleInst.setMatrixAt(i, dummy.matrix);
-    }
-    pebbleInst.instanceMatrix.needsUpdate = true;
-    scene.add(pebbleInst);
-    disposableGeos.push(pebbleGeo);
-    disposableMats.push(pebbleMat);
+      grooveInst.setMatrixAt(gIdx++, dummy.matrix);
 
-    // Cỏ ven gò đất (InstancedMesh 96 cụm)
-    const grassGeo = new THREE.ConeGeometry(0.032, 0.24, 4);
-    grassGeo.translate(0, 0.12, 0);
-    const grassMat = new THREE.MeshStandardMaterial({
-      color: 0x6e8a62,
-      roughness: 0.84,
-      metalness: 0.0,
+      dummy.position.set(offset, -0.15, -3.88);
+      dummy.updateMatrix();
+      grooveInst.setMatrixAt(gIdx++, dummy.matrix);
+
+      dummy.position.set(3.88, -0.15, offset);
+      dummy.rotation.set(0, Math.PI / 2, 0);
+      dummy.updateMatrix();
+      grooveInst.setMatrixAt(gIdx++, dummy.matrix);
+
+      dummy.position.set(-3.88, -0.15, offset);
+      dummy.updateMatrix();
+      grooveInst.setMatrixAt(gIdx++, dummy.matrix);
+    }
+    grooveInst.instanceMatrix.needsUpdate = true;
+    scene.add(grooveInst);
+
+    // Đá cuội trắng nhỏ ngoài viền dưới
+    const outerPebbleGeo = trackGeo(new THREE.CylinderGeometry(0.09, 0.1, 0.035, 10));
+    const outerPebbleCoords = [
+      [1.75, 4.35],
+      [2.65, 4.25],
+      [2.3, 4.65],
+      [4.35, 1.95],
+      [4.55, 2.5],
+      [-2.15, 4.45],
+      [-2.65, 4.2],
+    ];
+    const outerPebbles = new THREE.InstancedMesh(outerPebbleGeo, stoneRimMat, outerPebbleCoords.length);
+    outerPebbles.receiveShadow = true;
+    outerPebbleCoords.forEach(([px, pz], idx) => {
+      dummy.position.set(px, -0.32, pz);
+      dummy.rotation.set(0, idx * 0.7, 0);
+      dummy.scale.setScalar(0.75 + (idx % 3) * 0.2);
+      dummy.updateMatrix();
+      outerPebbles.setMatrixAt(idx, dummy.matrix);
     });
-    const grassCount = 96;
-    const grassInst = new THREE.InstancedMesh(grassGeo, grassMat, grassCount);
-    for (let i = 0; i < grassCount; i += 1) {
-      const ang = (i / grassCount) * Math.PI * 2 + (i % 5) * 0.05;
-      const rx = 3.88 + (i % 4) * 0.32;
-      const rz = 2.35 + ((i * 7) % 4) * 0.28;
-      dummy.position.set(Math.cos(ang) * rx, -0.14, Math.sin(ang) * rz);
-      dummy.rotation.set(0.1 * Math.sin(i), ang, 0.12 * Math.cos(i));
-      dummy.scale.setScalar(0.65 + (i % 5) * 0.16);
-      dummy.updateMatrix();
-      grassInst.setMatrixAt(i, dummy.matrix);
-    }
-    grassInst.instanceMatrix.needsUpdate = true;
-    scene.add(grassInst);
-    disposableGeos.push(grassGeo);
-    disposableMats.push(grassMat);
+    outerPebbles.instanceMatrix.needsUpdate = true;
+    scene.add(outerPebbles);
 
-    // Vài chiếc lá khô nhỏ nằm yên trên đất trống
-    const fallenLeafGeo = new THREE.SphereGeometry(0.085, 6, 5);
-    fallenLeafGeo.scale(1.4, 0.2, 0.75);
-    const fallenLeafMat = new THREE.MeshStandardMaterial({
-      color: 0xb68a5c,
-      roughness: 0.88,
-      metalness: 0.0,
+    // -------------------------------------------------------------------------
+    // 2. THẢM CỎ XANH TRỐNG MỞ (MỌI NÚI, TRĂNG, SUỐI, CÂY, HOA ĐỀU DO NGƯỜI DÙNG GIEO)
+    // -------------------------------------------------------------------------
+    const meadowShape = createRoundedSquareShape(6.95, 0.18);
+    const meadowGeo = trackGeo(
+      new THREE.ExtrudeGeometry(meadowShape, {
+        depth: 0.12,
+        bevelEnabled: true,
+        bevelThickness: 0.04,
+        bevelSize: 0.05,
+        bevelSegments: 2,
+      })
+    );
+    meadowGeo.rotateX(Math.PI / 2);
+    const meadowMat = trackMat(
+      new THREE.MeshStandardMaterial({
+        color: initialBlend === 1 ? THEME_DARK.meadow : THEME_LIGHT.meadow,
+        roughness: 0.88,
+        metalness: 0.0,
+      })
+    );
+    const meadowMesh = new THREE.Mesh(meadowGeo, meadowMat);
+    meadowMesh.position.y = 0.09;
+    meadowMesh.receiveShadow = true;
+    meadowMesh.castShadow = true;
+    scene.add(meadowMesh);
+
+    // Bậc thang đá nhỏ ở cạnh trước (+Z) và 2 viên đá bước vào thảm cỏ
+    const stairStoneMat = trackMat(
+      new THREE.MeshStandardMaterial({ color: 0x9b9589, roughness: 0.86, metalness: 0.02 })
+    );
+    const stairGeo = trackGeo(new THREE.BoxGeometry(0.68, 0.1, 0.26));
+    for (let st = 0; st < 4; st += 1) {
+      const stair = new THREE.Mesh(stairGeo, st % 2 === 0 ? stoneRimMat : stairStoneMat);
+      stair.position.set(0.0, -0.22 + st * 0.095, 3.82 - st * 0.16);
+      stair.castShadow = true;
+      stair.receiveShadow = true;
+      scene.add(stair);
+    }
+
+    const stepTileGeo = trackGeo(new THREE.BoxGeometry(0.4, 0.036, 0.24));
+    const entryStepCoords: Array<[number, number, number]> = [
+      [0.0, 3.02, 0.04],
+      [0.02, 2.58, -0.05],
+    ];
+    const stepInst = new THREE.InstancedMesh(stepTileGeo, stoneRimMat, entryStepCoords.length);
+    stepInst.receiveShadow = true;
+    stepInst.castShadow = true;
+    entryStepCoords.forEach(([sx, sz, rotY], idx) => {
+      dummy.position.set(sx, 0.105, sz);
+      dummy.rotation.set(0, rotY, 0);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      stepInst.setMatrixAt(idx, dummy.matrix);
     });
-    const leafInst = new THREE.InstancedMesh(fallenLeafGeo, fallenLeafMat, 12);
-    for (let i = 0; i < 12; i += 1) {
-      const lx = -2.8 + (i % 6) * 1.1 + Math.sin(i * 3) * 0.25;
-      const lz = i < 6 ? -1.6 + Math.cos(i) * 0.18 : 1.6 + Math.sin(i) * 0.18;
-      dummy.position.set(lx, 0.032, lz);
-      dummy.rotation.set(0, i * 1.3, 0);
-      dummy.scale.setScalar(0.7 + (i % 3) * 0.15);
-      dummy.updateMatrix();
-      leafInst.setMatrixAt(i, dummy.matrix);
-    }
-    leafInst.instanceMatrix.needsUpdate = true;
-    scene.add(leafInst);
-    disposableGeos.push(fallenLeafGeo);
-    disposableMats.push(fallenLeafMat);
+    stepInst.instanceMatrix.needsUpdate = true;
+    scene.add(stepInst);
 
-    // 3. 8 ô đất tương tác (plot soil pads + glowing rim + plant container + raycast proxy)
-    const plotPadGeo = new THREE.CylinderGeometry(0.5, 0.56, 0.06, 16);
-    const plotRimGeo = new THREE.RingGeometry(0.49, 0.545, 24);
+    // -------------------------------------------------------------------------
+    // 3. 8 Ô ĐẤT TƯƠNG TÁC TRÊN THẢM CỎ MỞ
+    // -------------------------------------------------------------------------
+    const plotPadGeo = trackGeo(new THREE.CylinderGeometry(0.46, 0.52, 0.035, 20));
+    const plotRimGeo = trackGeo(new THREE.RingGeometry(0.48, 0.54, 24));
     plotRimGeo.rotateX(-Math.PI / 2);
-    const hitboxGeo = new THREE.CylinderGeometry(0.58, 0.58, 0.85, 12);
-    const hitboxMat = new THREE.MeshBasicMaterial({ visible: false });
-    disposableGeos.push(plotPadGeo, plotRimGeo, hitboxGeo);
-    disposableMats.push(hitboxMat);
+    const hitboxGeo = trackGeo(new THREE.CylinderGeometry(0.72, 0.72, 1.55, 12));
+    const hitboxMat = trackMat(new THREE.MeshBasicMaterial({ visible: false }));
 
     interface PlotRuntime {
       index: number;
@@ -404,36 +510,38 @@ export const GardenCanvas3D: React.FC<GardenCanvas3DProps> = ({
 
     PLOT_COORDS.forEach((coord, idx) => {
       const anchor = new THREE.Group();
-      anchor.position.set(coord.x, 0.02, coord.z);
+      anchor.position.set(coord.x, coord.y, coord.z);
       scene.add(anchor);
 
-      const padMat = new THREE.MeshStandardMaterial({
-        color: 0x624c38,
-        roughness: 0.94,
-        metalness: 0.0,
-      });
-      disposableMats.push(padMat);
+      const padMat = trackMat(
+        new THREE.MeshStandardMaterial({
+          color: 0x765c42,
+          roughness: 0.94,
+          metalness: 0.0,
+        })
+      );
       const padMesh = new THREE.Mesh(plotPadGeo, padMat);
-      padMesh.position.y = 0.03;
+      padMesh.position.y = 0.018;
       padMesh.receiveShadow = true;
       anchor.add(padMesh);
 
-      const rimMat = new THREE.MeshBasicMaterial({
-        color: 0xd9c28f,
-        transparent: true,
-        opacity: 0.14,
-      });
-      disposableMats.push(rimMat);
+      const rimMat = trackMat(
+        new THREE.MeshBasicMaterial({
+          color: 0xebe4d1,
+          transparent: true,
+          opacity: 0.42,
+        })
+      );
       const rimMesh = new THREE.Mesh(plotRimGeo, rimMat);
-      rimMesh.position.y = 0.064;
+      rimMesh.position.y = 0.038;
       anchor.add(rimMesh);
 
       const plantSlot = new THREE.Group();
-      plantSlot.position.y = 0.06;
+      plantSlot.position.y = 0.036;
       anchor.add(plantSlot);
 
       const hitbox = new THREE.Mesh(hitboxGeo, hitboxMat);
-      hitbox.position.y = 0.42;
+      hitbox.position.y = 0.75;
       hitbox.userData.plotIndex = idx;
       anchor.add(hitbox);
       hitboxes.push(hitbox);
@@ -452,7 +560,9 @@ export const GardenCanvas3D: React.FC<GardenCanvas3DProps> = ({
       });
     });
 
-    // 4. Plant factory, particle system & ecology visitors
+    // -------------------------------------------------------------------------
+    // 4. PLANT FACTORY, PARTICLE SYSTEM & VISITORS
+    // -------------------------------------------------------------------------
     const plantFactory = new PlantMeshFactory();
     const particles = new GardenParticleSystem();
     const visitors = new GardenVisitorsManager(PLOT_COORDS);
@@ -462,11 +572,15 @@ export const GardenCanvas3D: React.FC<GardenCanvas3DProps> = ({
     const syncPlants = () => {
       const currentPlots = plotsRef.current;
       visitors.syncPlots(currentPlots);
+
       for (let i = 0; i < plotRuntimes.length; i += 1) {
         const runtime = plotRuntimes[i];
         const plant = currentPlots[i];
+
+        const catKey = plant ? getPlantLandscapeCategory(plant) : 'none';
+        const wiltKey = plant ? getFlowerWiltState(plant) : 'none';
         const nextKey = plant
-          ? `${plant.id}:${plant.stage}:${Math.floor(plant.vitality / 15)}:${plant.joyConfirmed}`
+          ? `${plant.id}:${catKey}:${plant.stage}:${wiltKey}:${plant.joyConfirmed}`
           : 'empty';
 
         if (runtime.plantKey === nextKey) continue;
@@ -479,9 +593,23 @@ export const GardenCanvas3D: React.FC<GardenCanvas3DProps> = ({
         if (plant) {
           const model = plantFactory.buildPlantGroup(plant);
           runtime.plantSlot.add(model);
-          runtime.padMat.color.setHex(plant.stage === 'humus' ? 0x453526 : 0x56412f);
+          if (plant.type === 'flower') {
+            if (plant.stage === 'humus' || wiltKey === 'humus') {
+              runtime.padMat.color.setHex(0x4b3a2b);
+            } else if (catKey === 'water') {
+              runtime.padMat.color.setHex(wiltKey === 'dried' ? 0x6b5642 : 0x52807a);
+            } else if (catKey === 'mountain') {
+              runtime.padMat.color.setHex(wiltKey === 'dried' ? 0x7c705d : 0x667855);
+            } else if (catKey === 'celestial') {
+              runtime.padMat.color.setHex(wiltKey === 'dried' ? 0x6d695e : 0x878374);
+            } else {
+              runtime.padMat.color.setHex(wiltKey === 'dried' ? 0x755f49 : 0x67503a);
+            }
+          } else {
+            runtime.padMat.color.setHex(0x5b4634);
+          }
         } else {
-          runtime.padMat.color.setHex(0x644f3b);
+          runtime.padMat.color.setHex(0x785f46);
         }
       }
     };
@@ -494,22 +622,24 @@ export const GardenCanvas3D: React.FC<GardenCanvas3DProps> = ({
 
       runtime.pulseTimer = 1.0;
       if (fx.kind === 'seed-drop') {
-        particles.emitSeedDrop(coord.x, 0.08, coord.z, fx.plantType === 'flower');
+        particles.emitSeedDrop(coord.x, coord.y + 0.08, coord.z, fx.plantType === 'flower');
       } else if (fx.kind === 'water') {
-        particles.emitWaterMist(coord.x, 0.12, coord.z);
+        particles.emitWaterMist(coord.x, coord.y + 0.12, coord.z);
       } else if (fx.kind === 'bloom') {
-        particles.emitBloomSparkle(coord.x, 0.15, coord.z);
+        particles.emitBloomSparkle(coord.x, coord.y + 0.15, coord.z);
       } else if (fx.kind === 'dissolve') {
-        particles.emitDissolveAscend(coord.x, 0.1, coord.z, fx.plantType === 'flower');
+        particles.emitDissolveAscend(coord.x, coord.y + 0.1, coord.z, fx.plantType === 'flower');
       } else if (fx.kind === 'recognize') {
-        particles.emitDissolveAscend(coord.x, 0.08, coord.z, false);
+        particles.emitDissolveAscend(coord.x, coord.y + 0.08, coord.z, false);
       }
     };
 
     syncPlants();
     sceneSyncRef.current = { syncPlants, triggerFx };
 
-    // 5. Raycaster interaction (mouse hover + click vs drag discrimination)
+    // -------------------------------------------------------------------------
+    // 5. RAYCASTER INTERACTION (hỗ trợ chạm trực tiếp ô đất hoặc chạm vùng cỏ gần nhất)
+    // -------------------------------------------------------------------------
     const raycaster = new THREE.Raycaster();
     let localHoveredIndex: number | null = null;
     let pointerDownPos: { x: number; y: number } | null = null;
@@ -523,20 +653,41 @@ export const GardenCanvas3D: React.FC<GardenCanvas3DProps> = ({
       return true;
     };
 
-    const pickPlot = (clientX: number, clientY: number): number | null => {
+    const pickPlot = (clientX: number, clientY: number, allowMeadowSnap: boolean): number | null => {
       if (!updateNdcFromPointer(clientX, clientY)) return null;
       raycaster.setFromCamera(_ndc, camera);
+
       const hits = raycaster.intersectObjects(hitboxes, false);
-      if (hits.length === 0) return null;
-      const idx = hits[0].object.userData.plotIndex;
-      return typeof idx === 'number' ? idx : null;
+      if (hits.length > 0) {
+        const idx = hits[0].object.userData.plotIndex;
+        return typeof idx === 'number' ? idx : null;
+      }
+
+      if (!allowMeadowSnap) return null;
+
+      // Chạm vào khoảng cỏ trống quanh ô đất -> chọn ô gần điểm chạm nhất trên thảm cỏ
+      const lawnHits = raycaster.intersectObject(meadowMesh, false);
+      if (lawnHits.length === 0) return null;
+
+      const pt = lawnHits[0].point;
+      let nearestIdx: number | null = null;
+      let nearestDist = 1.65;
+      for (let i = 0; i < PLOT_COORDS.length; i += 1) {
+        const c = PLOT_COORDS[i];
+        const d = Math.hypot(pt.x - c.x, pt.z - c.z);
+        if (d < nearestDist) {
+          nearestDist = d;
+          nearestIdx = i;
+        }
+      }
+      return nearestIdx;
     };
 
     const projectPlotLabelPos = (idx: number) => {
       const coord = PLOT_COORDS[idx];
       if (!coord) return null;
       const box = canvas.getBoundingClientRect();
-      _vec3.set(coord.x, 0.85, coord.z).project(camera);
+      _vec3.set(coord.x, coord.y + 0.96, coord.z).project(camera);
       const x = ((_vec3.x + 1) / 2) * box.width;
       const y = ((-_vec3.y + 1) / 2) * box.height;
       return {
@@ -554,7 +705,7 @@ export const GardenCanvas3D: React.FC<GardenCanvas3DProps> = ({
       if (now - lastHoverCheck < 45) return;
       lastHoverCheck = now;
 
-      const idx = pickPlot(e.clientX, e.clientY);
+      const idx = pickPlot(e.clientX, e.clientY, false);
       if (idx !== localHoveredIndex) {
         localHoveredIndex = idx;
         setHoveredPlot(idx);
@@ -578,9 +729,9 @@ export const GardenCanvas3D: React.FC<GardenCanvas3DProps> = ({
       if (!pointerDownPos) return;
       const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
       pointerDownPos = null;
-      if (dist > 7) return; // User was orbiting/zooming, not clicking
+      if (dist > 7) return;
 
-      const idx = pickPlot(e.clientX, e.clientY);
+      const idx = pickPlot(e.clientX, e.clientY, true);
       if (idx !== null) {
         localHoveredIndex = idx;
         setHoveredPlot(idx);
@@ -594,7 +745,6 @@ export const GardenCanvas3D: React.FC<GardenCanvas3DProps> = ({
     canvas.addEventListener('pointerleave', onPointerLeave);
     canvas.addEventListener('pointerup', onPointerUp);
 
-    // 6. ResizeObserver
     const resizeObserver = new ResizeObserver((entries) => {
       const entry = entries[0];
       if (!entry) return;
@@ -609,7 +759,6 @@ export const GardenCanvas3D: React.FC<GardenCanvas3DProps> = ({
     });
     resizeObserver.observe(container);
 
-    // 7. Context lost / restored + visibility pause
     const handleContextLost = (e: Event) => {
       e.preventDefault();
       setContextLost(true);
@@ -663,9 +812,15 @@ export const GardenCanvas3D: React.FC<GardenCanvas3DProps> = ({
         blend
       );
 
-      _tempColorB.setHex(0x8ea083).lerp(new THREE.Color(0x233126), blend);
+      _tempColorB.copy(THEME_LIGHT.ground).lerp(THEME_DARK.ground, blend);
       groundMat.color.copy(_tempColorB);
+
+      stoneRimMat.color.copy(THEME_LIGHT.stoneRim).lerp(THEME_DARK.stoneRim, blend);
+      grooveMat.color.copy(THEME_LIGHT.stoneGroove).lerp(THEME_DARK.stoneGroove, blend);
+      meadowMat.color.copy(THEME_LIGHT.meadow).lerp(THEME_DARK.meadow, blend);
     };
+
+    applyThemeLerp(themeBlend);
 
     const stepFrame = () => {
       if (disposed || document.hidden) return;
@@ -673,7 +828,6 @@ export const GardenCanvas3D: React.FC<GardenCanvas3DProps> = ({
       const dt = Math.min(0.1, (now - lastFrameTime) / 1000);
       lastFrameTime = now;
 
-      // Dynamic FPS check: downgrade shadows smoothly if device struggles
       if (!shadowsDowngraded && dt > 0.048) {
         lowFpsCounter += 1;
         if (lowFpsCounter > 30) {
@@ -685,15 +839,13 @@ export const GardenCanvas3D: React.FC<GardenCanvas3DProps> = ({
         lowFpsCounter = Math.max(0, lowFpsCounter - 1);
       }
 
-      // Smooth 0.4s theme transition
       const targetBlend = isDarkRef.current ? 1 : 0;
       if (Math.abs(themeBlend - targetBlend) > 0.002) {
         const stepDelta = dt / 0.4;
-        if (themeBlend < targetBlend) {
-          themeBlend = Math.min(1, themeBlend + stepDelta);
-        } else {
-          themeBlend = Math.max(0, themeBlend - stepDelta);
-        }
+        themeBlend =
+          themeBlend < targetBlend
+            ? Math.min(1, themeBlend + stepDelta)
+            : Math.max(0, themeBlend - stepDelta);
         applyThemeLerp(themeBlend);
       }
 
@@ -703,28 +855,23 @@ export const GardenCanvas3D: React.FC<GardenCanvas3DProps> = ({
 
       const elapsedSec = now * 0.001;
 
-      // Update plot highlights, gentle breeze sway & growth pulses
       for (let i = 0; i < plotRuntimes.length; i += 1) {
         const runtime = plotRuntimes[i];
         const plant = plotsRef.current[i];
         const isHovered = localHoveredIndex === i;
         const isSelected = selectedRef.current === i;
 
-        // Subtle rim glow for empty plots on hover/touch or selected
         if (!plant) {
           const gentlePulse = reduced
-            ? 0.16
-            : 0.14 + Math.sin(elapsedSec * 1.8 + i * 0.8) * 0.05;
-          runtime.rimMat.opacity = isSelected ? 0.85 : isHovered ? 0.65 : gentlePulse;
-          runtime.rimMat.color.setHex(isHovered || isSelected ? 0xf2d488 : 0xcbc0a5);
+            ? 0.36
+            : 0.32 + Math.sin(elapsedSec * 1.8 + i * 0.8) * 0.09;
+          runtime.rimMat.opacity = isSelected ? 0.92 : isHovered ? 0.78 : gentlePulse;
+          runtime.rimMat.color.setHex(isHovered || isSelected ? 0xf7df94 : 0xebe4d1);
         } else {
-          runtime.rimMat.opacity = isSelected ? 0.75 : isHovered ? 0.45 : 0.1;
-          runtime.rimMat.color.setHex(
-            plant.type === 'flower' ? 0x99bfa0 : 0xb3947a
-          );
+          runtime.rimMat.opacity = isSelected ? 0.85 : isHovered ? 0.56 : 0.2;
+          runtime.rimMat.color.setHex(plant.type === 'flower' ? 0xb5d6ba : 0xc9a98b);
         }
 
-        // Upward growth pulse on care/sow
         if (runtime.pulseTimer > 0) {
           runtime.pulseTimer = Math.max(0, runtime.pulseTimer - dt * 1.6);
           const bounce = 1 + Math.sin(runtime.pulseTimer * Math.PI) * (reduced ? 0.05 : 0.18);
@@ -733,17 +880,29 @@ export const GardenCanvas3D: React.FC<GardenCanvas3DProps> = ({
           runtime.plantSlot.scale.set(1, 1, 1);
         }
 
-        // Gentle breeze sway (disabled when reducedMotion)
-        if (!reduced && plant && plant.stage !== 'humus' && plant.stage !== 'seed') {
-          runtime.plantSlot.rotation.z = Math.sin(elapsedSec * 1.15 + i * 1.3) * 0.025;
-          runtime.plantSlot.rotation.x = Math.cos(elapsedSec * 0.9 + i * 0.7) * 0.015;
+        const cat = plant ? getPlantLandscapeCategory(plant) : 'flower';
+        const swaysInBreeze =
+          !reduced &&
+          plant &&
+          plant.stage !== 'humus' &&
+          plant.stage !== 'seed' &&
+          (plant.type === 'weed' || cat === 'flower' || cat === 'tree');
+        if (swaysInBreeze) {
+          const swayAmp = cat === 'tree' ? 0.015 : 0.025;
+          runtime.plantSlot.rotation.z = Math.sin(elapsedSec * 1.15 + i * 1.3) * swayAmp;
+          runtime.plantSlot.rotation.x = Math.cos(elapsedSec * 0.9 + i * 0.7) * swayAmp * 0.6;
         } else {
           runtime.plantSlot.rotation.z = 0;
           runtime.plantSlot.rotation.x = 0;
         }
+
+        if (!reduced && plant && plant.type === 'flower' && cat === 'celestial' && plant.stage !== 'humus') {
+          runtime.plantSlot.position.y = 0.036 + Math.sin(elapsedSec * 1.3 + i) * 0.02;
+        } else {
+          runtime.plantSlot.position.y = 0.036;
+        }
       }
 
-      // Ambient gentle sparkles for blooming / seeds-fallen flowers
       if (!reduced) {
         ambientTimer += dt;
         if (ambientTimer >= 0.42) {
@@ -751,14 +910,18 @@ export const GardenCanvas3D: React.FC<GardenCanvas3DProps> = ({
           for (let i = 0; i < plotsRef.current.length; i += 1) {
             const p = plotsRef.current[i];
             if (p && p.type === 'flower' && (p.stage === 'blooming' || p.stage === 'seeds-fallen')) {
+              const wilt = getFlowerWiltState(p);
+              if (wilt === 'dried' || wilt === 'humus') continue;
               const coord = PLOT_COORDS[i];
               if (coord && Math.random() < 0.45) {
-                particles.maybeEmitAmbient(
-                  coord.x,
-                  0.12,
-                  coord.z,
-                  p.stage === 'seeds-fallen' ? 0xf2ca6d : 0xf4c4d0
-                );
+                const cat = getPlantLandscapeCategory(p);
+                const sparkColor =
+                  p.stage === 'seeds-fallen' || cat === 'celestial'
+                    ? 0xf2ca6d
+                    : cat === 'water'
+                      ? 0x9bdce0
+                      : 0xf4c4d0;
+                particles.maybeEmitAmbient(coord.x, coord.y + 0.14, coord.z, sparkColor);
               }
             }
           }
@@ -768,7 +931,6 @@ export const GardenCanvas3D: React.FC<GardenCanvas3DProps> = ({
       particles.update(dt, reduced);
       visitors.update(dt, elapsedSec, reduced);
 
-      // Update projected label position smoothly if active
       if (localHoveredIndex !== null) {
         const pos = projectPlotLabelPos(localHoveredIndex);
         if (pos) {
@@ -809,11 +971,8 @@ export const GardenCanvas3D: React.FC<GardenCanvas3DProps> = ({
     };
 
     const handleVisibilityChange = () => {
-      if (document.hidden) {
-        stopLoop();
-      } else {
-        startLoop();
-      }
+      if (document.hidden) stopLoop();
+      else startLoop();
     };
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
@@ -880,11 +1039,12 @@ export const GardenCanvas3D: React.FC<GardenCanvas3DProps> = ({
   }, [plotMenuOpen]);
 
   const activeHoverPlant = hoveredPlot !== null ? plots[hoveredPlot] : null;
+  const activeHoverWilt = activeHoverPlant ? getFlowerWiltState(activeHoverPlant) : null;
 
   return (
     <div
       ref={mountRef}
-      className="relative h-[310px] w-full select-none overflow-hidden rounded-[22px] border border-hairline bg-[#F4EFE3] dark:bg-[#162019] sm:h-[380px] md:h-[420px]"
+      className="relative h-[320px] w-full select-none overflow-hidden rounded-[22px] border border-hairline bg-[#DBE8D3] dark:bg-[#16221A] sm:h-[395px] md:h-[435px]"
     >
       {/* Floating minimal label ONLY on hover/touch */}
       {hoveredPlot !== null && hoverPos && !contextLost && (
@@ -902,7 +1062,15 @@ export const GardenCanvas3D: React.FC<GardenCanvas3DProps> = ({
                 {getDisplayPlantLabel(activeHoverPlant)}
               </span>
               <span className="text-ink-faint">·</span>
-              <span className="text-ink-soft">{STAGE_LABELS[activeHoverPlant.stage]}</span>
+              <span className="text-ink-soft">
+                {getCategoryStageLabel(activeHoverPlant)}
+                {activeHoverPlant.type === 'flower' &&
+                activeHoverWilt &&
+                activeHoverWilt !== 'fresh' &&
+                activeHoverPlant.stage !== 'humus'
+                  ? ` (${getCategoryWiltLabel(activeHoverPlant)})`
+                  : ''}
+              </span>
             </div>
           ) : (
             <span className="whitespace-nowrap text-ink-soft">
@@ -954,6 +1122,7 @@ export const GardenCanvas3D: React.FC<GardenCanvas3DProps> = ({
               {Array.from({ length: GARDEN_PLOT_COUNT }, (_, idx) => {
                 const plant = plots[idx];
                 const isSelected = selectedPlotIndex === idx;
+                const wilt = plant ? getFlowerWiltState(plant) : null;
                 return (
                   <button
                     key={idx}
@@ -969,24 +1138,23 @@ export const GardenCanvas3D: React.FC<GardenCanvas3DProps> = ({
                         : 'border-hairline bg-paper/70 text-ink-soft hover:border-sage/45 hover:text-ink'
                     }`}
                   >
-                    <span className="mt-0.5 shrink-0">
-                      {plant ? (
-                        plant.type === 'flower' ? (
-                          <Flower2 className="h-3.5 w-3.5 text-sage-deep" strokeWidth={1.6} aria-hidden="true" />
-                        ) : (
-                          <Leaf className="h-3.5 w-3.5 text-tea-deep" strokeWidth={1.6} aria-hidden="true" />
-                        )
-                      ) : (
-                        <Sprout className="h-3.5 w-3.5 text-ink-faint" strokeWidth={1.5} aria-hidden="true" />
-                      )}
-                    </span>
+                    <span className="mt-0.5 shrink-0">{renderCategoryMenuIcon(plant)}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-mono-tabular text-[11px] font-medium text-ink">
                         Ô {idx + 1}
                         {plant ? ` · ${plant.name}` : ''}
                       </span>
                       <span className="block truncate text-[10px] text-ink-faint">
-                        {plant ? STAGE_LABELS[plant.stage] : 'Đất trống'}
+                        {plant
+                          ? `${getCategoryStageLabel(plant)}${
+                              plant.type === 'flower' &&
+                              wilt &&
+                              wilt !== 'fresh' &&
+                              plant.stage !== 'humus'
+                                ? ` · ${getCategoryWiltLabel(plant)}`
+                                : ''
+                            }`
+                          : 'Đất trống'}
                       </span>
                     </span>
                   </button>
@@ -1015,11 +1183,6 @@ export const GardenCanvas3D: React.FC<GardenCanvas3DProps> = ({
             aria-hidden="true"
           />
         </button>
-      </div>
-
-      {/* Subtle corner orientation hint (no backdrop-blur over WebGL) */}
-      <div className="pointer-events-none absolute bottom-2.5 right-3 z-10 rounded-md bg-surface/90 px-2 py-0.5 text-[11px] text-ink-faint">
-        Kéo xoay nhẹ · Chạm vào ô đất
       </div>
 
       {contextLost && (

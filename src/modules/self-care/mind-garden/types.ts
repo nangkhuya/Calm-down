@@ -1,5 +1,12 @@
 export type PlantType = 'flower' | 'weed';
 
+export type DharmaLandscapeCategory =
+  | 'mountain'
+  | 'celestial'
+  | 'water'
+  | 'tree'
+  | 'flower';
+
 export type FlowerStage =
   | 'seed'
   | 'sprout'
@@ -41,6 +48,7 @@ export interface GardenPlant {
   id: string;
   plotIndex: number;
   type: PlantType;
+  landscapeCategory?: DharmaLandscapeCategory;
   name: string;
   note: string;
   plantedAt: number;

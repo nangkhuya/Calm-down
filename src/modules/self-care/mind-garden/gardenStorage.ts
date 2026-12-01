@@ -1,5 +1,11 @@
-import { GARDEN_PLOT_COUNT, createEmptyGardenState, syncGardenState } from './gardenEngine.ts';
+import {
+  GARDEN_PLOT_COUNT,
+  createEmptyGardenState,
+  inferDharmaLandscapeCategory,
+  syncGardenState,
+} from './gardenEngine.ts';
 import type {
+  DharmaLandscapeCategory,
   GardenBackupPayload,
   GardenHistoryAction,
   GardenHistoryEntry,
@@ -88,6 +94,21 @@ function sanitizePlant(raw: unknown, fallbackIndex: number): GardenPlant | null 
         })
     : [];
 
+  const validLandscapeCategories = new Set<DharmaLandscapeCategory>([
+    'mountain',
+    'celestial',
+    'water',
+    'tree',
+    'flower',
+  ]);
+  const landscapeCategory: DharmaLandscapeCategory | undefined =
+    obj.type === 'flower'
+      ? typeof obj.landscapeCategory === 'string' &&
+        validLandscapeCategories.has(obj.landscapeCategory as DharmaLandscapeCategory)
+        ? (obj.landscapeCategory as DharmaLandscapeCategory)
+        : inferDharmaLandscapeCategory(obj.name)
+      : undefined;
+
   return {
     id: typeof obj.id === 'string' ? obj.id : `plant-${fallbackIndex}-${plantedAt}`,
     plotIndex:
@@ -97,6 +118,7 @@ function sanitizePlant(raw: unknown, fallbackIndex: number): GardenPlant | null 
         ? obj.plotIndex
         : fallbackIndex,
     type: obj.type,
+    landscapeCategory,
     name: obj.name.trim().slice(0, 60),
     note: typeof obj.note === 'string' ? obj.note.trim().slice(0, 240) : '',
     plantedAt,
