@@ -7,6 +7,15 @@ export const VI_COPY = {
     tagline: 'Một khoảng lặng dành cho tâm trí.',
     philosophy: 'Không cần phải ổn ngay lúc này. Hãy cho mình một khoảng lặng.',
   },
+  welcome: {
+    title: 'An Tâm',
+    greetingPrefix: 'Chào mừng bạn đến vương quốc của ',
+    greetingEmphasis: 'hiện tại nhiệm mầu',
+    greetingSuffix: '.',
+    orbitPhrase: 'Chào mừng bạn đến vương quốc của hiện tại nhiệm mầu',
+    threeMarks: ['vô thường', 'bất toại', 'vô ngã'] as const,
+    enterAction: 'Bước vào khoảng lặng',
+  },
   nav: {
     home: 'Trang chủ',
     worryBox: 'Hộp lo lắng',

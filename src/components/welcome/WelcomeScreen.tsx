@@ -1,14 +1,35 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { motion } from 'motion/react';
+import { VI_COPY } from '../../i18n/vi-VN.ts';
 
 interface WelcomeScreenProps {
   onEnter: () => void;
   onPrepareEnter?: () => void;
 }
 
-const WELCOME_PHRASE = 'Chào mừng Bạn đến vương quốc của hiện tại nhiệm mầu';
 const UNLOCK_DURATION_MS = 3000;
 const FADE_OUT_LEAD_MS = 650;
+
+const IDLE_MARKS = [
+  {
+    text: VI_COPY.welcome.threeMarks[0],
+    baseAngle: -30,
+    color: 'var(--sage-deep)',
+    swimDurationSec: 6.8,
+  },
+  {
+    text: VI_COPY.welcome.threeMarks[1],
+    baseAngle: 90,
+    color: 'var(--tea-deep)',
+    swimDurationSec: 8.1,
+  },
+  {
+    text: VI_COPY.welcome.threeMarks[2],
+    baseAngle: 210,
+    color: 'color-mix(in srgb, var(--seal-text) 74%, var(--ink-soft))',
+    swimDurationSec: 9.4,
+  },
+] as const;
 
 export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onEnter, onPrepareEnter }) => {
   const [isUnlocking, setIsUnlocking] = useState(false);
@@ -16,6 +37,8 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onEnter, onPrepare
   const [imageFailed, setImageFailed] = useState(false);
 
   const orbitPathId = useId();
+  const rawIdleOrbitPathId = useId();
+  const idleOrbitPathId = `antam-idle-${rawIdleOrbitPathId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const fadeTimerRef = useRef<number | null>(null);
   const exitTimerRef = useRef<number | null>(null);
   const isUnlockingRef = useRef(false);
@@ -88,6 +111,94 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onEnter, onPrepare
 
       <main className="animate-view-enter relative z-10 flex w-full max-w-2xl flex-col items-center text-center">
         <div className="relative flex items-center justify-center">
+          {/* Idle ambient water ripples & 3 counter-clockwise gliding phrases before click */}
+          <motion.div
+            aria-hidden="true"
+            initial={false}
+            animate={{ opacity: isUnlocking ? 0 : 1, scale: isUnlocking ? 1.05 : 1 }}
+            transition={{ duration: 0.45, ease: 'easeOut' }}
+            className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center"
+          >
+            {[0, 1.8, 3.6].map((delaySec, idx) => (
+              <motion.span
+                key={idx}
+                className="absolute h-48 w-48 shrink-0 rounded-full border-[1.5px] sm:h-56 sm:w-56"
+                style={{
+                  borderColor:
+                    idx === 1
+                      ? 'color-mix(in srgb, var(--tea) 48%, transparent)'
+                      : idx === 2
+                        ? 'color-mix(in srgb, var(--sage) 52%, transparent)'
+                        : 'color-mix(in srgb, var(--sage-deep) 52%, transparent)',
+                  boxShadow:
+                    '0 0 12px -2px color-mix(in srgb, var(--sage) 20%, transparent)',
+                }}
+                initial={{ scale: 0.99, opacity: 0 }}
+                animate={{
+                  scale: [0.99, 1.12, 1.38, 1.62],
+                  opacity: [0, 0.72, 0.32, 0],
+                }}
+                transition={{
+                  duration: 5.4,
+                  times: [0, 0.16, 0.58, 1],
+                  delay: delaySec,
+                  repeat: Infinity,
+                  ease: 'easeOut',
+                }}
+              />
+            ))}
+
+            <motion.div
+              initial={{ rotate: 0 }}
+              animate={{ rotate: -360 }}
+              transition={{ duration: 28, repeat: Infinity, ease: 'linear' }}
+              className="relative h-[284px] w-[284px] shrink-0 sm:h-[328px] sm:w-[328px]"
+            >
+              {IDLE_MARKS.map((mark) => (
+                <motion.div
+                  key={mark.text}
+                  className="absolute inset-0"
+                  initial={{ rotate: mark.baseAngle - 3, scale: 0.984 }}
+                  animate={{
+                    rotate: [mark.baseAngle - 3, mark.baseAngle + 3, mark.baseAngle - 3],
+                    scale: [0.984, 1.022, 0.984],
+                  }}
+                  transition={{
+                    duration: mark.swimDurationSec,
+                    repeat: Infinity,
+                    ease: 'easeInOut',
+                  }}
+                >
+                  <svg viewBox="0 0 320 320" className="h-full w-full overflow-visible">
+                    <defs>
+                      <path
+                        id={`${idleOrbitPathId}-${mark.baseAngle}`}
+                        d="M 160, 298 A 138,138 0 1,1 160.01,298"
+                      />
+                    </defs>
+                    <text
+                      fill={mark.color}
+                      fillOpacity="0.92"
+                      fontSize="16"
+                      fontWeight="400"
+                      fontStyle="italic"
+                      letterSpacing="0.06em"
+                      style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+                    >
+                      <textPath
+                        href={`#${idleOrbitPathId}-${mark.baseAngle}`}
+                        startOffset="50%"
+                        textAnchor="middle"
+                      >
+                        {mark.text}
+                      </textPath>
+                    </text>
+                  </svg>
+                </motion.div>
+              ))}
+            </motion.div>
+          </motion.div>
+
           {/* Orbiting unlock phrase swirling inward around the logo and turning 1 full revolution */}
           {isUnlocking && (
             <motion.div
@@ -102,7 +213,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onEnter, onPrepare
                 times: [0, 0.14, 0.8, 1],
                 ease: 'easeInOut',
               }}
-              className="pointer-events-none absolute h-[268px] w-[268px] text-ink sm:h-[308px] sm:w-[308px]"
+              className="pointer-events-none absolute z-20 h-[268px] w-[268px] shrink-0 text-ink sm:h-[308px] sm:w-[308px]"
             >
               {/* Static track & unlocking ring */}
               <svg
@@ -172,7 +283,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onEnter, onPrepare
                       startOffset="50%"
                       textAnchor="middle"
                     >
-                      {WELCOME_PHRASE}
+                      {VI_COPY.welcome.orbitPhrase}
                     </textPath>
                   </text>
                 </svg>
@@ -187,10 +298,18 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onEnter, onPrepare
             }`}
           />
 
-          <motion.div
+          <motion.button
+            type="button"
+            onClick={handleEnterClick}
+            disabled={isUnlocking}
+            aria-label={`${VI_COPY.welcome.title} — ${VI_COPY.welcome.enterAction}`}
             animate={isUnlocking ? { scale: 1.02 } : { scale: 1 }}
+            whileHover={!isUnlocking ? { scale: 1.015 } : undefined}
+            whileTap={!isUnlocking ? { scale: 0.985 } : undefined}
             transition={{ duration: 0.9, ease: 'easeOut' }}
-            className="animate-breathe-float relative flex h-48 w-48 items-center justify-center overflow-hidden rounded-full border p-6 sm:h-56 sm:w-56"
+            className={`animate-breathe-float relative flex h-48 w-48 items-center justify-center overflow-hidden rounded-full border p-6 sm:h-56 sm:w-56 ${
+              isUnlocking ? 'cursor-default' : 'cursor-pointer'
+            }`}
             style={{
               backgroundColor: 'var(--medallion-paper)',
               borderColor: 'var(--medallion-border)',
@@ -235,29 +354,22 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onEnter, onPrepare
                 />
               </svg>
             )}
-          </motion.div>
+          </motion.button>
         </div>
 
-        <h1 className="mt-10 font-serif-zen text-4xl font-medium tracking-[0.06em] text-ink sm:mt-12 sm:text-5xl">
-          An Tâm
+        <h1 className="mt-12 font-serif-zen text-4xl font-medium tracking-[0.06em] text-ink sm:mt-14 sm:text-5xl">
+          {VI_COPY.welcome.title}
         </h1>
 
-        <motion.button
-          type="button"
-          onClick={handleEnterClick}
-          disabled={isUnlocking}
-          animate={
-            isUnlocking
-              ? { opacity: 0, y: -14, scale: 0.94 }
-              : { opacity: 1, y: 0, scale: 1 }
-          }
-          transition={{ duration: 0.36, ease: 'easeOut' }}
-          className={`zen-btn-secondary mt-8 min-h-[52px] max-w-xl px-7 py-3.5 text-center text-[15px] leading-relaxed sm:px-9 sm:text-base ${
-            isUnlocking ? 'pointer-events-none' : ''
+        <p
+          className={`mx-auto mt-4 max-w-[26ch] text-center font-serif-zen text-[clamp(21px,5.6vw,26px)] font-normal leading-[1.45] text-balance text-[var(--text-secondary)] transition-opacity duration-500 sm:mt-5 ${
+            isUnlocking ? 'opacity-35' : 'opacity-100'
           }`}
         >
-          {WELCOME_PHRASE}.
-        </motion.button>
+          {VI_COPY.welcome.greetingPrefix}
+          <em className="italic text-sage-deep">{VI_COPY.welcome.greetingEmphasis}</em>
+          {VI_COPY.welcome.greetingSuffix}
+        </p>
       </main>
     </motion.div>
   );
