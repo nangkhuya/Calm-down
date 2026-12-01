@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { ArrowUpRight, RefreshCw } from 'lucide-react';
 import {
   MN10_CONTEMPLATIONS,
@@ -12,14 +12,17 @@ import { HomeTodayWidgetCard } from './HomeTodayWidgetCard.tsx';
 import {
   HOME_MONK_ROTATION_INTERVAL_MS,
   getHomeDateMeta,
-  getHomeGreetingByHour,
   getHomeMonkByIndex,
   getInitialHomeMonkIndex,
   getNextHomeMonkIndex,
+  getTimeSlot,
+  pickGreeting,
+  resolveGreetingDate,
 } from './homeHelpers.ts';
 
 export const WidgetTodayPage: React.FC = () => {
   const { preferences } = usePreferences();
+  const location = useLocation();
   const [now, setNow] = useState(() => new Date());
   const [monkIndex, setMonkIndex] = useState(() => getInitialHomeMonkIndex(new Date()));
   const [mn10Index, setMn10Index] = useState(0);
@@ -30,16 +33,36 @@ export const WidgetTodayPage: React.FC = () => {
       window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   const dateMeta = useMemo(() => getHomeDateMeta(now), [now]);
-  const greeting = useMemo(() => getHomeGreetingByHour(now.getHours()), [now]);
+  const greetingDate = useMemo(
+    () => resolveGreetingDate(now, location.search),
+    [now, location.search]
+  );
+  const greetingSlot = useMemo(() => getTimeSlot(greetingDate), [greetingDate]);
+  const greetingDayKey = `${greetingDate.getFullYear()}-${greetingDate.getMonth()}-${greetingDate.getDate()}`;
+  const greeting = useMemo(
+    () => pickGreeting(greetingSlot, greetingDate),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [greetingSlot, greetingDayKey]
+  );
   const monkVisual = useMemo(() => getHomeMonkByIndex(monkIndex), [monkIndex]);
   const activeContemplation =
     MN10_CONTEMPLATIONS[mn10Index] ?? MN10_CONTEMPLATIONS[0];
 
   useEffect(() => {
-    const interval = window.setInterval(() => {
+    const syncNow = () => {
       setNow(new Date());
-    }, 60_000);
-    return () => window.clearInterval(interval);
+    };
+    const interval = window.setInterval(syncNow, 60_000);
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        syncNow();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
   }, []);
 
   useEffect(() => {

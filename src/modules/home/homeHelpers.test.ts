@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import type { EmotionCheckInEntry } from '../../types/selfCare.ts';
 import {
+  GREETINGS,
   HOME_MONK_ROTATION_INTERVAL_MS,
   HOME_MONK_SEQUENCE,
   formatLatestCheckInLine,
@@ -13,7 +14,12 @@ import {
   getHomeMonkByIndex,
   getInitialHomeMonkIndex,
   getNextHomeMonkIndex,
+  getTimeSlot,
+  pickGreeting,
+  resolveGreetingDate,
 } from './homeHelpers.ts';
+import { LUNAR_SPECIAL_GREETINGS } from './greetings.ts';
+import { solarToVietnameseLunar } from '../../utils/vietnameseLunar.ts';
 
 test('formatVietnameseDateLabel formats weekday and DD.MM in uppercase Vietnamese', () => {
   const monday = new Date(2026, 10, 30, 9, 0, 0); // Mon Nov 30 2026
@@ -46,18 +52,118 @@ test('getHomeDateMeta computes accurate Vietnamese lunar date and Buddhist obser
   assert.equal(metaFirst.buddhistEvent, 'Ngày Sóc · Ngày trai giới');
 });
 
-test('getHomeGreetingByHour matches every requested time window', () => {
-  assert.equal(getHomeGreetingByHour(5), 'Chào buổi sáng');
-  assert.equal(getHomeGreetingByHour(10), 'Chào buổi sáng');
-  assert.equal(getHomeGreetingByHour(11), 'Chào buổi trưa');
-  assert.equal(getHomeGreetingByHour(13), 'Chào buổi trưa');
-  assert.equal(getHomeGreetingByHour(14), 'Buổi chiều an lành');
-  assert.equal(getHomeGreetingByHour(17), 'Buổi chiều an lành');
-  assert.equal(getHomeGreetingByHour(18), 'Chào buổi tối');
-  assert.equal(getHomeGreetingByHour(21), 'Chào buổi tối');
-  assert.equal(getHomeGreetingByHour(22), 'Đêm yên');
-  assert.equal(getHomeGreetingByHour(0), 'Đêm yên');
-  assert.equal(getHomeGreetingByHour(4), 'Đêm yên');
+test('getTimeSlot maps all 12 windows and exact midnight/daytime boundaries accurately', () => {
+  const at = (h: number, m: number) => new Date(2026, 10, 30, h, m, 0);
+
+  assert.equal(getTimeSlot(at(4, 30)), 'early-morning');
+  assert.equal(getTimeSlot(at(6, 59)), 'early-morning');
+  assert.equal(getTimeSlot(at(7, 0)), 'morning');
+  assert.equal(getTimeSlot(at(9, 29)), 'morning');
+  assert.equal(getTimeSlot(at(9, 30)), 'late-morning');
+  assert.equal(getTimeSlot(at(10, 59)), 'late-morning');
+  assert.equal(getTimeSlot(at(11, 0)), 'noon');
+  assert.equal(getTimeSlot(at(12, 59)), 'noon');
+  assert.equal(getTimeSlot(at(13, 0)), 'early-afternoon');
+  assert.equal(getTimeSlot(at(14, 59)), 'early-afternoon');
+  assert.equal(getTimeSlot(at(15, 0)), 'afternoon');
+  assert.equal(getTimeSlot(at(16, 59)), 'afternoon');
+  assert.equal(getTimeSlot(at(17, 0)), 'late-afternoon');
+  assert.equal(getTimeSlot(at(17, 59)), 'late-afternoon');
+  assert.equal(getTimeSlot(at(18, 0)), 'sunset');
+  assert.equal(getTimeSlot(at(18, 59)), 'sunset');
+  assert.equal(getTimeSlot(at(19, 0)), 'evening');
+  assert.equal(getTimeSlot(at(21, 29)), 'evening');
+  assert.equal(getTimeSlot(at(21, 30)), 'night');
+  assert.equal(getTimeSlot(at(23, 29)), 'night');
+
+  // Crossing midnight: 23:30 -> 01:59
+  assert.equal(getTimeSlot(at(23, 30)), 'late-night');
+  assert.equal(getTimeSlot(at(23, 59)), 'late-night');
+  assert.equal(getTimeSlot(at(0, 0)), 'late-night');
+  assert.equal(getTimeSlot(at(1, 59)), 'late-night');
+
+  // 02:00 -> 04:29
+  assert.equal(getTimeSlot(at(2, 0)), 'pre-dawn');
+  assert.equal(getTimeSlot(at(4, 29)), 'pre-dawn');
+
+  assert.equal(getHomeGreetingByHour(7), 'Chào buổi sáng');
+  assert.equal(getHomeGreetingByHour(23), 'Đêm yên');
+});
+
+test('pickGreeting is deterministic per day+slot, favors primary ~50%, and supports lunar day 1/15 specials', () => {
+  const sampleDate = new Date(2026, 10, 30, 8, 15, 0);
+  const g1 = pickGreeting('morning', sampleDate);
+  const g2 = pickGreeting('morning', new Date(2026, 10, 30, 9, 10, 0));
+  assert.equal(g1, g2);
+
+  // Across 720 non-special days, primary should sit near 50% and all variants appear cleanly
+  let primaryCount = 0;
+  const variantCounts = new Map<string, number>();
+  const morningDef = GREETINGS.find((g) => g.slot === 'morning')!;
+  let nonSpecialTotal = 0;
+
+  for (let i = 0; i < 800; i += 1) {
+    const d = new Date(2025, 0, 1 + i, 8, 0, 0);
+    const lunar = solarToVietnameseLunar(d);
+    if (lunar.day === 1 || lunar.day === 15) continue;
+    nonSpecialTotal += 1;
+    const picked = pickGreeting('morning', d);
+    if (picked === morningDef.primary) {
+      primaryCount += 1;
+    } else {
+      variantCounts.set(picked, (variantCounts.get(picked) ?? 0) + 1);
+    }
+  }
+
+  const primaryRatio = primaryCount / nonSpecialTotal;
+  assert.ok(primaryRatio > 0.43 && primaryRatio < 0.57, `Unexpected primaryRatio: ${primaryRatio}`);
+  for (const v of morningDef.variants) {
+    const ratio = (variantCounts.get(v) ?? 0) / nonSpecialTotal;
+    assert.ok(ratio > 0.18 && ratio < 0.32, `Unexpected variant ratio for "${v}": ${ratio}`);
+  }
+
+  // Across lunar 1st & 15th over 5 years, morning/evening/night include special greetings (~40%) while other slots do not
+  let specialEligibleCount = 0;
+  let specialHitCount = 0;
+  let ineligibleHitCount = 0;
+
+  for (let i = 0; i < 1800; i += 1) {
+    const d = new Date(2024, 0, 1 + i, 8, 0, 0);
+    const lunar = solarToVietnameseLunar(d);
+    if (lunar.day !== 1 && lunar.day !== 15) continue;
+
+    for (const slot of ['morning', 'evening', 'night'] as const) {
+      specialEligibleCount += 1;
+      const picked = pickGreeting(slot, d);
+      if (
+        picked === LUNAR_SPECIAL_GREETINGS.day1 ||
+        picked === LUNAR_SPECIAL_GREETINGS.day15
+      ) {
+        specialHitCount += 1;
+      }
+    }
+
+    const noonPicked = pickGreeting('noon', d);
+    if (
+      noonPicked === LUNAR_SPECIAL_GREETINGS.day1 ||
+      noonPicked === LUNAR_SPECIAL_GREETINGS.day15
+    ) {
+      ineligibleHitCount += 1;
+    }
+  }
+
+  const specialRatio = specialHitCount / specialEligibleCount;
+  assert.ok(specialRatio > 0.30 && specialRatio < 0.50, `Unexpected lunar special ratio: ${specialRatio}`);
+  assert.equal(ineligibleHitCount, 0);
+});
+
+test('resolveGreetingDate applies ?hour=HH:MM test simulation cleanly', () => {
+  const base = new Date(2026, 10, 30, 8, 28, 0);
+  assert.equal(getTimeSlot(resolveGreetingDate(base, '?hour=23:30')), 'late-night');
+  assert.equal(getTimeSlot(resolveGreetingDate(base, '?hour=00:00')), 'late-night');
+  assert.equal(getTimeSlot(resolveGreetingDate(base, '?hour=02:00')), 'pre-dawn');
+  assert.equal(getTimeSlot(resolveGreetingDate(base, '?hour=04:30')), 'early-morning');
+  assert.equal(resolveGreetingDate(base, '?hour=invalid').getHours(), 8);
 });
 
 test('getHomeMonkByHour maps morning, noon, afternoon, evening, night, and late-night correctly', () => {

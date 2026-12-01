@@ -46,13 +46,35 @@ export const HomeTodayWidgetCard: React.FC<HomeTodayWidgetCardProps> = ({
       ? 'flex h-20 w-16 shrink-0 select-none items-center justify-center sm:h-24 sm:w-20'
       : 'flex h-24 w-20 shrink-0 select-none items-center justify-center sm:h-32 sm:w-28';
 
+  const isLongGreeting = greeting.length > 20;
+  const isVeryLongGreeting = greeting.length > 30;
+
   const greetingClass = isHero
-    ? 'mt-1.5 font-serif-zen text-[1.95rem] font-medium leading-[1.18] tracking-tight text-ink sm:mt-2.5 sm:text-[3.1rem]'
+    ? `mt-1.5 font-serif-zen font-medium leading-[1.18] tracking-tight text-ink text-balance break-words sm:mt-2.5 ${
+        isVeryLongGreeting
+          ? 'text-[1.42rem] sm:text-[2.25rem]'
+          : isLongGreeting
+            ? 'text-[1.6rem] sm:text-[2.55rem]'
+            : 'text-[1.95rem] sm:text-[3.1rem]'
+      }`
     : isPreview
-      ? 'mt-1 font-serif-zen text-[1.45rem] font-medium leading-[1.18] tracking-tight text-ink sm:text-[1.75rem]'
-      : 'mt-1.5 font-serif-zen text-[1.85rem] font-medium leading-[1.18] tracking-tight text-ink sm:mt-2 sm:text-[2.5rem]';
+      ? `mt-1 font-serif-zen font-medium leading-[1.18] tracking-tight text-ink text-balance break-words ${
+          isVeryLongGreeting
+            ? 'text-[1.18rem] sm:text-[1.35rem]'
+            : isLongGreeting
+              ? 'text-[1.28rem] sm:text-[1.5rem]'
+              : 'text-[1.45rem] sm:text-[1.75rem]'
+        }`
+      : `mt-1.5 font-serif-zen font-medium leading-[1.18] tracking-tight text-ink text-balance break-words sm:mt-2 ${
+          isVeryLongGreeting
+            ? 'text-[1.4rem] sm:text-[1.95rem]'
+            : isLongGreeting
+              ? 'text-[1.55rem] sm:text-[2.15rem]'
+              : 'text-[1.85rem] sm:text-[2.5rem]'
+        }`;
 
   const WrapperTag = isHero ? 'header' : 'section';
+  const GreetingTag = isHero ? 'h1' : 'h2';
 
   return (
     <WrapperTag
@@ -95,11 +117,23 @@ export const HomeTodayWidgetCard: React.FC<HomeTodayWidgetCardProps> = ({
           </p>
         )}
 
-        {isHero ? (
-          <h1 className={greetingClass}>{greeting}</h1>
-        ) : (
-          <h2 className={greetingClass}>{greeting}</h2>
-        )}
+        <div aria-live="polite">
+          {prefersReduced ? (
+            <GreetingTag className={greetingClass}>{greeting}</GreetingTag>
+          ) : (
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={greeting}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2, ease: 'easeInOut' }}
+              >
+                <GreetingTag className={greetingClass}>{greeting}</GreetingTag>
+              </motion.div>
+            </AnimatePresence>
+          )}
+        </div>
 
         <button
           type="button"

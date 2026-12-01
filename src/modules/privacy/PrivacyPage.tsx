@@ -76,9 +76,10 @@ import {
 import { HomeTodayWidgetCard } from '../home/HomeTodayWidgetCard.tsx';
 import {
   getHomeDateMeta,
-  getHomeGreetingByHour,
   getHomeMonkByIndex,
   getInitialHomeMonkIndex,
+  getTimeSlot,
+  pickGreeting,
 } from '../home/homeHelpers.ts';
 import { NotificationSettingsCard } from '../reminders/NotificationSettingsCard.tsx';
 
@@ -137,7 +138,10 @@ export const PrivacyPage: React.FC = () => {
   const [widgetNow] = useState(() => new Date());
   const [widgetMn10Index, setWidgetMn10Index] = useState(0);
   const widgetDateMeta = useMemo(() => getHomeDateMeta(widgetNow), [widgetNow]);
-  const widgetGreeting = useMemo(() => getHomeGreetingByHour(widgetNow.getHours()), [widgetNow]);
+  const widgetGreeting = useMemo(
+    () => pickGreeting(getTimeSlot(widgetNow), widgetNow),
+    [widgetNow]
+  );
   const widgetMonk = useMemo(
     () => getHomeMonkByIndex(getInitialHomeMonkIndex(widgetNow)),
     [widgetNow]

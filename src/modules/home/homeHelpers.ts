@@ -38,13 +38,28 @@ export function getHomeDateMeta(date: Date): HomeDateMeta {
   };
 }
 
+import {
+  GREETINGS,
+  getGreetingByDate,
+  getTimeSlot,
+  pickGreeting,
+  resolveGreetingDate,
+} from './greetings.ts';
+
+export {
+  GREETINGS,
+  getGreetingByDate,
+  getTimeSlot,
+  pickGreeting,
+  resolveGreetingDate,
+};
+
 export function getHomeGreetingByHour(hour: number): string {
   const normalized = ((Math.floor(hour) % 24) + 24) % 24;
-  if (normalized >= 5 && normalized < 11) return 'Chào buổi sáng';
-  if (normalized >= 11 && normalized < 14) return 'Chào buổi trưa';
-  if (normalized >= 14 && normalized < 18) return 'Buổi chiều an lành';
-  if (normalized >= 18 && normalized < 22) return 'Chào buổi tối';
-  return 'Đêm yên';
+  const sample = new Date(2026, 0, 1, normalized, 0, 0, 0);
+  const slot = getTimeSlot(sample);
+  const entry = GREETINGS.find((g) => g.slot === slot);
+  return entry?.primary ?? 'Đêm yên';
 }
 
 export interface HomeMonkGalleryItem {
