@@ -15,6 +15,8 @@ interface HorizontalCardCarouselProps<T extends HorizontalCarouselItem> {
   prevAriaLabel?: string;
   nextAriaLabel?: string;
   initialIndex?: number;
+  trackBleedClassName?: string;
+  onActiveIndexChange?: (index: number) => void;
 }
 
 export function HorizontalCardCarousel<T extends HorizontalCarouselItem>({
@@ -25,6 +27,8 @@ export function HorizontalCardCarousel<T extends HorizontalCarouselItem>({
   prevAriaLabel = 'Thẻ trước',
   nextAriaLabel = 'Thẻ tiếp theo',
   initialIndex = 0,
+  trackBleedClassName = '-mx-4 pl-[9%] sm:-mx-6 sm:pl-[16%] md:mx-0 md:pl-[18%] lg:pl-[24%]',
+  onActiveIndexChange,
 }: HorizontalCardCarouselProps<T>) {
   const { preferences } = usePreferences();
   const prefersReduced =
@@ -48,6 +52,10 @@ export function HorizontalCardCarousel<T extends HorizontalCarouselItem>({
     Math.max(0, Math.min(items.length - 1, initialIndex))
   );
   const safeActiveIndex = Math.max(0, Math.min(items.length - 1, activeIndex));
+
+  useEffect(() => {
+    onActiveIndexChange?.(safeActiveIndex);
+  }, [safeActiveIndex, onActiveIndexChange]);
 
   const scrollToIndex = (index: number) => {
     const clamped = Math.max(0, Math.min(items.length - 1, index));
@@ -200,7 +208,7 @@ export function HorizontalCardCarousel<T extends HorizontalCarouselItem>({
         tabIndex={0}
         aria-roledescription="carousel"
         aria-label={ariaLabel}
-        className={`no-scrollbar -mx-4 flex items-stretch gap-3.5 overflow-x-auto overscroll-x-contain py-3 pb-6 pl-[9%] focus-visible:outline-none sm:-mx-6 sm:gap-5 sm:pl-[16%] md:mx-0 md:pl-[18%] lg:gap-6 lg:pl-[24%] ${
+        className={`no-scrollbar flex items-stretch gap-3.5 overflow-x-auto overscroll-x-contain py-3 pb-6 focus-visible:outline-none sm:gap-5 lg:gap-6 ${trackBleedClassName} ${
           isDragging ? 'cursor-grabbing select-none snap-none' : 'snap-x snap-mandatory cursor-grab'
         }`}
       >
@@ -250,7 +258,13 @@ export function HorizontalCardCarousel<T extends HorizontalCarouselItem>({
             <ChevronLeft className="h-4 w-4" strokeWidth={1.7} aria-hidden="true" />
           </button>
 
-          <div role="tablist" aria-label={dotsAriaLabel} className="flex items-center gap-1">
+          <div
+            role="tablist"
+            aria-label={dotsAriaLabel}
+            className={`flex flex-wrap items-center justify-center ${
+              items.length > 8 ? 'gap-0.5' : 'gap-1'
+            }`}
+          >
             {items.map((item, idx) => {
               const selected = safeActiveIndex === idx;
               return (
@@ -261,13 +275,15 @@ export function HorizontalCardCarousel<T extends HorizontalCarouselItem>({
                   aria-selected={selected}
                   aria-label={`Chuyển đến ${item.label}`}
                   onClick={() => scrollToIndex(idx)}
-                  className="inline-flex h-8 cursor-pointer items-center justify-center px-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sage-deep)]"
+                  className={`inline-flex h-8 cursor-pointer items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sage-deep)] ${
+                    items.length > 8 ? 'px-[3px] sm:px-1' : 'px-1'
+                  }`}
                 >
                   <span
                     aria-hidden="true"
                     className={`block h-2 rounded-full transition-all duration-300 ${
                       selected
-                        ? 'w-7 bg-sage-deep'
+                        ? `${items.length > 8 ? 'w-5 sm:w-7' : 'w-7'} bg-sage-deep`
                         : 'w-2 bg-ink/20 hover:bg-ink/40'
                     }`}
                   />

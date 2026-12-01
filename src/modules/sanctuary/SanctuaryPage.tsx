@@ -8,6 +8,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronUp,
+  Feather,
   Pause,
   Play,
   RotateCcw,
@@ -42,6 +43,7 @@ import {
 } from '../../services/audio/bambooLayers.ts';
 import { formatPracticeTime } from '../mindful-practice/practiceEngine.ts';
 import { resolveAssetSrc } from '../../utils/standaloneAssets.ts';
+import { CalligraphyModal } from './CalligraphyModal.tsx';
 
 const KoiPondView = lazy(() => import('./koi-pond/KoiPondView.tsx'));
 
@@ -84,6 +86,8 @@ export const SanctuaryPage: React.FC = () => {
     registerAudioBridge,
   } = useOneSutraPage();
   const oneSutraButtonRef = useRef<HTMLButtonElement | null>(null);
+  const calligraphyButtonRef = useRef<HTMLButtonElement | null>(null);
+  const [calligraphyModalOpen, setCalligraphyModalOpen] = useState(false);
   const pausedTracksBySutraRef = useRef<string[]>([]);
   const [restoreAudioToastTracks, setRestoreAudioToastTracks] = useState<string[] | null>(null);
   const restoreToastTimerRef = useRef<number | null>(null);
@@ -454,7 +458,7 @@ export const SanctuaryPage: React.FC = () => {
 
   return (
     <div className="animate-view-enter space-y-7 sm:space-y-8">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-2xl">
           <h1 className="font-serif-zen text-[2rem] font-medium text-ink sm:text-4xl">
             {VI_COPY.sanctuary.title}
@@ -464,44 +468,79 @@ export const SanctuaryPage: React.FC = () => {
           </p>
         </div>
 
-        {/* Switch between Soundscape Mixer and Lazy-loaded Hồ Koi */}
-        <div
-          role="tablist"
-          aria-label="Không gian Bình yên"
-          className="zen-btn-glass grid w-full grid-cols-2 items-center gap-1 p-1 sm:inline-flex sm:w-fit"
-        >
+        {/* Sanctuary space switchers + contemplation modals */}
+        <div className="grid w-full grid-cols-2 items-center gap-1 rounded-[22px] border border-[var(--glass-neutral-border)] bg-[image:var(--glass-neutral-bg)] p-1 shadow-[var(--glass-neutral-shadow)] backdrop-blur-md sm:inline-flex sm:w-fit sm:rounded-full">
+          <div role="tablist" aria-label="Không gian Bình yên" className="contents">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={sanctuaryTab === 'sounds'}
+              onClick={() => {
+                setSanctuaryTab('sounds');
+                setSearchParams({ tab: 'sounds' });
+              }}
+              className={`inline-flex min-h-[42px] items-center justify-center whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition-all sm:min-h-[40px] sm:px-4 ${
+                sanctuaryTab === 'sounds'
+                  ? 'zen-btn-glass-active'
+                  : 'text-ink-soft hover:bg-mist/40 hover:text-ink'
+              }`}
+            >
+              Âm thanh tĩnh lặng
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={sanctuaryTab === 'koi'}
+              onClick={() => {
+                setSanctuaryTab('koi');
+                setSearchParams({ tab: 'koi' });
+              }}
+              className={`inline-flex min-h-[42px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition-all sm:min-h-[40px] sm:px-4 ${
+                sanctuaryTab === 'koi'
+                  ? 'zen-btn-glass-active'
+                  : 'text-ink-soft hover:bg-mist/40 hover:text-ink'
+              }`}
+            >
+              <Sparkles className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
+              <span>Hồ Koi</span>
+            </button>
+          </div>
+
+          <span
+            aria-hidden="true"
+            className="mx-0.5 hidden h-4 w-px bg-[var(--hairline)] sm:block"
+          />
+
           <button
+            ref={oneSutraButtonRef}
             type="button"
-            role="tab"
-            aria-selected={sanctuaryTab === 'sounds'}
-            onClick={() => {
-              setSanctuaryTab('sounds');
-              setSearchParams({ tab: 'sounds' });
-            }}
-            className={`min-h-[42px] whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition-all sm:min-h-[40px] sm:px-4 ${
-              sanctuaryTab === 'sounds'
-                ? 'zen-btn-glass-active'
-                : 'text-ink-soft hover:bg-mist/40 hover:text-ink'
-            }`}
-          >
-            Âm thanh tĩnh lặng
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={sanctuaryTab === 'koi'}
-            onClick={() => {
-              setSanctuaryTab('koi');
-              setSearchParams({ tab: 'koi' });
-            }}
+            aria-haspopup="dialog"
+            aria-expanded={sutraModalOpen && !sutraModalMinimized}
+            onClick={handleOpenOneSutraModal}
             className={`inline-flex min-h-[42px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition-all sm:min-h-[40px] sm:px-4 ${
-              sanctuaryTab === 'koi'
+              sutraModalOpen
                 ? 'zen-btn-glass-active'
                 : 'text-ink-soft hover:bg-mist/40 hover:text-ink'
             }`}
           >
-            <Sparkles className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
-            <span>Hồ Koi</span>
+            <BookOpen className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} aria-hidden="true" />
+            <span>{VI_COPY.sanctuary.oneSutraPage.buttonLabel}</span>
+          </button>
+
+          <button
+            ref={calligraphyButtonRef}
+            type="button"
+            aria-haspopup="dialog"
+            aria-expanded={calligraphyModalOpen}
+            onClick={() => setCalligraphyModalOpen(true)}
+            className={`inline-flex min-h-[42px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition-all sm:min-h-[40px] sm:px-4 ${
+              calligraphyModalOpen
+                ? 'zen-btn-glass-active'
+                : 'text-ink-soft hover:bg-mist/40 hover:text-ink'
+            }`}
+          >
+            <Feather className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} aria-hidden="true" />
+            <span>Thư pháp</span>
           </button>
         </div>
       </header>
@@ -594,22 +633,6 @@ export const SanctuaryPage: React.FC = () => {
                   aria-hidden="true"
                 />
               </span>
-            </button>
-
-            <button
-              ref={oneSutraButtonRef}
-              type="button"
-              aria-haspopup="dialog"
-              aria-expanded={sutraModalOpen && !sutraModalMinimized}
-              onClick={handleOpenOneSutraModal}
-              className={`col-span-2 inline-flex min-h-[50px] w-full min-w-0 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-medium transition-all min-[600px]:col-span-1 min-[600px]:min-h-[40px] min-[600px]:w-auto min-[600px]:px-4 ${
-                sutraModalOpen
-                  ? 'zen-btn-glass-active'
-                  : 'zen-btn-glass text-ink-soft hover:text-ink'
-              }`}
-            >
-              <BookOpen className="h-3.5 w-3.5 shrink-0 text-sage-deep" strokeWidth={1.6} aria-hidden="true" />
-              <span>{VI_COPY.sanctuary.oneSutraPage.buttonLabel}</span>
             </button>
           </div>
 
@@ -936,6 +959,12 @@ export const SanctuaryPage: React.FC = () => {
           </motion.div>
         )}
       </AnimatePresence>
+
+      <CalligraphyModal
+        open={calligraphyModalOpen}
+        onClose={() => setCalligraphyModalOpen(false)}
+        triggerRef={calligraphyButtonRef}
+      />
     </div>
   );
 };
