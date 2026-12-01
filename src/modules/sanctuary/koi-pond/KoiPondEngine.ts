@@ -425,6 +425,18 @@ export class KoiPondEngine {
       this.baseCamPos.set(-0.2, camHeight, camHeight * 0.23);
       this.baseLookAt.set(-0.2, -0.08, 0.05);
     }
+
+    this.camera.position.set(
+      this.baseCamPos.x,
+      this.baseCamPos.y,
+      this.baseCamPos.z
+    );
+    this.camera.lookAt(this.baseLookAt);
+    this.camera.updateMatrixWorld();
+
+    if (!this.isDisposed && !this.isPausedByVisibility && !this.isPausedByIntersection) {
+      this.renderPasses();
+    }
   }
 
   public setMode(mode: KoiMode): void {
@@ -952,8 +964,8 @@ export class KoiPondEngine {
     this.camera.lookAt(this.baseLookAt);
     this.camera.updateMatrixWorld();
 
-    // 2. Smooth Day/Night lighting transition
-    this.updatePresetTransition(dt);
+    // 2. Smooth Day/Night lighting transition (wall-clock paced up to 0.5s per tick)
+    this.updatePresetTransition(Math.min(Math.max(rawDt, 0.001), 0.5));
 
     // 3. Breathing guide & subtle chest motion on seated figure
     if (this.breathEnabled && this.mode === 'sit') {
@@ -1015,18 +1027,21 @@ export class KoiPondEngine {
     }
 
     // 7. Render Multi-Pass: Underwater -> half-res RT, then Main Scene
-    if (this.renderer && this.underwaterTarget) {
-      this.renderer.setRenderTarget(this.underwaterTarget);
-      this.renderer.render(this.underwaterScene, this.camera);
-      this.renderer.setRenderTarget(null);
-      this.renderer.render(this.mainScene, this.camera);
-    }
+    this.renderPasses();
 
     if (this.isSoftwareGl) {
       this.afterDraw(() => this.tick());
     } else {
       this.rafId = window.requestAnimationFrame(() => this.tick());
     }
+  }
+
+  private renderPasses(): void {
+    if (!this.renderer || !this.underwaterTarget) return;
+    this.renderer.setRenderTarget(this.underwaterTarget);
+    this.renderer.render(this.underwaterScene, this.camera);
+    this.renderer.setRenderTarget(null);
+    this.renderer.render(this.mainScene, this.camera);
   }
 
   public dispose(): void {

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useId, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   ArrowLeft,
@@ -9,6 +9,7 @@ import {
   ChevronUp,
   Clock,
   Play,
+  SlidersHorizontal,
   Square,
   Volume2,
   VolumeX,
@@ -55,6 +56,8 @@ export const DailyMindfulnessGuide: React.FC<DailyMindfulnessGuideProps> = ({
   const [timerExpired, setTimerExpired] = useState(false);
   const [chimeEnabled, setChimeEnabled] = useState(true);
   const [sensesExpanded, setSensesExpanded] = useState(false);
+  const [optionsOpen, setOptionsOpen] = useState(false);
+  const optionsPanelId = useId();
 
   // Unified narration settings (localStorage-backed) & playback state
   const {
@@ -74,6 +77,7 @@ export const DailyMindfulnessGuide: React.FC<DailyMindfulnessGuideProps> = ({
     setRemainingSeconds(totalSeconds);
     setTimerExpired(false);
     setSensesExpanded(false);
+    setOptionsOpen(false);
   }, [exercise.id, totalSeconds]);
 
   const stopSpeech = useCallback(() => {
@@ -170,6 +174,7 @@ export const DailyMindfulnessGuide: React.FC<DailyMindfulnessGuideProps> = ({
     stopSpeech();
     if (stepIndex >= exercise.steps.length - 1) {
       setStage('completed');
+      setOptionsOpen(false);
       playGentleChime(chimeEnabled && !narrationSettings.muted);
       return;
     }
@@ -189,12 +194,16 @@ export const DailyMindfulnessGuide: React.FC<DailyMindfulnessGuideProps> = ({
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        if (optionsOpen) {
+          setOptionsOpen(false);
+          return;
+        }
         handleCloseGuide();
       }
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [handleCloseGuide]);
+  }, [handleCloseGuide, optionsOpen]);
 
   const modalContent = (
     <div
@@ -209,26 +218,43 @@ export const DailyMindfulnessGuide: React.FC<DailyMindfulnessGuideProps> = ({
       className="fixed inset-0 z-[95] flex items-center justify-center bg-[var(--backdrop-scrim)] p-3 backdrop-blur-xs sm:p-5"
     >
       <section className="zen-card animate-view-enter flex max-h-[calc(100dvh-1.5rem)] w-full max-w-2xl flex-col overflow-hidden sm:max-h-[calc(100dvh-2.5rem)]">
-        {/* Pinned Top Bar: back navigation, live timer badge (during steps), and close button */}
-        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-hairline/80 px-3.5 py-2 sm:px-6 sm:py-3">
+        {/* Pinned Top Bar: back navigation, options menu toggle, live timer badge (during steps), and close button */}
+        <div className="flex shrink-0 items-center justify-between gap-1.5 border-b border-hairline/80 px-3 py-2 sm:gap-2 sm:px-6 sm:py-3">
           <button
             type="button"
             onClick={handleCloseGuide}
-            className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full px-2 text-xs font-medium text-ink-soft transition-colors hover:bg-mist/50 hover:text-ink sm:min-h-[40px] sm:text-sm"
+            className="inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-1.5 text-xs font-medium text-ink-soft transition-colors hover:bg-mist/50 hover:text-ink sm:min-h-[40px] sm:gap-1.5 sm:px-2 sm:text-sm"
           >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            <span>Chọn bài tập khác</span>
+            <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="sm:hidden">Bài khác</span>
+            <span className="hidden sm:inline">Chọn bài tập khác</span>
           </button>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             {stage === 'steps' && timerEnabled && (
               <span
-                className="font-mono-tabular inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2.5 py-1 text-xs font-medium text-sage-deep sm:text-sm"
+                className="font-mono-tabular inline-flex items-center gap-1 whitespace-nowrap rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2 py-1 text-xs font-medium text-sage-deep sm:gap-1.5 sm:px-2.5 sm:text-sm"
                 aria-label="Thời gian còn lại"
               >
-                <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>{formatCountdown(remainingSeconds)}</span>
               </span>
+            )}
+
+            {stage !== 'completed' && (
+              <button
+                type="button"
+                onClick={() => setOptionsOpen((prev) => !prev)}
+                aria-expanded={optionsOpen}
+                aria-controls={optionsPanelId}
+                aria-label="Mở menu tùy chọn đồng hồ, chuông và giọng đọc"
+                className={`min-h-[38px] shrink-0 cursor-pointer whitespace-nowrap px-2.5 py-1.5 text-xs font-medium sm:px-3 ${
+                  optionsOpen || isSpeaking ? 'zen-btn-glass-active' : 'zen-btn-glass text-ink-soft'
+                }`}
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>Tùy chọn</span>
+              </button>
             )}
 
             <button
@@ -241,6 +267,73 @@ export const DailyMindfulnessGuide: React.FC<DailyMindfulnessGuideProps> = ({
             </button>
           </div>
         </div>
+
+        {/* Collapsible Options Menu Panel (timer, chime, read-aloud, mute, voice/speed) */}
+        {stage !== 'completed' && optionsOpen && (
+          <div
+            id={optionsPanelId}
+            role="region"
+            aria-label="Tùy chọn thực hành"
+            className="zen-scrollbar max-h-[46vh] shrink-0 overflow-y-auto border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]/75 px-4 py-3 sm:px-6 sm:py-3.5"
+          >
+            <NarrationControls
+              compact
+              onMuteActivated={stopSpeech}
+              prefixControls={
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setTimerEnabled((prev) => !prev)}
+                    aria-pressed={timerEnabled}
+                    className={`min-h-[38px] px-3 py-1.5 text-xs font-medium ${
+                      timerEnabled ? 'zen-btn-glass-active' : 'zen-btn-glass text-ink-soft'
+                    }`}
+                  >
+                    <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>
+                      Đồng hồ ({exercise.duration}): {timerEnabled ? 'Bật' : 'Tắt'}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setChimeEnabled((prev) => !prev)}
+                    aria-pressed={chimeEnabled}
+                    className={`min-h-[38px] px-3 py-1.5 text-xs font-medium ${
+                      chimeEnabled ? 'zen-btn-glass-active' : 'zen-btn-glass text-ink-soft'
+                    }`}
+                  >
+                    {chimeEnabled ? (
+                      <Bell className="h-3.5 w-3.5" aria-hidden="true" />
+                    ) : (
+                      <BellOff className="h-3.5 w-3.5 text-[var(--text-muted)]" aria-hidden="true" />
+                    )}
+                    <span>Chuông: {chimeEnabled ? 'Bật' : 'Tắt'}</span>
+                  </button>
+
+                  {canReadAloud && (
+                    <button
+                      type="button"
+                      onClick={handleToggleSpeech}
+                      disabled={narrationSettings.muted}
+                      aria-pressed={isSpeaking}
+                      className={`min-h-[38px] px-3 py-1.5 text-xs font-medium disabled:opacity-45 ${
+                        isSpeaking ? 'zen-btn-glass-active' : 'zen-btn-glass text-ink-soft'
+                      }`}
+                    >
+                      {isSpeaking ? (
+                        <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />
+                      ) : (
+                        <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      )}
+                      <span>{isSpeaking ? 'Dừng đọc' : 'Đọc to'}</span>
+                    </button>
+                  )}
+                </>
+              }
+            />
+          </div>
+        )}
 
         {/* Scrollable Middle Content */}
         <div className="zen-scrollbar min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-3.5 sm:space-y-5 sm:px-7 sm:py-5">
@@ -283,68 +376,6 @@ export const DailyMindfulnessGuide: React.FC<DailyMindfulnessGuideProps> = ({
                 {exercise.knowing}
               </p>
             </header>
-          )}
-
-          {/* Unified Compact Audio, Timer & Read-Aloud Toolbar */}
-          {stage !== 'completed' && (
-            <div className="border-y border-[var(--border-hairline)] py-2.5 sm:py-3">
-              <NarrationControls
-                compact
-                onMuteActivated={stopSpeech}
-                prefixControls={
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => setTimerEnabled((prev) => !prev)}
-                      aria-pressed={timerEnabled}
-                      className={`min-h-[38px] px-3 py-1.5 text-xs font-medium ${
-                        timerEnabled ? 'zen-btn-glass-active' : 'zen-btn-glass text-ink-soft'
-                      }`}
-                    >
-                      <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>
-                        Đồng hồ ({exercise.duration}): {timerEnabled ? 'Bật' : 'Tắt'}
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setChimeEnabled((prev) => !prev)}
-                      aria-pressed={chimeEnabled}
-                      className={`min-h-[38px] px-3 py-1.5 text-xs font-medium ${
-                        chimeEnabled ? 'zen-btn-glass-active' : 'zen-btn-glass text-ink-soft'
-                      }`}
-                    >
-                      {chimeEnabled ? (
-                        <Bell className="h-3.5 w-3.5" aria-hidden="true" />
-                      ) : (
-                        <BellOff className="h-3.5 w-3.5 text-[var(--text-muted)]" aria-hidden="true" />
-                      )}
-                      <span>Chuông: {chimeEnabled ? 'Bật' : 'Tắt'}</span>
-                    </button>
-
-                    {canReadAloud && (
-                      <button
-                        type="button"
-                        onClick={handleToggleSpeech}
-                        disabled={narrationSettings.muted}
-                        aria-pressed={isSpeaking}
-                        className={`min-h-[38px] px-3 py-1.5 text-xs font-medium disabled:opacity-45 ${
-                          isSpeaking ? 'zen-btn-glass-active' : 'zen-btn-glass text-ink-soft'
-                        }`}
-                      >
-                        {isSpeaking ? (
-                          <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />
-                        ) : (
-                          <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-                        )}
-                        <span>{isSpeaking ? 'Dừng đọc' : 'Đọc to'}</span>
-                      </button>
-                    )}
-                  </>
-                }
-              />
-            </div>
           )}
 
           {/* Stage 1: Intro */}
