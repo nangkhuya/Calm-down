@@ -120,9 +120,28 @@ export type CheckInMode = 'simple' | 'nuanced' | 'practitioner';
 
 export type VedanaId = 'lac-tho' | 'kho-tho' | 'xa-tho';
 
+export type Step1SelectionKind = 'camxuc' | 'trangthai';
+export type Step1IntensityLevel = 1 | 2 | 3 | 4 | 5;
+
+export interface Step1SelectionItem {
+  loai: Step1SelectionKind;
+  id: string;
+  ten: string;
+  sacThai: string | null;
+  sacThaiId?: string | null;
+  capDo: Step1IntensityLevel | null;
+}
+
+export interface Step1ResultPayload {
+  chuaGoiTen: boolean;
+  danhSach: Step1SelectionItem[];
+  camGiacCoThe: string[];
+}
+
 export interface PracticeStateSelection {
   id: string;
   group: 'practice';
+  capDo?: Step1IntensityLevel | null;
 }
 
 export interface UnderneathSelection {
@@ -143,6 +162,9 @@ export interface EmotionCheckInEntry {
   vedana?: VedanaId;
   bodySensations?: string[];
   underneath?: UnderneathSelection;
+  step1Selections?: Step1SelectionItem[];
+  chuaGoiTen?: boolean;
+  camGiacCoThe?: string[];
 }
 
 export interface StoredTherapyRecord<T = unknown> {

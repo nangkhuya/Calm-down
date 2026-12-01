@@ -5,6 +5,8 @@ import type {
   EmotionFamilyDefinition,
   PracticeStateDefinition,
   PracticeStateSelection,
+  Step1IntensityLevel,
+  Step1SelectionItem,
   UnderneathSelection,
   VedanaDefinition,
   VedanaId,
@@ -39,6 +41,26 @@ export const UNNAMED_EMOTION = {
   label: 'Chưa gọi tên được',
   hint: 'Thử mô tả bằng cơ thể: bạn thấy gì ở ngực, bụng, vai, đầu?',
 } as const;
+
+export const EXCLUSIVE_BODY_SENSATION_ID = 'khong-cam-nhan';
+
+export const STEP1_INTENSITY_LEVELS: ReadonlyArray<{
+  value: Step1IntensityLevel;
+  label: string;
+}> = [
+  { value: 1, label: 'Thoảng qua' },
+  { value: 2, label: 'Nhẹ' },
+  { value: 3, label: 'Vừa' },
+  { value: 4, label: 'Rõ' },
+  { value: 5, label: 'Mạnh' },
+];
+
+export function getStep1IntensityLabel(
+  level: Step1IntensityLevel | null | undefined
+): string | null {
+  if (!level) return null;
+  return STEP1_INTENSITY_LEVELS.find((l) => l.value === level)?.label ?? null;
+}
 
 /**
  * 17 thẻ cảm xúc gốc (giữ nguyên toàn bộ 13 ID cũ để tương thích ngược) kèm sắc thái tầng 2.
@@ -561,6 +583,63 @@ export function normalizeEntry(
   }
   if (normalizedUnderneath) {
     result.underneath = normalizedUnderneath;
+  }
+
+  if (typeof raw.chuaGoiTen === 'boolean') {
+    result.chuaGoiTen = raw.chuaGoiTen;
+  }
+
+  if (Array.isArray(raw.camGiacCoThe)) {
+    const cleanLabels = Array.from(
+      new Set(
+        raw.camGiacCoThe
+          .filter((item): item is string => typeof item === 'string')
+          .map((item) => item.trim())
+          .filter(Boolean)
+      )
+    ).slice(0, 3);
+    if (cleanLabels.length > 0) {
+      result.camGiacCoThe = cleanLabels;
+    }
+  }
+
+  if (Array.isArray(raw.step1Selections)) {
+    const cleanSelections: Step1SelectionItem[] = [];
+    for (const item of raw.step1Selections) {
+      if (!item || typeof item !== 'object') continue;
+      const obj = item as Partial<Step1SelectionItem>;
+      if (
+        (obj.loai === 'camxuc' || obj.loai === 'trangthai') &&
+        typeof obj.id === 'string' &&
+        obj.id.trim() &&
+        typeof obj.ten === 'string' &&
+        obj.ten.trim()
+      ) {
+        const validCapDo =
+          obj.capDo === 1 ||
+          obj.capDo === 2 ||
+          obj.capDo === 3 ||
+          obj.capDo === 4 ||
+          obj.capDo === 5
+            ? obj.capDo
+            : null;
+        cleanSelections.push({
+          loai: obj.loai,
+          id: obj.id.trim(),
+          ten: obj.ten.trim(),
+          sacThai: typeof obj.sacThai === 'string' && obj.sacThai.trim() ? obj.sacThai.trim() : null,
+          sacThaiId:
+            typeof obj.sacThaiId === 'string' && obj.sacThaiId.trim()
+              ? obj.sacThaiId.trim()
+              : null,
+          capDo: validCapDo,
+        });
+      }
+      if (cleanSelections.length >= 3) break;
+    }
+    if (cleanSelections.length > 0) {
+      result.step1Selections = cleanSelections;
+    }
   }
 
   return result;

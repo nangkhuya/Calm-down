@@ -984,3 +984,32 @@
     font-size: 8.5pt;
   }
 }
+
+@keyframes trayShake {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  20% {
+    transform: translate3d(-6px, 0, 0);
+  }
+  45% {
+    transform: translate3d(6px, 0, 0);
+  }
+  70% {
+    transform: translate3d(-4px, 0, 0);
+  }
+  85% {
+    transform: translate3d(3px, 0, 0);
+  }
+}
+
+.animate-tray-shake {
+  animation: trayShake 340ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-tray-shake {
+    animation: none;
+  }
+}
+

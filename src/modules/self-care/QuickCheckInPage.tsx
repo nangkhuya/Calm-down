@@ -21,7 +21,6 @@ import {
 import type {
   CheckInMode,
   EmotionCheckInEntry,
-  PracticeStateSelection,
   VedanaId,
 } from '../../types/selfCare.ts';
 import {
@@ -42,6 +41,16 @@ import {
   loadCheckInMode,
   saveCheckInMode,
 } from './emotionCatalog.ts';
+import {
+  buildLegacyArraysFromStep1,
+  buildStep1ResultPayload,
+  clearStep1Draft,
+  createInitialStep1Draft,
+  formatStep1ChipText,
+  loadStep1Draft,
+  saveStep1Draft,
+  type Step1DraftState,
+} from './step1DeckEngine.ts';
 
 type ActiveTab = 'checkin' | 'trends';
 const TOTAL_STEPS = 5;
@@ -78,23 +87,22 @@ export const QuickCheckInPage: React.FC = () => {
   const [completedEntry, setCompletedEntry] = useState<EmotionCheckInEntry | null>(null);
   const [resetSignal, setResetSignal] = useState(0);
 
-  // Step 1 fields (Part A + Part B)
-  const [emotions, setEmotions] = useState<string[]>(() =>
-    Array.isArray(locationState?.prefillEmotions)
-      ? locationState.prefillEmotions.filter((id) => !isPracticeStateId(id)).slice(0, 3)
-      : []
-  );
-  const [practiceIds, setPracticeIds] = useState<string[]>(() =>
-    Array.isArray(locationState?.prefillPracticeIds)
-      ? locationState.prefillPracticeIds.filter((id) => isPracticeStateId(id)).slice(0, 3)
-      : []
-  );
-
-  const [bodySensations, setBodySensations] = useState<string[]>(() =>
-    Array.isArray(locationState?.prefillBodySensations)
-      ? locationState.prefillBodySensations.slice(0, 3)
-      : []
-  );
+  // Step 1 draft state (persisted in sessionStorage across step/route changes)
+  const [step1Draft, setStep1Draft] = useState<Step1DraftState>(() => {
+    if (hasPrefilledPrimary) {
+      const preEmotions = Array.isArray(locationState?.prefillEmotions)
+        ? locationState.prefillEmotions.filter((id) => !isPracticeStateId(id)).slice(0, 3)
+        : [];
+      const prePractice = Array.isArray(locationState?.prefillPracticeIds)
+        ? locationState.prefillPracticeIds.filter((id) => isPracticeStateId(id)).slice(0, 3)
+        : [];
+      const preBody = Array.isArray(locationState?.prefillBodySensations)
+        ? locationState.prefillBodySensations.slice(0, 3)
+        : [];
+      return createInitialStep1Draft(preEmotions, prePractice, preBody);
+    }
+    return loadStep1Draft() ?? createInitialStep1Draft();
+  });
 
   const [vedana, setVedana] = useState<VedanaId | undefined>(locationState?.prefillVedana);
 
@@ -157,12 +165,38 @@ export const QuickCheckInPage: React.FC = () => {
     saveCheckInMode(nextMode);
   };
 
+  useEffect(() => {
+    if (!completedEntry) {
+      saveStep1Draft(step1Draft);
+    }
+  }, [completedEntry, step1Draft]);
+
   const allContexts = useMemo(
     () => Array.from(new Set([...DEFAULT_CONTEXT_TAGS, ...customContexts])),
     [customContexts]
   );
 
-  const totalSelectedCount = emotions.length + practiceIds.length;
+  const step1Payload = useMemo(
+    () =>
+      buildStep1ResultPayload(
+        step1Draft.chuaGoiTen,
+        step1Draft.danhSach,
+        step1Draft.bodySensationIds
+      ),
+    [step1Draft.chuaGoiTen, step1Draft.danhSach, step1Draft.bodySensationIds]
+  );
+
+  const legacyStep1 = useMemo(
+    () =>
+      buildLegacyArraysFromStep1(
+        step1Draft.chuaGoiTen,
+        step1Draft.danhSach,
+        step1Draft.bodySensationIds
+      ),
+    [step1Draft.chuaGoiTen, step1Draft.danhSach, step1Draft.bodySensationIds]
+  );
+
+  const canContinueStep1 = step1Payload.chuaGoiTen || step1Payload.danhSach.length > 0;
 
   const handleToggleContext = (tag: string) => {
     setContexts((prev) =>
@@ -181,10 +215,9 @@ export const QuickCheckInPage: React.FC = () => {
   };
 
   const resetWizard = () => {
+    clearStep1Draft();
     setStep(1);
-    setEmotions([]);
-    setPracticeIds([]);
-    setBodySensations([]);
+    setStep1Draft(createInitialStep1Draft());
     setVedana(undefined);
     setUnderneathFamilyId(undefined);
     setIntensity(5);
@@ -197,30 +230,32 @@ export const QuickCheckInPage: React.FC = () => {
   };
 
   const handleSaveCheckIn = async (skipNote = false) => {
-    if (totalSelectedCount === 0 || saving) return;
+    if (!canContinueStep1 || saving) return;
     setSaving(true);
     try {
-      const practiceSelections: PracticeStateSelection[] = practiceIds.map((id) => ({
-        id,
-        group: 'practice',
-      }));
-
       const saved = await saveEmotionCheckIn({
-        emotions,
+        emotions: legacyStep1.emotions,
         intensity,
         contexts,
         sleepHours,
         sleepQuality,
         note: skipNote ? '' : note,
         mode,
-        practice: practiceSelections.length > 0 ? practiceSelections : undefined,
+        practice: legacyStep1.practice.length > 0 ? legacyStep1.practice : undefined,
         vedana: mode === 'practitioner' ? vedana : undefined,
-        bodySensations: bodySensations.length > 0 ? bodySensations : undefined,
+        bodySensations:
+          legacyStep1.bodySensations.length > 0 ? legacyStep1.bodySensations : undefined,
         underneath:
           mode !== 'simple' && underneathFamilyId
             ? { familyId: underneathFamilyId }
             : undefined,
+        chuaGoiTen: step1Payload.chuaGoiTen,
+        step1Selections:
+          step1Payload.danhSach.length > 0 ? step1Payload.danhSach : undefined,
+        camGiacCoThe:
+          step1Payload.camGiacCoThe.length > 0 ? step1Payload.camGiacCoThe : undefined,
       });
+      clearStep1Draft();
       setEntries((prev) => [saved, ...prev]);
       setCompletedEntry(saved);
     } finally {
@@ -259,7 +294,7 @@ export const QuickCheckInPage: React.FC = () => {
   }, [completedEntry]);
 
   return (
-    <div className="animate-view-enter mx-auto max-w-4xl space-y-6">
+    <div className="animate-view-enter mx-auto max-w-[960px] space-y-6">
       {/* Top Breadcrumb + Mode Tabs */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
@@ -332,9 +367,12 @@ export const QuickCheckInPage: React.FC = () => {
               </p>
               <div className="space-y-1 text-xs text-ink-faint">
                 <p>
-                  Vừa lưu: {formatEntryPrimarySummary(completedEntry, ', ')} · Cường độ{' '}
-                  {completedEntry.intensity}/10 · Ngủ {completedEntry.sleepHours}h (chất lượng{' '}
-                  {completedEntry.sleepQuality}/5)
+                  Vừa lưu:{' '}
+                  {completedEntry.step1Selections && completedEntry.step1Selections.length > 0
+                    ? completedEntry.step1Selections.map(formatStep1ChipText).join(', ')
+                    : formatEntryPrimarySummary(completedEntry, ', ')}{' '}
+                  · Cường độ {completedEntry.intensity}/10 · Ngủ {completedEntry.sleepHours}h (chất
+                  lượng {completedEntry.sleepQuality}/5)
                 </p>
                 {completedEntry.vedana && (
                   <p>
@@ -342,11 +380,16 @@ export const QuickCheckInPage: React.FC = () => {
                     {getVedanaInfo(completedEntry.vedana)?.sub})
                   </p>
                 )}
-                {completedEntry.bodySensations && completedEntry.bodySensations.length > 0 && (
-                  <p>
-                    Cảm giác nơi thân:{' '}
-                    {completedEntry.bodySensations.map(getBodySensationLabel).join(', ')}
-                  </p>
+                {completedEntry.camGiacCoThe && completedEntry.camGiacCoThe.length > 0 ? (
+                  <p>Cảm giác cơ thể: {completedEntry.camGiacCoThe.join(', ')}</p>
+                ) : (
+                  completedEntry.bodySensations &&
+                  completedEntry.bodySensations.length > 0 && (
+                    <p>
+                      Cảm giác nơi thân:{' '}
+                      {completedEntry.bodySensations.map(getBodySensationLabel).join(', ')}
+                    </p>
+                  )
                 )}
                 {completedEntry.underneath?.familyId && (
                   <p>Bên dưới: {getEmotionLabel(completedEntry.underneath.familyId)}</p>
@@ -409,7 +452,7 @@ export const QuickCheckInPage: React.FC = () => {
             </div>
           </section>
         ) : (
-          <section className="zen-card space-y-6 p-6 sm:p-8">
+          <section className="zen-card space-y-6 p-4 sm:p-7 lg:p-8">
             {/* Progress Bar + Always-visible Stop button */}
             <div className="space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -441,24 +484,19 @@ export const QuickCheckInPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Step 1: 3 Modes + 2-tier Emotions + Practice States + Unnamed + Body + Underneath + Vedana */}
+            {/* Step 1: Tinder Swipe Cards + 3 Modes + Body Sensations */}
             {step === 1 && (
               <EmotionSelectorPanel
                 mode={mode}
                 onModeChange={handleModeChange}
-                emotions={emotions}
-                onEmotionsChange={setEmotions}
-                practiceIds={practiceIds}
-                onPracticeIdsChange={setPracticeIds}
-                bodySensations={bodySensations}
-                onBodySensationsChange={setBodySensations}
-                vedana={vedana}
-                onVedanaChange={setVedana}
-                underneathFamilyId={underneathFamilyId}
-                onUnderneathFamilyIdChange={setUnderneathFamilyId}
+                draft={step1Draft}
+                onDraftChange={setStep1Draft}
                 title="Lúc này bên trong bạn có những cảm xúc nào?"
                 subtitle="Chọn tối đa 3 mục gần nhất với bạn lúc này"
                 resetSignal={resetSignal}
+                onContinueStep={() => setStep(2)}
+                onSkipStep={handleSkipStep}
+                canContinue={canContinueStep1}
               />
             )}
 
@@ -678,8 +716,12 @@ export const QuickCheckInPage: React.FC = () => {
               </div>
             )}
 
-            {/* Navigation Footer (Always has Skip / Back / Next or Save) */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-5">
+            {/* Navigation Footer (Always has Skip / Back / Next or Save; Step 1 on Mobile uses EmotionSelectorPanel's sticky bar) */}
+            <div
+              className={`${
+                step === 1 ? 'hidden sm:flex' : 'flex'
+              } flex-wrap items-center justify-between gap-3 border-t border-hairline pt-5`}
+            >
               <div className="flex items-center gap-2">
                 {step > 1 && (
                   <button
@@ -702,7 +744,7 @@ export const QuickCheckInPage: React.FC = () => {
               {step < TOTAL_STEPS ? (
                 <button
                   type="button"
-                  disabled={step === 1 && totalSelectedCount === 0}
+                  disabled={step === 1 && !canContinueStep1}
                   onClick={() => setStep((s) => Math.min(TOTAL_STEPS, s + 1))}
                   className="zen-btn-primary text-sm disabled:opacity-45"
                 >
@@ -712,7 +754,7 @@ export const QuickCheckInPage: React.FC = () => {
               ) : (
                 <button
                   type="button"
-                  disabled={saving || totalSelectedCount === 0}
+                  disabled={saving || !canContinueStep1}
                   onClick={() => void handleSaveCheckIn(false)}
                   className="zen-btn-primary text-sm disabled:opacity-45"
                 >
