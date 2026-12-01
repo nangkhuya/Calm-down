@@ -419,7 +419,7 @@ export const PrivacyPage: React.FC = () => {
           </button>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 border-y border-hairline py-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 border-t border-hairline pt-4 sm:grid-cols-3">
           <div className="rounded-xl border border-hairline bg-paper/70 px-3.5 py-2.5">
             <div className="text-[11px] font-medium uppercase tracking-wider text-ink-faint">
               Phiên bản hiện tại
@@ -453,104 +453,76 @@ export const PrivacyPage: React.FC = () => {
           </div>
         </div>
 
-        <div
-          role="status"
-          aria-live="polite"
-          className="rounded-2xl border border-sage/25 bg-mist/45 px-4 py-3 text-xs leading-relaxed text-ink"
-        >
-          {justUpdated ? (
-            <span>
-              <strong className="font-medium text-sage-deep">Đã cập nhật mới nhất: </strong>
-              Ứng dụng vừa làm mới sang phiên bản{' '}
-              <span className="font-mono-tabular font-medium">
-                v{resolveNewestBuildVersion(activeVersion, justUpdated.version)}
-              </span>{' '}
-              lúc{' '}
-              <span className="font-mono-tabular">
-                {formatAppDateTime(justUpdated.updatedAt)}
-              </span>
-              . Dữ liệu cá nhân của bạn vẫn được giữ nguyên vẹn.
-            </span>
-          ) : updateResult?.status === 'update-applied' ? (
-            <span>
-              <strong className="font-medium text-sage-deep">Đang cập nhật phiên bản mới: </strong>
-              Phát hiện bản{' '}
-              <span className="font-mono-tabular font-medium">
-                v{updateResult.latest?.version ?? activeVersion}
-              </span>
-              {updateResult.latest?.buildTime
-                ? ` (${formatAppDateTime(updateResult.latest.buildTime)})`
-                : ''}
-              . Ứng dụng đang tải lại để áp dụng các tính năng mới…
-            </span>
-          ) : updateResult?.status === 'update-available' ? (
-            <span>
-              <strong className="font-medium text-seal-text">Có bản cập nhật mới: </strong>
-              Phiên bản{' '}
-              <span className="font-mono-tabular font-medium">
-                v{updateResult.latest?.version ?? activeVersion}
-              </span>
-              {updateResult.latest?.buildTime
-                ? ` (${formatAppDateTime(updateResult.latest.buildTime)})`
-                : ''}{' '}
-              đã sẵn sàng. Nhấn <strong>Làm mới &amp; Cập nhật</strong> để áp dụng ngay.
-            </span>
-          ) : updateResult?.status === 'offline' ? (
-            <span>
-              <strong className="font-medium text-ink">Đang ngoại tuyến: </strong>
-              Chưa thể kết nối máy chủ để kiểm tra bản mới. Bạn vẫn đang dùng ổn định phiên bản{' '}
-              <span className="font-mono-tabular font-medium">v{activeVersion}</span>.
-            </span>
-          ) : updateResult?.status === 'standalone' ? (
-            <span>
-              <strong className="font-medium text-sage-deep">Bản HTML độc lập (Up-to-date): </strong>
-              Phiên bản{' '}
-              <span className="font-mono-tabular font-medium">v{activeVersion}</span> · phát hành{' '}
-              <span className="font-mono-tabular">
-                {formatAppDateTime(activeBuildTime)}
-              </span>
-              .
-            </span>
-          ) : (
-            <span>
-              <strong className="font-medium text-sage-deep">
-                Đã cập nhật mới nhất (Up-to-date):{' '}
-              </strong>
-              Bạn đang sử dụng phiên bản mới nhất{' '}
-              <span className="font-mono-tabular font-medium">v{activeVersion}</span>
-              {updateResult?.checkedAt
-                ? ` · kiểm tra lúc ${formatAppDateTime(updateResult.checkedAt)}`
-                : ''}
-              .
-            </span>
-          )}
-        </div>
-
-        {/* Quy ước nâng phiên bản (5 thay đổi -> +1 patch) & Nhật ký thay đổi */}
-        <div className="space-y-3 border-t border-hairline pt-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div className="min-w-0 space-y-0.5 text-ink-soft">
-              <p className="font-medium text-ink">
-                Quy ước phiên bản: mỗi{' '}
-                <span className="font-mono-tabular">{versionSummary.changesPerBump}</span> thay đổi
-                mới sẽ nâng lên <span className="font-mono-tabular">1</span> phiên bản
-              </p>
-              <p>
-                Tiến độ lên{' '}
-                <span className="font-mono-tabular font-medium text-ink">
-                  v{versionSummary.nextVersion}
-                </span>
-                :{' '}
-                <span className="font-mono-tabular font-medium text-sage-deep">
-                  {versionSummary.pendingChanges}/{versionSummary.changesPerBump}
+        {(justUpdated ||
+          updateResult?.status === 'update-applied' ||
+          updateResult?.status === 'update-available' ||
+          updateResult?.status === 'offline' ||
+          updateResult?.status === 'standalone') && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="rounded-2xl border border-sage/25 bg-mist/45 px-4 py-3 text-xs leading-relaxed text-ink"
+          >
+            {justUpdated ? (
+              <span>
+                <strong className="font-medium text-sage-deep">Đã cập nhật mới nhất: </strong>
+                Ứng dụng vừa làm mới sang phiên bản{' '}
+                <span className="font-mono-tabular font-medium">
+                  v{resolveNewestBuildVersion(activeVersion, justUpdated.version)}
                 </span>{' '}
-                thay đổi{' '}
-                {versionSummary.pendingChanges === 0
-                  ? '· vừa chạm mốc nâng phiên bản'
-                  : `(còn ${versionSummary.remainingForNextBump} thay đổi nữa)`}
-              </p>
-            </div>
+                lúc{' '}
+                <span className="font-mono-tabular">
+                  {formatAppDateTime(justUpdated.updatedAt)}
+                </span>
+                . Dữ liệu cá nhân của bạn vẫn được giữ nguyên vẹn.
+              </span>
+            ) : updateResult?.status === 'update-applied' ? (
+              <span>
+                <strong className="font-medium text-sage-deep">Đang cập nhật phiên bản mới: </strong>
+                Phát hiện bản{' '}
+                <span className="font-mono-tabular font-medium">
+                  v{updateResult.latest?.version ?? activeVersion}
+                </span>
+                {updateResult.latest?.buildTime
+                  ? ` (${formatAppDateTime(updateResult.latest.buildTime)})`
+                  : ''}
+                . Ứng dụng đang tải lại để áp dụng các tính năng mới…
+              </span>
+            ) : updateResult?.status === 'update-available' ? (
+              <span>
+                <strong className="font-medium text-seal-text">Có bản cập nhật mới: </strong>
+                Phiên bản{' '}
+                <span className="font-mono-tabular font-medium">
+                  v{updateResult.latest?.version ?? activeVersion}
+                </span>
+                {updateResult.latest?.buildTime
+                  ? ` (${formatAppDateTime(updateResult.latest.buildTime)})`
+                  : ''}{' '}
+                đã sẵn sàng. Nhấn <strong>Làm mới &amp; Cập nhật</strong> để áp dụng ngay.
+              </span>
+            ) : updateResult?.status === 'offline' ? (
+              <span>
+                <strong className="font-medium text-ink">Đang ngoại tuyến: </strong>
+                Chưa thể kết nối máy chủ để kiểm tra bản mới. Bạn vẫn đang dùng ổn định phiên bản{' '}
+                <span className="font-mono-tabular font-medium">v{activeVersion}</span>.
+              </span>
+            ) : (
+              <span>
+                <strong className="font-medium text-sage-deep">Bản HTML độc lập (Up-to-date): </strong>
+                Phiên bản{' '}
+                <span className="font-mono-tabular font-medium">v{activeVersion}</span> · phát hành{' '}
+                <span className="font-mono-tabular">
+                  {formatAppDateTime(activeBuildTime)}
+                </span>
+                .
+              </span>
+            )}
+          </div>
+        )}
 
+        {/* Nhật ký thay đổi */}
+        <div className="space-y-3 border-t border-hairline pt-4">
+          <div className="flex justify-end">
             <button
               type="button"
               onClick={() => setChangelogOpen((prev) => !prev)}
