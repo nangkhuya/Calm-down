@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { SealProgressRing } from '../../components/artwork/index.ts';
 import {
@@ -33,6 +33,135 @@ export const HomeTodayWidgetCard: React.FC<HomeTodayWidgetCardProps> = ({
 }) => {
   const isHero = variant === 'hero';
   const isPreview = variant === 'preview';
+
+  const mn10ContainerRef = useRef<HTMLDivElement | null>(null);
+  const [mn10SpanEl, setMn10SpanEl] = useState<HTMLSpanElement | null>(null);
+  const [mobileMn10FontPx, setMobileMn10FontPx] = useState<number | null>(null);
+
+  useLayoutEffect(() => {
+    if (typeof window === 'undefined') return;
+    const container = mn10ContainerRef.current;
+    const span = mn10SpanEl;
+    if (!container || !span) return;
+
+    const basePx = isPreview ? 12 : 14;
+    const minSingleLinePx = isPreview ? 9.5 : 10.5;
+
+    const getVisualLineMetrics = (el: HTMLElement) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const rects = Array.from(range.getClientRects()).filter(
+        (r) => r.width > 1 && r.height > 1
+      );
+      if (rects.length === 0) {
+        return { lineCount: 1, lastLineWidth: el.getBoundingClientRect().width };
+      }
+
+      const lines: { top: number; left: number; right: number }[] = [];
+      for (const rect of rects) {
+        const last = lines[lines.length - 1];
+        if (last && Math.abs(rect.top - last.top) < basePx * 0.65) {
+          last.left = Math.min(last.left, rect.left);
+          last.right = Math.max(last.right, rect.right);
+        } else {
+          lines.push({ top: rect.top, left: rect.left, right: rect.right });
+        }
+      }
+
+      const lastLine = lines[lines.length - 1];
+      return {
+        lineCount: lines.length,
+        lastLineWidth: lastLine ? lastLine.right - lastLine.left : 0,
+      };
+    };
+
+    const measure = () => {
+      if (window.innerWidth >= 640) {
+        setMobileMn10FontPx(null);
+        return;
+      }
+
+      const availableWidth = container.clientWidth;
+      if (availableWidth <= 0) return;
+
+      const prevFontSize = span.style.fontSize;
+      const prevWhiteSpace = span.style.whiteSpace;
+
+      span.style.fontSize = `${basePx}px`;
+      span.style.whiteSpace = 'normal';
+      const { lineCount, lastLineWidth } = getVisualLineMetrics(span);
+
+      let nextFontPx: number | null = null;
+
+      if (lineCount > 1) {
+        span.style.whiteSpace = 'nowrap';
+        const singleLineWidth = span.getBoundingClientRect().width;
+        span.style.whiteSpace = 'normal';
+
+        // If wrapped onto 2+ lines and the final line only holds ~1 trailing token (e.g. "(MN 10)" or one word),
+        // shrink gently on mobile so 2-line cases fit cleanly on 1 line, or multi-line cases pull the orphan up:
+        const hasOrphanLastLine =
+          lineCount >= 2 && lastLineWidth <= Math.max(82, availableWidth * 0.46);
+
+        if (hasOrphanLastLine) {
+          let candidate = Math.min(
+            basePx - 0.5,
+            Math.floor(((basePx * (availableWidth - 2)) / Math.max(1, singleLineWidth)) * 2) / 2
+          );
+          candidate = Math.max(minSingleLinePx, candidate);
+
+          // Step down in 0.5px increments if needed so nowrap width truly fits inside availableWidth
+          while (candidate > minSingleLinePx) {
+            span.style.fontSize = `${candidate}px`;
+            span.style.whiteSpace = 'nowrap';
+            if (span.getBoundingClientRect().width <= availableWidth - 1) {
+              break;
+            }
+            candidate -= 0.5;
+          }
+
+          span.style.fontSize = `${candidate}px`;
+          span.style.whiteSpace = 'nowrap';
+          const fitsSingleLine = span.getBoundingClientRect().width <= availableWidth - 1;
+          span.style.whiteSpace = 'normal';
+
+          if (fitsSingleLine) {
+            nextFontPx = candidate;
+          } else {
+            // Very long quote that can't fit on 1 line even at minSingleLinePx:
+            // try pulling the orphan word up onto the previous line at a gentle size
+            for (let sz = basePx - 0.5; sz >= minSingleLinePx; sz -= 0.5) {
+              span.style.fontSize = `${sz}px`;
+              const metrics = getVisualLineMetrics(span);
+              if (metrics.lineCount < lineCount) {
+                nextFontPx = sz;
+                break;
+              }
+            }
+          }
+        }
+      }
+
+      span.style.fontSize = prevFontSize;
+      span.style.whiteSpace = prevWhiteSpace;
+
+      setMobileMn10FontPx((curr) => (curr === nextFontPx ? curr : nextFontPx));
+    };
+
+    measure();
+
+    let observer: ResizeObserver | undefined;
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(measure);
+      observer.observe(container);
+    }
+    window.addEventListener('resize', measure);
+
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [mn10SpanEl, activeContemplation.number, isPreview]);
 
   const containerClass = isHero
     ? 'animate-stagger-enter flex items-center gap-3.5 pt-1 sm:gap-7'
@@ -140,7 +269,7 @@ export const HomeTodayWidgetCard: React.FC<HomeTodayWidgetCardProps> = ({
           onClick={onAdvanceContemplation}
           title="Chạm để chuyển câu quán niệm tiếp theo (tự chuyển mỗi 30 giây)"
           aria-label={`Câu quán niệm hiện tại: ${activeContemplation.text}. Chạm để chuyển câu tiếp theo.`}
-          className={`group mt-2 flex w-full cursor-pointer items-start gap-2.5 rounded-xl py-0.5 pr-2 text-left text-ink-soft transition-colors hover:text-ink sm:mt-2.5 ${
+          className={`group mt-2 flex w-full cursor-pointer items-start gap-2 rounded-xl py-0.5 pr-0 text-left text-ink-soft transition-colors hover:text-ink sm:mt-2.5 sm:gap-2.5 sm:pr-2 ${
             isPreview ? 'text-xs sm:text-sm' : 'text-sm sm:text-base'
           }`}
         >
@@ -151,15 +280,19 @@ export const HomeTodayWidgetCard: React.FC<HomeTodayWidgetCardProps> = ({
               reducedMotion={prefersReduced}
             />
           </div>
-          <div className="min-w-0 flex-1" aria-live="polite">
+          <div ref={mn10ContainerRef} className="min-w-0 flex-1" aria-live="polite">
             <AnimatePresence mode="wait">
               <motion.span
+                ref={setMn10SpanEl}
                 key={activeContemplation.number}
                 initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 2 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -2 }}
                 transition={
                   prefersReduced ? { duration: 0.01 } : { duration: 0.28, ease: 'easeOut' }
+                }
+                style={
+                  mobileMn10FontPx !== null ? { fontSize: `${mobileMn10FontPx}px` } : undefined
                 }
                 className="inline-block leading-relaxed"
               >
@@ -170,7 +303,7 @@ export const HomeTodayWidgetCard: React.FC<HomeTodayWidgetCardProps> = ({
                     (<em>{activeContemplation.paliTerm}</em>).
                   </>
                 )}{' '}
-                <span className="text-[0.88em] text-ink-faint transition-colors group-hover:text-ink-soft">
+                <span className="whitespace-nowrap text-[0.88em] text-ink-faint transition-colors group-hover:text-ink-soft">
                   ({MN10_SOURCE_LABEL})
                 </span>
               </motion.span>
