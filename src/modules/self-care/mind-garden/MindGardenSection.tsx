@@ -637,13 +637,9 @@ export const MindGardenSection: React.FC = () => {
 
       {/* Header ngay đầu trang Vườn Tâm */}
       <div className="min-w-0">
-        <p className="zen-label flex items-center gap-1.5 whitespace-nowrap">
-          <Sprout className="h-3.5 w-3.5 shrink-0 text-sage-deep" strokeWidth={1.6} aria-hidden="true" />
-          <span>Đất tâm · Quan sát vô thường</span>
-        </p>
         <h1
           id="mind-garden-title"
-          className="mt-1.5 font-serif-zen text-[2rem] font-medium text-ink sm:text-[2.65rem]"
+          className="font-serif-zen text-[2rem] font-medium text-ink sm:text-[2.65rem]"
         >
           Vườn Tâm
         </h1>
