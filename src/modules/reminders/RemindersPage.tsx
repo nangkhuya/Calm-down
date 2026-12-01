@@ -349,6 +349,7 @@ export const RemindersPage: React.FC = () => {
             <div className="mt-3.5 flex flex-wrap items-center gap-2">
               <button
                 type="button"
+                data-reminder-popup-trigger="true"
                 onClick={handlePreviewPopup}
                 className="zen-btn-secondary !min-h-[38px] whitespace-nowrap px-3.5 py-1.5 text-xs"
               >
@@ -409,6 +410,7 @@ export const RemindersPage: React.FC = () => {
               {state.browserNotificationEnabled && notificationPermission === 'granted' && (
                 <button
                   type="button"
+                  data-reminder-popup-trigger="true"
                   onClick={() => void handleSendTest()}
                   className="zen-btn-glass min-h-[36px] whitespace-nowrap px-3 py-1 text-xs text-ink-soft hover:text-ink"
                 >

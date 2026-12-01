@@ -100,6 +100,10 @@ export default defineConfig(() => {
           'pwa-192x192.png',
           'pwa-512x512.png',
           'pwa-maskable-512x512.png',
+          'sw-widgets.js',
+          'widgets/mindful-today-template.json',
+          'widgets/mindful-today-data.json',
+          'widgets/widget-1-preview.svg',
           'audio/rain.mp3',
           'audio/bamboo-night.mp3',
           'audio/forest-stream.mp3',
@@ -147,13 +151,73 @@ export default defineConfig(() => {
               purpose: 'maskable',
             },
           ],
+          shortcuts: [
+            {
+              name: 'Widget 1 · Ngày giờ & Kinh',
+              short_name: 'Widget 1',
+              description: 'Xem nhanh ngày dương – âm lịch, lời chào và câu quán niệm MN 10',
+              url: '/widget/1',
+              icons: [
+                {
+                  src: '/pwa-192x192.png',
+                  sizes: '192x192',
+                  type: 'image/png',
+                },
+              ],
+            },
+            {
+              name: 'Nhắc lịch chánh niệm',
+              short_name: 'Nhắc lịch',
+              description: 'Mở lịch nhắc chánh niệm hằng ngày',
+              url: '/reminders',
+              icons: [
+                {
+                  src: '/pwa-192x192.png',
+                  sizes: '192x192',
+                  type: 'image/png',
+                },
+              ],
+            },
+          ],
+          // W3C / Chromium PWA Widgets specification (Widget 1: Khu ngày giờ & Kinh)
+          ...({
+            widgets: [
+              {
+                name: 'AN TÂM · Ngày giờ & Kinh',
+                short_name: 'Hôm nay',
+                description:
+                  'Hiển thị ngày dương – âm lịch, lời chào an lành theo giờ và câu quán niệm Kinh Niệm Xứ (MN 10).',
+                tag: 'antam-widget-1-today',
+                template: 'antam-widget-today-template',
+                ms_ac_template: '/widgets/mindful-today-template.json',
+                data: '/widgets/mindful-today-data.json',
+                type: 'application/json',
+                screenshots: [
+                  {
+                    src: '/widgets/widget-1-preview.svg',
+                    sizes: '800x260',
+                    label: 'Widget 1 · Khu ngày giờ, lời chào và câu quán niệm MN 10',
+                  },
+                ],
+                icons: [
+                  {
+                    src: '/pwa-192x192.png',
+                    sizes: '192x192',
+                  },
+                ],
+                auth: false,
+                update: 1800,
+              },
+            ],
+          } as Record<string, unknown>),
         },
         workbox: {
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,mp3,woff,woff2}'],
-          globIgnores: ['assets/aistudio/**/*.mp3', 'version.json'],
+          importScripts: ['/sw-widgets.js'],
+          globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,json,mp3,woff,woff2}'],
+          globIgnores: ['assets/aistudio/**/*.mp3', 'version.json', 'widgets/mindful-today-data.json'],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           navigateFallback: '/index.html',
-          navigateFallbackDenylist: [/^\/api\//, /^\/version\.json$/],
+          navigateFallbackDenylist: [/^\/api\//, /^\/version\.json$/, /^\/widgets\//],
           cleanupOutdatedCaches: true,
           runtimeCaching: [
             {

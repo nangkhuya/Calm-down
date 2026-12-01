@@ -1,0 +1,110 @@
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "type": "AdaptiveCard",
+  "version": "1.5",
+  "backgroundImage": {
+    "url": "${backgroundUrl}",
+    "fillMode": "Cover"
+  },
+  "body": [
+    {
+      "type": "ColumnSet",
+      "columns": [
+        {
+          "type": "Column",
+          "width": "auto",
+          "verticalContentAlignment": "Center",
+          "items": [
+            {
+              "type": "Image",
+              "url": "${monkImageUrl}",
+              "altText": "${monkAlt}",
+              "size": "Medium",
+              "style": "Default"
+            }
+          ]
+        },
+        {
+          "type": "Column",
+          "width": "stretch",
+          "verticalContentAlignment": "Center",
+          "spacing": "Medium",
+          "items": [
+            {
+              "type": "TextBlock",
+              "text": "${dateLine}",
+              "size": "Small",
+              "weight": "Bolder",
+              "isSubtle": true,
+              "wrap": true
+            },
+            {
+              "type": "TextBlock",
+              "text": "${buddhistEvent}",
+              "size": "Small",
+              "isSubtle": true,
+              "spacing": "None",
+              "wrap": true,
+              "$when": "${buddhistEvent != ''}"
+            },
+            {
+              "type": "TextBlock",
+              "text": "${greeting}",
+              "size": "ExtraLarge",
+              "weight": "Bolder",
+              "spacing": "Small",
+              "wrap": true
+            },
+            {
+              "type": "ColumnSet",
+              "spacing": "Small",
+              "columns": [
+                {
+                  "type": "Column",
+                  "width": "auto",
+                  "verticalContentAlignment": "Center",
+                  "items": [
+                    {
+                      "type": "Image",
+                      "url": "${sealImageUrl}",
+                      "altText": "Ấn Tâm",
+                      "width": "22px",
+                      "height": "22px"
+                    }
+                  ]
+                },
+                {
+                  "type": "Column",
+                  "width": "stretch",
+                  "verticalContentAlignment": "Center",
+                  "spacing": "Small",
+                  "items": [
+                    {
+                      "type": "TextBlock",
+                      "text": "${contemplationLine}",
+                      "size": "Default",
+                      "isSubtle": true,
+                      "wrap": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "type": "Action.Execute",
+      "title": "Đổi câu quán niệm",
+      "verb": "next-contemplation"
+    },
+    {
+      "type": "Action.Execute",
+      "title": "Mở AN TÂM",
+      "verb": "open-home"
+    }
+  ]
+}

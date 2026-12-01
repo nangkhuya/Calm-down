@@ -15,6 +15,7 @@ import { WelcomeProvider, useWelcome } from './hooks/useWelcome.tsx';
 import { AppUpdateProvider } from './hooks/useAppUpdate.tsx';
 import { CompanionPage } from './modules/ai-companion/CompanionPage.tsx';
 import { HomePage } from './modules/home/HomePage.tsx';
+import { WidgetTodayPage } from './modules/home/WidgetTodayPage.tsx';
 import { PracticePage } from './modules/mindful-practice/PracticePage.tsx';
 import { PrivacyPage } from './modules/privacy/PrivacyPage.tsx';
 import { RemindersPage } from './modules/reminders/RemindersPage.tsx';
@@ -48,9 +49,11 @@ function AppRoutes() {
   const isKoiPondScreen =
     location.pathname === '/sanctuary' &&
     new URLSearchParams(location.search).get('tab') === 'koi';
+  const isWidgetScreen =
+    location.pathname === '/widget/1' || location.pathname === '/widget/today';
 
   const isLocked = Boolean(pinConfig && !isUnlocked);
-  useMindfulnessBellDeferral('app-gate', isLocked || isWelcomeVisible);
+  useMindfulnessBellDeferral('app-gate', isLocked || (isWelcomeVisible && !isWidgetScreen));
 
   useEffect(() => {
     const handleLockRequest = () => {
@@ -70,6 +73,15 @@ function AppRoutes() {
         pinLengthHint={pinConfig!.pinLength}
         onUnlocked={() => setIsUnlocked(true)}
       />
+    );
+  }
+
+  if (isWidgetScreen) {
+    return (
+      <Routes>
+        <Route path="/widget/1" element={<WidgetTodayPage />} />
+        <Route path="/widget/today" element={<WidgetTodayPage />} />
+      </Routes>
     );
   }
 

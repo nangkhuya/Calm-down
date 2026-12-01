@@ -1,11 +1,14 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
+  ArrowUpRight,
   Check,
   CheckCircle2,
   ChevronDown,
   Download,
   FileCode2,
   KeyRound,
+  LayoutGrid,
   Lock,
   RefreshCw,
   RotateCcw,
@@ -57,6 +60,22 @@ import {
 } from '../../services/app/appUpdateService.ts';
 import { getGroupedReleaseHistory } from '../../services/app/appReleaseNotes.ts';
 import { shareAppLink } from '../../services/app/appShareService.ts';
+import {
+  notifyServiceWorkerWidgetRefresh,
+  refreshInstalledPwaWidgets,
+  WIDGET_1_ROUTE,
+} from '../../services/app/pwaWidgetService.ts';
+import {
+  MN10_CONTEMPLATIONS,
+  getNextMn10Index,
+} from '../../data/mn10Contemplations.ts';
+import { HomeTodayWidgetCard } from '../home/HomeTodayWidgetCard.tsx';
+import {
+  getHomeDateMeta,
+  getHomeGreetingByHour,
+  getHomeMonkByIndex,
+  getInitialHomeMonkIndex,
+} from '../home/homeHelpers.ts';
 
 export const PrivacyPage: React.FC = () => {
   const { preferences, updatePreferences, resetAllPreferences, refreshPreferences } =
@@ -102,6 +121,20 @@ export const PrivacyPage: React.FC = () => {
   const [changelogOpen, setChangelogOpen] = useState(false);
   const [shareCopied, setShareCopied] = useState(false);
   const shareResetTimerRef = useRef<number | null>(null);
+  const [widgetNow] = useState(() => new Date());
+  const [widgetMn10Index, setWidgetMn10Index] = useState(0);
+  const widgetDateMeta = useMemo(() => getHomeDateMeta(widgetNow), [widgetNow]);
+  const widgetGreeting = useMemo(() => getHomeGreetingByHour(widgetNow.getHours()), [widgetNow]);
+  const widgetMonk = useMemo(
+    () => getHomeMonkByIndex(getInitialHomeMonkIndex(widgetNow)),
+    [widgetNow]
+  );
+  const widgetContemplation =
+    MN10_CONTEMPLATIONS[widgetMn10Index] ?? MN10_CONTEMPLATIONS[0];
+  const prefersReduced =
+    preferences.reducedMotion ||
+    (typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   const activeVersion = resolveNewestBuildVersion(
     buildInfo.version,
@@ -754,14 +787,78 @@ export const PrivacyPage: React.FC = () => {
           </button>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <div className="text-sm font-medium text-ink">Cài đặt ứng dụng ngoại tuyến (PWA)</div>
-            <div className="text-xs text-ink-soft">
-              Sử dụng Hộp lo lắng, Vườn Tâm và Bình yên ngay cả khi không có mạng.
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <div className="text-sm font-medium text-ink">Cài đặt ứng dụng ngoại tuyến (PWA)</div>
+              <div className="text-xs text-ink-soft">
+                Sử dụng Hộp lo lắng, Vườn Tâm và Bình yên ngay cả khi không có mạng.
+              </div>
             </div>
+            <PWAInstallButton />
           </div>
-          <PWAInstallButton />
+
+          <div className="space-y-3 border-t border-hairline pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div className="flex items-center gap-1.5 text-sm font-medium text-ink">
+                  <LayoutGrid className="h-4 w-4 text-sage-deep" strokeWidth={1.6} aria-hidden="true" />
+                  <span>Widget 1 · Ngày giờ &amp; Kinh trên màn hình chính</span>
+                </div>
+                <p className="mt-0.5 text-xs text-ink-soft">
+                  Hiển thị ngày dương – âm lịch, lời chào an lành và câu quán niệm MN 10 ngay ngoài ứng dụng.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    void refreshInstalledPwaWidgets(widgetMn10Index).then((res) => {
+                      setStatusMessage(
+                        res.synced
+                          ? 'Đã gửi yêu cầu làm mới dữ liệu Widget 1 tới Service Worker.'
+                          : 'Service Worker chưa kích hoạt ở ngữ cảnh hiện tại; Widget 1 sẽ tự đồng bộ khi cài PWA.'
+                      );
+                    });
+                  }}
+                  className="zen-btn-glass min-h-[36px] whitespace-nowrap px-3.5 py-1 text-xs text-ink-soft hover:text-ink"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
+                  <span>Đồng bộ Widget</span>
+                </button>
+
+                <Link
+                  to={WIDGET_1_ROUTE}
+                  className="zen-btn-secondary !min-h-[36px] whitespace-nowrap px-3.5 py-1 text-xs"
+                >
+                  <span>Mở Widget 1</span>
+                  <ArrowUpRight className="h-3.5 w-3.5 text-sage-deep" strokeWidth={1.6} aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+
+            <HomeTodayWidgetCard
+              variant="preview"
+              dateMeta={widgetDateMeta}
+              greeting={widgetGreeting}
+              monkVisual={widgetMonk}
+              activeContemplation={widgetContemplation}
+              mn10Index={widgetMn10Index}
+              onAdvanceContemplation={() => {
+                setWidgetMn10Index((prev) => {
+                  const next = getNextMn10Index(prev);
+                  notifyServiceWorkerWidgetRefresh(next);
+                  return next;
+                });
+              }}
+              prefersReduced={prefersReduced}
+            />
+
+            <p className="text-xs leading-relaxed text-ink-faint">
+              <strong className="font-medium text-ink-soft">Cách dùng sau khi cài:</strong> Trên Windows 11 (Edge/Chrome), mở bảng Widgets (<span className="font-mono-tabular">Win + W</span>) và chọn thêm <em>AN TÂM · Ngày giờ &amp; Kinh</em>. Trên Android hoặc iPhone/iPad, nhấn giữ biểu tượng ứng dụng để mở nhanh lối tắt <em>Widget 1</em> hoặc ghim trang <span className="font-mono-tabular">/widget/1</span> ra màn hình chính.
+            </p>
+          </div>
         </div>
       </section>
 

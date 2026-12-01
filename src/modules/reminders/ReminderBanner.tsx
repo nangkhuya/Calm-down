@@ -41,6 +41,7 @@ export const ReminderBanner: React.FC = () => {
   const [isClosing, setIsClosing] = useState(false);
   const [soundDrawerOpen, setSoundDrawerOpen] = useState(false);
   const closeTimerRef = useRef<number | null>(null);
+  const cardRef = useRef<HTMLDivElement | null>(null);
 
   const clearCloseTimer = useCallback(() => {
     if (closeTimerRef.current !== null) {
@@ -92,8 +93,19 @@ export const ReminderBanner: React.FC = () => {
         handleCloseWithTransition();
       }
     };
+    const onPointerDownOutside = (event: PointerEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (!target) return;
+      if (cardRef.current?.contains(target)) return;
+      if (target.closest('[data-reminder-popup-trigger="true"]')) return;
+      handleCloseWithTransition();
+    };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    document.addEventListener('pointerdown', onPointerDownOutside);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('pointerdown', onPointerDownOutside);
+    };
   }, [activeAlert, handleCloseWithTransition]);
 
   if (!activeAlert || typeof document === 'undefined') return null;
@@ -138,7 +150,10 @@ export const ReminderBanner: React.FC = () => {
       aria-label={`Thông báo nhắc lịch: ${activity.title}`}
       className={`fixed right-3 top-[calc(4.15rem+env(safe-area-inset-top))] z-[95] w-[min(372px,calc(100vw-1.5rem))] sm:right-5 sm:top-[calc(4.75rem+env(safe-area-inset-top))] ${animationClass}`}
     >
-      <div className="overflow-hidden rounded-[22px] border border-hairline bg-surface/94 text-ink shadow-[0_22px_52px_-14px_rgba(43,42,38,0.24),0_4px_14px_-4px_rgba(43,42,38,0.08)] backdrop-blur-2xl dark:shadow-[0_24px_54px_-12px_rgba(0,0,0,0.68),0_4px_16px_-4px_rgba(0,0,0,0.4)]">
+      <div
+        ref={cardRef}
+        className="overflow-hidden rounded-[22px] border border-hairline bg-surface/94 text-ink shadow-[0_22px_52px_-14px_rgba(43,42,38,0.24),0_4px_14px_-4px_rgba(43,42,38,0.08)] backdrop-blur-2xl dark:shadow-[0_24px_54px_-12px_rgba(0,0,0,0.68),0_4px_16px_-4px_rgba(0,0,0,0.4)]"
+      >
         {/* Top Apple-like notification header */}
         <div className="flex items-center justify-between gap-2 px-4 pt-3.5">
           <div className="flex min-w-0 items-center gap-2">

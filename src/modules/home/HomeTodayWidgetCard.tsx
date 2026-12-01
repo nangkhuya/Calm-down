@@ -1,0 +1,147 @@
+import React from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { SealProgressRing } from '../../components/artwork/index.ts';
+import {
+  MN10_ROTATION_INTERVAL_MS,
+  MN10_SOURCE_LABEL,
+  type Mn10ContemplationItem,
+} from '../../data/mn10Contemplations.ts';
+import type { HomeDateMeta, HomeMonkGalleryItem } from './homeHelpers.ts';
+
+interface HomeTodayWidgetCardProps {
+  variant?: 'hero' | 'widget' | 'preview';
+  dateMeta: HomeDateMeta;
+  greeting: string;
+  monkVisual: HomeMonkGalleryItem;
+  activeContemplation: Mn10ContemplationItem;
+  mn10Index: number;
+  onAdvanceContemplation: () => void;
+  prefersReduced: boolean;
+  style?: React.CSSProperties;
+}
+
+export const HomeTodayWidgetCard: React.FC<HomeTodayWidgetCardProps> = ({
+  variant = 'hero',
+  dateMeta,
+  greeting,
+  monkVisual,
+  activeContemplation,
+  mn10Index,
+  onAdvanceContemplation,
+  prefersReduced,
+  style,
+}) => {
+  const isHero = variant === 'hero';
+  const isPreview = variant === 'preview';
+
+  const containerClass = isHero
+    ? 'animate-stagger-enter flex items-center gap-3.5 pt-1 sm:gap-7'
+    : isPreview
+      ? 'flex items-center gap-3.5 rounded-[20px] border border-hairline bg-paper px-4 py-3.5 sm:gap-5 sm:px-5 sm:py-4'
+      : 'zen-card flex items-center gap-4 px-5 py-5 sm:gap-7 sm:px-8 sm:py-7';
+
+  const monkBoxClass = isHero
+    ? 'flex h-24 w-20 shrink-0 select-none items-center justify-center sm:h-36 sm:w-32 md:h-40 md:w-36'
+    : isPreview
+      ? 'flex h-20 w-16 shrink-0 select-none items-center justify-center sm:h-24 sm:w-20'
+      : 'flex h-24 w-20 shrink-0 select-none items-center justify-center sm:h-32 sm:w-28';
+
+  const greetingClass = isHero
+    ? 'mt-1.5 font-serif-zen text-[1.95rem] font-medium leading-[1.18] tracking-tight text-ink sm:mt-2.5 sm:text-[3.1rem]'
+    : isPreview
+      ? 'mt-1 font-serif-zen text-[1.45rem] font-medium leading-[1.18] tracking-tight text-ink sm:text-[1.75rem]'
+      : 'mt-1.5 font-serif-zen text-[1.85rem] font-medium leading-[1.18] tracking-tight text-ink sm:mt-2 sm:text-[2.5rem]';
+
+  const WrapperTag = isHero ? 'header' : 'section';
+
+  return (
+    <WrapperTag
+      style={style}
+      aria-label={isHero ? undefined : 'Widget 1: Ngày giờ và câu quán niệm MN 10'}
+      className={containerClass}
+    >
+      <div className={monkBoxClass}>
+        <AnimatePresence mode="wait">
+          <motion.img
+            key={monkVisual.src}
+            src={monkVisual.src}
+            alt={monkVisual.alt}
+            referrerPolicy="no-referrer"
+            draggable={false}
+            initial={prefersReduced ? { opacity: 1 } : { opacity: 0, scale: 0.97 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
+            transition={
+              prefersReduced ? { duration: 0.01 } : { duration: 0.45, ease: 'easeOut' }
+            }
+            className="max-h-full max-w-full object-contain transition-[filter] duration-300 dark:drop-shadow-[0_0_12px_rgba(237,230,216,0.14)]"
+          />
+        </AnimatePresence>
+      </div>
+
+      <div className="min-w-0 flex-1">
+        <p className="zen-label flex flex-wrap items-baseline gap-x-1.5">
+          <span>{dateMeta.solarLabel}</span>
+          <span className="normal-case tracking-[0.04em]">
+            {dateMeta.lunarLabel}
+          </span>
+        </p>
+
+        {dateMeta.buddhistEvent && (
+          <p className="mt-1 text-[11px] italic text-ink-faint/70">
+            {dateMeta.buddhistEvent}
+          </p>
+        )}
+
+        {isHero ? (
+          <h1 className={greetingClass}>{greeting}</h1>
+        ) : (
+          <h2 className={greetingClass}>{greeting}</h2>
+        )}
+
+        <button
+          type="button"
+          onClick={onAdvanceContemplation}
+          title="Chạm để chuyển câu quán niệm tiếp theo (tự chuyển mỗi 30 giây)"
+          aria-label={`Câu quán niệm hiện tại: ${activeContemplation.text}. Chạm để chuyển câu tiếp theo.`}
+          className={`group mt-2 flex w-full cursor-pointer items-start gap-2.5 rounded-xl py-0.5 pr-2 text-left text-ink-soft transition-colors hover:text-ink sm:mt-2.5 ${
+            isPreview ? 'text-xs sm:text-sm' : 'text-sm sm:text-base'
+          }`}
+        >
+          <div className="-mt-1.5 shrink-0">
+            <SealProgressRing
+              cycleKey={mn10Index}
+              durationMs={MN10_ROTATION_INTERVAL_MS}
+              reducedMotion={prefersReduced}
+            />
+          </div>
+          <div className="min-w-0 flex-1" aria-live="polite">
+            <AnimatePresence mode="wait">
+              <motion.span
+                key={activeContemplation.number}
+                initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 2 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -2 }}
+                transition={
+                  prefersReduced ? { duration: 0.01 } : { duration: 0.28, ease: 'easeOut' }
+                }
+                className="inline-block leading-relaxed"
+              >
+                {activeContemplation.text}
+                {activeContemplation.paliTerm && (
+                  <>
+                    {' '}
+                    (<em>{activeContemplation.paliTerm}</em>).
+                  </>
+                )}{' '}
+                <span className="text-[0.88em] text-ink-faint transition-colors group-hover:text-ink-soft">
+                  ({MN10_SOURCE_LABEL})
+                </span>
+              </motion.span>
+            </AnimatePresence>
+          </div>
+        </button>
+      </div>
+    </WrapperTag>
+  );
+};
