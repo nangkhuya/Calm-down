@@ -46,24 +46,17 @@ export const SanctuaryPage: React.FC = () => {
   const [sleepMinutes, setSleepMinutes] = useState(0);
   const [sleepRemainingSec, setSleepRemainingSec] = useState(0);
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
-  const [expandedTracks, setExpandedTracks] = useState<Record<string, boolean>>({});
   const [activeUtilityPanel, setActiveUtilityPanel] = useState<'volume' | 'timer' | null>(null);
   const utilityInnerRef = useRef<HTMLDivElement | null>(null);
   const [utilityDrawerHeight, setUtilityDrawerHeight] = useState(0);
   const [selectedRainShade, setSelectedRainShade] = useState<RainShadeId>(() =>
     rainShadeParam && RAIN_SHADES.some((s) => s.id === rainShadeParam) ? rainShadeParam : 'mix'
   );
-  const [rainMenuOpen, setRainMenuOpen] = useState(false);
-  const rainMenuRef = useRef<HTMLDivElement | null>(null);
-  const rainHoverAtRef = useRef(0);
   const [selectedBambooShade, setSelectedBambooShade] = useState<BambooShadeId>(() =>
     bambooShadeParam && BAMBOO_SHADES.some((s) => s.id === bambooShadeParam)
       ? bambooShadeParam
       : 'default'
   );
-  const [bambooMenuOpen, setBambooMenuOpen] = useState(false);
-  const bambooMenuRef = useRef<HTMLDivElement | null>(null);
-  const bambooHoverAtRef = useRef(0);
 
   useEffect(() => {
     if (tabParam === 'koi') {
@@ -165,53 +158,16 @@ export const SanctuaryPage: React.FC = () => {
     setSleepRemainingSec(0);
   };
 
-  useEffect(() => {
-    if (!rainMenuOpen && !bambooMenuOpen) return;
-    const handlePointerDown = (event: PointerEvent) => {
-      const target = event.target as Node;
-      if (rainMenuOpen && rainMenuRef.current && !rainMenuRef.current.contains(target)) {
-        setRainMenuOpen(false);
-      }
-      if (bambooMenuOpen && bambooMenuRef.current && !bambooMenuRef.current.contains(target)) {
-        setBambooMenuOpen(false);
-      }
-    };
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setRainMenuOpen(false);
-        setBambooMenuOpen(false);
-      }
-    };
-    document.addEventListener('pointerdown', handlePointerDown);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('pointerdown', handlePointerDown);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [rainMenuOpen, bambooMenuOpen]);
-
   const handleSelectRainShade = (shadeId: RainShadeId) => {
     setSelectedRainShade(shadeId);
-    rainHoverAtRef.current = 0;
-    setRainMenuOpen(false);
     const cfg = getRainShadeConfig(shadeId);
     void engineRef.current?.setChannelSource('rain', cfg.audioSrc);
   };
 
   const handleSelectBambooShade = (shadeId: BambooShadeId) => {
     setSelectedBambooShade(shadeId);
-    bambooHoverAtRef.current = 0;
-    setBambooMenuOpen(false);
     const cfg = getBambooShadeConfig(shadeId);
     void engineRef.current?.setChannelSource('bamboo-night', cfg.audioSrc);
-  };
-
-  const toggleTrackExpanded = (id: string) => {
-    setExpandedTracks((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
-
-  const collapseTrack = (id: string) => {
-    setExpandedTracks((prev) => ({ ...prev, [id]: false }));
   };
 
   const toggleUtilityPanel = (panel: 'volume' | 'timer') => {
@@ -247,8 +203,6 @@ export const SanctuaryPage: React.FC = () => {
     (s) => s.status === 'playing' || s.status === 'loading'
   );
   useMindfulnessBellDeferral('sanctuary-audio', anyAudioLoadingOrPlaying || sleepRemainingSec > 0);
-  const activeRainShade = getRainShadeConfig(selectedRainShade);
-  const activeBambooShade = getBambooShadeConfig(selectedBambooShade);
 
   return (
     <div className="animate-view-enter space-y-7 sm:space-y-8">
@@ -534,135 +488,283 @@ export const SanctuaryPage: React.FC = () => {
       <section className="grid grid-cols-1 items-start gap-5 sm:grid-cols-2 sm:gap-6">
         {VI_COPY.sanctuary.tracks.map((track) => {
           const state = trackStates[track.id] || { status: 'idle', volume: 0.7 };
-          const isPlaying = state.status === 'playing';
-          const isLoading = state.status === 'loading';
-          const hasError = state.status === 'error';
-          const imgFailed = brokenImages[track.id];
-          const isExpanded = Boolean(expandedTracks[track.id]);
-
           const isRainCard = track.id === 'rain';
           const isBambooCard = track.id === 'bamboo-night';
-          const isMenuOpen =
-            isExpanded && ((isRainCard && rainMenuOpen) || (isBambooCard && bambooMenuOpen));
-          const displaySubtitle = isRainCard
-            ? activeRainShade.description
-            : isBambooCard
-              ? activeBambooShade.description
-              : track.subtitle;
-          const displayCredit = isRainCard
-            ? activeRainShade.credit
-            : isBambooCard
-              ? activeBambooShade.credit
-              : track.credit;
 
           return (
-            <article
+            <SoundTrackCard
               key={track.id}
-              id={`sanctuary-track-${track.id}`}
-              className={`relative flex flex-col rounded-[24px] border border-white/75 bg-[linear-gradient(155deg,rgba(255,253,248,0.74)_0%,rgba(232,222,207,0.50)_55%,rgba(218,207,190,0.46)_100%)] p-4 shadow-[inset_0_1.5px_2px_rgba(255,255,255,0.88),0_20px_44px_-16px_rgba(70,56,38,0.22)] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 fresh:border-white/85 fresh:bg-[linear-gradient(155deg,rgba(255,255,255,0.88)_0%,rgba(233,242,249,0.70)_55%,rgba(218,232,243,0.62)_100%)] fresh:shadow-[inset_0_1.5px_2px_rgba(255,255,255,0.96),0_20px_44px_-16px_rgba(15,28,46,0.14)] dark:border-white/15 dark:bg-[linear-gradient(155deg,rgba(56,53,46,0.76)_0%,rgba(34,32,27,0.78)_100%)] dark:shadow-[inset_0_1px_1.5px_rgba(255,255,255,0.16),0_20px_44px_-16px_rgba(0,0,0,0.55)] sm:rounded-[30px] sm:p-6 ${
-                isPlaying || trackParam === track.id ? 'ring-1 ring-sage/45 dark:ring-sage/40' : ''
-              } ${isMenuOpen ? 'z-30' : 'z-0'}`}
+              track={track}
+              state={state}
+              isHighlighted={trackParam === track.id}
+              imgFailed={Boolean(brokenImages[track.id])}
+              onImageError={() =>
+                setBrokenImages((prev) => ({ ...prev, [track.id]: true }))
+              }
+              onToggleTrack={() => handleToggleTrack(track.id)}
+              onTrackVolume={(val) => handleTrackVolume(track.id, val)}
+              prefersReduced={prefersReduced}
+              shades={
+                isRainCard ? RAIN_SHADES : isBambooCard ? BAMBOO_SHADES : undefined
+              }
+              selectedShadeId={
+                isRainCard
+                  ? selectedRainShade
+                  : isBambooCard
+                    ? selectedBambooShade
+                    : undefined
+              }
+              onSelectShade={
+                isRainCard
+                  ? (shadeId) => handleSelectRainShade(shadeId as RainShadeId)
+                  : isBambooCard
+                    ? (shadeId) => handleSelectBambooShade(shadeId as BambooShadeId)
+                    : undefined
+              }
+            />
+          );
+        })}
+      </section>
+    </div>
+  );
+};
+
+interface ShadeOption {
+  id: string;
+  label: string;
+  description: string;
+  credit: string;
+}
+
+interface SoundTrackCardProps {
+  track: (typeof VI_COPY.sanctuary.tracks)[number];
+  state: TrackRuntimeState;
+  isHighlighted: boolean;
+  imgFailed: boolean;
+  onImageError: () => void;
+  onToggleTrack: () => void;
+  onTrackVolume: (value: number) => void;
+  prefersReduced: boolean;
+  shades?: readonly ShadeOption[];
+  selectedShadeId?: string;
+  onSelectShade?: (shadeId: string) => void;
+}
+
+const SoundTrackCard: React.FC<SoundTrackCardProps> = ({
+  track,
+  state,
+  isHighlighted,
+  imgFailed,
+  onImageError,
+  onToggleTrack,
+  onTrackVolume,
+  prefersReduced,
+  shades,
+  selectedShadeId,
+  onSelectShade,
+}) => {
+  const [activePanel, setActivePanel] = useState<'details' | 'shades' | null>(null);
+  const drawerInnerRef = useRef<HTMLDivElement | null>(null);
+  const [drawerHeight, setDrawerHeight] = useState(0);
+
+  const isPlaying = state.status === 'playing';
+  const isLoading = state.status === 'loading';
+  const hasError = state.status === 'error';
+
+  const activeShade =
+    shades && shades.length > 0
+      ? shades.find((s) => s.id === selectedShadeId) ?? shades[0]
+      : null;
+
+  const displaySubtitle = activeShade ? activeShade.description : track.subtitle;
+  const displayCredit = activeShade ? activeShade.credit : track.credit;
+
+  const togglePanel = (panel: 'details' | 'shades') => {
+    setActivePanel((prev) => (prev === panel ? null : panel));
+  };
+
+  useLayoutEffect(() => {
+    const el = drawerInnerRef.current;
+    if (!activePanel || !el) {
+      setDrawerHeight(0);
+      return;
+    }
+
+    const updateHeight = () => {
+      setDrawerHeight(el.scrollHeight);
+    };
+
+    updateHeight();
+
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(updateHeight);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [activePanel, selectedShadeId, state.errorMessage]);
+
+  return (
+    <article
+      id={`sanctuary-track-${track.id}`}
+      className={`relative flex flex-col rounded-[24px] border border-white/75 bg-[linear-gradient(155deg,rgba(255,253,248,0.74)_0%,rgba(232,222,207,0.50)_55%,rgba(218,207,190,0.46)_100%)] p-4 shadow-[inset_0_1.5px_2px_rgba(255,255,255,0.88),0_20px_44px_-16px_rgba(70,56,38,0.22)] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 fresh:border-white/85 fresh:bg-[linear-gradient(155deg,rgba(255,255,255,0.88)_0%,rgba(233,242,249,0.70)_55%,rgba(218,232,243,0.62)_100%)] fresh:shadow-[inset_0_1.5px_2px_rgba(255,255,255,0.96),0_20px_44px_-16px_rgba(15,28,46,0.14)] dark:border-white/15 dark:bg-[linear-gradient(155deg,rgba(56,53,46,0.76)_0%,rgba(34,32,27,0.78)_100%)] dark:shadow-[inset_0_1px_1.5px_rgba(255,255,255,0.16),0_20px_44px_-16px_rgba(0,0,0,0.55)] sm:rounded-[30px] sm:p-6 ${
+        isPlaying || isHighlighted ? 'ring-1 ring-sage/45 dark:ring-sage/40' : ''
+      }`}
+    >
+      {/* Subtle frosted glass ambient aura & diagonal specular sheen */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 overflow-hidden rounded-[24px] sm:rounded-[30px]"
+      >
+        {!imgFailed && (
+          <img
+            src={resolveAssetSrc(track.imageSrc)}
+            alt=""
+            referrerPolicy="no-referrer"
+            className="h-full w-full scale-125 object-cover opacity-[0.15] blur-2xl dark:opacity-[0.18]"
+          />
+        )}
+        <div className="absolute inset-0 bg-[linear-gradient(130deg,rgba(255,255,255,0.34)_0%,transparent_44%,rgba(255,255,255,0.10)_100%)] dark:bg-[linear-gradient(130deg,rgba(255,255,255,0.08)_0%,transparent_45%)]" />
+      </div>
+
+      {/* Minimal top glass bar indicator */}
+      <div
+        aria-hidden="true"
+        className="relative z-10 mx-auto mb-4 h-1 w-9 rounded-full bg-ink/15 dark:bg-white/20"
+      />
+
+      {/* Framed Cream Mat with Oval Artwork Cutout + Bottom-Right Play Button */}
+      <div className="relative z-10 mx-auto w-full max-w-[248px] rounded-[18px] bg-[#EFE3CF] px-4 py-3.5 shadow-[0_14px_30px_-10px_rgba(48,38,24,0.28)] fresh:bg-[#E2ECF4] fresh:shadow-[0_14px_30px_-10px_rgba(15,28,46,0.18)] dark:bg-[#2C2922] dark:shadow-[0_14px_30px_-10px_rgba(0,0,0,0.55)] sm:max-w-[270px] sm:px-5 sm:py-4">
+        <p className="text-center font-serif-zen text-[10px] uppercase tracking-[0.22em] text-[#4B4337]/80 fresh:text-[#334155]/85 dark:text-[#D9D0C1]/75">
+          An Tâm
+        </p>
+
+        <div className="relative mx-auto mt-2.5 aspect-[4/4.8] w-[76%] overflow-hidden rounded-full bg-[var(--media-bg)] shadow-[inset_0_4px_12px_rgba(0,0,0,0.28)] ring-1 ring-black/10 dark:ring-white/10">
+          {!imgFailed ? (
+            <img
+              src={resolveAssetSrc(track.imageSrc)}
+              alt={track.imageAlt}
+              referrerPolicy="no-referrer"
+              onError={onImageError}
+              className={`h-full w-full object-cover transition-transform duration-700 ${
+                isPlaying ? 'scale-[1.04]' : 'scale-100'
+              }`}
+            />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[var(--media-bg-from)] to-[var(--media-bg)] p-4 text-center text-[var(--media-ink)]">
+              <span className="font-serif-zen text-lg">{track.title}</span>
+            </div>
+          )}
+        </div>
+
+        <p className="mt-2.5 text-center font-serif-zen text-[10px] tracking-[0.05em] text-[#4B4337]/75 fresh:text-[#334155]/80 dark:text-[#D9D0C1]/70">
+          Âm thanh tĩnh lặng
+        </p>
+
+        <button
+          type="button"
+          disabled={isLoading}
+          onClick={onToggleTrack}
+          aria-label={isPlaying ? `Tạm dừng ${track.title}` : `Phát ${track.title}`}
+          className="absolute bottom-2.5 right-2.5 flex h-11 w-11 items-center justify-center rounded-full border border-[#8CB396]/60 bg-[linear-gradient(155deg,#DCEEE0_0%,#B7D7BF_100%)] text-[#213626] shadow-[0_6px_16px_-4px_rgba(68,98,76,0.32),inset_0_1px_1.5px_rgba(255,255,255,0.88)] transition-all duration-200 hover:scale-[1.06] hover:bg-[linear-gradient(155deg,#E5F3E8_0%,#C3E0C9_100%)] active:scale-[0.96] disabled:opacity-60 fresh:border-[#7EAAB8]/60 fresh:bg-[linear-gradient(155deg,#E3F1F8_0%,#BDDAE8_100%)] fresh:text-[#0F2130] fresh:hover:bg-[linear-gradient(155deg,#ECF6FB_0%,#CBE3EE_100%)] dark:border-[#9EC4A7]/45 dark:bg-[linear-gradient(155deg,#9BC4A6_0%,#79A685_100%)] dark:text-[#152018]"
+        >
+          {isPlaying ? (
+            <Pause className="h-4 w-4" strokeWidth={1.9} aria-hidden="true" />
+          ) : (
+            <Play className="h-4 w-4 translate-x-0.5" strokeWidth={1.9} aria-hidden="true" />
+          )}
+        </button>
+      </div>
+
+      {/* Title Row: Title + Collapse/Expand Arrow & Optional Inline Shade Pill */}
+      <div className="relative z-10 mt-4 flex flex-col">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-2">
+          <button
+            type="button"
+            onClick={() => togglePanel('details')}
+            aria-expanded={activePanel === 'details'}
+            aria-controls={`sanctuary-track-panel-${track.id}`}
+            className="inline-flex min-w-0 cursor-pointer items-center gap-1.5 text-left sm:gap-2"
+          >
+            <h2 className="truncate font-serif-zen text-[1.0625rem] font-medium leading-tight text-ink sm:text-xl lg:text-[1.375rem]">
+              {track.title}
+            </h2>
+            <span
+              className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-colors sm:h-8 sm:w-8 ${
+                activePanel === 'details'
+                  ? 'border-sage/55 bg-sage/12 text-ink'
+                  : 'border-hairline bg-paper/80 text-ink-soft hover:border-sage/45 hover:text-ink'
+              }`}
             >
-              {/* Subtle frosted glass ambient aura & diagonal specular sheen */}
-              <div
+              <ChevronDown
+                className={`h-3.5 w-3.5 transition-transform duration-200 sm:h-4 sm:w-4 ${
+                  activePanel === 'details' ? 'rotate-180' : ''
+                }`}
+                strokeWidth={1.7}
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 overflow-hidden rounded-[30px]"
-              >
-                {!imgFailed && (
-                  <img
-                    src={resolveAssetSrc(track.imageSrc)}
-                    alt=""
-                    referrerPolicy="no-referrer"
-                    className="h-full w-full scale-125 object-cover opacity-[0.15] blur-2xl dark:opacity-[0.18]"
-                  />
-                )}
-                <div className="absolute inset-0 bg-[linear-gradient(130deg,rgba(255,255,255,0.34)_0%,transparent_44%,rgba(255,255,255,0.10)_100%)] dark:bg-[linear-gradient(130deg,rgba(255,255,255,0.08)_0%,transparent_45%)]" />
-              </div>
-
-              {/* Minimal top glass bar indicator */}
-              <div
-                aria-hidden="true"
-                className="relative z-10 mx-auto mb-4 h-1 w-9 rounded-full bg-ink/15 dark:bg-white/20"
               />
+            </span>
+          </button>
 
-              {/* Framed Cream Mat with Oval Artwork Cutout + Bottom-Right Play Button */}
-              <div className="relative z-10 mx-auto w-full max-w-[248px] rounded-[18px] bg-[#EFE3CF] px-4 py-3.5 shadow-[0_14px_30px_-10px_rgba(48,38,24,0.28)] fresh:bg-[#E2ECF4] fresh:shadow-[0_14px_30px_-10px_rgba(15,28,46,0.18)] dark:bg-[#2C2922] dark:shadow-[0_14px_30px_-10px_rgba(0,0,0,0.55)] sm:max-w-[270px] sm:px-5 sm:py-4">
-                <p className="text-center font-serif-zen text-[10px] uppercase tracking-[0.22em] text-[#4B4337]/80 fresh:text-[#334155]/85 dark:text-[#D9D0C1]/75">
-                  An Tâm
-                </p>
+          {activeShade && (
+            <button
+              type="button"
+              onClick={() => togglePanel('shades')}
+              aria-expanded={activePanel === 'shades'}
+              aria-controls={`sanctuary-track-panel-${track.id}`}
+              aria-label={`Chọn sắc thái ${track.title}: ${activeShade.label}`}
+              className={`inline-flex min-h-[38px] max-w-full shrink-0 cursor-pointer items-center justify-between gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-medium transition-all sm:min-h-[40px] sm:gap-2 sm:px-3.5 sm:text-xs ${
+                activePanel === 'shades'
+                  ? 'zen-btn-glass-active'
+                  : 'zen-btn-glass text-ink-soft hover:text-ink'
+              }`}
+            >
+              <span className="truncate">{activeShade.label}</span>
+              <ChevronDown
+                strokeWidth={1.6}
+                className={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 ${
+                  activePanel === 'shades' ? 'rotate-180' : ''
+                }`}
+                aria-hidden="true"
+              />
+            </button>
+          )}
+        </div>
 
-                <div className="relative mx-auto mt-2.5 aspect-[4/4.8] w-[76%] overflow-hidden rounded-full bg-[var(--media-bg)] shadow-[inset_0_4px_12px_rgba(0,0,0,0.28)] ring-1 ring-black/10 dark:ring-white/10">
-                  {!imgFailed ? (
-                    <img
-                      src={resolveAssetSrc(track.imageSrc)}
-                      alt={track.imageAlt}
-                      referrerPolicy="no-referrer"
-                      onError={() =>
-                        setBrokenImages((prev) => ({ ...prev, [track.id]: true }))
-                      }
-                      className={`h-full w-full object-cover transition-transform duration-700 ${
-                        isPlaying ? 'scale-[1.04]' : 'scale-100'
-                      }`}
-                    />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[var(--media-bg-from)] to-[var(--media-bg)] p-4 text-center text-[var(--media-ink)]">
-                      <span className="font-serif-zen text-lg">{track.title}</span>
-                    </div>
-                  )}
-                </div>
+        {activePanel !== 'details' && hasError && (
+          <p role="alert" className="mt-2.5 text-xs text-seal-text">
+            {state.errorMessage || 'Không thể phát âm thanh này.'}
+          </p>
+        )}
 
-                <p className="mt-2.5 text-center font-serif-zen text-[10px] tracking-[0.05em] text-[#4B4337]/75 fresh:text-[#334155]/80 dark:text-[#D9D0C1]/70">
-                  Âm thanh tĩnh lặng
-                </p>
-
-                <button
-                  type="button"
-                  disabled={isLoading}
-                  onClick={() => handleToggleTrack(track.id)}
-                  aria-label={isPlaying ? `Tạm dừng ${track.title}` : `Phát ${track.title}`}
-                  className="absolute bottom-2.5 right-2.5 flex h-11 w-11 items-center justify-center rounded-full border border-[#8CB396]/60 bg-[linear-gradient(155deg,#DCEEE0_0%,#B7D7BF_100%)] text-[#213626] shadow-[0_6px_16px_-4px_rgba(68,98,76,0.32),inset_0_1px_1.5px_rgba(255,255,255,0.88)] transition-all duration-200 hover:scale-[1.06] hover:bg-[linear-gradient(155deg,#E5F3E8_0%,#C3E0C9_100%)] active:scale-[0.96] disabled:opacity-60 fresh:border-[#7EAAB8]/60 fresh:bg-[linear-gradient(155deg,#E3F1F8_0%,#BDDAE8_100%)] fresh:text-[#0F2130] fresh:hover:bg-[linear-gradient(155deg,#ECF6FB_0%,#CBE3EE_100%)] dark:border-[#9EC4A7]/45 dark:bg-[linear-gradient(155deg,#9BC4A6_0%,#79A685_100%)] dark:text-[#152018]"
-                >
-                  {isPlaying ? (
-                    <Pause className="h-4 w-4" strokeWidth={1.9} aria-hidden="true" />
-                  ) : (
-                    <Play className="h-4 w-4 translate-x-0.5" strokeWidth={1.9} aria-hidden="true" />
-                  )}
-                </button>
-              </div>
-
-              {/* Lower Glass Player Controls (Collapsible behind title arrow, collapsed by default) */}
-              <div className="relative z-10 mt-4 flex flex-col gap-3">
-                <button
-                  type="button"
-                  onClick={() => toggleTrackExpanded(track.id)}
-                  aria-expanded={isExpanded}
-                  aria-controls={`sanctuary-track-panel-${track.id}`}
-                  className="flex w-full cursor-pointer items-center gap-2.5 text-left"
-                >
-                  <h2 className="font-serif-zen text-xl font-medium leading-tight text-ink sm:text-[1.375rem]">
-                    {track.title}
-                  </h2>
-                  <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-hairline bg-paper/80 text-ink-soft transition-colors hover:border-sage/45 hover:text-ink">
-                    <ChevronDown
-                      className={`h-4 w-4 transition-transform duration-200 ${
-                        isExpanded ? 'rotate-180' : ''
-                      }`}
-                      strokeWidth={1.7}
-                      aria-hidden="true"
-                    />
-                  </span>
-                </button>
-
-                {!isExpanded && hasError && (
-                  <p role="alert" className="text-xs text-seal-text">
-                    {state.errorMessage || 'Không thể phát âm thanh này.'}
-                  </p>
-                )}
-
-                {isExpanded && (
-                  <div
-                    id={`sanctuary-track-panel-${track.id}`}
-                    className="space-y-3.5 border-t border-hairline/75 pt-3.5"
+        <motion.div
+          id={`sanctuary-track-panel-${track.id}`}
+          initial={false}
+          animate={{
+            height: activePanel ? drawerHeight : 0,
+            opacity: activePanel ? 1 : 0,
+          }}
+          transition={{
+            duration: prefersReduced ? 0 : 0.28,
+            ease: [0.22, 1, 0.36, 1],
+          }}
+          aria-hidden={activePanel === null}
+          className={`overflow-hidden ${
+            activePanel === null ? 'pointer-events-none' : 'pointer-events-auto'
+          }`}
+        >
+          <div ref={drawerInnerRef} className="pt-3.5">
+            <div className="relative border-t border-hairline/75 pt-3.5">
+              <AnimatePresence mode="popLayout" initial={false}>
+                {activePanel === 'details' && (
+                  <motion.div
+                    key="details-panel"
+                    initial={prefersReduced ? false : { opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                    transition={{
+                      duration: prefersReduced ? 0 : 0.24,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className="w-full space-y-3.5"
                   >
                     <p className="text-xs leading-relaxed text-ink-soft">{displaySubtitle}</p>
 
@@ -681,166 +783,10 @@ export const SanctuaryPage: React.FC = () => {
                         max={1}
                         step={0.05}
                         value={state.volume}
-                        onChange={(e) => handleTrackVolume(track.id, Number(e.target.value))}
+                        onChange={(e) => onTrackVolume(Number(e.target.value))}
                         className="zen-slider mt-1.5 w-full"
                       />
                     </div>
-
-                    {isRainCard && (
-                      <div
-                        ref={rainMenuRef}
-                        onMouseEnter={() => {
-                          rainHoverAtRef.current = Date.now();
-                          setRainMenuOpen(true);
-                        }}
-                        onMouseLeave={() => {
-                          rainHoverAtRef.current = 0;
-                          setRainMenuOpen(false);
-                        }}
-                        className="relative border-t border-hairline pt-3"
-                      >
-                        <button
-                          type="button"
-                          aria-expanded={rainMenuOpen}
-                          aria-haspopup="listbox"
-                          aria-controls="rain-shade-menu"
-                          onClick={() => {
-                            setRainMenuOpen((prev) => {
-                              if (prev && Date.now() - rainHoverAtRef.current < 450) {
-                                return true;
-                              }
-                              return !prev;
-                            });
-                          }}
-                          className="zen-btn-glass min-h-[44px] w-full !justify-between !rounded-2xl px-3.5 py-2 text-left text-xs"
-                        >
-                          <span className="shrink-0 text-ink-soft">Sắc thái mưa</span>
-                          <span className="inline-flex min-w-0 items-center justify-end gap-1.5 text-right font-medium text-sage-deep">
-                            <span className="truncate">{activeRainShade.label}</span>
-                            <ChevronDown
-                              strokeWidth={1.5}
-                              className={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 ${
-                                rainMenuOpen ? 'rotate-180' : ''
-                              }`}
-                              aria-hidden="true"
-                            />
-                          </span>
-                        </button>
-
-                        {rainMenuOpen && (
-                          <div
-                            id="rain-shade-menu"
-                            role="listbox"
-                            aria-label="Chọn sắc thái Mưa bên hiên"
-                            className="absolute left-0 right-0 top-full z-20 pt-1.5"
-                          >
-                            <div className="zen-card-sm space-y-1 p-1.5 shadow-lg">
-                              {RAIN_SHADES.map((shade) => {
-                                const active = selectedRainShade === shade.id;
-                                return (
-                                  <button
-                                    key={shade.id}
-                                    type="button"
-                                    role="option"
-                                    aria-selected={active}
-                                    onClick={() => handleSelectRainShade(shade.id)}
-                                    className={`flex min-h-[40px] w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs transition-colors ${
-                                      active
-                                        ? 'bg-mist font-medium text-ink'
-                                        : 'text-ink hover:bg-mist/50'
-                                    }`}
-                                  >
-                                    <span>{shade.label}</span>
-                                    {active && <Check className="h-3.5 w-3.5 shrink-0 text-leaf" strokeWidth={1.75} aria-hidden="true" />}
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    )}
-
-                    {isBambooCard && (
-                      <div
-                        ref={bambooMenuRef}
-                        onMouseEnter={() => {
-                          bambooHoverAtRef.current = Date.now();
-                          setBambooMenuOpen(true);
-                        }}
-                        onMouseLeave={() => {
-                          bambooHoverAtRef.current = 0;
-                          setBambooMenuOpen(false);
-                        }}
-                        className="relative border-t border-hairline pt-3"
-                      >
-                        <button
-                          type="button"
-                          aria-expanded={bambooMenuOpen}
-                          aria-haspopup="listbox"
-                          aria-controls="bamboo-shade-menu"
-                          onClick={() => {
-                            setBambooMenuOpen((prev) => {
-                              if (prev && Date.now() - bambooHoverAtRef.current < 450) {
-                                return true;
-                              }
-                              return !prev;
-                            });
-                          }}
-                          className="zen-btn-glass min-h-[44px] w-full !justify-between !rounded-2xl px-3.5 py-2 text-left text-xs"
-                        >
-                          <span className="shrink-0 text-ink-soft">Sắc thái rừng trúc</span>
-                          <span className="inline-flex min-w-0 items-center justify-end gap-1.5 text-right font-medium text-sage-deep">
-                            <span className="truncate">{activeBambooShade.label}</span>
-                            <ChevronDown
-                              strokeWidth={1.5}
-                              className={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 ${
-                                bambooMenuOpen ? 'rotate-180' : ''
-                              }`}
-                              aria-hidden="true"
-                            />
-                          </span>
-                        </button>
-
-                        {bambooMenuOpen && (
-                          <div
-                            id="bamboo-shade-menu"
-                            role="listbox"
-                            aria-label="Chọn sắc thái Rừng trúc đêm"
-                            className="absolute left-0 right-0 top-full z-20 pt-1.5"
-                          >
-                            <div className="zen-card-sm space-y-1 p-1.5 shadow-lg">
-                              {BAMBOO_SHADES.map((shade) => {
-                                const active = selectedBambooShade === shade.id;
-                                return (
-                                  <button
-                                    key={shade.id}
-                                    type="button"
-                                    role="option"
-                                    aria-selected={active}
-                                    onClick={() => handleSelectBambooShade(shade.id)}
-                                    className={`flex min-h-[40px] w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs transition-colors ${
-                                      active
-                                        ? 'bg-mist font-medium text-ink'
-                                        : 'text-ink hover:bg-mist/50'
-                                    }`}
-                                  >
-                                    <span>{shade.label}</span>
-                                    {active && (
-                                      <Check
-                                        className="h-3.5 w-3.5 shrink-0 text-leaf"
-                                        strokeWidth={1.75}
-                                        aria-hidden="true"
-                                      />
-                                    )}
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    )}
 
                     {hasError && (
                       <p role="alert" className="text-xs text-seal-text">
@@ -857,7 +803,7 @@ export const SanctuaryPage: React.FC = () => {
                     <div className="flex justify-end border-t border-hairline/70 pt-3">
                       <button
                         type="button"
-                        onClick={() => collapseTrack(track.id)}
+                        onClick={() => setActivePanel(null)}
                         aria-label={`Thu gọn ${track.title}`}
                         title="Thu gọn"
                         className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-hairline bg-paper/80 text-ink-soft transition-colors hover:border-sage/45 hover:text-ink"
@@ -865,13 +811,75 @@ export const SanctuaryPage: React.FC = () => {
                         <ChevronUp className="h-4 w-4" strokeWidth={1.7} aria-hidden="true" />
                       </button>
                     </div>
-                  </div>
+                  </motion.div>
                 )}
-              </div>
-            </article>
-          );
-        })}
-      </section>
-    </div>
+
+                {activePanel === 'shades' && shades && activeShade && onSelectShade && (
+                  <motion.div
+                    key="shades-panel"
+                    initial={prefersReduced ? false : { opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                    transition={{
+                      duration: prefersReduced ? 0 : 0.24,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className="w-full space-y-3"
+                  >
+                    <div
+                      role="listbox"
+                      aria-label={`Chọn sắc thái ${track.title}`}
+                      className="rounded-2xl border border-hairline/85 bg-paper/75 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] backdrop-blur-md dark:bg-surface/75 dark:shadow-none"
+                    >
+                      <div className="space-y-0.5">
+                        {shades.map((shade) => {
+                          const selected = activeShade.id === shade.id;
+                          return (
+                            <button
+                              key={shade.id}
+                              type="button"
+                              role="option"
+                              aria-selected={selected}
+                              onClick={() => onSelectShade(shade.id)}
+                              className={`flex min-h-[40px] w-full cursor-pointer items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-left text-xs transition-colors sm:min-h-[42px] sm:px-3.5 ${
+                                selected
+                                  ? 'bg-mist font-medium text-ink shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--sage)_28%,transparent)]'
+                                  : 'text-ink-soft hover:bg-mist/55 hover:text-ink'
+                              }`}
+                            >
+                              <span className="truncate">{shade.label}</span>
+                              {selected && (
+                                <Check
+                                  className="h-3.5 w-3.5 shrink-0 text-sage-deep"
+                                  strokeWidth={1.9}
+                                  aria-hidden="true"
+                                />
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="flex items-end justify-between gap-3 border-t border-hairline/70 pt-3">
+                      <p className="text-xs leading-relaxed text-ink-soft">{displaySubtitle}</p>
+                      <button
+                        type="button"
+                        onClick={() => setActivePanel(null)}
+                        aria-label={`Đóng chọn sắc thái ${track.title}`}
+                        title="Thu gọn"
+                        className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-hairline bg-paper/80 text-ink-soft transition-colors hover:border-sage/45 hover:text-ink"
+                      >
+                        <ChevronUp className="h-4 w-4" strokeWidth={1.7} aria-hidden="true" />
+                      </button>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          </div>
+        </motion.div>
+      </div>
+    </article>
   );
 };
