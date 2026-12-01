@@ -1,5 +1,5 @@
 {
-  "lastUpdatedAt": "2026-12-01T11:38:29.669Z",
+  "lastUpdatedAt": "2026-12-01T11:52:09.436Z",
   "autoChanges": [
     {
       "id": "auto-1796125049664-0-e73942",
@@ -17,6 +17,42 @@
       "id": "auto-1796125109669-0-5b2a3d",
       "area": "Riêng tư",
       "summary": "Cập nhật PrivacyPage.",
+      "date": "01/12/2026"
+    },
+    {
+      "id": "auto-1796125889681-0-860c4b",
+      "area": "Giao diện",
+      "summary": "Cập nhật index, tokens.",
+      "date": "01/12/2026"
+    },
+    {
+      "id": "auto-1796125914757-0-e1cada",
+      "area": "Riêng tư",
+      "summary": "Cập nhật PrivacyPage.",
+      "date": "01/12/2026"
+    },
+    {
+      "id": "auto-1796125914757-1-de96f0",
+      "area": "Nhắc lịch",
+      "summary": "Cập nhật ReminderBanner.",
+      "date": "01/12/2026"
+    },
+    {
+      "id": "auto-1796125929436-0-4b8107",
+      "area": "Ứng dụng",
+      "summary": "Cập nhật MindfulnessBellCard.",
+      "date": "01/12/2026"
+    },
+    {
+      "id": "auto-1796125929436-1-a70d78",
+      "area": "Nhắc lịch",
+      "summary": "Cập nhật NotificationSettingsCard.",
+      "date": "01/12/2026"
+    },
+    {
+      "id": "auto-1796125929436-2-967fd8",
+      "area": "Vườn Tâm",
+      "summary": "Cập nhật MindGardenSection, SelfCompassionPage, WorryTimePage.",
       "date": "01/12/2026"
     }
   ],
@@ -39,7 +75,7 @@
     "src/components/artwork/SealProgressRing.tsx": "192bf26aab6b",
     "src/components/artwork/index.ts": "8cf27d6a4527",
     "src/components/audio/NarrationControls.tsx": "d8ab098f7dca",
-    "src/components/bell/MindfulnessBellCard.tsx": "2d6756c8c79a",
+    "src/components/bell/MindfulnessBellCard.tsx": "96aec722df6d",
     "src/components/bell/MindfulnessBellPopup.tsx": "094bd8b0041f",
     "src/components/common/ConfirmDialog.tsx": "ed45369cbde8",
     "src/components/common/EmptyState.tsx": "a3b68711c9a8",
@@ -72,7 +108,7 @@
     "src/hooks/useReminders.tsx": "69d69e6033e4",
     "src/hooks/useWelcome.tsx": "9048c5c8ed6d",
     "src/i18n/vi-VN.ts": "dcca2a0d394a",
-    "src/index.css": "e0cf2822bf9d",
+    "src/index.css": "002193adc535",
     "src/main.tsx": "30d02ee59cb6",
     "src/modules/ai-companion/CompanionPage.tsx": "2e63d1eb2892",
     "src/modules/home/HomePage.tsx": "66541e870115",
@@ -89,10 +125,10 @@
     "src/modules/mindful-practice/breathingCadence.ts": "56589969886d",
     "src/modules/mindful-practice/practiceEngine.ts": "1b2e45390346",
     "src/modules/mood-checkin/moodGauge.ts": "324a34e337bd",
-    "src/modules/privacy/PrivacyPage.tsx": "0b9bf0fe7cc7",
+    "src/modules/privacy/PrivacyPage.tsx": "3af4df8020f4",
     "src/modules/reminders/MindfulPauseModal.tsx": "d6fd9ba319f6",
-    "src/modules/reminders/NotificationSettingsCard.tsx": "649c1dbc1ea8",
-    "src/modules/reminders/ReminderBanner.tsx": "c3f9f9e1d29c",
+    "src/modules/reminders/NotificationSettingsCard.tsx": "cb4a42a3408f",
+    "src/modules/reminders/ReminderBanner.tsx": "0c16c99b800e",
     "src/modules/reminders/RemindersPage.tsx": "f5664426417c",
     "src/modules/reminders/notificationService.ts": "11adfd484d18",
     "src/modules/reminders/reminderEngine.ts": "6e88c17107e9",
@@ -131,7 +167,7 @@
     "src/modules/self-care/cbt/thoughtRecordData.ts": "2e7787c449c4",
     "src/modules/self-care/emotionCatalog.ts": "8f1202e4077e",
     "src/modules/self-care/mind-garden/GardenCanvas3D.tsx": "a461fdbed98a",
-    "src/modules/self-care/mind-garden/MindGardenSection.tsx": "f3df7bdc50ab",
+    "src/modules/self-care/mind-garden/MindGardenSection.tsx": "b1546dd745b0",
     "src/modules/self-care/mind-garden/gardenAudio.ts": "246abbac0fae",
     "src/modules/self-care/mind-garden/gardenEngine.ts": "e18302940cb8",
     "src/modules/self-care/mind-garden/gardenParticles.ts": "26d2c29477a2",
@@ -142,7 +178,7 @@
     "src/modules/self-care/safety-plan/SafetyPlanPage.tsx": "8ad9521b51e8",
     "src/modules/self-care/safety-plan/imageCompression.ts": "c00947fe9227",
     "src/modules/self-care/safety-plan/safetyPlanData.ts": "e6cd6d2a991d",
-    "src/modules/self-care/self-compassion/SelfCompassionPage.tsx": "e3878413694d",
+    "src/modules/self-care/self-compassion/SelfCompassionPage.tsx": "1fd8126ce7e9",
     "src/modules/self-care/self-compassion/SelfKindnessReminderBanner.tsx": "ab3ee89062e8",
     "src/modules/self-care/self-compassion/selfCompassionData.ts": "1ea32e7e3321",
     "src/modules/self-care/sleep/SleepPage.tsx": "6450c8d6888b",
@@ -156,7 +192,7 @@
     "src/modules/self-care/stabilize/stabilizeData.ts": "e962c4d7200c",
     "src/modules/self-care/stabilize/stabilizeEfficacyUtils.ts": "fc5266530b97",
     "src/modules/self-care/trendsUtils.ts": "cbaee7ec93a9",
-    "src/modules/self-care/worry-time/WorryTimePage.tsx": "6fadc79ed91e",
+    "src/modules/self-care/worry-time/WorryTimePage.tsx": "e80da92bbe98",
     "src/modules/self-care/worry-time/WorryTimeReminderBanner.tsx": "c22dd729f60a",
     "src/modules/self-care/worry-time/worryTimeSchedule.ts": "d5fda1fd69a4",
     "src/modules/worry-box/PaperFoldAnimation.tsx": "8b5a2af1a4dc",
@@ -182,7 +218,7 @@
     "src/services/storage/mindfulnessJournalStorage.ts": "611e60503228",
     "src/services/storage/therapyStorage.ts": "dab7cad1ea47",
     "src/services/storage/worryLogic.ts": "d526203b6c9f",
-    "src/styles/tokens.css": "056ec2cb8d7e",
+    "src/styles/tokens.css": "60d1d77a285d",
     "src/types/index.ts": "59afc5eef215",
     "src/types/selfCare.ts": "9cc3b8fa2a19",
     "src/utils/standaloneAssets.ts": "8ac3aa212313",

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bell, Volume2 } from 'lucide-react';
+import { Bell } from 'lucide-react';
 import { BELL_INTERVAL_OPTIONS } from '../../config/mindfulnessBellConfig.ts';
 import { useMindfulnessBell } from '../../hooks/useMindfulnessBell.tsx';
 import { formatBellTimeHHMM } from '../../services/bell/mindfulnessBellScheduler.ts';
@@ -39,21 +39,16 @@ export const MindfulnessBellCard: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <span className="text-xs font-medium text-ink-soft">
-            {settings.enabled ? 'Đang bật' : 'Đang tắt'}
-          </span>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={settings.enabled}
-            aria-label="Bật hoặc tắt Chuông chánh niệm"
-            onClick={() => setEnabled(!settings.enabled)}
-            className="zen-switch"
-          >
-            <span className="zen-switch-thumb" aria-hidden="true" />
-          </button>
-        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={settings.enabled}
+          aria-label="Bật hoặc tắt Chuông chánh niệm"
+          onClick={() => setEnabled(!settings.enabled)}
+          className="zen-switch"
+        >
+          <span className="zen-switch-thumb" aria-hidden="true" />
+        </button>
       </div>
 
       {/* Interval Selection: 10, 15, 30, 60 minutes */}
@@ -96,14 +91,9 @@ export const MindfulnessBellCard: React.FC = () => {
             aria-checked={settings.soundEnabled}
             aria-label="Phát tiếng chuông"
             onClick={() => setSoundEnabled(!settings.soundEnabled)}
-            className={`min-h-[44px] px-4 py-2 text-xs font-medium ${
-              settings.soundEnabled
-                ? 'zen-btn-glass-active'
-                : 'zen-btn-glass text-ink-soft hover:text-ink'
-            }`}
+            className="zen-switch"
           >
-            <Volume2 className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
-            <span>{settings.soundEnabled ? 'Bật tiếng' : 'Im lặng'}</span>
+            <span className="zen-switch-thumb" aria-hidden="true" />
           </button>
         </div>
 

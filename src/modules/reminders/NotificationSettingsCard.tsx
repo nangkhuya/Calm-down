@@ -206,22 +206,17 @@ export const NotificationSettingsCard: React.FC<NotificationSettingsCardProps> =
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
+            role="switch"
+            aria-checked={state.browserNotificationEnabled && notificationPermission === 'granted'}
+            aria-label="Bật hoặc tắt thông báo trình duyệt"
             onClick={() => void handleToggleBrowserNotification()}
             disabled={notificationPermission === 'unsupported'}
-            className={`min-h-[36px] whitespace-nowrap px-3.5 py-1 text-xs font-medium disabled:opacity-50 ${
-              state.browserNotificationEnabled && notificationPermission === 'granted'
-                ? 'zen-btn-glass-active'
-                : 'zen-btn-glass'
-            }`}
+            className="zen-switch disabled:cursor-not-allowed disabled:opacity-45"
           >
-            <span>
-              {state.browserNotificationEnabled && notificationPermission === 'granted'
-                ? 'Đang bật · Tắt'
-                : 'Bật thông báo trình duyệt'}
-            </span>
+            <span className="zen-switch-thumb" aria-hidden="true" />
           </button>
 
           {state.browserNotificationEnabled && notificationPermission === 'granted' && (

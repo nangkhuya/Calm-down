@@ -451,24 +451,19 @@ export const PrivacyPage: React.FC = () => {
               aria-checked={autoUpdateEnabled}
               onClick={toggleAutoUpdate}
               aria-label={`Tự động cập nhật: ${autoUpdateEnabled ? 'Đang mở' : 'Đang tắt'}`}
-              className={`inline-flex min-h-[42px] shrink-0 cursor-pointer items-center gap-2.5 rounded-full border px-3.5 py-2 text-xs font-medium transition-colors ${
+              className={`inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-2.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
                 autoUpdateEnabled
-                  ? 'border-sage/45 bg-mist/65 text-sage-deep hover:border-sage/65'
+                  ? 'border-sage/40 bg-mist/60 text-sage-deep hover:border-sage/60'
                   : 'border-hairline bg-paper text-ink-soft hover:border-sage/35 hover:text-ink'
               }`}
             >
               <span className="whitespace-nowrap">Tự động cập nhật</span>
               <span
                 aria-hidden="true"
-                className={`inline-flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors ${
-                  autoUpdateEnabled ? 'bg-sage-deep' : 'bg-hairline'
-                }`}
+                data-checked={autoUpdateEnabled ? 'true' : 'false'}
+                className="zen-switch zen-switch-sm pointer-events-none"
               >
-                <span
-                  className={`h-4 w-4 rounded-full bg-white shadow-xs transition-transform duration-200 ${
-                    autoUpdateEnabled ? 'translate-x-4' : 'translate-x-0'
-                  }`}
-                />
+                <span className="zen-switch-thumb" />
               </span>
             </button>
 

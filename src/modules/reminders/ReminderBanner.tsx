@@ -273,17 +273,9 @@ export const ReminderBanner: React.FC = () => {
                   aria-checked={soundPreference.enabled && soundPreference.soundId !== 'silent'}
                   aria-label="Bật hoặc tắt âm thanh thông báo"
                   onClick={handleToggleSoundEnabled}
-                  className={`inline-flex min-h-[28px] items-center gap-1 rounded-full border px-2.5 text-[11px] font-medium transition-colors ${
-                    soundPreference.enabled && soundPreference.soundId !== 'silent'
-                      ? 'border-sage/45 bg-mist text-sage-deep'
-                      : 'border-hairline bg-paper text-ink-faint'
-                  }`}
+                  className="zen-switch zen-switch-sm"
                 >
-                  <span>
-                    {soundPreference.enabled && soundPreference.soundId !== 'silent'
-                      ? 'Đang bật'
-                      : 'Đang tắt'}
-                  </span>
+                  <span className="zen-switch-thumb" aria-hidden="true" />
                 </button>
               </div>
 

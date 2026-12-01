@@ -2,8 +2,6 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
-  Bell,
-  BellOff,
   Check,
   Heart,
   Mail,
@@ -435,25 +433,13 @@ export const SelfCompassionPage: React.FC = () => {
 
             <button
               type="button"
-              aria-pressed={settings.selfKindnessReminderEnabled}
+              role="switch"
+              aria-checked={settings.selfKindnessReminderEnabled}
+              aria-label="Bật hoặc tắt nhắc lại một điều ấm áp"
               onClick={() => void handleToggleReminder()}
-              className={`min-h-[44px] gap-2 px-4 py-2 text-xs font-medium ${
-                settings.selfKindnessReminderEnabled
-                  ? 'zen-btn-glass-active'
-                  : 'zen-btn-glass'
-              }`}
+              className="zen-switch"
             >
-              {settings.selfKindnessReminderEnabled ? (
-                <>
-                  <Bell className="h-4 w-4" aria-hidden="true" />
-                  <span>Đang bật</span>
-                </>
-              ) : (
-                <>
-                  <BellOff className="h-4 w-4" aria-hidden="true" />
-                  <span>Đang tắt</span>
-                </>
-              )}
+              <span className="zen-switch-thumb" aria-hidden="true" />
             </button>
           </section>
 

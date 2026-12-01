@@ -548,14 +548,19 @@ export const MindGardenSection: React.FC = () => {
               />
               <span>{gardenReminder?.enabled ? 'Đang nhắc nhẹ' : 'Nhắc nhẹ'}</span>
             </span>
-            <span
-              className={`rounded-full px-2 py-0.5 font-mono-tabular text-[10.5px] font-medium ${
-                gardenReminder?.enabled
-                  ? 'bg-mist text-sage-deep'
-                  : 'bg-paper text-ink-faint'
-              }`}
-            >
-              {gardenReminder?.enabled ? `Bật · ${gardenReminderTime}` : 'Tắt'}
+            <span className="flex items-center gap-2">
+              {gardenReminder?.enabled && (
+                <span className="font-mono-tabular text-[11px] text-sage-deep">
+                  {gardenReminderTime}
+                </span>
+              )}
+              <span
+                aria-hidden="true"
+                data-checked={gardenReminder?.enabled ? 'true' : 'false'}
+                className="zen-switch zen-switch-sm pointer-events-none"
+              >
+                <span className="zen-switch-thumb" />
+              </span>
             </span>
           </button>
 

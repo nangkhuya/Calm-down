@@ -3,8 +3,6 @@ import { Link, useSearchParams } from 'react-router-dom';
 import {
   Archive,
   ArrowLeft,
-  Bell,
-  BellOff,
   Check,
   Clock,
   Feather,
@@ -696,15 +694,13 @@ export const WorryTimePage: React.FC = () => {
 
                 <button
                   type="button"
-                  aria-pressed={settings.enabled}
+                  role="switch"
+                  aria-checked={settings.enabled}
+                  aria-label="Bật hoặc tắt khung giờ lo âu cố định mỗi ngày"
                   onClick={() => void updateSettings({ enabled: !settings.enabled })}
-                  className={`min-h-[44px] px-4 py-2 text-xs font-medium ${
-                    settings.enabled
-                      ? 'zen-btn-glass-active'
-                      : 'zen-btn-glass'
-                  }`}
+                  className="zen-switch"
                 >
-                  {settings.enabled ? 'Đang bật khung giờ' : 'Bật lịch hằng ngày'}
+                  <span className="zen-switch-thumb" aria-hidden="true" />
                 </button>
               </div>
 
@@ -770,25 +766,16 @@ export const WorryTimePage: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap items-center gap-3">
                   <button
                     type="button"
-                    aria-pressed={settings.browserNotificationEnabled}
+                    role="switch"
+                    aria-checked={settings.browserNotificationEnabled}
+                    aria-label="Bật hoặc tắt thông báo trình duyệt"
                     onClick={() => void handleToggleBrowserNotification()}
-                    className={`min-h-[44px] px-3.5 py-2 text-xs font-medium ${
-                      settings.browserNotificationEnabled
-                        ? 'zen-btn-glass-active'
-                        : 'zen-btn-glass'
-                    }`}
+                    className="zen-switch"
                   >
-                    {settings.browserNotificationEnabled ? (
-                      <Bell className="h-3.5 w-3.5 text-current" aria-hidden="true" />
-                    ) : (
-                      <BellOff className="h-3.5 w-3.5" aria-hidden="true" />
-                    )}
-                    <span>
-                      {settings.browserNotificationEnabled ? 'Đang bật thông báo' : 'Bật thông báo'}
-                    </span>
+                    <span className="zen-switch-thumb" aria-hidden="true" />
                   </button>
 
                   {settings.browserNotificationEnabled && notifPerm === 'granted' && (
