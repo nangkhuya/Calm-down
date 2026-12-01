@@ -1,5 +1,6 @@
-import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { AnimatePresence, motion } from 'motion/react';
 import { Check, ChevronDown, ChevronUp, Pause, Play, Sparkles, Square, Timer, Volume2 } from 'lucide-react';
 import { VI_COPY } from '../../i18n/vi-VN.ts';
 import { useMindfulnessBellDeferral } from '../../hooks/useMindfulnessBell.tsx';
@@ -46,6 +47,9 @@ export const SanctuaryPage: React.FC = () => {
   const [sleepRemainingSec, setSleepRemainingSec] = useState(0);
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
   const [expandedTracks, setExpandedTracks] = useState<Record<string, boolean>>({});
+  const [activeUtilityPanel, setActiveUtilityPanel] = useState<'volume' | 'timer' | null>(null);
+  const utilityInnerRef = useRef<HTMLDivElement | null>(null);
+  const [utilityDrawerHeight, setUtilityDrawerHeight] = useState(0);
   const [selectedRainShade, setSelectedRainShade] = useState<RainShadeId>(() =>
     rainShadeParam && RAIN_SHADES.some((s) => s.id === rainShadeParam) ? rainShadeParam : 'mix'
   );
@@ -210,6 +214,34 @@ export const SanctuaryPage: React.FC = () => {
     setExpandedTracks((prev) => ({ ...prev, [id]: false }));
   };
 
+  const toggleUtilityPanel = (panel: 'volume' | 'timer') => {
+    setActiveUtilityPanel((prev) => (prev === panel ? null : panel));
+  };
+
+  const prefersReduced =
+    preferences.reducedMotion ||
+    (typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  useLayoutEffect(() => {
+    const el = utilityInnerRef.current;
+    if (!activeUtilityPanel || !el) {
+      setUtilityDrawerHeight(0);
+      return;
+    }
+
+    const updateHeight = () => {
+      setUtilityDrawerHeight(el.scrollHeight);
+    };
+
+    updateHeight();
+
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(updateHeight);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [activeUtilityPanel, sleepRemainingSec, sleepMinutes]);
+
   const activeCount = Object.values(trackStates).filter((s) => s.status === 'playing').length;
   const anyAudioLoadingOrPlaying = Object.values(trackStates).some(
     (s) => s.status === 'playing' || s.status === 'loading'
@@ -295,77 +327,187 @@ export const SanctuaryPage: React.FC = () => {
         </Suspense>
       )}
 
-      {/* Master Volume & Sleep Timer Bar */}
+      {/* Master Volume & Sleep Timer Bar (Compact 2-button row with smooth drawer) */}
       <section
         aria-label="Điều khiển chung và hẹn giờ tắt"
-        className="zen-card flex flex-col gap-4 p-4 sm:p-6 lg:flex-row lg:items-center lg:justify-between lg:gap-5"
+        className="zen-card p-3.5 sm:px-5 sm:py-4"
       >
-        <div className="flex flex-1 items-center gap-3">
-          <Volume2 className="h-5 w-5 shrink-0 text-sage-deep" strokeWidth={1.5} aria-hidden="true" />
-          <div className="w-full lg:max-w-xs">
-            <div className="flex items-center justify-between gap-2 text-xs text-ink-soft">
-              <label htmlFor="master-volume-slider" className="whitespace-nowrap">
-                Âm lượng tổng
-              </label>
-              <span className="font-mono-tabular whitespace-nowrap">{Math.round(masterVolume * 100)}%</span>
-            </div>
-            <input
-              id="master-volume-slider"
-              type="range"
-              min={0}
-              max={1}
-              step={0.05}
-              value={masterVolume}
-              onChange={(e) => handleMasterVolume(Number(e.target.value))}
-              className="zen-slider mt-1.5 w-full"
-            />
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 text-xs text-ink-soft">
-            <Timer className="h-4 w-4 text-sage-deep" strokeWidth={1.5} aria-hidden="true" />
-            <span>Hẹn giờ tắt:</span>
-          </span>
-          <div className="flex flex-wrap gap-1.5">
-            {SLEEP_TIMER_OPTIONS.map((mins) => {
-              const selected = sleepMinutes === mins;
-              return (
-                <button
-                  key={mins}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() => handleSelectSleepTimer(mins)}
-                  className={`min-h-[40px] px-3.5 py-1 text-xs font-medium ${
-                    selected ? 'zen-btn-glass-active' : 'zen-btn-glass'
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="grid w-full grid-cols-2 gap-2 sm:inline-flex sm:w-auto sm:flex-nowrap sm:items-center sm:gap-2.5">
+            <button
+              type="button"
+              onClick={() => toggleUtilityPanel('volume')}
+              aria-expanded={activeUtilityPanel === 'volume'}
+              aria-controls="sanctuary-utility-drawer"
+              className={`inline-flex min-h-[42px] items-center justify-between gap-2 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-medium transition-all sm:min-h-[40px] sm:px-4 ${
+                activeUtilityPanel === 'volume'
+                  ? 'zen-btn-glass-active'
+                  : 'zen-btn-glass text-ink-soft hover:text-ink'
+              }`}
+            >
+              <span className="inline-flex min-w-0 items-center gap-1.5">
+                <Volume2 className="h-3.5 w-3.5 shrink-0 text-sage-deep" strokeWidth={1.6} aria-hidden="true" />
+                <span>Âm lượng</span>
+              </span>
+              <span className="inline-flex shrink-0 items-center gap-1.5">
+                <span className="font-mono-tabular text-[11px] opacity-75">
+                  {Math.round(masterVolume * 100)}%
+                </span>
+                <ChevronDown
+                  className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                    activeUtilityPanel === 'volume' ? 'rotate-180' : ''
                   }`}
-                >
-                  {selected && (
-                    <span className="h-1.5 w-1.5 rounded-full bg-current opacity-70" aria-hidden="true" />
-                  )}
-                  <span>{mins === 0 ? 'Tắt' : `${mins}p`}</span>
-                </button>
-              );
-            })}
-          </div>
+                  strokeWidth={1.7}
+                  aria-hidden="true"
+                />
+              </span>
+            </button>
 
-          {sleepRemainingSec > 0 && (
-            <span className="font-mono-tabular text-xs font-medium text-sage-deep">
-              Còn {formatPracticeTime(sleepRemainingSec)}
-            </span>
-          )}
+            <button
+              type="button"
+              onClick={() => toggleUtilityPanel('timer')}
+              aria-expanded={activeUtilityPanel === 'timer'}
+              aria-controls="sanctuary-utility-drawer"
+              className={`inline-flex min-h-[42px] items-center justify-between gap-2 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-medium transition-all sm:min-h-[40px] sm:px-4 ${
+                activeUtilityPanel === 'timer'
+                  ? 'zen-btn-glass-active'
+                  : 'zen-btn-glass text-ink-soft hover:text-ink'
+              }`}
+            >
+              <span className="inline-flex min-w-0 items-center gap-1.5">
+                <Timer className="h-3.5 w-3.5 shrink-0 text-sage-deep" strokeWidth={1.6} aria-hidden="true" />
+                <span>Hẹn giờ</span>
+              </span>
+              <span className="inline-flex shrink-0 items-center gap-1.5">
+                {sleepRemainingSec > 0 && (
+                  <span className="font-mono-tabular text-[11px] text-sage-deep">
+                    {formatPracticeTime(sleepRemainingSec)}
+                  </span>
+                )}
+                <ChevronDown
+                  className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                    activeUtilityPanel === 'timer' ? 'rotate-180' : ''
+                  }`}
+                  strokeWidth={1.7}
+                  aria-hidden="true"
+                />
+              </span>
+            </button>
+          </div>
 
           {activeCount > 0 && (
             <button
               type="button"
               onClick={handleStopAll}
-              className="zen-btn-secondary min-h-[40px] px-3.5 py-1 text-xs"
+              className="zen-btn-secondary !min-h-[40px] whitespace-nowrap px-3.5 py-1 text-xs"
             >
               <Square className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" />
               <span>Dừng tất cả</span>
             </button>
           )}
         </div>
+
+        <motion.div
+          id="sanctuary-utility-drawer"
+          initial={false}
+          animate={{
+            height: activeUtilityPanel ? utilityDrawerHeight : 0,
+            opacity: activeUtilityPanel ? 1 : 0,
+          }}
+          transition={{
+            duration: prefersReduced ? 0 : 0.28,
+            ease: [0.22, 1, 0.36, 1],
+          }}
+          aria-hidden={activeUtilityPanel === null}
+          className="overflow-hidden"
+        >
+          <div ref={utilityInnerRef} className="pt-3.5">
+            <div className="relative border-t border-hairline/80 pt-3.5">
+              <AnimatePresence mode="popLayout" initial={false}>
+                {activeUtilityPanel === 'volume' && (
+                  <motion.div
+                    key="volume-panel"
+                    initial={prefersReduced ? false : { opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                    transition={{
+                      duration: prefersReduced ? 0 : 0.24,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className="w-full"
+                  >
+                    <div className="flex items-center justify-between gap-2 text-xs text-ink-soft">
+                      <label htmlFor="master-volume-slider" className="whitespace-nowrap">
+                        Âm lượng tổng
+                      </label>
+                      <span className="font-mono-tabular whitespace-nowrap">
+                        {Math.round(masterVolume * 100)}%
+                      </span>
+                    </div>
+                    <input
+                      id="master-volume-slider"
+                      type="range"
+                      min={0}
+                      max={1}
+                      step={0.05}
+                      value={masterVolume}
+                      onChange={(e) => handleMasterVolume(Number(e.target.value))}
+                      className="zen-slider mt-2 w-full"
+                    />
+                  </motion.div>
+                )}
+
+                {activeUtilityPanel === 'timer' && (
+                  <motion.div
+                    key="timer-panel"
+                    initial={prefersReduced ? false : { opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                    transition={{
+                      duration: prefersReduced ? 0 : 0.24,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className="flex w-full flex-wrap items-center justify-between gap-2.5"
+                  >
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-xs text-ink-soft">
+                        <Timer className="h-4 w-4 text-sage-deep" strokeWidth={1.5} aria-hidden="true" />
+                        <span>Hẹn giờ tắt:</span>
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {SLEEP_TIMER_OPTIONS.map((mins) => {
+                          const selected = sleepMinutes === mins;
+                          return (
+                            <button
+                              key={mins}
+                              type="button"
+                              aria-pressed={selected}
+                              onClick={() => handleSelectSleepTimer(mins)}
+                              className={`min-h-[40px] px-3.5 py-1 text-xs font-medium ${
+                                selected ? 'zen-btn-glass-active' : 'zen-btn-glass'
+                              }`}
+                            >
+                              {selected && (
+                                <span className="h-1.5 w-1.5 rounded-full bg-current opacity-70" aria-hidden="true" />
+                              )}
+                              <span>{mins === 0 ? 'Tắt' : `${mins}p`}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {sleepRemainingSec > 0 && (
+                      <span className="font-mono-tabular text-xs font-medium text-sage-deep">
+                        Còn {formatPracticeTime(sleepRemainingSec)}
+                      </span>
+                    )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          </div>
+        </motion.div>
       </section>
 
       {/* Four Soundscape Cards (Frosted Glass Player Aesthetic) */}
