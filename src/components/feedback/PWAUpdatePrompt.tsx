@@ -1,9 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, X } from 'lucide-react';
 import { registerSW } from 'virtual:pwa-register';
+import { useAppUpdate } from '../../hooks/useAppUpdate.tsx';
 import { isStandaloneHtml } from '../../utils/standaloneAssets.ts';
 
+export const SW_NEED_REFRESH_EVENT = 'antam:sw-need-refresh';
+
 export const PWAUpdatePrompt: React.FC = () => {
+  const { autoUpdateEnabled } = useAppUpdate();
   const [needRefresh, setNeedRefresh] = useState(false);
   const [updateFn, setUpdateFn] = useState<((reloadPage?: boolean) => Promise<void>) | null>(null);
 
@@ -12,6 +16,7 @@ export const PWAUpdatePrompt: React.FC = () => {
     const updateSW = registerSW({
       onNeedRefresh() {
         setNeedRefresh(true);
+        window.dispatchEvent(new CustomEvent(SW_NEED_REFRESH_EVENT));
       },
       onOfflineReady() {
         // Silent offline readiness; no noisy popup on first visit
@@ -20,7 +25,7 @@ export const PWAUpdatePrompt: React.FC = () => {
     setUpdateFn(() => updateSW);
   }, []);
 
-  if (!needRefresh || !updateFn) return null;
+  if (!needRefresh || !updateFn || autoUpdateEnabled) return null;
 
   return (
     <div

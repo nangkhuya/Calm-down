@@ -79,23 +79,54 @@ export function getUpdateTargetSignature(target: Partial<AppBuildInfo> | null | 
   return `${version}::${buildTime}`;
 }
 
-export function canAttemptAutoReload(target: Partial<AppBuildInfo> | null | undefined): boolean {
+const AUTO_RELOAD_COOLDOWN_MS = 15_000;
+const AUTO_RELOAD_MAX_ATTEMPTS = 3;
+
+interface AutoReloadRecord {
+  sig: string;
+  timestamp: number;
+  attempts: number;
+}
+
+export function canAttemptAutoReload(
+  target: Partial<AppBuildInfo> | null | undefined,
+  nowMs = Date.now()
+): boolean {
   if (typeof window === 'undefined' || !window.sessionStorage) return false;
   const sig = getUpdateTargetSignature(target);
   if (!sig) return false;
   try {
-    return window.sessionStorage.getItem(APP_AUTO_RELOAD_ATTEMPT_KEY) !== sig;
+    const raw = window.sessionStorage.getItem(APP_AUTO_RELOAD_ATTEMPT_KEY);
+    if (!raw) return true;
+    const parsed = JSON.parse(raw) as Partial<AutoReloadRecord>;
+    if (parsed.sig !== sig) return true;
+    const attempts = typeof parsed.attempts === 'number' ? parsed.attempts : 1;
+    const lastTs = typeof parsed.timestamp === 'number' ? parsed.timestamp : 0;
+    if (attempts >= AUTO_RELOAD_MAX_ATTEMPTS) return false;
+    return nowMs - lastTs >= AUTO_RELOAD_COOLDOWN_MS;
   } catch {
-    return false;
+    return true;
   }
 }
 
-export function markAutoReloadAttempt(target: Partial<AppBuildInfo> | null | undefined): void {
+export function markAutoReloadAttempt(
+  target: Partial<AppBuildInfo> | null | undefined,
+  nowMs = Date.now()
+): void {
   if (typeof window === 'undefined' || !window.sessionStorage) return;
   const sig = getUpdateTargetSignature(target);
   if (!sig) return;
   try {
-    window.sessionStorage.setItem(APP_AUTO_RELOAD_ATTEMPT_KEY, sig);
+    let attempts = 1;
+    const raw = window.sessionStorage.getItem(APP_AUTO_RELOAD_ATTEMPT_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<AutoReloadRecord>;
+      if (parsed.sig === sig && typeof parsed.attempts === 'number') {
+        attempts = parsed.attempts + 1;
+      }
+    }
+    const nextRecord: AutoReloadRecord = { sig, timestamp: nowMs, attempts };
+    window.sessionStorage.setItem(APP_AUTO_RELOAD_ATTEMPT_KEY, JSON.stringify(nextRecord));
   } catch {
     // Ignore sessionStorage errors
   }
@@ -243,7 +274,7 @@ export function consumeJustUpdatedNotice(): JustUpdatedNotice | null {
 
 async function waitForInstallingWorker(
   registration: ServiceWorkerRegistration,
-  timeoutMs = 1500
+  timeoutMs = 2000
 ): Promise<boolean> {
   if (registration.waiting) return true;
   const installing = registration.installing;
@@ -285,9 +316,32 @@ async function activateWaitingWorker(registration: ServiceWorkerRegistration): P
     };
     const onControllerChange = () => finish();
     navigator.serviceWorker?.addEventListener('controllerchange', onControllerChange);
-    window.setTimeout(finish, 700);
+    window.setTimeout(finish, 1200);
     waiting.postMessage({ type: 'SKIP_WAITING' });
   });
+}
+
+async function clearCachedShellEntry(): Promise<void> {
+  if (typeof window === 'undefined' || !('caches' in window)) return;
+  try {
+    const names = await window.caches.keys();
+    await Promise.all(
+      names.map(async (cacheName) => {
+        const cache = await window.caches.open(cacheName);
+        const requests = await cache.keys();
+        await Promise.all(
+          requests.map(async (req) => {
+            const url = new URL(req.url);
+            if (url.pathname === '/' || url.pathname === '/index.html') {
+              await cache.delete(req);
+            }
+          })
+        );
+      })
+    );
+  } catch {
+    // Ignore cache API errors
+  }
 }
 
 export interface CheckAppUpdateOptions {
@@ -327,7 +381,10 @@ export async function checkForAppUpdate(
       registration = await navigator.serviceWorker.getRegistration();
       if (registration) {
         await registration.update();
-        hasPendingSwUpdate = await waitForInstallingWorker(registration);
+        hasPendingSwUpdate = await waitForInstallingWorker(
+          registration,
+          options.applyIfAvailable ? 4500 : 2000
+        );
       }
     } catch {
       // Service worker might be inactive in dev or unsupported context
@@ -388,6 +445,9 @@ export async function checkForAppUpdate(
       });
       if (registration?.waiting) {
         await activateWaitingWorker(registration);
+      }
+      if (!options.fetchImpl && remoteBuild) {
+        await clearCachedShellEntry();
       }
       if (!options.fetchImpl && fetchFn) {
         try {

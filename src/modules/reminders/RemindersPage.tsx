@@ -297,11 +297,14 @@ export const RemindersPage: React.FC = () => {
                     Thông báo & Âm thanh
                   </h2>
                 </div>
-                <p className="mt-1 text-xs leading-relaxed text-ink-soft">
-                  {getReminderSoundOption(
+                {(() => {
+                  const desc = getReminderSoundOption(
                     soundPreference.enabled ? soundPreference.soundId : 'silent'
-                  ).description}
-                </p>
+                  ).description;
+                  return desc ? (
+                    <p className="mt-1 text-xs leading-relaxed text-ink-soft">{desc}</p>
+                  ) : null;
+                })()}
               </div>
 
               <button

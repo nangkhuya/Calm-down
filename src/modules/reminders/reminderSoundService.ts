@@ -30,7 +30,7 @@ export const REMINDER_SOUND_OPTIONS: ReminderSoundOption[] = [
     id: 'crystal-chime',
     label: 'Chuông thanh nhẹ',
     shortLabel: 'Chuông thanh',
-    description: 'Hai nốt trong trẻo như giọt sương, gần gũi với thông báo Apple',
+    description: '',
   },
   {
     id: 'singing-bowl',

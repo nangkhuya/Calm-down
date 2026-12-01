@@ -169,11 +169,12 @@ test('calculateVersionSummary increments patch once per 5 changes from v1.2.0', 
   assert.equal(atTen.version, '1.2.2');
 
   const currentSummary = calculateVersionSummary(RELEASE_CHANGES.length);
-  assert.ok(RELEASE_CHANGES.length >= 5);
-  assert.notEqual(currentSummary.version, '1.2.0');
+  assert.ok(RELEASE_CHANGES.length >= 10);
+  assert.equal(currentSummary.version, '1.2.2');
 
   const groups = getGroupedReleaseHistory();
   assert.ok(groups.some((g) => g.version === '1.2.1' && g.status === 'released' && g.changes.length === 5));
+  assert.ok(groups.some((g) => g.version === '1.2.2' && g.status === 'released' && g.changes.length === 5));
 
   assert.equal(resolveNewestBuildVersion('1.2.0', '1.2.1', '1.2.0'), '1.2.1');
 });
@@ -188,5 +189,26 @@ test('readAutoUpdateEnabled defaults to true and persists toggle values', async 
   saveAutoUpdateEnabled(true, storage);
   assert.equal(readAutoUpdateEnabled(storage), true);
 });
+
+test('canAttemptAutoReload allows retries after cooldown and caps max attempts', async () => {
+  const { canAttemptAutoReload, markAutoReloadAttempt } = await import('./appUpdateService.ts');
+  const originalWindow = (globalThis as { window?: unknown }).window;
+  const session = createMemoryStorage();
+  (globalThis as { window?: unknown }).window = { sessionStorage: session };
+
+  try {
+    const target = { version: '1.2.2', buildTime: '2026-12-01T10:00:00.000Z' };
+    assert.equal(canAttemptAutoReload(target, 1_000), true);
+    markAutoReloadAttempt(target, 1_000);
+    assert.equal(canAttemptAutoReload(target, 5_000), false);
+    assert.equal(canAttemptAutoReload(target, 20_000), true);
+    markAutoReloadAttempt(target, 20_000);
+    markAutoReloadAttempt(target, 40_000);
+    assert.equal(canAttemptAutoReload(target, 100_000), false);
+  } finally {
+    (globalThis as { window?: unknown }).window = originalWindow;
+  }
+});
+
 
 

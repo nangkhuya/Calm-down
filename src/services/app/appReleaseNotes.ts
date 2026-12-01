@@ -79,6 +79,34 @@ export const RELEASE_CHANGES: readonly AppChangeEntry[] = [
       'Áp dụng quy ước tự động nâng phiên bản theo mỗi 5 thay đổi tích lũy và đồng bộ phiên bản mới khi làm mới.',
     date: '01/12/2026',
   },
+  {
+    id: 'chg-08-share-link',
+    area: 'Chia sẻ',
+    summary:
+      'Thêm nút Share liên kết ứng dụng trong mục Phiên bản và vị trí cuối thanh Sidebar.',
+    date: '01/12/2026',
+  },
+  {
+    id: 'chg-09-auto-update-indicator',
+    area: 'Cập nhật',
+    summary:
+      'Bổ sung chấm đỏ báo phiên bản mới trên nút Riêng tư và nút bật/tắt Tự động cập nhật.',
+    date: '01/12/2026',
+  },
+  {
+    id: 'chg-10-reminder-popup-sound',
+    area: 'Nhắc lịch',
+    summary:
+      'Hiển thị popup thông báo nhắc lịch gọn từ bên phải, cho phép đóng linh hoạt và chọn âm thanh thông báo.',
+    date: '01/12/2026',
+  },
+  {
+    id: 'chg-11-pwa-home-widget',
+    area: 'PWA & Widget',
+    summary:
+      'Hỗ trợ Widget 1 (Ngày giờ, lời chào và câu quán niệm MN 10) khi cài đặt ứng dụng lên thiết bị.',
+    date: '01/12/2026',
+  },
 ];
 
 export function parseSemverTuple(version: string): [number, number, number] {
