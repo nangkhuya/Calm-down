@@ -4,14 +4,16 @@ import {
   createDefaultReminderState,
   ensureDailyRollover,
   findDueReminder,
+  GARDEN_REMINDER_ID,
+  GARDEN_REMINDER_TITLE,
   getDailyProgress,
   getNextUpcomingReminder,
   normalizeTimes,
 } from './reminderEngine.ts';
 
-test('default reminder state includes 6 mindful activities', () => {
+test('default reminder state includes 7 mindful activities with Mind Garden enabled by default', () => {
   const state = createDefaultReminderState(new Date('2026-11-29T09:00:00'));
-  assert.equal(state.activities.length, 6);
+  assert.equal(state.activities.length, 7);
   assert.deepEqual(
     state.activities.map((a) => a.title),
     [
@@ -21,8 +23,13 @@ test('default reminder state includes 6 mindful activities', () => {
       'Đi dạo chân đất',
       'Nghe kinh',
       'Lạy Phật',
+      GARDEN_REMINDER_TITLE,
     ]
   );
+  const garden = state.activities.find((a) => a.id === GARDEN_REMINDER_ID);
+  assert.ok(garden);
+  assert.equal(garden.enabled, true);
+  assert.deepEqual(garden.times, ['20:00']);
 });
 
 test('normalizeTimes validates, deduplicates, and sorts HH:MM values', () => {
@@ -79,7 +86,7 @@ test('getDailyProgress and getNextUpcomingReminder compute active progress', () 
 
   const progress = getDailyProgress(state);
   assert.equal(progress.completed, 2);
-  assert.equal(progress.total, 6);
+  assert.equal(progress.total, 7);
 
   const next = getNextUpcomingReminder(state, now);
   assert.equal(next?.activity.id, 'nature-gaze');

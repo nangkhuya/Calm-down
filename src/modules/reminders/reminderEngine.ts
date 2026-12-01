@@ -5,6 +5,9 @@ import type {
 } from '../../types/index.ts';
 
 export const REMINDER_STORAGE_KEY = 'antam:mindful-reminders:v1';
+export const GARDEN_REMINDER_ID = 'mind-garden';
+export const GARDEN_REMINDER_TITLE = 'Nhìn lại Vườn Tâm';
+const GARDEN_REMINDER_SEEDED_KEY = 'antam:garden-reminder-seeded:v1';
 export const SNOOZE_DURATION_MS = 10 * 60 * 1000;
 
 export const DEFAULT_REMINDER_ACTIVITIES: ReminderActivity[] = [
@@ -71,6 +74,16 @@ export const DEFAULT_REMINDER_ACTIVITIES: ReminderActivity[] = [
     customMessage:
       'Thực hành lễ lạy chậm rãi trong chánh niệm, buông bớt căng thẳng nơi thân – tâm.',
     isDefault: true,
+  },
+  {
+    id: GARDEN_REMINDER_ID,
+    title: GARDEN_REMINDER_TITLE,
+    description: 'Ghé thăm mảnh đất tâm nhẹ nhàng một phút mỗi ngày',
+    times: ['20:00'],
+    enabled: true,
+    customMessage: 'Vườn có một cây đang cần được nhìn lại.',
+    isDefault: true,
+    targetRoute: '/care',
   },
 ];
 
@@ -166,6 +179,22 @@ export function loadReminderState(now: Date = new Date()): ReminderStoreState {
           }))
       : fallback.activities;
 
+    const activities = validActivities.length > 0 ? [...validActivities] : [...fallback.activities];
+    const hasGardenActivity = activities.some(
+      (item) => item.id === GARDEN_REMINDER_ID || item.title === GARDEN_REMINDER_TITLE
+    );
+    const gardenSeeded = window.localStorage.getItem(GARDEN_REMINDER_SEEDED_KEY) === '1';
+
+    if (!hasGardenActivity && !gardenSeeded) {
+      const defaultGarden = DEFAULT_REMINDER_ACTIVITIES.find(
+        (item) => item.id === GARDEN_REMINDER_ID
+      );
+      if (defaultGarden) {
+        activities.push({ ...defaultGarden, times: [...defaultGarden.times] });
+      }
+      window.localStorage.setItem(GARDEN_REMINDER_SEEDED_KEY, '1');
+    }
+
     const todayKey = getLocalDateKey(now);
     const rawDaily = parsed.daily;
     const daily: ReminderDailyState =
@@ -187,7 +216,7 @@ export function loadReminderState(now: Date = new Date()): ReminderStoreState {
         : createEmptyDailyState(todayKey);
 
     return {
-      activities: validActivities.length > 0 ? validActivities : fallback.activities,
+      activities,
       daily,
       browserNotificationEnabled: Boolean(parsed.browserNotificationEnabled),
     };
@@ -200,6 +229,7 @@ export function saveReminderState(state: ReminderStoreState): void {
   if (typeof window === 'undefined' || !window.localStorage) return;
   try {
     window.localStorage.setItem(REMINDER_STORAGE_KEY, JSON.stringify(state));
+    window.localStorage.setItem(GARDEN_REMINDER_SEEDED_KEY, '1');
   } catch {
     // Ignore storage quota errors gracefully
   }
@@ -209,6 +239,7 @@ export function clearReminderStorage(): void {
   if (typeof window === 'undefined' || !window.localStorage) return;
   try {
     window.localStorage.removeItem(REMINDER_STORAGE_KEY);
+    window.localStorage.removeItem(GARDEN_REMINDER_SEEDED_KEY);
   } catch {
     // Ignore
   }

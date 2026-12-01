@@ -2,16 +2,19 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom';
 import {
   Bell,
+  Box,
   ChevronDown,
   Download,
   Droplets,
   Eye,
   Flower2,
   Layers,
+  LayoutGrid,
   Leaf,
   Maximize2,
   Minimize2,
   RotateCcw,
+  SlidersHorizontal,
   Sparkles,
   Sprout,
   Upload,
@@ -19,6 +22,10 @@ import {
 } from 'lucide-react';
 import { usePreferences } from '../../../hooks/usePreferences.tsx';
 import { useReminders } from '../../../hooks/useReminders.tsx';
+import {
+  GARDEN_REMINDER_ID,
+  GARDEN_REMINDER_TITLE,
+} from '../../reminders/reminderEngine.ts';
 import {
   FLOWER_SUGGESTIONS,
   GARDEN_PLOT_COUNT,
@@ -53,8 +60,6 @@ import type {
   MindGardenState,
   PlantType,
 } from './types.ts';
-
-const GARDEN_REMINDER_TITLE = 'Nhìn lại Vườn Tâm';
 
 function formatHistoryActionLabel(action: string): string {
   switch (action) {
@@ -96,6 +101,7 @@ export const MindGardenSection: React.FC = () => {
   const [historyExpanded, setHistoryExpanded] = useState(false);
   const [mindDiagramOpen, setMindDiagramOpen] = useState(false);
   const [mindDiagramExpanded, setMindDiagramExpanded] = useState(false);
+  const [gardenMenuOpen, setGardenMenuOpen] = useState(false);
 
   // Sow form state
   const [sowType, setSowType] = useState<PlantType>('flower');
@@ -110,6 +116,7 @@ export const MindGardenSection: React.FC = () => {
 
   const backupInputRef = useRef<HTMLInputElement | null>(null);
   const gardenStageRef = useRef<HTMLDivElement | null>(null);
+  const gardenMenuRef = useRef<HTMLDivElement | null>(null);
 
   // Sync timestamp-driven progression on mount and periodically
   useEffect(() => {
@@ -156,6 +163,27 @@ export const MindGardenSection: React.FC = () => {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [selectedPlot]);
+
+  useEffect(() => {
+    if (!gardenMenuOpen) return;
+    const handlePointerDown = (event: MouseEvent) => {
+      if (gardenMenuRef.current && !gardenMenuRef.current.contains(event.target as Node)) {
+        setGardenMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.stopImmediatePropagation();
+        setGardenMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    window.addEventListener('keydown', handleKeyDown, true);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown, true);
+    };
+  }, [gardenMenuOpen]);
 
   const emitFx = useCallback(
     (plotIndex: number, kind: GardenVisualFxEvent['kind'], plantType: PlantType) => {
@@ -205,7 +233,10 @@ export const MindGardenSection: React.FC = () => {
   );
 
   const gardenReminder = useMemo(
-    () => reminderState.activities.find((a) => a.title === GARDEN_REMINDER_TITLE),
+    () =>
+      reminderState.activities.find(
+        (a) => a.id === GARDEN_REMINDER_ID || a.title === GARDEN_REMINDER_TITLE
+      ),
     [reminderState.activities]
   );
 
@@ -399,8 +430,8 @@ export const MindGardenSection: React.FC = () => {
   return (
     <section aria-labelledby="mind-garden-title" className="space-y-5">
       {/* Header ngay đầu trang Vườn Tâm */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
+      <div className="flex items-start justify-between gap-3 sm:items-end">
+        <div className="min-w-0">
           <p className="zen-label flex items-center gap-1.5">
             <Sprout className="h-3.5 w-3.5 text-sage-deep" strokeWidth={1.6} aria-hidden="true" />
             <span>Đất tâm · Quan sát vô thường</span>
@@ -416,17 +447,8 @@ export const MindGardenSection: React.FC = () => {
           </p>
         </div>
 
-        {/* Nút Sao lưu / Khôi phục góc phải trên */}
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={handleExportGarden}
-            className="zen-btn-secondary min-h-[38px] px-3 py-1.5 text-xs"
-          >
-            <Download className="h-3.5 w-3.5 text-sage-deep" strokeWidth={1.6} aria-hidden="true" />
-            <span>Sao lưu vườn</span>
-          </button>
-
+        {/* Nút menu Xuất / Nhập góc phải trên khu vườn */}
+        <div ref={gardenMenuRef} className="relative shrink-0">
           <input
             ref={backupInputRef}
             type="file"
@@ -435,40 +457,137 @@ export const MindGardenSection: React.FC = () => {
             className="sr-only"
             aria-label="Chọn tệp JSON để khôi phục Vườn Tâm"
           />
-          <button
-            type="button"
-            onClick={() => backupInputRef.current?.click()}
-            className="zen-btn-secondary min-h-[38px] px-3 py-1.5 text-xs"
-          >
-            <Upload className="h-3.5 w-3.5 text-sage-deep" strokeWidth={1.6} aria-hidden="true" />
-            <span>Khôi phục vườn</span>
-          </button>
 
           <button
             type="button"
-            onClick={handleToggleGardenReminder}
-            aria-pressed={Boolean(gardenReminder?.enabled)}
-            title="Thêm hoặc tắt lời nhắc nhẹ xem lại khu vườn"
-            className={`min-h-[38px] rounded-full border px-3 py-1.5 text-xs transition-colors ${
-              gardenReminder?.enabled
-                ? 'border-sage/45 bg-mist text-ink'
-                : 'border-hairline bg-surface text-ink-soft hover:text-ink'
-            }`}
+            aria-haspopup="menu"
+            aria-expanded={gardenMenuOpen}
+            aria-label="Mở menu xuất nhập và tùy chọn Vườn Tâm"
+            onClick={() => setGardenMenuOpen((prev) => !prev)}
+            className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-xl border border-hairline bg-surface px-3 py-1.5 text-xs font-medium text-ink shadow-xs transition-colors hover:border-sage/45 hover:bg-mist/35"
           >
-            <span className="inline-flex items-center gap-1.5">
-              <Bell className="h-3.5 w-3.5 text-sage-deep" strokeWidth={1.6} aria-hidden="true" />
-              <span>{gardenReminder?.enabled ? 'Đang nhắc nhẹ' : 'Nhắc nhẹ'}</span>
-            </span>
+            <SlidersHorizontal
+              className="h-3.5 w-3.5 text-sage-deep"
+              strokeWidth={1.6}
+              aria-hidden="true"
+            />
+            <span>Xuất / Nhập</span>
+            {gardenReminder?.enabled && (
+              <span
+                aria-hidden="true"
+                className="h-1.5 w-1.5 rounded-full bg-sage-deep"
+                title="Đang nhắc nhẹ"
+              />
+            )}
+            <ChevronDown
+              className={`h-3.5 w-3.5 text-ink-faint transition-transform duration-150 ${
+                gardenMenuOpen ? 'rotate-180' : ''
+              }`}
+              strokeWidth={1.7}
+              aria-hidden="true"
+            />
           </button>
 
-          {webglAvailable && (
-            <button
-              type="button"
-              onClick={() => setPrefer2DView((v) => !v)}
-              className="min-h-[38px] rounded-full border border-hairline bg-surface px-3 py-1.5 text-xs text-ink-soft transition-colors hover:text-ink"
+          {gardenMenuOpen && (
+            <div
+              role="menu"
+              aria-label="Tùy chọn hiển thị, nhắc lịch và sao lưu Vườn Tâm"
+              className="animate-view-enter absolute right-0 z-30 mt-2 w-60 rounded-2xl border border-hairline bg-surface p-1.5 shadow-[0_14px_34px_-10px_rgba(43,42,38,0.22)] dark:shadow-[0_14px_34px_-10px_rgba(0,0,0,0.6)]"
             >
-              {prefer2DView ? 'Mở vườn 3D' : 'Xem dạng thẻ'}
-            </button>
+              {webglAvailable && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setPrefer2DView((v) => !v);
+                    setGardenMenuOpen(false);
+                  }}
+                  className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-ink transition-colors hover:bg-mist/55"
+                >
+                  {prefer2DView ? (
+                    <Box
+                      className="h-4 w-4 shrink-0 text-sage-deep"
+                      strokeWidth={1.6}
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <LayoutGrid
+                      className="h-4 w-4 shrink-0 text-sage-deep"
+                      strokeWidth={1.6}
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span>{prefer2DView ? 'Mở vườn 3D' : 'Xem dạng thẻ'}</span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                role="menuitemcheckbox"
+                aria-checked={Boolean(gardenReminder?.enabled)}
+                onClick={() => {
+                  handleToggleGardenReminder();
+                  setGardenMenuOpen(false);
+                }}
+                className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium text-ink transition-colors hover:bg-mist/55"
+              >
+                <span className="flex items-center gap-2.5">
+                  <Bell
+                    className={`h-4 w-4 shrink-0 ${
+                      gardenReminder?.enabled ? 'text-sage-deep' : 'text-ink-faint'
+                    }`}
+                    strokeWidth={1.6}
+                    aria-hidden="true"
+                  />
+                  <span>{gardenReminder?.enabled ? 'Đang nhắc nhẹ' : 'Nhắc nhẹ'}</span>
+                </span>
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[10.5px] font-medium ${
+                    gardenReminder?.enabled
+                      ? 'bg-mist text-sage-deep'
+                      : 'bg-paper text-ink-faint'
+                  }`}
+                >
+                  {gardenReminder?.enabled ? 'Bật · 20:00' : 'Tắt'}
+                </span>
+              </button>
+
+              <div className="my-1 border-t border-hairline/70" />
+
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setGardenMenuOpen(false);
+                  handleExportGarden();
+                }}
+                className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-ink transition-colors hover:bg-mist/55"
+              >
+                <Download
+                  className="h-4 w-4 shrink-0 text-sage-deep"
+                  strokeWidth={1.6}
+                  aria-hidden="true"
+                />
+                <span>Sao lưu vườn</span>
+              </button>
+
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setGardenMenuOpen(false);
+                  backupInputRef.current?.click();
+                }}
+                className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-ink transition-colors hover:bg-mist/55"
+              >
+                <Upload
+                  className="h-4 w-4 shrink-0 text-sage-deep"
+                  strokeWidth={1.6}
+                  aria-hidden="true"
+                />
+                <span>Khôi phục vườn</span>
+              </button>
+            </div>
           )}
         </div>
       </div>
