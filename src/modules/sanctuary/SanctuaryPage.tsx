@@ -103,12 +103,21 @@ export const SanctuaryPage: React.FC = () => {
   }>({ active: false, startX: 0, startScrollLeft: 0, moved: false });
   const suppressNextCardClickRef = useRef(false);
   const [isDraggingCarousel, setIsDraggingCarousel] = useState(false);
+  const getDefaultDesktopCardIndex = (total: number) => {
+    if (total < 2 || typeof window === 'undefined') return 0;
+    return window.matchMedia('(min-width: 768px)').matches ? 1 : 0;
+  };
+
   const [activeCardIndex, setActiveCardIndex] = useState<number>(() => {
-    if (!trackParam) return 0;
-    const idx = VI_COPY.sanctuary.tracks.findIndex((t) => t.id === trackParam);
-    return idx >= 0 ? idx : 0;
+    if (trackParam) {
+      const idx = VI_COPY.sanctuary.tracks.findIndex((t) => t.id === trackParam);
+      if (idx >= 0) return idx;
+    }
+    return getDefaultDesktopCardIndex(VI_COPY.sanctuary.tracks.length);
   });
-  const [activeCalligraphyIndex, setActiveCalligraphyIndex] = useState(0);
+  const [activeCalligraphyIndex, setActiveCalligraphyIndex] = useState<number>(() =>
+    getDefaultDesktopCardIndex(ZEN_CALLIGRAPHY_ITEMS.length)
+  );
 
   useEffect(() => {
     if (tabParam === 'koi') {
@@ -316,11 +325,17 @@ export const SanctuaryPage: React.FC = () => {
     const targetCard = cardRefs.current[clamped];
     if (!container || !targetCard) return;
 
-    const targetLeft =
-      targetCard.offsetLeft - (container.clientWidth - targetCard.offsetWidth) / 2;
+    const targetLeft = Math.max(
+      0,
+      targetCard.offsetLeft - (container.clientWidth - targetCard.offsetWidth) / 2
+    );
+    if (instant || prefersReduced) {
+      container.scrollLeft = targetLeft;
+      return;
+    }
     container.scrollTo({
-      left: Math.max(0, targetLeft),
-      behavior: instant || prefersReduced ? 'auto' : 'smooth',
+      left: targetLeft,
+      behavior: 'smooth',
     });
   };
 
@@ -331,21 +346,27 @@ export const SanctuaryPage: React.FC = () => {
     const targetCard = calligraphyCardRefs.current[clamped];
     if (!container || !targetCard) return;
 
-    const targetLeft =
-      targetCard.offsetLeft - (container.clientWidth - targetCard.offsetWidth) / 2;
+    const targetLeft = Math.max(
+      0,
+      targetCard.offsetLeft - (container.clientWidth - targetCard.offsetWidth) / 2
+    );
+    if (instant || prefersReduced) {
+      container.scrollLeft = targetLeft;
+      return;
+    }
     container.scrollTo({
-      left: Math.max(0, targetLeft),
-      behavior: instant || prefersReduced ? 'auto' : 'smooth',
+      left: targetLeft,
+      behavior: 'smooth',
     });
   };
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (sanctuaryTab === 'sounds') {
       scrollToCard(activeCardIndex, true);
     } else if (sanctuaryTab === 'calligraphy') {
       scrollToCalligraphyCard(activeCalligraphyIndex, true);
     }
-    // Sync initial card alignment when switching between inline carousels
+    // Sync initial card alignment synchronously before paint when switching inline carousels
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sanctuaryTab]);
 

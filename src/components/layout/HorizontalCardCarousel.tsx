@@ -1,6 +1,21 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { usePreferences } from '../../hooks/usePreferences.tsx';
+
+const getDefaultCarouselIndex = (itemCount: number, explicitInitialIndex?: number): number => {
+  if (itemCount <= 0) return 0;
+  if (typeof explicitInitialIndex === 'number') {
+    return Math.max(0, Math.min(itemCount - 1, explicitInitialIndex));
+  }
+  if (
+    itemCount >= 2 &&
+    typeof window !== 'undefined' &&
+    window.matchMedia('(min-width: 768px)').matches
+  ) {
+    return 1;
+  }
+  return 0;
+};
 
 export interface HorizontalCarouselItem {
   id: string;
@@ -26,7 +41,7 @@ export function HorizontalCardCarousel<T extends HorizontalCarouselItem>({
   dotsAriaLabel = 'Chọn thẻ',
   prevAriaLabel = 'Thẻ trước',
   nextAriaLabel = 'Thẻ tiếp theo',
-  initialIndex = 0,
+  initialIndex,
   trackBleedClassName = '-mx-4 pl-[9%] sm:-mx-6 sm:pl-[16%] md:mx-0 md:pl-[18%] lg:pl-[24%]',
   onActiveIndexChange,
 }: HorizontalCardCarouselProps<T>) {
@@ -49,7 +64,7 @@ export function HorizontalCardCarousel<T extends HorizontalCarouselItem>({
 
   const [isDragging, setIsDragging] = useState(false);
   const [activeIndex, setActiveIndex] = useState(() =>
-    Math.max(0, Math.min(items.length - 1, initialIndex))
+    getDefaultCarouselIndex(items.length, initialIndex)
   );
   const safeActiveIndex = Math.max(0, Math.min(items.length - 1, activeIndex));
 
@@ -57,20 +72,32 @@ export function HorizontalCardCarousel<T extends HorizontalCarouselItem>({
     onActiveIndexChange?.(safeActiveIndex);
   }, [safeActiveIndex, onActiveIndexChange]);
 
-  const scrollToIndex = (index: number) => {
+  const scrollToIndex = (index: number, instant = false) => {
     const clamped = Math.max(0, Math.min(items.length - 1, index));
     setActiveIndex(clamped);
     const container = carouselRef.current;
     const targetSlide = slideRefs.current[clamped];
     if (!container || !targetSlide) return;
 
-    const targetLeft =
-      targetSlide.offsetLeft - (container.clientWidth - targetSlide.offsetWidth) / 2;
+    const targetLeft = Math.max(
+      0,
+      targetSlide.offsetLeft - (container.clientWidth - targetSlide.offsetWidth) / 2
+    );
+    if (instant || prefersReduced) {
+      container.scrollLeft = targetLeft;
+      return;
+    }
     container.scrollTo({
-      left: Math.max(0, targetLeft),
-      behavior: prefersReduced ? 'auto' : 'smooth',
+      left: targetLeft,
+      behavior: 'smooth',
     });
   };
+
+  useLayoutEffect(() => {
+    scrollToIndex(safeActiveIndex, true);
+    // Align initial centered card synchronously before first paint
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const syncNearestFromScroll = () => {
     const container = carouselRef.current;
