@@ -1,0 +1,149 @@
+export interface AppChangeEntry {
+  id: string;
+  area: string;
+  summary: string;
+  date: string;
+}
+
+export interface AppVersionCalculation {
+  baseVersion: string;
+  version: string;
+  totalChanges: number;
+  changesPerBump: number;
+  completedBumps: number;
+  pendingChanges: number;
+  remainingForNextBump: number;
+  nextVersion: string;
+}
+
+export interface VersionReleaseGroup {
+  version: string;
+  status: 'released' | 'accumulating';
+  changes: AppChangeEntry[];
+}
+
+export const BASE_APP_VERSION = '1.2.0';
+export const CHANGES_PER_VERSION_BUMP = 5;
+
+/**
+ * Danh sách các thay đổi thực tế so với bản gốc v1.2.0 (sắp xếp theo thứ tự thời gian).
+ * Quy ước: Cứ tích lũy đủ mỗi 5 thay đổi thì số phiên bản patch nâng lên 1 lần
+ * (ví dụ: 0–4 thay đổi -> v1.2.0, 5–9 thay đổi -> v1.2.1, 10–14 thay đổi -> v1.2.2...).
+ */
+export const RELEASE_CHANGES: readonly AppChangeEntry[] = [
+  {
+    id: 'chg-01-nav-active-effect',
+    area: 'Điều hướng',
+    summary: 'Hiệu ứng thẻ nổi và gạch đỏ son cho mục đang chọn trên các thanh điều hướng.',
+    date: '01/12/2026',
+  },
+  {
+    id: 'chg-02-practice-journal',
+    area: 'Thực tập',
+    summary:
+      'Bổ sung Nhật ký chánh niệm (tự cuộn khi quá 3 ghi chú, chỉnh sửa, chèn liên kết URL và xuất In / PDF / DOC).',
+    date: '01/12/2026',
+  },
+  {
+    id: 'chg-03-garden-menu-reminder',
+    area: 'Vườn Tâm',
+    summary:
+      'Gom tùy chọn vào menu Xuất / Nhập ở góc phải trong khung vườn, mở rộng tiêu đề và cho phép chọn giờ nhắc nhẹ mặc định bật.',
+    date: '01/12/2026',
+  },
+  {
+    id: 'chg-04-privacy-refresh-gemini',
+    area: 'Riêng tư',
+    summary:
+      'Thêm mục Phiên bản & Làm mới cập nhật cùng nội dung minh bạch về dữ liệu gửi tới Google Gemini.',
+    date: '01/12/2026',
+  },
+  {
+    id: 'chg-05-mobile-ergonomics',
+    area: 'Mobile',
+    summary:
+      'Tối ưu bố cục di động thoáng gọn, tăng vùng chạm và căn giữa bảng nhắc lịch (0/7) trên màn hình nhỏ.',
+    date: '01/12/2026',
+  },
+  {
+    id: 'chg-06-tablet-sidebar',
+    area: 'Tablet',
+    summary:
+      'Chuyển thanh điều hướng máy tính bảng thành Sidebar bên trái có thể thu gọn hoặc mở rộng.',
+    date: '01/12/2026',
+  },
+  {
+    id: 'chg-07-auto-versioning-rule',
+    area: 'Hệ thống',
+    summary:
+      'Áp dụng quy ước tự động nâng phiên bản theo mỗi 5 thay đổi tích lũy và đồng bộ phiên bản mới khi làm mới.',
+    date: '01/12/2026',
+  },
+];
+
+export function parseSemverTuple(version: string): [number, number, number] {
+  const cleaned = version.trim().replace(/^v/i, '');
+  const parts = cleaned.split('.').map((part) => Number.parseInt(part, 10));
+  const major = Number.isFinite(parts[0]) && parts[0] >= 0 ? parts[0] : 1;
+  const minor = Number.isFinite(parts[1]) && parts[1] >= 0 ? parts[1] : 2;
+  const patch = Number.isFinite(parts[2]) && parts[2] >= 0 ? parts[2] : 0;
+  return [major, minor, patch];
+}
+
+export function compareSemverVersions(a: string, b: string): number {
+  const [aMaj, aMin, aPatch] = parseSemverTuple(a);
+  const [bMaj, bMin, bPatch] = parseSemverTuple(b);
+  if (aMaj !== bMaj) return aMaj > bMaj ? 1 : -1;
+  if (aMin !== bMin) return aMin > bMin ? 1 : -1;
+  if (aPatch !== bPatch) return aPatch > bPatch ? 1 : -1;
+  return 0;
+}
+
+export function calculateVersionSummary(
+  totalChanges = RELEASE_CHANGES.length,
+  baseVersion = BASE_APP_VERSION,
+  changesPerBump = CHANGES_PER_VERSION_BUMP
+): AppVersionCalculation {
+  const safeChanges = Math.max(0, Math.floor(totalChanges));
+  const safeThreshold = Math.max(1, Math.floor(changesPerBump));
+  const [major, minor, basePatch] = parseSemverTuple(baseVersion);
+
+  const completedBumps = Math.floor(safeChanges / safeThreshold);
+  const pendingChanges = safeChanges % safeThreshold;
+  const currentPatch = basePatch + completedBumps;
+
+  return {
+    baseVersion: `${major}.${minor}.${basePatch}`,
+    version: `${major}.${minor}.${currentPatch}`,
+    totalChanges: safeChanges,
+    changesPerBump: safeThreshold,
+    completedBumps,
+    pendingChanges,
+    remainingForNextBump: safeThreshold - pendingChanges,
+    nextVersion: `${major}.${minor}.${currentPatch + 1}`,
+  };
+}
+
+export function getGroupedReleaseHistory(
+  changes: readonly AppChangeEntry[] = RELEASE_CHANGES,
+  baseVersion = BASE_APP_VERSION,
+  changesPerBump = CHANGES_PER_VERSION_BUMP
+): VersionReleaseGroup[] {
+  const safeThreshold = Math.max(1, Math.floor(changesPerBump));
+  const [major, minor, basePatch] = parseSemverTuple(baseVersion);
+  const groups: VersionReleaseGroup[] = [];
+
+  for (let start = 0; start < changes.length; start += safeThreshold) {
+    const slice = changes.slice(start, start + safeThreshold);
+    const batchNumber = Math.floor(start / safeThreshold) + 1;
+    const batchVersion = `${major}.${minor}.${basePatch + batchNumber}`;
+    const isReleased = slice.length >= safeThreshold;
+    groups.push({
+      version: batchVersion,
+      status: isReleased ? 'released' : 'accumulating',
+      changes: [...slice].reverse(),
+    });
+  }
+
+  return groups.reverse();
+}

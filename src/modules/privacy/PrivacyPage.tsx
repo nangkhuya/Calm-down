@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   CheckCircle2,
+  ChevronDown,
   Download,
   FileCode2,
   KeyRound,
@@ -49,12 +50,15 @@ import {
   checkForAppUpdate,
   consumeJustUpdatedNotice,
   formatAppDateTime,
+  getComputedAppVersionSummary,
   getCurrentAppBuildInfo,
   readStoredUpdateCheck,
+  resolveNewestBuildVersion,
   type AppUpdateCheckResult,
   type JustUpdatedNotice,
   type StoredUpdateCheckRecord,
 } from '../../services/app/appUpdateService.ts';
+import { getGroupedReleaseHistory } from '../../services/app/appReleaseNotes.ts';
 
 export const PrivacyPage: React.FC = () => {
   const { preferences, updatePreferences, resetAllPreferences, refreshPreferences } =
@@ -84,6 +88,8 @@ export const PrivacyPage: React.FC = () => {
 
   const standaloneMode = isStandaloneHtml();
   const buildInfo = getCurrentAppBuildInfo();
+  const versionSummary = getComputedAppVersionSummary();
+  const releaseHistoryGroups = getGroupedReleaseHistory();
 
   // App version & refresh check state
   const [justUpdated, setJustUpdated] = useState<JustUpdatedNotice | null>(() =>
@@ -94,6 +100,17 @@ export const PrivacyPage: React.FC = () => {
   );
   const [updateResult, setUpdateResult] = useState<AppUpdateCheckResult | null>(null);
   const [updateChecking, setUpdateChecking] = useState(false);
+  const [changelogOpen, setChangelogOpen] = useState(false);
+
+  const activeVersion = resolveNewestBuildVersion(
+    buildInfo.version,
+    justUpdated?.version,
+    updateResult?.status === 'update-applied' ? updateResult.latest?.version : undefined
+  );
+  const activeBuildTime =
+    (updateResult?.status === 'update-applied' && updateResult.latest?.buildTime) ||
+    justUpdated?.buildTime ||
+    buildInfo.buildTime;
 
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
@@ -408,7 +425,10 @@ export const PrivacyPage: React.FC = () => {
               Phiên bản hiện tại
             </div>
             <div className="mt-1 font-mono-tabular text-sm font-medium text-ink">
-              v{buildInfo.version}
+              v{activeVersion}
+            </div>
+            <div className="mt-0.5 font-mono-tabular text-[11px] text-ink-soft">
+              Từ v{versionSummary.baseVersion} · {versionSummary.totalChanges} thay đổi
             </div>
           </div>
 
@@ -417,7 +437,7 @@ export const PrivacyPage: React.FC = () => {
               Thời gian phiên bản
             </div>
             <div className="mt-1 font-mono-tabular text-xs font-medium text-ink">
-              {formatAppDateTime(buildInfo.buildTime) || '—'}
+              {formatAppDateTime(activeBuildTime) || '—'}
             </div>
           </div>
 
@@ -442,7 +462,10 @@ export const PrivacyPage: React.FC = () => {
             <span>
               <strong className="font-medium text-sage-deep">Đã cập nhật mới nhất: </strong>
               Ứng dụng vừa làm mới sang phiên bản{' '}
-              <span className="font-mono-tabular font-medium">v{justUpdated.version}</span> lúc{' '}
+              <span className="font-mono-tabular font-medium">
+                v{resolveNewestBuildVersion(activeVersion, justUpdated.version)}
+              </span>{' '}
+              lúc{' '}
               <span className="font-mono-tabular">
                 {formatAppDateTime(justUpdated.updatedAt)}
               </span>
@@ -453,7 +476,7 @@ export const PrivacyPage: React.FC = () => {
               <strong className="font-medium text-sage-deep">Đang cập nhật phiên bản mới: </strong>
               Phát hiện bản{' '}
               <span className="font-mono-tabular font-medium">
-                v{updateResult.latest?.version ?? buildInfo.version}
+                v{updateResult.latest?.version ?? activeVersion}
               </span>
               {updateResult.latest?.buildTime
                 ? ` (${formatAppDateTime(updateResult.latest.buildTime)})`
@@ -465,7 +488,7 @@ export const PrivacyPage: React.FC = () => {
               <strong className="font-medium text-seal-text">Có bản cập nhật mới: </strong>
               Phiên bản{' '}
               <span className="font-mono-tabular font-medium">
-                v{updateResult.latest?.version ?? buildInfo.version}
+                v{updateResult.latest?.version ?? activeVersion}
               </span>
               {updateResult.latest?.buildTime
                 ? ` (${formatAppDateTime(updateResult.latest.buildTime)})`
@@ -476,15 +499,15 @@ export const PrivacyPage: React.FC = () => {
             <span>
               <strong className="font-medium text-ink">Đang ngoại tuyến: </strong>
               Chưa thể kết nối máy chủ để kiểm tra bản mới. Bạn vẫn đang dùng ổn định phiên bản{' '}
-              <span className="font-mono-tabular font-medium">v{buildInfo.version}</span>.
+              <span className="font-mono-tabular font-medium">v{activeVersion}</span>.
             </span>
           ) : updateResult?.status === 'standalone' ? (
             <span>
               <strong className="font-medium text-sage-deep">Bản HTML độc lập (Up-to-date): </strong>
               Phiên bản{' '}
-              <span className="font-mono-tabular font-medium">v{buildInfo.version}</span> · phát hành{' '}
+              <span className="font-mono-tabular font-medium">v{activeVersion}</span> · phát hành{' '}
               <span className="font-mono-tabular">
-                {formatAppDateTime(buildInfo.buildTime)}
+                {formatAppDateTime(activeBuildTime)}
               </span>
               .
             </span>
@@ -494,12 +517,90 @@ export const PrivacyPage: React.FC = () => {
                 Đã cập nhật mới nhất (Up-to-date):{' '}
               </strong>
               Bạn đang sử dụng phiên bản mới nhất{' '}
-              <span className="font-mono-tabular font-medium">v{buildInfo.version}</span>
+              <span className="font-mono-tabular font-medium">v{activeVersion}</span>
               {updateResult?.checkedAt
                 ? ` · kiểm tra lúc ${formatAppDateTime(updateResult.checkedAt)}`
                 : ''}
               .
             </span>
+          )}
+        </div>
+
+        {/* Quy ước nâng phiên bản (5 thay đổi -> +1 patch) & Nhật ký thay đổi */}
+        <div className="space-y-3 border-t border-hairline pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="min-w-0 space-y-0.5 text-ink-soft">
+              <p className="font-medium text-ink">
+                Quy ước phiên bản: mỗi{' '}
+                <span className="font-mono-tabular">{versionSummary.changesPerBump}</span> thay đổi
+                mới sẽ nâng lên <span className="font-mono-tabular">1</span> phiên bản
+              </p>
+              <p>
+                Tiến độ lên{' '}
+                <span className="font-mono-tabular font-medium text-ink">
+                  v{versionSummary.nextVersion}
+                </span>
+                :{' '}
+                <span className="font-mono-tabular font-medium text-sage-deep">
+                  {versionSummary.pendingChanges}/{versionSummary.changesPerBump}
+                </span>{' '}
+                thay đổi{' '}
+                {versionSummary.pendingChanges === 0
+                  ? '· vừa chạm mốc nâng phiên bản'
+                  : `(còn ${versionSummary.remainingForNextBump} thay đổi nữa)`}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setChangelogOpen((prev) => !prev)}
+              aria-expanded={changelogOpen}
+              className="inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-hairline bg-paper px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-sage/45 hover:bg-mist/40"
+            >
+              <span>Nhật ký thay đổi ({versionSummary.totalChanges})</span>
+              <ChevronDown
+                className={`h-3.5 w-3.5 text-ink-faint transition-transform duration-150 ${
+                  changelogOpen ? 'rotate-180' : ''
+                }`}
+                strokeWidth={1.7}
+                aria-hidden="true"
+              />
+            </button>
+          </div>
+
+          {changelogOpen && (
+            <div className="space-y-3 border-t border-hairline/75 pt-3">
+              {releaseHistoryGroups.map((group) => (
+                <div key={group.version} className="space-y-1.5">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <span className="font-mono-tabular text-xs font-medium text-ink">
+                      v{group.version}
+                    </span>
+                    <span className="font-mono-tabular text-[11px] text-ink-faint">
+                      {group.status === 'released'
+                        ? `Đã phát hành · ${group.changes.length}/${versionSummary.changesPerBump} thay đổi`
+                        : `Đang tích lũy · ${group.changes.length}/${versionSummary.changesPerBump} thay đổi`}
+                    </span>
+                  </div>
+                  <ul className="space-y-1 pl-3 text-xs leading-relaxed text-ink-soft">
+                    {group.changes.map((entry) => (
+                      <li key={entry.id}>
+                        <span className="font-medium text-ink">{entry.area}</span>
+                        <span aria-hidden="true"> · </span>
+                        <span>{entry.summary}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+              <div className="border-t border-hairline/60 pt-2 text-[11px] text-ink-faint">
+                <span className="font-mono-tabular font-medium text-ink-soft">
+                  v{versionSummary.baseVersion}
+                </span>
+                <span aria-hidden="true"> · </span>
+                <span>Mốc nền ban đầu của ứng dụng AN TÂM</span>
+              </div>
+            </div>
           )}
         </div>
       </section>

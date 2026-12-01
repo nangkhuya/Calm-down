@@ -4,6 +4,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {defineConfig, type Plugin} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
+import {
+  calculateVersionSummary,
+  RELEASE_CHANGES,
+} from './src/services/app/appReleaseNotes.ts';
 
 function readPackageVersion(): string {
   try {
@@ -19,19 +23,52 @@ function readPackageVersion(): string {
   return '1.2.0';
 }
 
-function appVersionManifestPlugin(version: string, buildTime: string): Plugin {
-  const payload = JSON.stringify({version, buildTime}, null, 2);
+function getBuildVersionSummary() {
+  const pkgVersion = readPackageVersion();
+  const computed = calculateVersionSummary(RELEASE_CHANGES.length);
+  return {
+    ...computed,
+    version: computed.version || pkgVersion,
+  };
+}
 
+function appVersionManifestPlugin(initialBuildTime: string): Plugin {
   return {
     name: 'antam-app-version-manifest',
     configureServer(server) {
       server.middlewares.use('/version.json', (_req, res) => {
+        const summary = getBuildVersionSummary();
+        const payload = JSON.stringify(
+          {
+            version: summary.version,
+            buildTime: initialBuildTime,
+            totalChanges: summary.totalChanges,
+            pendingChanges: summary.pendingChanges,
+            changesPerBump: summary.changesPerBump,
+            nextVersion: summary.nextVersion,
+          },
+          null,
+          2
+        );
         res.setHeader('Content-Type', 'application/json; charset=utf-8');
         res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
         res.end(payload);
       });
     },
     generateBundle() {
+      const summary = getBuildVersionSummary();
+      const payload = JSON.stringify(
+        {
+          version: summary.version,
+          buildTime: initialBuildTime,
+          totalChanges: summary.totalChanges,
+          pendingChanges: summary.pendingChanges,
+          changesPerBump: summary.changesPerBump,
+          nextVersion: summary.nextVersion,
+        },
+        null,
+        2
+      );
       this.emitFile({
         type: 'asset',
         fileName: 'version.json',
@@ -42,7 +79,8 @@ function appVersionManifestPlugin(version: string, buildTime: string): Plugin {
 }
 
 export default defineConfig(() => {
-  const appVersion = readPackageVersion();
+  const summary = getBuildVersionSummary();
+  const appVersion = summary.version;
   const appBuildTime = new Date().toISOString();
 
   return {
@@ -53,7 +91,7 @@ export default defineConfig(() => {
     plugins: [
       react(),
       tailwindcss(),
-      appVersionManifestPlugin(appVersion, appBuildTime),
+      appVersionManifestPlugin(appBuildTime),
       VitePWA({
         registerType: 'autoUpdate',
         includeAssets: [

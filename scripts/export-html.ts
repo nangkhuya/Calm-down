@@ -4,6 +4,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
+import {
+  calculateVersionSummary,
+  RELEASE_CHANGES,
+} from '../src/services/app/appReleaseNotes.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -69,16 +73,17 @@ async function exportStandaloneHtml(): Promise<void> {
   fs.rmSync(TEMP_OUT_DIR, { recursive: true, force: true });
   fs.mkdirSync(DIST_HTML_DIR, { recursive: true });
 
-  let appVersion = '1.2.0';
+  const computedVersion = calculateVersionSummary(RELEASE_CHANGES.length).version;
+  let appVersion = computedVersion;
   try {
     const pkg = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'package.json'), 'utf-8')) as {
       version?: string;
     };
-    if (typeof pkg.version === 'string' && pkg.version.trim()) {
-      appVersion = pkg.version.trim();
+    if (typeof pkg.version === 'string' && pkg.version.trim() && pkg.version.trim() !== '1.2.0') {
+      appVersion = computedVersion;
     }
   } catch {
-    // Fallback to default version
+    // Use computed version
   }
   const appBuildTime = new Date().toISOString();
 

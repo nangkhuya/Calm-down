@@ -142,3 +142,39 @@ test('formatAppDateTime formats valid ISO timestamps and ignores invalid ones', 
   assert.equal(formatAppDateTime('invalid-date'), '');
   assert.equal(formatAppDateTime(null), '');
 });
+
+test('calculateVersionSummary increments patch once per 5 changes from v1.2.0', async () => {
+  const {
+    calculateVersionSummary,
+    getGroupedReleaseHistory,
+    RELEASE_CHANGES,
+  } = await import('./appReleaseNotes.ts');
+  const { resolveNewestBuildVersion } = await import('./appUpdateService.ts');
+
+  assert.equal(calculateVersionSummary(0, '1.2.0', 5).version, '1.2.0');
+  assert.equal(calculateVersionSummary(4, '1.2.0', 5).version, '1.2.0');
+  assert.equal(calculateVersionSummary(4, '1.2.0', 5).pendingChanges, 4);
+
+  const atFive = calculateVersionSummary(5, '1.2.0', 5);
+  assert.equal(atFive.version, '1.2.1');
+  assert.equal(atFive.pendingChanges, 0);
+  assert.equal(atFive.nextVersion, '1.2.2');
+
+  const atSeven = calculateVersionSummary(7, '1.2.0', 5);
+  assert.equal(atSeven.version, '1.2.1');
+  assert.equal(atSeven.pendingChanges, 2);
+  assert.equal(atSeven.remainingForNextBump, 3);
+
+  const atTen = calculateVersionSummary(10, '1.2.0', 5);
+  assert.equal(atTen.version, '1.2.2');
+
+  const currentSummary = calculateVersionSummary(RELEASE_CHANGES.length);
+  assert.ok(RELEASE_CHANGES.length >= 5);
+  assert.notEqual(currentSummary.version, '1.2.0');
+
+  const groups = getGroupedReleaseHistory();
+  assert.ok(groups.some((g) => g.version === '1.2.1' && g.status === 'released' && g.changes.length === 5));
+
+  assert.equal(resolveNewestBuildVersion('1.2.0', '1.2.1', '1.2.0'), '1.2.1');
+});
+

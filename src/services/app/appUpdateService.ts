@@ -1,8 +1,18 @@
 import { isStandaloneHtml } from '../../utils/standaloneAssets.ts';
+import {
+  calculateVersionSummary,
+  compareSemverVersions,
+  RELEASE_CHANGES,
+  type AppVersionCalculation,
+} from './appReleaseNotes.ts';
 
 export interface AppBuildInfo {
   version: string;
   buildTime: string;
+  totalChanges?: number;
+  pendingChanges?: number;
+  changesPerBump?: number;
+  nextVersion?: string;
 }
 
 export interface StoredUpdateCheckRecord {
@@ -34,19 +44,49 @@ export interface AppUpdateCheckResult {
 export const APP_UPDATE_CHECK_STORAGE_KEY = 'antam:app-update-check:v1';
 export const APP_JUST_UPDATED_SESSION_KEY = 'antam:app-just-updated:v1';
 
-const FALLBACK_APP_VERSION = '1.2.0';
 const FALLBACK_BUILD_TIME = '2026-12-01T00:00:00.000Z';
 
+export function getComputedAppVersionSummary(): AppVersionCalculation {
+  return calculateVersionSummary(RELEASE_CHANGES.length);
+}
+
 export function getCurrentAppBuildInfo(): AppBuildInfo {
-  const version =
+  const computedSummary = getComputedAppVersionSummary();
+  const definedVersion =
     typeof __APP_VERSION__ !== 'undefined' && __APP_VERSION__.trim()
       ? __APP_VERSION__.trim()
-      : FALLBACK_APP_VERSION;
+      : '';
+  const version =
+    definedVersion && compareSemverVersions(definedVersion, computedSummary.version) >= 0
+      ? definedVersion
+      : computedSummary.version;
   const buildTime =
     typeof __APP_BUILD_TIME__ !== 'undefined' && __APP_BUILD_TIME__.trim()
       ? __APP_BUILD_TIME__.trim()
       : FALLBACK_BUILD_TIME;
-  return { version, buildTime };
+  return {
+    version,
+    buildTime,
+    totalChanges: computedSummary.totalChanges,
+    pendingChanges: computedSummary.pendingChanges,
+    changesPerBump: computedSummary.changesPerBump,
+    nextVersion: computedSummary.nextVersion,
+  };
+}
+
+export function resolveNewestBuildVersion(
+  currentVersion: string,
+  ...candidates: Array<string | undefined | null>
+): string {
+  let best = currentVersion;
+  for (const candidate of candidates) {
+    if (!candidate || !candidate.trim()) continue;
+    const normalized = candidate.trim().replace(/^v/i, '');
+    if (compareSemverVersions(normalized, best) > 0) {
+      best = normalized;
+    }
+  }
+  return best;
 }
 
 export function formatAppDateTime(isoString?: string | null): string {
@@ -259,6 +299,14 @@ export async function checkForAppUpdate(
           remoteBuild = {
             version: data.version.trim(),
             buildTime: data.buildTime.trim(),
+            ...(typeof data.totalChanges === 'number' ? { totalChanges: data.totalChanges } : {}),
+            ...(typeof data.pendingChanges === 'number'
+              ? { pendingChanges: data.pendingChanges }
+              : {}),
+            ...(typeof data.changesPerBump === 'number'
+              ? { changesPerBump: data.changesPerBump }
+              : {}),
+            ...(typeof data.nextVersion === 'string' ? { nextVersion: data.nextVersion } : {}),
           };
         }
       } else {
@@ -285,6 +333,13 @@ export async function checkForAppUpdate(
       });
       if (registration?.waiting) {
         await activateWaitingWorker(registration);
+      }
+      if (!options.fetchImpl && fetchFn) {
+        try {
+          await fetchFn('/', { cache: 'reload' });
+        } catch {
+          // Ignore HTTP cache reload failure; page reload proceeds cleanly
+        }
       }
       return {
         status: 'update-applied',
