@@ -69,12 +69,13 @@ test('getHomeMonkByHour maps morning, noon, afternoon, evening, night, and late-
   assert.equal(getHomeMonkByHour(2).src, '/assets/monks/monk-meditate.png');
 });
 
-test('HOME_MONK_SEQUENCE rotates sequentially every 5 minutes across all 11 monks', () => {
+test('HOME_MONK_SEQUENCE rotates sequentially every 5 minutes across all 12 visuals', () => {
   assert.equal(HOME_MONK_ROTATION_INTERVAL_MS, 5 * 60 * 1000);
-  assert.equal(HOME_MONK_SEQUENCE.length, 11);
+  assert.equal(HOME_MONK_SEQUENCE.length, 12);
 
   const uniqueSrcs = new Set(HOME_MONK_SEQUENCE.map((m) => m.src));
-  assert.equal(uniqueSrcs.size, 11);
+  assert.equal(uniqueSrcs.size, 12);
+  assert.equal(uniqueSrcs.has('/assets/monks/monk-teapot.png'), true);
 
   assert.equal(getNextHomeMonkIndex(0), 1);
   assert.equal(getNextHomeMonkIndex(HOME_MONK_SEQUENCE.length - 1), 0);

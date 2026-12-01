@@ -50,6 +50,7 @@ export function getHomeGreetingByHour(hour: number): string {
 export interface HomeMonkGalleryItem {
   src: string;
   alt: string;
+  darkInvert?: boolean;
 }
 
 export interface HomeMonkIllustration extends HomeMonkGalleryItem {
@@ -82,6 +83,11 @@ export const HOME_MONK_SEQUENCE: readonly HomeMonkGalleryItem[] = [
   {
     src: '/assets/monks/monk-tea.png',
     alt: 'Chú tiểu thảnh thơi rót trà',
+  },
+  {
+    src: '/assets/monks/monk-teapot.png',
+    alt: 'Ấm trà tĩnh lặng rót vào chén',
+    darkInvert: true,
   },
   {
     src: '/assets/monks/monk-read.png',

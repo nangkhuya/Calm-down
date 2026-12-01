@@ -74,7 +74,9 @@ export const HomeTodayWidgetCard: React.FC<HomeTodayWidgetCardProps> = ({
             transition={
               prefersReduced ? { duration: 0.01 } : { duration: 0.45, ease: 'easeOut' }
             }
-            className="max-h-full max-w-full object-contain transition-[filter] duration-300 dark:drop-shadow-[0_0_12px_rgba(237,230,216,0.14)]"
+            className={`max-h-full max-w-full object-contain transition-[filter] duration-300 dark:drop-shadow-[0_0_12px_rgba(237,230,216,0.14)] ${
+              monkVisual.darkInvert ? 'dark:invert-[0.88] dark:sepia-[0.1]' : ''
+            }`}
           />
         </AnimatePresence>
       </div>
