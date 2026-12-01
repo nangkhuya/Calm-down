@@ -57,9 +57,10 @@ function AppRoutes() {
   } = useMindfulnessBell();
   const [pinConfig, setPinConfig] = useState(() => readStoredPinConfig());
   const [isUnlocked, setIsUnlocked] = useState(() => !readStoredPinConfig());
-  const [awaitingBellCloseForWellbeing, setAwaitingBellCloseForWellbeing] = useState(false);
   const [dailyWellbeingOpen, setDailyWellbeingOpen] = useState(false);
+  const awaitingBellCloseRef = useRef(false);
   const prevBellPopupOpenRef = useRef(bellPopupOpen);
+  const wellbeingTimerRef = useRef<number | null>(null);
 
   const normalizedPathname =
     location.pathname.length > 1 ? location.pathname.replace(/\/+$/, '') : location.pathname;
@@ -85,33 +86,40 @@ function AppRoutes() {
   }, []);
 
   useEffect(() => {
+    return () => {
+      if (wellbeingTimerRef.current !== null) {
+        window.clearTimeout(wellbeingTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
     const wasBellOpen = prevBellPopupOpenRef.current;
     prevBellPopupOpenRef.current = bellPopupOpen;
 
-    if (!awaitingBellCloseForWellbeing) return;
+    if (!awaitingBellCloseRef.current) return;
+
+    // Clear any entry safety fallback timer once the bell popup is confirmed open
+    if (bellPopupOpen && wellbeingTimerRef.current !== null) {
+      window.clearTimeout(wellbeingTimerRef.current);
+      wellbeingTimerRef.current = null;
+      return;
+    }
 
     if (wasBellOpen && !bellPopupOpen) {
-      setAwaitingBellCloseForWellbeing(false);
-      const timer = window.setTimeout(() => {
+      awaitingBellCloseRef.current = false;
+      if (wellbeingTimerRef.current !== null) {
+        window.clearTimeout(wellbeingTimerRef.current);
+      }
+      wellbeingTimerRef.current = window.setTimeout(() => {
+        wellbeingTimerRef.current = null;
         if (shouldShowDailyWellbeingPrompt()) {
           recordDailyWellbeingShown();
           setDailyWellbeingOpen(true);
         }
-      }, 300);
-      return () => window.clearTimeout(timer);
+      }, 280);
     }
-
-    if (!bellPopupOpen) {
-      const safetyTimer = window.setTimeout(() => {
-        setAwaitingBellCloseForWellbeing(false);
-        if (shouldShowDailyWellbeingPrompt()) {
-          recordDailyWellbeingShown();
-          setDailyWellbeingOpen(true);
-        }
-      }, 600);
-      return () => window.clearTimeout(safetyTimer);
-    }
-  }, [awaitingBellCloseForWellbeing, bellPopupOpen]);
+  }, [bellPopupOpen]);
 
   if (isLocked) {
     return (
@@ -140,7 +148,21 @@ function AppRoutes() {
             enterApp();
             if (shouldShowDailyWellbeingPrompt()) {
               if (bellSettings.enabled) {
-                setAwaitingBellCloseForWellbeing(true);
+                awaitingBellCloseRef.current = true;
+                if (wellbeingTimerRef.current !== null) {
+                  window.clearTimeout(wellbeingTimerRef.current);
+                }
+                // Safety fallback if the entry bell did not open
+                wellbeingTimerRef.current = window.setTimeout(() => {
+                  wellbeingTimerRef.current = null;
+                  if (awaitingBellCloseRef.current) {
+                    awaitingBellCloseRef.current = false;
+                    if (shouldShowDailyWellbeingPrompt()) {
+                      recordDailyWellbeingShown();
+                      setDailyWellbeingOpen(true);
+                    }
+                  }
+                }, 450);
               } else {
                 recordDailyWellbeingShown();
                 setDailyWellbeingOpen(true);

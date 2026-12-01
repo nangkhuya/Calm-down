@@ -99,7 +99,7 @@ export const DailyWellbeingModal: React.FC<DailyWellbeingModalProps> = ({ open, 
     <div
       onClick={requestClose}
       className={`fixed inset-0 z-50 flex items-center justify-center bg-[var(--backdrop-scrim)] p-4 backdrop-blur-xs sm:p-6 ${
-        prefersReduced ? '' : 'transition-opacity duration-250 ease-out'
+        prefersReduced ? '' : 'transition-opacity duration-300 ease-out'
       } ${visible ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
     >
       <div
@@ -108,7 +108,7 @@ export const DailyWellbeingModal: React.FC<DailyWellbeingModalProps> = ({ open, 
         aria-labelledby="daily-wellbeing-title"
         onClick={(e) => e.stopPropagation()}
         className={`zen-card relative w-full max-w-md px-5 py-7 sm:max-w-xl sm:px-8 sm:py-9 ${
-          prefersReduced ? '' : 'transition-all duration-250 ease-out'
+          prefersReduced ? '' : 'transition-all duration-300 ease-out'
         } ${visible ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'}`}
       >
         <button
