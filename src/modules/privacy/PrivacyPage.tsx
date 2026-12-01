@@ -62,7 +62,10 @@ import {
   getCurrentAppBuildInfo,
   resolveNewestBuildVersion,
 } from '../../services/app/appUpdateService.ts';
-import { getGroupedReleaseHistory } from '../../services/app/appReleaseNotes.ts';
+import {
+  getGroupedReleaseHistory,
+  inferChangeLevel,
+} from '../../services/app/appReleaseNotes.ts';
 import { shareAppLink } from '../../services/app/appShareService.ts';
 import {
   notifyServiceWorkerWidgetRefresh,
@@ -661,30 +664,57 @@ export const PrivacyPage: React.FC = () => {
                       <div className="flex flex-wrap items-baseline justify-between gap-2">
                         <span className="font-mono-tabular text-xs font-medium text-ink">
                           v{group.version}
+                          {group.status === 'released' && group.bumpType === 'major' && (
+                            <span className="ml-1.5 font-sans text-[11px] font-medium text-seal-text">
+                              · Cột mốc Major
+                            </span>
+                          )}
+                          {group.status === 'released' && group.bumpType === 'minor' && (
+                            <span className="ml-1.5 font-sans text-[11px] font-medium text-sage-deep">
+                              · Nâng cấp Minor
+                            </span>
+                          )}
                         </span>
                         <span className="font-mono-tabular text-[11px] text-ink-faint">
                           {group.status === 'released'
-                            ? `Đã phát hành · ${group.changes.length}/${versionSummary.changesPerBump} thay đổi${group.date ? ` · ${group.date}` : ''}`
-                            : `Đang tích lũy · ${group.changes.length}/${versionSummary.changesPerBump} thay đổi (còn ${versionSummary.changesPerBump - group.changes.length} để nâng cấp)`}
+                            ? `Đã phát hành · ${group.points}/${versionSummary.changesPerBump} điểm (${group.changes.length} thay đổi)${group.date ? ` · ${group.date}` : ''}`
+                            : `Đang tích lũy · ${group.points}/${versionSummary.changesPerBump} điểm (còn ${Math.max(1, versionSummary.changesPerBump - group.points)} điểm lên v${group.version})`}
                         </span>
                       </div>
                       <ul className="space-y-1 pl-3 text-xs leading-relaxed text-ink-soft">
-                        {group.changes.map((entry) => (
-                          <li key={entry.id}>
-                            <span className="font-medium text-ink">{entry.area}</span>
-                            <span aria-hidden="true"> · </span>
-                            <span>{entry.summary}</span>
-                          </li>
-                        ))}
+                        {group.changes.map((entry) => {
+                          const level = inferChangeLevel(entry);
+                          return (
+                            <li key={entry.id}>
+                              <span className="font-medium text-ink">{entry.area}</span>
+                              {level === 'minor' && (
+                                <span className="text-sage-deep"> · Tính năng (+2đ)</span>
+                              )}
+                              {level === 'major' && (
+                                <span className="text-seal-text"> · Cột mốc lớn</span>
+                              )}
+                              <span aria-hidden="true"> · </span>
+                              <span>{entry.summary}</span>
+                            </li>
+                          );
+                        })}
                       </ul>
                     </div>
                   ))}
-                  <div className="border-t border-hairline/60 pt-2 text-[11px] text-ink-faint">
-                    <span className="font-mono-tabular font-medium text-ink-soft">
-                      v{versionSummary.baseVersion}
-                    </span>
-                    <span aria-hidden="true"> · </span>
-                    <span>Mốc nền ban đầu của ứng dụng AN TÂM</span>
+                  <div className="space-y-1 border-t border-hairline/60 pt-2 text-[11px] text-ink-faint">
+                    <p>
+                      Quy ước tự động: Tinh chỉnh (+1đ) · Tính năng mới (+2đ) · Đủ{' '}
+                      {versionSummary.changesPerBump}đ nâng Patch ·{' '}
+                      {versionSummary.patchesPerMinor} Patch nâng Minor ·{' '}
+                      {versionSummary.minorsPerMajor} Minor nâng Major.
+                    </p>
+                    <div>
+                      <span className="font-mono-tabular font-medium text-ink-soft">
+                        v{versionSummary.baseVersion}
+                      </span>
+                      <span aria-hidden="true"> · </span>
+                      <span>Mốc nền ban đầu của ứng dụng AN TÂM</span>
+                    </div>
                   </div>
                 </div>
               )}

@@ -143,11 +143,12 @@ test('formatAppDateTime formats valid ISO timestamps and ignores invalid ones', 
   assert.equal(formatAppDateTime(null), '');
 });
 
-test('calculateVersionSummary increments patch strictly per 5 cumulative changes with carry-over', async () => {
+test('calculateVersionSummary increments patch/minor/major per change conventions with carry-over', async () => {
   const {
     calculateVersionSummary,
     getAllReleaseChanges,
     getGroupedReleaseHistory,
+    inferChangeLevel,
     RELEASE_CHANGES,
   } = await import('./appReleaseNotes.ts');
   const { resolveNewestBuildVersion } = await import('./appUpdateService.ts');
@@ -161,7 +162,7 @@ test('calculateVersionSummary increments patch strictly per 5 cumulative changes
   assert.equal(atFive.pendingChanges, 0);
   assert.equal(atFive.nextVersion, '1.2.2');
 
-  // Exact user scenario: 13 changes (v1.2.2, 2 left to bump) + 4 more = 17 -> v1.2.3 with 2 carried over for v1.2.4
+  // Carry-over scenario: 13 changes (v1.2.2, 2 left to bump) + 4 more = 17 -> v1.2.3 with 2 carried over for v1.2.4
   const beforeBatch = calculateVersionSummary(13, '1.2.0', 5);
   assert.equal(beforeBatch.version, '1.2.2');
   assert.equal(beforeBatch.pendingChanges, 3);
@@ -173,17 +174,42 @@ test('calculateVersionSummary increments patch strictly per 5 cumulative changes
   assert.equal(afterBatch.remainingForNextBump, 3);
   assert.equal(afterBatch.nextVersion, '1.2.4');
 
+  // SemVer rollover: 10 patch bumps (50 points) promote 1.2.0 -> 1.3.0; 80 patch bumps -> 2.0.0
+  assert.equal(calculateVersionSummary(50, '1.2.0', 5, 10, 10).version, '1.3.0');
+  assert.equal(calculateVersionSummary(400, '1.2.0', 5, 10, 10).version, '2.0.0');
+
+  // Change convention classification: patch (+1), minor (+2), major (direct major promotion)
+  assert.equal(inferChangeLevel({ area: 'Bình yên', summary: 'Cập nhật SanctuaryPage.' }), 'patch');
+  assert.equal(inferChangeLevel({ area: 'Bình yên', summary: 'Bổ sung CalligraphyCard.' }), 'minor');
+  assert.equal(inferChangeLevel({ area: 'Hệ thống', summary: 'Cập nhật kiến trúc cốt lõi.' }), 'major');
+
+  const weightedSummary = calculateVersionSummary([
+    { id: '1', area: 'Bình yên', summary: 'Bổ sung CalligraphyCard.', date: '01/12/2026' },
+    { id: '2', area: 'Bình yên', summary: 'Bổ sung SystemIcons.', date: '01/12/2026' },
+    { id: '3', area: 'Bình yên', summary: 'Cập nhật SanctuaryPage.', date: '01/12/2026' },
+  ]);
+  assert.equal(weightedSummary.totalPoints, 5);
+  assert.equal(weightedSummary.version, '1.2.1');
+
+  const majorSummary = calculateVersionSummary([
+    { id: '1', area: 'Hệ thống', summary: 'Nâng cấp nền tảng lưu trữ', date: '01/12/2026', level: 'major' },
+  ]);
+  assert.equal(majorSummary.version, '2.0.0');
+
   const allChanges = getAllReleaseChanges();
   const currentSummary = calculateVersionSummary(allChanges);
   assert.ok(RELEASE_CHANGES.length >= 15);
-  assert.equal(currentSummary.version, `1.2.${Math.floor(allChanges.length / 5)}`);
+  assert.ok(currentSummary.version.startsWith('1.3.') || currentSummary.version >= '1.3.0');
 
   const groups = getGroupedReleaseHistory(allChanges);
-  assert.ok(groups.some((g) => g.version === '1.2.1' && g.status === 'released' && g.changes.length === 5));
-  assert.ok(groups.some((g) => g.version === '1.2.2' && g.status === 'released' && g.changes.length === 5));
-  assert.ok(groups.some((g) => g.version === '1.2.3' && g.status === 'released' && g.changes.length === 5));
+  assert.ok(groups.some((g) => g.version === '1.2.1' && g.status === 'released' && g.points === 5));
+  assert.ok(groups.some((g) => g.version === '1.3.0' && g.status === 'released' && g.bumpType === 'minor'));
+  assert.equal(
+    groups[0]?.status === 'accumulating' ? groups[0].version : currentSummary.nextVersion,
+    currentSummary.nextVersion
+  );
 
-  assert.equal(resolveNewestBuildVersion('1.2.0', '1.2.1', '1.2.0'), '1.2.1');
+  assert.equal(resolveNewestBuildVersion('1.2.0', '1.3.0', '1.2.14'), '1.3.0');
 });
 
 test('readAutoUpdateEnabled defaults to true and persists toggle values', async () => {

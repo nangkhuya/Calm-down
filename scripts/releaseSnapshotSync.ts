@@ -1,13 +1,19 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { RELEASE_CHANGES } from '../src/services/app/manualReleaseChanges.ts';
+import {
+  BASE_APP_VERSION,
+  CHANGES_PER_VERSION_BUMP,
+  MINORS_PER_MAJOR_BUMP,
+  PATCHES_PER_MINOR_BUMP,
+  calculateVersionSummary,
+  inferChangeLevel,
+  type AppChangeEntry,
+  type ChangeLevel,
+} from '../src/services/app/versionConvention.ts';
 
-export interface SnapshotChangeEntry {
-  id: string;
-  area: string;
-  summary: string;
-  date: string;
-}
+export type SnapshotChangeEntry = AppChangeEntry;
 
 interface ReleaseHashState {
   lastUpdatedAt: string;
@@ -15,13 +21,19 @@ interface ReleaseHashState {
   fileHashes: Record<string, string>;
 }
 
-const BASE_VERSION = '1.2.0';
-const CHANGES_PER_BUMP = 5;
 const HASH_STATE_FILENAME = '.antam-release-hashes.json';
 const SNAPSHOT_TS_REL_PATH = 'src/services/app/releaseSnapshots.ts';
-const TRACKED_DIRS = ['src', 'server'];
+const TRACKED_DIRS = ['src', 'server', 'public/assets/icons', 'public/widgets'];
 const TRACKED_ROOT_FILES = ['server.ts', 'index.html', 'vite.config.ts'];
-const TRACKED_EXTENSIONS = new Set(['.ts', '.tsx', '.css', '.html', '.json']);
+const TRACKED_EXTENSIONS = new Set([
+  '.ts',
+  '.tsx',
+  '.css',
+  '.html',
+  '.json',
+  '.png',
+  '.svg',
+]);
 const IGNORED_REL_PATHS = new Set([
   HASH_STATE_FILENAME,
   SNAPSHOT_TS_REL_PATH,
@@ -99,6 +111,7 @@ function mapPathToArea(relPath: string): string {
     relPath.startsWith('src/hooks/useAppUpdate') ||
     relPath.startsWith('src/services/app/') ||
     relPath.startsWith('src/components/feedback/') ||
+    relPath.startsWith('public/widgets/') ||
     relPath === 'vite.config.ts'
   ) {
     return 'Cập nhật & PWA';
@@ -114,7 +127,9 @@ function mapPathToArea(relPath: string): string {
   if (
     relPath.startsWith('src/components/navigation/') ||
     relPath.startsWith('src/components/layout/') ||
+    relPath.startsWith('src/components/artwork/') ||
     relPath.startsWith('src/styles/') ||
+    relPath.startsWith('public/assets/icons/') ||
     relPath === 'src/index.css'
   ) {
     return 'Giao diện';
@@ -131,7 +146,7 @@ function formatShortDate(date: Date): string {
 }
 
 function formatFileList(paths: string[]): string {
-  const names = paths.map((p) => path.basename(p).replace(/\.(tsx?|css|html|json)$/, ''));
+  const names = paths.map((p) => path.basename(p).replace(/\.(tsx?|css|html|json|png|svg)$/, ''));
   const unique = Array.from(new Set(names));
   if (unique.length <= 3) {
     return unique.join(', ');
@@ -139,31 +154,31 @@ function formatFileList(paths: string[]): string {
   return `${unique.slice(0, 3).join(', ')} và ${unique.length - 3} tệp khác`;
 }
 
-function parseSemver(version: string): [number, number, number] {
-  const cleaned = version.trim().replace(/^v/i, '');
-  const parts = cleaned.split('.').map((p) => Number.parseInt(p, 10));
-  return [
-    Number.isFinite(parts[0]) && parts[0] >= 0 ? parts[0] : 1,
-    Number.isFinite(parts[1]) && parts[1] >= 0 ? parts[1] : 2,
-    Number.isFinite(parts[2]) && parts[2] >= 0 ? parts[2] : 0,
-  ];
-}
-
-function computeVersionFromTotalChanges(totalChanges: number): string {
-  const [maj, min, basePatch] = parseSemver(BASE_VERSION);
-  const completedBumps = Math.floor(Math.max(0, totalChanges) / CHANGES_PER_BUMP);
-  return `${maj}.${min}.${basePatch + completedBumps}`;
-}
-
-function readManualChangesCount(rootDir: string): number {
-  try {
-    const notesPath = path.resolve(rootDir, 'src/services/app/appReleaseNotes.ts');
-    const content = fs.readFileSync(notesPath, 'utf-8');
-    const matches = content.match(/id:\s*'chg-[^']+'/g);
-    return matches ? matches.length : 15;
-  } catch {
-    return 15;
+function computeCombinedVersion(autoChanges: readonly SnapshotChangeEntry[]): {
+  latestVersion: string;
+  totalChanges: number;
+} {
+  const seen = new Set<string>();
+  const combined: AppChangeEntry[] = [];
+  for (const entry of [...RELEASE_CHANGES, ...autoChanges]) {
+    if (!entry?.id || seen.has(entry.id)) continue;
+    seen.add(entry.id);
+    combined.push({
+      ...entry,
+      level: inferChangeLevel(entry),
+    });
   }
+  const summary = calculateVersionSummary(
+    combined,
+    BASE_APP_VERSION,
+    CHANGES_PER_VERSION_BUMP,
+    PATCHES_PER_MINOR_BUMP,
+    MINORS_PER_MAJOR_BUMP
+  );
+  return {
+    latestVersion: summary.version,
+    totalChanges: summary.totalChanges,
+  };
 }
 
 export function readReleaseHashState(rootDir: string): ReleaseHashState {
@@ -178,6 +193,7 @@ export function readReleaseHashState(rootDir: string): ReleaseHashState {
             area: entry.area,
             summary: entry.summary,
             date: entry.date,
+            level: inferChangeLevel(entry),
           }))
         : [];
       return {
@@ -234,6 +250,17 @@ function syncPackageJsonVersion(rootDir: string, version: string): void {
   }
 }
 
+function resolveBucketChangeLevel(bucket: {
+  added: string[];
+  modified: string[];
+  removed: string[];
+}): ChangeLevel {
+  if (bucket.added.length > 0) {
+    return 'minor';
+  }
+  return 'patch';
+}
+
 export interface SyncReleaseResult {
   changed: boolean;
   latestVersion: string;
@@ -246,11 +273,9 @@ export function syncReleaseSnapshots(rootDir: string): SyncReleaseResult {
   const statePath = path.resolve(rootDir, HASH_STATE_FILENAME);
   const state = readReleaseHashState(rootDir);
   const currentHashes = computeFileHashes(rootDir);
-  const manualCount = readManualChangesCount(rootDir);
 
   if (Object.keys(state.fileHashes).length === 0) {
-    const totalChanges = manualCount + state.autoChanges.length;
-    const latestVersion = computeVersionFromTotalChanges(totalChanges);
+    const { latestVersion, totalChanges } = computeCombinedVersion(state.autoChanges);
     const initialized: ReleaseHashState = {
       lastUpdatedAt: state.lastUpdatedAt || new Date().toISOString(),
       autoChanges: state.autoChanges,
@@ -298,8 +323,7 @@ export function syncReleaseSnapshots(rootDir: string): SyncReleaseResult {
   }
 
   if (changedByArea.size === 0) {
-    const totalChanges = manualCount + state.autoChanges.length;
-    const latestVersion = computeVersionFromTotalChanges(totalChanges);
+    const { latestVersion, totalChanges } = computeCombinedVersion(state.autoChanges);
     syncPackageJsonVersion(rootDir, latestVersion);
     return {
       changed: false,
@@ -330,6 +354,7 @@ export function syncReleaseSnapshots(rootDir: string): SyncReleaseResult {
 
     const rawDesc = parts.join('; ');
     const summary = rawDesc.charAt(0).toUpperCase() + rawDesc.slice(1) + '.';
+    const level = resolveBucketChangeLevel(bucket);
     const hashSeed = crypto
       .createHash('sha1')
       .update(`${stamp}:${area}:${rawDesc}`)
@@ -341,12 +366,12 @@ export function syncReleaseSnapshots(rootDir: string): SyncReleaseResult {
       area,
       summary,
       date: dateLabel,
+      level,
     });
   }
 
   const updatedAutoChanges = [...state.autoChanges, ...addedEntries];
-  const totalChanges = manualCount + updatedAutoChanges.length;
-  const latestVersion = computeVersionFromTotalChanges(totalChanges);
+  const { latestVersion, totalChanges } = computeCombinedVersion(updatedAutoChanges);
 
   const updatedState: ReleaseHashState = {
     lastUpdatedAt: now.toISOString(),

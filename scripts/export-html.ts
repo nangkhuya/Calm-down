@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
 import {
   calculateVersionSummary,
-  RELEASE_CHANGES,
+  getAllReleaseChanges,
 } from '../src/services/app/appReleaseNotes.ts';
 import { pruneUnusedReferenceAssets } from './referenceMediaCleanup.ts';
 
@@ -78,18 +78,7 @@ async function exportStandaloneHtml(): Promise<void> {
   fs.rmSync(TEMP_OUT_DIR, { recursive: true, force: true });
   fs.mkdirSync(DIST_HTML_DIR, { recursive: true });
 
-  const computedVersion = calculateVersionSummary(RELEASE_CHANGES.length).version;
-  let appVersion = computedVersion;
-  try {
-    const pkg = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'package.json'), 'utf-8')) as {
-      version?: string;
-    };
-    if (typeof pkg.version === 'string' && pkg.version.trim() && pkg.version.trim() !== '1.2.0') {
-      appVersion = computedVersion;
-    }
-  } catch {
-    // Use computed version
-  }
+  const appVersion = calculateVersionSummary(getAllReleaseChanges()).version;
   const appBuildTime = new Date().toISOString();
 
   await build({

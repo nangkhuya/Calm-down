@@ -1,271 +1,441 @@
 // Auto-maintained by scripts/releaseSnapshotSync.ts during Vite dev/build.
 import type { AppChangeEntry } from './appReleaseNotes.ts';
 
-export const RELEASE_SNAPSHOT_LAST_UPDATED_AT = "2026-12-01T14:59:56.866Z";
+export const RELEASE_SNAPSHOT_LAST_UPDATED_AT = "2026-12-01T22:21:44.847Z";
 
 export const AUTO_RELEASE_CHANGES: readonly AppChangeEntry[] = [
   {
     "id": "auto-1796125049664-0-e73942",
     "area": "Vườn Tâm",
     "summary": "Cập nhật MindGardenSection.",
-    "date": "01/12/2026"
+    "date": "01/12/2026",
+    "level": "patch"
   },
   {
     "id": "auto-1796125098791-0-995e2b",
     "area": "Cập nhật & PWA",
     "summary": "Cập nhật appReleaseNotes.",
-    "date": "01/12/2026"
+    "date": "01/12/2026",
+    "level": "patch"
   },
   {
     "id": "auto-1796125109669-0-5b2a3d",
     "area": "Riêng tư",
     "summary": "Cập nhật PrivacyPage.",
-    "date": "01/12/2026"
+    "date": "01/12/2026",
+    "level": "patch"
   },
   {
     "id": "auto-1796125889681-0-860c4b",
     "area": "Giao diện",
     "summary": "Cập nhật index, tokens.",
-    "date": "01/12/2026"
+    "date": "01/12/2026",
+    "level": "patch"
   },
   {
     "id": "auto-1796125914757-0-e1cada",
     "area": "Riêng tư",
     "summary": "Cập nhật PrivacyPage.",
-    "date": "01/12/2026"
+    "date": "01/12/2026",
+    "level": "patch"
   },
   {
     "id": "auto-1796125914757-1-de96f0",
     "area": "Nhắc lịch",
     "summary": "Cập nhật ReminderBanner.",
-    "date": "01/12/2026"
+    "date": "01/12/2026",
+    "level": "patch"
   },
   {
     "id": "auto-1796125929436-0-4b8107",
     "area": "Ứng dụng",
     "summary": "Cập nhật MindfulnessBellCard.",
-    "date": "01/12/2026"
+    "date": "01/12/2026",
+    "level": "patch"
   },
   {
     "id": "auto-1796125929436-1-a70d78",
     "area": "Nhắc lịch",
     "summary": "Cập nhật NotificationSettingsCard.",
-    "date": "01/12/2026"
+    "date": "01/12/2026",
+    "level": "patch"
   },
   {
     "id": "auto-1796125929436-2-967fd8",
     "area": "Vườn Tâm",
     "summary": "Cập nhật MindGardenSection, SelfCompassionPage, WorryTimePage.",
-    "date": "01/12/2026"
+    "date": "01/12/2026",
+    "level": "patch"
   },
   {
     "id": "auto-1796129134885-0-c9dfb9",
     "area": "Ứng dụng",
     "summary": "Cập nhật MindfulnessBellCard.",
-    "date": "01/12/2026"
+    "date": "01/12/2026",
+    "level": "patch"
   },
   {
     "id": "auto-1796129134885-1-ee582e",
     "area": "Cập nhật & PWA",
     "summary": "Cập nhật PWAInstallButton.",
-    "date": "01/12/2026"
+    "date": "01/12/2026",
+    "level": "patch"
   },
   {
     "id": "auto-1796129134885-2-cdee5a",
     "area": "Thực tập",
     "summary": "Cập nhật PracticePage.",
-    "date": "01/12/2026"
+    "date": "01/12/2026",
+    "level": "patch"
   },
   {
     "id": "auto-1796129134885-3-4fc62a",
     "area": "Riêng tư",
     "summary": "Cập nhật PrivacyPage.",
-    "date": "01/12/2026"
+    "date": "01/12/2026",
+    "level": "patch"
   },
   {
     "id": "auto-1796129134885-4-12894e",
     "area": "Nhắc lịch",
     "summary": "Cập nhật NotificationSettingsCard, ReminderBanner.",
-    "date": "01/12/2026"
+    "date": "01/12/2026",
+    "level": "patch"
   },
   {
     "id": "auto-1796129134885-5-edc37f",
     "area": "Vườn Tâm",
     "summary": "Cập nhật GardenCanvas3D, MindGardenSection, gardenEngine và 6 tệp khác.",
-    "date": "01/12/2026"
+    "date": "01/12/2026",
+    "level": "patch"
   },
   {
     "id": "auto-1796129319391-0-43773d",
     "area": "Ứng dụng",
     "summary": "Cập nhật index.",
-    "date": "01/12/2026"
+    "date": "01/12/2026",
+    "level": "patch"
   },
   {
     "id": "auto-1796129319391-1-84bd5b",
     "area": "Hệ thống",
     "summary": "Cập nhật server.",
-    "date": "01/12/2026"
+    "date": "01/12/2026",
+    "level": "patch"
   },
   {
     "id": "auto-1796129319391-2-4dd348",
     "area": "Cập nhật & PWA",
     "summary": "Cập nhật vite.config.",
-    "date": "01/12/2026"
+    "date": "01/12/2026",
+    "level": "patch"
   },
   {
     "id": "auto-1796129344338-0-fd6b28",
     "area": "Cập nhật & PWA",
     "summary": "Cập nhật appUpdateService.",
-    "date": "01/12/2026"
+    "date": "01/12/2026",
+    "level": "patch"
   },
   {
     "id": "auto-1796129369150-0-d7d27b",
     "area": "Ứng dụng",
     "summary": "Cập nhật App.",
-    "date": "01/12/2026"
+    "date": "01/12/2026",
+    "level": "patch"
   },
   {
     "id": "auto-1796129369150-1-dc2c60",
     "area": "Cập nhật & PWA",
     "summary": "Cập nhật AppErrorBoundary, useAppUpdate.",
-    "date": "01/12/2026"
+    "date": "01/12/2026",
+    "level": "patch"
   },
   {
     "id": "auto-1796134587963-0-63a9b6",
     "area": "Ứng dụng",
     "summary": "Cập nhật App, FeedbackWidget, NarrationControls và 3 tệp khác.",
-    "date": "01/12/2026"
+    "date": "01/12/2026",
+    "level": "patch"
   },
   {
     "id": "auto-1796134587963-1-c18a08",
     "area": "Cập nhật & PWA",
     "summary": "Bổ sung CloverBatteryIllustration, DailyWellbeingModal, dailyWellbeingService; cập nhật AppErrorBoundary, PWAInstallButton, PWAUpdatePrompt và 1 tệp khác.",
-    "date": "01/12/2026"
+    "date": "01/12/2026",
+    "level": "minor"
   },
   {
     "id": "auto-1796134587963-2-c1bfae",
     "area": "Thực tập",
     "summary": "Cập nhật DailyMindfulnessGuide, PracticePage.",
-    "date": "01/12/2026"
+    "date": "01/12/2026",
+    "level": "patch"
   },
   {
     "id": "auto-1796134587963-3-6a82a5",
     "area": "Riêng tư",
     "summary": "Cập nhật PrivacyPage.",
-    "date": "01/12/2026"
+    "date": "01/12/2026",
+    "level": "patch"
   },
   {
     "id": "auto-1796134587963-4-ea68e5",
     "area": "Nhắc lịch",
     "summary": "Cập nhật MindfulPauseModal, NotificationSettingsCard, ReminderBanner và 2 tệp khác.",
-    "date": "01/12/2026"
+    "date": "01/12/2026",
+    "level": "patch"
   },
   {
     "id": "auto-1796134587963-5-4e7800",
     "area": "Bình yên",
     "summary": "Cập nhật KoiPondEngine.",
-    "date": "01/12/2026"
+    "date": "01/12/2026",
+    "level": "patch"
   },
   {
     "id": "auto-1796134587963-6-bf2190",
     "area": "Vườn Tâm",
     "summary": "Cập nhật MindGardenSection, SelfCompassionPage, SelfKindnessReminderBanner và 2 tệp khác.",
-    "date": "01/12/2026"
+    "date": "01/12/2026",
+    "level": "patch"
   },
   {
     "id": "auto-1796134744899-0-9bbdd1",
     "area": "Ứng dụng",
     "summary": "Cập nhật themeConfig.",
-    "date": "01/12/2026"
+    "date": "01/12/2026",
+    "level": "patch"
   },
   {
     "id": "auto-1796134769916-0-e3dae7",
     "area": "Ứng dụng",
     "summary": "Cập nhật index.",
-    "date": "01/12/2026"
+    "date": "01/12/2026",
+    "level": "patch"
   },
   {
     "id": "auto-1796134769916-1-1d4cf3",
     "area": "Giao diện",
     "summary": "Cập nhật index, tokens.",
-    "date": "01/12/2026"
+    "date": "01/12/2026",
+    "level": "patch"
   },
   {
     "id": "auto-1796134794884-0-4683db",
     "area": "Ứng dụng",
     "summary": "Cập nhật FeedbackWidget, DhammapadaModal.",
-    "date": "01/12/2026"
+    "date": "01/12/2026",
+    "level": "patch"
   },
   {
     "id": "auto-1796134794884-1-218272",
     "area": "Giao diện",
     "summary": "Cập nhật Navigation, RemindersQuickBell.",
-    "date": "01/12/2026"
+    "date": "01/12/2026",
+    "level": "patch"
   },
   {
     "id": "auto-1796134819902-0-8e2471",
     "area": "Trang chủ",
     "summary": "Cập nhật HomePage.",
-    "date": "01/12/2026"
+    "date": "01/12/2026",
+    "level": "patch"
   },
   {
     "id": "auto-1796134819902-1-3b04d7",
     "area": "Riêng tư",
     "summary": "Cập nhật PrivacyPage.",
-    "date": "01/12/2026"
+    "date": "01/12/2026",
+    "level": "patch"
   },
   {
     "id": "auto-1796134819902-2-35dbc4",
     "area": "Bình yên",
     "summary": "Cập nhật SanctuaryPage, koiConfig.",
-    "date": "01/12/2026"
+    "date": "01/12/2026",
+    "level": "patch"
   },
   {
     "id": "auto-1796134918169-0-cf4792",
     "area": "Thực tập",
     "summary": "Cập nhật MindfulnessJournalCard.",
-    "date": "01/12/2026"
+    "date": "01/12/2026",
+    "level": "patch"
   },
   {
     "id": "auto-1796134918169-1-c8f5c5",
     "area": "Vườn Tâm",
     "summary": "Cập nhật EmotionStackWheel.",
-    "date": "01/12/2026"
+    "date": "01/12/2026",
+    "level": "patch"
   },
   {
     "id": "auto-1796136925724-0-ddd192",
     "area": "Trang chủ",
     "summary": "Cập nhật HomeTodayWidgetCard, homeHelpers.",
-    "date": "01/12/2026"
+    "date": "01/12/2026",
+    "level": "patch"
   },
   {
     "id": "auto-1796136925724-1-866235",
     "area": "Bình yên",
     "summary": "Cập nhật SanctuaryPage.",
-    "date": "01/12/2026"
+    "date": "01/12/2026",
+    "level": "patch"
   },
   {
     "id": "auto-1796137028908-0-9f9332",
     "area": "Ứng dụng",
     "summary": "Cập nhật db.",
-    "date": "01/12/2026"
+    "date": "01/12/2026",
+    "level": "patch"
   },
   {
     "id": "auto-1796137053897-0-06bc56",
     "area": "Ứng dụng",
     "summary": "Cập nhật usePreferences.",
-    "date": "01/12/2026"
+    "date": "01/12/2026",
+    "level": "patch"
   },
   {
     "id": "auto-1796137053897-1-190747",
     "area": "Riêng tư",
     "summary": "Cập nhật PrivacyPage.",
-    "date": "01/12/2026"
+    "date": "01/12/2026",
+    "level": "patch"
   },
   {
     "id": "auto-1796137196866-0-031a98",
     "area": "Riêng tư",
     "summary": "Cập nhật PrivacyPage.",
-    "date": "01/12/2026"
+    "date": "01/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796137337349-0-5aa510",
+    "area": "Riêng tư",
+    "summary": "Cập nhật PrivacyPage.",
+    "date": "01/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796137438306-0-86b06a",
+    "area": "Riêng tư",
+    "summary": "Cập nhật PrivacyPage.",
+    "date": "01/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796163279687-0-229342",
+    "area": "Hệ thống",
+    "summary": "Bổ sung embedCheck; cập nhật server.",
+    "date": "01/12/2026",
+    "level": "minor"
+  },
+  {
+    "id": "auto-1796163279687-1-98ddeb",
+    "area": "Ứng dụng",
+    "summary": "Bổ sung SystemIcons, oneSutraPageConfig, zenCalligraphy và 1 tệp khác; cập nhật App, NowClock, index và 8 tệp khác.",
+    "date": "01/12/2026",
+    "level": "minor"
+  },
+  {
+    "id": "auto-1796163279687-2-e8df0f",
+    "area": "Cập nhật & PWA",
+    "summary": "Cập nhật DailyWellbeingModal, PWAInstallButton, PWAUpdatePrompt và 1 tệp khác.",
+    "date": "01/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796163279687-3-61d001",
+    "area": "Giao diện",
+    "summary": "Bổ sung HorizontalCardCarousel, EmotionMoodCalendar, emotionCalendarUtils; cập nhật Navigation, RemindersQuickBell, index và 1 tệp khác.",
+    "date": "01/12/2026",
+    "level": "minor"
+  },
+  {
+    "id": "auto-1796163279687-4-060993",
+    "area": "Đồng hành AI",
+    "summary": "Cập nhật CompanionPage.",
+    "date": "01/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796163279687-5-57332d",
+    "area": "Trang chủ",
+    "summary": "Bổ sung greetings; cập nhật HomePage, HomeTodayWidgetCard, WidgetTodayPage và 1 tệp khác.",
+    "date": "01/12/2026",
+    "level": "minor"
+  },
+  {
+    "id": "auto-1796163279687-6-0bf7dc",
+    "area": "Thực tập",
+    "summary": "Cập nhật PracticeExerciseCard, PracticePage.",
+    "date": "01/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796163279687-7-e76c60",
+    "area": "Riêng tư",
+    "summary": "Cập nhật PrivacyPage.",
+    "date": "01/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796163279687-8-8fe876",
+    "area": "Nhắc lịch",
+    "summary": "Cập nhật MindfulPauseModal, NotificationSettingsCard, ReminderBanner và 2 tệp khác.",
+    "date": "01/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796163279687-9-d65d07",
+    "area": "Bình yên",
+    "summary": "Bổ sung OneSutraPageModal; cập nhật SanctuaryPage, KoiPondView, koiConfig và 3 tệp khác.",
+    "date": "01/12/2026",
+    "level": "minor"
+  },
+  {
+    "id": "auto-1796163279687-10-02604b",
+    "area": "Vườn Tâm",
+    "summary": "Bổ sung SwipeCardDeck, step1DeckEngine; cập nhật CareHubPage, CareToolCard, EmotionSelectorPanel và 4 tệp khác.",
+    "date": "01/12/2026",
+    "level": "minor"
+  },
+  {
+    "id": "auto-1796163536197-0-6fc1b7",
+    "area": "Cập nhật & PWA",
+    "summary": "Bổ sung manualReleaseChanges, versionConvention.",
+    "date": "01/12/2026",
+    "level": "minor"
+  },
+  {
+    "id": "auto-1796163586193-0-8b5e0c",
+    "area": "Cập nhật & PWA",
+    "summary": "Cập nhật appReleaseNotes.",
+    "date": "01/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796163611190-0-8adc71",
+    "area": "Riêng tư",
+    "summary": "Cập nhật PrivacyPage.",
+    "date": "01/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796163633816-0-f7a298",
+    "area": "Giao diện",
+    "summary": "Bổ sung koi, meditation, tea.",
+    "date": "01/12/2026",
+    "level": "minor"
+  },
+  {
+    "id": "auto-1796163633816-1-6b2944",
+    "area": "Cập nhật & PWA",
+    "summary": "Bổ sung mindful-today-data, mindful-today-template, widget-1-preview.",
+    "date": "01/12/2026",
+    "level": "minor"
   }
 ];
