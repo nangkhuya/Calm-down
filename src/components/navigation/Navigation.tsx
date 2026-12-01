@@ -3,12 +3,10 @@ import { NavLink, Link, useLocation } from 'react-router-dom';
 import {
   Bell,
   Check,
-  Compass,
   Droplets,
   HeartHandshake,
   Home,
   MessageCircleHeart,
-  MoonStar,
   PanelLeftClose,
   PanelLeftOpen,
   Settings2,
@@ -24,14 +22,15 @@ import { useNarrationSettings } from '../../hooks/useNarrationSettings.ts';
 import { usePreferences } from '../../hooks/usePreferences.tsx';
 import { useAppUpdate } from '../../hooks/useAppUpdate.tsx';
 import { shareAppLink } from '../../services/app/appShareService.ts';
+import { MeditationIcon, TeaIcon } from '../artwork/index.ts';
 import { GlobalSearchBar } from '../search/GlobalSearchBar.tsx';
 import { RemindersQuickBell } from './RemindersQuickBell.tsx';
 
 const PRIMARY_NAV_LINKS = [
   { to: '/care', label: VI_COPY.nav.care, icon: HeartHandshake },
   { to: '/companion', label: VI_COPY.nav.companion, icon: MessageCircleHeart },
-  { to: '/practice', label: VI_COPY.nav.practice, icon: Compass },
-  { to: '/sanctuary', label: VI_COPY.nav.sanctuary, icon: MoonStar },
+  { to: '/practice', label: VI_COPY.nav.practice, icon: MeditationIcon },
+  { to: '/sanctuary', label: VI_COPY.nav.sanctuary, icon: TeaIcon },
   { to: '/reminders', label: VI_COPY.nav.reminders, icon: Bell },
 ];
 
@@ -39,8 +38,8 @@ const MOBILE_TABS = [
   { to: '/', label: VI_COPY.nav.home, icon: Home },
   { to: '/care', label: VI_COPY.nav.care, icon: HeartHandshake },
   { to: '/companion', label: VI_COPY.nav.companion, icon: MessageCircleHeart },
-  { to: '/practice', label: VI_COPY.nav.practice, icon: Compass },
-  { to: '/sanctuary', label: VI_COPY.nav.sanctuary, icon: MoonStar },
+  { to: '/practice', label: VI_COPY.nav.practice, icon: MeditationIcon },
+  { to: '/sanctuary', label: VI_COPY.nav.sanctuary, icon: TeaIcon },
   { to: '/reminders', label: VI_COPY.nav.reminders, icon: Bell },
 ];
 

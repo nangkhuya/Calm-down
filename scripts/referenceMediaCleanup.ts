@@ -9,6 +9,7 @@ export const REFERENCE_MEDIA_REL_DIR = 'public/assets/aistudio';
  * be pruned by the reference-media garbage collector.
  */
 export const PROTECTED_ASSET_REL_DIRS = [
+  'public/assets/icons',
   'public/assets/monks',
   'public/assets/dhammapada',
   'public/audio',

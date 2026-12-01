@@ -3,7 +3,6 @@ import { Link, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
   Check,
-  CloudMoon,
   Clock,
   ListChecks,
   MoonStar,
@@ -15,6 +14,7 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
+import { MeditationIcon } from '../../../components/artwork/index.ts';
 import { NarrationControls } from '../../../components/audio/NarrationControls.tsx';
 import { SafetyNotice, TherapyDisclaimer } from '../../../components/safety/SafetyNotice.tsx';
 import { useMindfulnessBellDeferral } from '../../../hooks/useMindfulnessBell.tsx';
@@ -491,7 +491,7 @@ export const SleepPage: React.FC = () => {
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
-            <CloudMoon className="h-3.5 w-3.5" aria-hidden="true" />
+            <MeditationIcon className="h-4 w-4 shrink-0" />
             <span>Thiền ngủ</span>
           </button>
         </div>

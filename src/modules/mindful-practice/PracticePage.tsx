@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { BookOpenText, ArrowLeft, Pause, Play, Square, X } from 'lucide-react';
 import { useLocation, useSearchParams } from 'react-router-dom';
-import { Enso, Seal } from '../../components/artwork/index.ts';
+import { Enso, MeditationIcon, Seal } from '../../components/artwork/index.ts';
 import { HorizontalCardCarousel } from '../../components/layout/HorizontalCardCarousel.tsx';
 import { useMindfulnessBellDeferral } from '../../hooks/useMindfulnessBell.tsx';
 import { usePreferences } from '../../hooks/usePreferences.tsx';
@@ -178,8 +178,9 @@ export const PracticePage: React.FC = () => {
       <div className="relative space-y-9 overflow-x-clip sm:space-y-12">
         <header className="relative z-10 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
           <div className="zen-prose">
-            <h1 className="font-serif-zen text-[2rem] font-medium text-ink sm:text-[2.65rem]">
-              Thực tập chánh niệm
+            <h1 className="font-serif-zen inline-flex items-center gap-2.5 text-[2rem] font-medium text-ink sm:text-[2.65rem]">
+              <MeditationIcon className="h-7 w-7 shrink-0 text-sage-deep sm:h-8 sm:w-8" />
+              <span>Thực tập chánh niệm</span>
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-ink-soft sm:mt-2.5 sm:text-base">
               Những bài tập ngắn từ 1 đến 3 phút để quay về với nhịp thở và sự có mặt nhẹ nhàng. Không chấm điểm, không áp lực hoàn thành.

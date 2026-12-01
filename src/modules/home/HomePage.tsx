@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ChevronRight, Cloud, Feather, Flower2, Heart, Wind } from 'lucide-react';
-import { NowClock } from '../../components/artwork/index.ts';
+import { MeditationIcon, NowClock } from '../../components/artwork/index.ts';
 import { DhammapadaModal } from '../../components/dhammapada/DhammapadaModal.tsx';
 import { getDailyDhammapadaVerse } from '../../data/dhammapada.ts';
 import {
@@ -54,26 +54,6 @@ const PRACTICE_VISUALS: Record<string, PracticeVisualConfig> = {
 
 function staggerStyle(step: number): React.CSSProperties {
   return { ['--stagger-delay' as string]: `${step * 60}ms` };
-}
-
-function MeditationIcon({ className = 'h-4 w-4' }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.75}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className={className}
-    >
-      <circle cx="12" cy="5.5" r="2.2" />
-      <path d="M7.5 13.5c1-2.6 2.6-4 4.5-4s3.5 1.4 4.5 4" />
-      <path d="M9.5 14.8c.8.6 1.6.9 2.5.9s1.7-.3 2.5-.9" />
-      <path d="M5.5 17.5c1.6-2 3.8-2.5 6.5-2.5s4.9.5 6.5 2.5c-1.8 1.3-4.1 2-6.5 2s-4.7-.7-6.5-2Z" />
-    </svg>
-  );
 }
 
 export const HomePage: React.FC = () => {
@@ -288,7 +268,7 @@ export const HomePage: React.FC = () => {
               id="home-practice-heading"
               className="zen-label inline-flex items-center gap-2 text-[13px] font-semibold tracking-[0.12em] text-[#7D1E2E] dark:text-[#DF7A84]"
             >
-              <MeditationIcon className="h-[17px] w-[17px] shrink-0" />
+              <MeditationIcon className="h-[19px] w-[19px] shrink-0" />
               <span>Thực tập</span>
             </h2>
             <Link

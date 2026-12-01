@@ -3,13 +3,13 @@ import { createPortal } from 'react-dom';
 import {
   ArrowLeft,
   Moon,
-  Sparkles,
   Sun,
   Timer,
   Volume2,
   VolumeX,
   Wind,
 } from 'lucide-react';
+import { KoiPondIcon } from '../../../components/artwork/index.ts';
 import { useMindfulnessBellDeferral } from '../../../hooks/useMindfulnessBell.tsx';
 import { useNarrationSettings } from '../../../hooks/useNarrationSettings.ts';
 import { usePreferences } from '../../../hooks/usePreferences.tsx';
@@ -517,7 +517,7 @@ const KoiPondView: React.FC<KoiPondViewProps> = ({ onClose }) => {
                 onClick={() => setMode('sit')}
                 className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium ${activePillItemClass}`}
               >
-                <Sparkles className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
+                <KoiPondIcon className="h-4 w-4 shrink-0" />
                 <span>Ngồi tĩnh lặng cùng hồ</span>
               </button>
               <button
