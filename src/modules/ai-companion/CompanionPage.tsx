@@ -21,6 +21,7 @@ import type {
   RequestedCompanionMode,
   SafetyLevel,
 } from '../../types/index.ts';
+import { HorizontalCardCarousel } from '../../components/layout/HorizontalCardCarousel.tsx';
 import { CareToolCard } from '../self-care/CareToolCard.tsx';
 import { CARE_TOOLS } from '../self-care/careToolsData.ts';
 
@@ -128,7 +129,7 @@ export const CompanionPage: React.FC = () => {
   const lastAssistant = [...messages].reverse().find((m) => m.role === 'assistant');
 
   return (
-    <div className="animate-view-enter mx-auto flex max-w-4xl flex-col gap-6 sm:gap-8">
+    <div className="animate-view-enter mx-auto flex max-w-4xl flex-col gap-6 overflow-x-clip sm:gap-8">
       <header>
         <h1 className="font-serif-zen text-[2rem] font-medium text-ink sm:text-4xl">
           {VI_COPY.companion.title}
@@ -138,7 +139,7 @@ export const CompanionPage: React.FC = () => {
         </p>
       </header>
 
-      {/* On-Device Companion Tools (Moved from Vườn Tâm) */}
+      {/* On-Device Companion Tools (Horizontal Swipe Carousel) */}
       <section aria-labelledby="companion-tools-heading" className="space-y-3.5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2
@@ -152,11 +153,12 @@ export const CompanionPage: React.FC = () => {
           </span>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {companionTools.map((tool) => (
-            <CareToolCard key={tool.id} tool={tool} />
-          ))}
-        </div>
+        <HorizontalCardCarousel
+          items={companionTools.map((tool) => ({ ...tool, label: tool.title }))}
+          ariaLabel="Danh sách công cụ hỗ trợ đồng hành — vuốt ngang để chuyển"
+          dotsAriaLabel="Chọn công cụ đồng hành"
+          renderItem={(tool) => <CareToolCard tool={tool} />}
+        />
       </section>
 
       {/* AI Companion Chat Section */}

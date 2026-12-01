@@ -10,7 +10,7 @@ interface CareToolCardProps {
 
 export const CareToolCard: React.FC<CareToolCardProps> = ({ tool, checkInCount }) => {
   return (
-    <div className="zen-card zen-card-interactive flex flex-col justify-between p-5 sm:p-6">
+    <div className="zen-card zen-card-interactive flex h-full flex-col justify-between p-5 sm:p-6">
       <div>
         <div className="flex items-center justify-between gap-2 text-xs">
           <span className="rounded-full bg-mist px-3 py-1 font-medium text-sage-deep">

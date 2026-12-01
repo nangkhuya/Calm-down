@@ -12,6 +12,7 @@ import {
   listEmotionCheckIns,
   THERAPY_STORAGE_SCHEMA_VERSION,
 } from '../../services/storage/therapyStorage.ts';
+import { HorizontalCardCarousel } from '../../components/layout/HorizontalCardCarousel.tsx';
 import { CareToolCard } from './CareToolCard.tsx';
 import { CARE_TOOLS } from './careToolsData.ts';
 import { MindGardenSection } from './mind-garden/MindGardenSection.tsx';
@@ -83,7 +84,7 @@ export const CareHubPage: React.FC = () => {
   };
 
   return (
-    <div className="animate-view-enter space-y-8 sm:space-y-10">
+    <div className="animate-view-enter space-y-8 overflow-x-clip sm:space-y-10">
       <MindGardenSection />
 
       <section aria-labelledby="care-tools-heading" className="space-y-4 border-t border-hairline pt-7 sm:pt-8">
@@ -96,11 +97,12 @@ export const CareHubPage: React.FC = () => {
           </div>
           <p className="text-xs text-ink-faint">Không gửi máy chủ · Không đánh giá</p>
         </div>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {enabledTools.map((tool) => (
-            <CareToolCard key={tool.id} tool={tool} checkInCount={checkInCount} />
-          ))}
-        </div>
+        <HorizontalCardCarousel
+          items={enabledTools.map((tool) => ({ ...tool, label: tool.title }))}
+          ariaLabel="Danh sách công cụ thực hành Vườn Tâm — vuốt ngang để chuyển"
+          dotsAriaLabel="Chọn công cụ Vườn Tâm"
+          renderItem={(tool) => <CareToolCard tool={tool} checkInCount={checkInCount} />}
+        />
       </section>
 
       <section className="zen-card p-5 sm:p-8">

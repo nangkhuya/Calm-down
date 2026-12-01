@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { BookOpenText, ArrowLeft, Pause, Play, Square, X } from 'lucide-react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { Enso, Seal } from '../../components/artwork/index.ts';
+import { HorizontalCardCarousel } from '../../components/layout/HorizontalCardCarousel.tsx';
 import { useMindfulnessBellDeferral } from '../../hooks/useMindfulnessBell.tsx';
 import { usePreferences } from '../../hooks/usePreferences.tsx';
 import { recordPracticeSession } from '../../services/storage/db.ts';
@@ -200,17 +201,21 @@ export const PracticePage: React.FC = () => {
           </button>
         </header>
 
-        <div className="relative z-10 grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {PRACTICE_EXERCISES.map((ex, index) => (
-            <PracticeExerciseCard
-              key={ex.id}
-              durationLabel={`${ex.durationMinutes} phút`}
-              title={ex.title}
-              summary={ex.summary}
-              tone={GROUP_TONES[index % GROUP_TONES.length]}
-              onSelect={() => handleSelectExercise(ex)}
-            />
-          ))}
+        <div className="relative z-10">
+          <HorizontalCardCarousel
+            items={PRACTICE_EXERCISES.map((ex) => ({ ...ex, label: ex.title }))}
+            ariaLabel="Danh sách bài thực tập chánh niệm — vuốt ngang để chuyển"
+            dotsAriaLabel="Chọn bài thực tập"
+            renderItem={(ex, index) => (
+              <PracticeExerciseCard
+                durationLabel={`${ex.durationMinutes} phút`}
+                title={ex.title}
+                summary={ex.summary}
+                tone={GROUP_TONES[index % GROUP_TONES.length]}
+                onSelect={() => handleSelectExercise(ex)}
+              />
+            )}
+          />
         </div>
 
         <section aria-labelledby="daily-mindfulness-heading" className="relative z-10 space-y-6 pt-2">
@@ -226,10 +231,12 @@ export const PracticePage: React.FC = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {DAILY_MINDFULNESS_EXERCISES.map((ex, index) => (
+          <HorizontalCardCarousel
+            items={DAILY_MINDFULNESS_EXERCISES.map((ex) => ({ ...ex, label: ex.title }))}
+            ariaLabel="Danh sách bài thực hành chánh niệm mỗi ngày — vuốt ngang để chuyển"
+            dotsAriaLabel="Chọn bài thực hành mỗi ngày"
+            renderItem={(ex, index) => (
               <PracticeExerciseCard
-                key={ex.id}
                 durationLabel={ex.duration}
                 title={ex.title}
                 summary={ex.summary}
@@ -237,8 +244,8 @@ export const PracticePage: React.FC = () => {
                 tone={GROUP_TONES[index % GROUP_TONES.length]}
                 onSelect={() => handleSelectDailyExercise(ex)}
               />
-            ))}
-          </div>
+            )}
+          />
 
           <p className="zen-prose text-xs leading-relaxed text-ink-faint">
             {DAILY_MINDFULNESS_SECTION.disclaimer}

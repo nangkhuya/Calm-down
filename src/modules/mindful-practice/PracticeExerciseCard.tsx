@@ -33,7 +33,7 @@ export const PracticeExerciseCard: React.FC<PracticeExerciseCardProps> = ({
     <button
       type="button"
       onClick={onSelect}
-      className={`zen-card zen-card-interactive flex flex-col justify-between p-6 text-left ${TONE_CLASS[tone]}`}
+      className={`zen-card zen-card-interactive flex h-full w-full flex-col justify-between p-6 text-left ${TONE_CLASS[tone]}`}
     >
       <div>
         <div className="font-mono-tabular text-xs text-sage-deep">{durationLabel}</div>
