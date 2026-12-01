@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { usePreferences } from '../../hooks/usePreferences.tsx';
+import { motion } from 'motion/react';
 
 interface WelcomeScreenProps {
   onEnter: () => void;
@@ -11,7 +11,6 @@ const UNLOCK_DURATION_MS = 3000;
 const FADE_OUT_LEAD_MS = 650;
 
 export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onEnter, onPrepareEnter }) => {
-  const { preferences } = usePreferences();
   const [isUnlocking, setIsUnlocking] = useState(false);
   const [isFadingOut, setIsFadingOut] = useState(false);
   const [imageFailed, setImageFailed] = useState(false);
@@ -20,11 +19,6 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onEnter, onPrepare
   const fadeTimerRef = useRef<number | null>(null);
   const exitTimerRef = useRef<number | null>(null);
   const isUnlockingRef = useRef(false);
-
-  const prefersReduced =
-    preferences.reducedMotion ||
-    (typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   useEffect(() => {
     return () => {
@@ -44,14 +38,6 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onEnter, onPrepare
     isUnlockingRef.current = true;
     setIsUnlocking(true);
     onPrepareEnter?.();
-
-    if (prefersReduced) {
-      setIsFadingOut(true);
-      exitTimerRef.current = window.setTimeout(() => {
-        onEnter();
-      }, 320);
-      return;
-    }
 
     fadeTimerRef.current = window.setTimeout(() => {
       setIsFadingOut(true);
@@ -80,85 +66,118 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onEnter, onPrepare
   }, []);
 
   return (
-    <div
-      className={`relative flex min-h-dvh w-full flex-col items-center justify-center overflow-hidden bg-paper px-6 py-12 text-ink transition-[opacity,transform] ease-[cubic-bezier(0.16,1,0.3,1)] ${
-        prefersReduced ? 'duration-300' : 'duration-[650ms]'
-      } ${
-        isFadingOut ? 'scale-[0.985] -translate-y-1.5 opacity-0' : 'scale-100 translate-y-0 opacity-100'
-      }`}
+    <motion.div
+      initial={{ opacity: 1, scale: 1, y: 0 }}
+      animate={
+        isFadingOut
+          ? { opacity: 0, scale: 0.985, y: -6 }
+          : { opacity: 1, scale: 1, y: 0 }
+      }
+      transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+      className="relative flex min-h-dvh w-full flex-col items-center justify-center overflow-hidden bg-paper px-6 py-12 text-ink"
     >
       <div className="paper-grain-overlay" aria-hidden="true" />
 
       {/* Subtle warm-mist aura behind medallion */}
-      <div
+      <motion.div
         aria-hidden="true"
-        className={`pointer-events-none absolute left-1/2 top-1/2 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-mist blur-3xl transition-all duration-1000 sm:h-[520px] sm:w-[520px] ${
-          isUnlocking ? 'scale-105 opacity-90' : 'scale-100 opacity-70'
-        }`}
+        animate={isUnlocking ? { scale: 1.06, opacity: 0.9 } : { scale: 1, opacity: 0.7 }}
+        transition={{ duration: 1, ease: 'easeOut' }}
+        className="pointer-events-none absolute left-1/2 top-1/2 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-mist blur-3xl sm:h-[520px] sm:w-[520px]"
       />
 
       <main className="animate-view-enter relative z-10 flex w-full max-w-2xl flex-col items-center text-center">
         <div className="relative flex items-center justify-center">
-          {/* Orbiting unlock phrase + circular hairline ring around meditation medallion */}
-          {isUnlocking && !prefersReduced && (
-            <svg
+          {/* Orbiting unlock phrase swirling inward around the logo and turning 1 full revolution */}
+          {isUnlocking && (
+            <motion.div
               aria-hidden="true"
-              viewBox="0 0 320 320"
-              className="animate-welcome-orbit-envelope pointer-events-none absolute h-[268px] w-[268px] text-ink sm:h-[308px] sm:w-[308px]"
+              initial={{ opacity: 0, scale: 1.22 }}
+              animate={{
+                opacity: [0, 1, 1, 0],
+                scale: [1.22, 1, 1, 1.02],
+              }}
+              transition={{
+                duration: UNLOCK_DURATION_MS / 1000,
+                times: [0, 0.14, 0.8, 1],
+                ease: 'easeInOut',
+              }}
+              className="pointer-events-none absolute h-[268px] w-[268px] text-ink sm:h-[308px] sm:w-[308px]"
             >
-              <defs>
-                {/* Starts at 6 o'clock clockwise so 50% sits upright at 12 o'clock */}
-                <path
-                  id={orbitPathId}
-                  d="M 160, 298 A 138,138 0 1,1 160.01,298"
+              {/* Static track & unlocking ring */}
+              <svg
+                viewBox="0 0 320 320"
+                className="h-full w-full overflow-visible"
+              >
+                <circle
+                  cx="160"
+                  cy="160"
+                  r="138"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeOpacity="0.12"
+                  strokeWidth="1"
                 />
-              </defs>
 
-              {/* Subtle static orbit track */}
-              <circle
-                cx="160"
-                cy="160"
-                r="138"
-                fill="none"
-                stroke="currentColor"
-                strokeOpacity="0.1"
-                strokeWidth="1"
-              />
+                <motion.circle
+                  cx="160"
+                  cy="160"
+                  r="138"
+                  fill="none"
+                  stroke="var(--sage-deep)"
+                  strokeWidth="1.4"
+                  strokeLinecap="round"
+                  transform="rotate(-90 160 160)"
+                  initial={{ pathLength: 0, opacity: 0.28 }}
+                  animate={{
+                    pathLength: [0, 1, 1],
+                    opacity: [0.28, 0.78, 0],
+                  }}
+                  transition={{
+                    duration: UNLOCK_DURATION_MS / 1000,
+                    times: [0, 0.82, 1],
+                    ease: [0.32, 0.04, 0.22, 1],
+                  }}
+                />
+              </svg>
 
-              {/* Drawing unlock arc completing 1 full turn in 3s */}
-              <circle
-                cx="160"
-                cy="160"
-                r="138"
-                fill="none"
-                stroke="var(--sage-deep)"
-                strokeWidth="1.35"
-                strokeLinecap="round"
-                transform="rotate(-90 160 160)"
-                className="animate-welcome-unlock-ring"
-              />
-
-              {/* Rotating phrase circling 1 full turn around the logo */}
-              <g className="animate-welcome-orbit-spin">
-                <circle cx="160" cy="160" r="156" fill="none" stroke="none" />
-                <text
-                  fill="currentColor"
-                  fillOpacity="0.88"
-                  fontSize="12.5"
-                  fontWeight="500"
-                  letterSpacing="0.065em"
-                  style={{ fontFamily: '"Be Vietnam Pro", system-ui, sans-serif' }}
-                >
-                  <textPath
-                    href={`#${orbitPathId}`}
-                    startOffset="50%"
-                    textAnchor="middle"
+              {/* Rotating phrase circling 1 full 360-degree turn around the meditation medallion */}
+              <motion.div
+                initial={{ rotate: 0 }}
+                animate={{ rotate: 360 }}
+                transition={{
+                  duration: UNLOCK_DURATION_MS / 1000,
+                  ease: [0.32, 0.04, 0.22, 1],
+                }}
+                className="absolute inset-0"
+              >
+                <svg viewBox="0 0 320 320" className="h-full w-full overflow-visible">
+                  <defs>
+                    {/* Starts at 6 o'clock clockwise so 50% sits upright at 12 o'clock */}
+                    <path
+                      id={orbitPathId}
+                      d="M 160, 298 A 138,138 0 1,1 160.01,298"
+                    />
+                  </defs>
+                  <text
+                    fill="currentColor"
+                    fillOpacity="0.9"
+                    fontSize="12.5"
+                    fontWeight="500"
+                    letterSpacing="0.065em"
+                    style={{ fontFamily: '"Be Vietnam Pro", system-ui, sans-serif' }}
                   >
-                    {WELCOME_PHRASE}
-                  </textPath>
-                </text>
-              </g>
-            </svg>
+                    <textPath
+                      href={`#${orbitPathId}`}
+                      startOffset="50%"
+                      textAnchor="middle"
+                    >
+                      {WELCOME_PHRASE}
+                    </textPath>
+                  </text>
+                </svg>
+              </motion.div>
+            </motion.div>
           )}
 
           <div
@@ -168,10 +187,10 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onEnter, onPrepare
             }`}
           />
 
-          <div
-            className={`animate-breathe-float relative flex h-48 w-48 items-center justify-center overflow-hidden rounded-full border p-6 transition-transform duration-1000 sm:h-56 sm:w-56 ${
-              isUnlocking ? 'scale-[1.02]' : ''
-            }`}
+          <motion.div
+            animate={isUnlocking ? { scale: 1.02 } : { scale: 1 }}
+            transition={{ duration: 0.9, ease: 'easeOut' }}
+            className="animate-breathe-float relative flex h-48 w-48 items-center justify-center overflow-hidden rounded-full border p-6 sm:h-56 sm:w-56"
             style={{
               backgroundColor: 'var(--medallion-paper)',
               borderColor: 'var(--medallion-border)',
@@ -216,25 +235,32 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onEnter, onPrepare
                 />
               </svg>
             )}
-          </div>
+          </motion.div>
         </div>
 
         <h1 className="mt-10 font-serif-zen text-4xl font-medium tracking-[0.06em] text-ink sm:mt-12 sm:text-5xl">
           An Tâm
         </h1>
 
-        <button
+        <motion.button
           type="button"
           onClick={handleEnterClick}
           disabled={isUnlocking}
-          className={`zen-btn-secondary mt-8 min-h-[52px] max-w-xl px-7 py-3.5 text-center text-[15px] leading-relaxed transition-[opacity,transform] duration-300 ease-out sm:px-9 sm:text-base ${
-            isUnlocking ? 'pointer-events-none translate-y-1.5 opacity-0' : 'opacity-100'
+          animate={
+            isUnlocking
+              ? { opacity: 0, y: -14, scale: 0.94 }
+              : { opacity: 1, y: 0, scale: 1 }
+          }
+          transition={{ duration: 0.36, ease: 'easeOut' }}
+          className={`zen-btn-secondary mt-8 min-h-[52px] max-w-xl px-7 py-3.5 text-center text-[15px] leading-relaxed sm:px-9 sm:text-base ${
+            isUnlocking ? 'pointer-events-none' : ''
           }`}
         >
           {WELCOME_PHRASE}.
-        </button>
+        </motion.button>
       </main>
-    </div>
+    </motion.div>
   );
 };
+
 
