@@ -1,7 +1,7 @@
 {
   "name": "react-example",
   "private": true,
-  "version": "1.2.7",
+  "version": "1.2.8",
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "export:html": "tsx scripts/export-html.ts",
+    "cleanup:refs": "tsx scripts/cleanupReferenceMedia.ts",
     "lint": "tsc --noEmit"
   },
   "dependencies": {

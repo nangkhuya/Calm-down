@@ -8,6 +8,7 @@ import {
   readReleaseHashState,
   syncReleaseSnapshots,
 } from './scripts/releaseSnapshotSync.ts';
+import { pruneUnusedReferenceAssets } from './scripts/referenceMediaCleanup.ts';
 import {
   calculateVersionSummary,
   compareSemverVersions,
@@ -116,6 +117,44 @@ function appVersionManifestPlugin(initialBuildTime: string): Plugin {
   };
 }
 
+const DEV_REFERENCE_MEDIA_GRACE_MS = 5 * 60 * 1000;
+const DEV_REFERENCE_SWEEP_INTERVAL_MS = 3 * 60 * 1000;
+
+function referenceMediaCleanupPlugin(rootDir: string): Plugin {
+  let isBuild = false;
+
+  return {
+    name: 'antam-reference-media-cleanup',
+    configResolved(config) {
+      isBuild = config.command === 'build';
+    },
+    buildStart() {
+      if (!isBuild) return;
+      pruneUnusedReferenceAssets(rootDir, {
+        minAgeMs: 0,
+        logger: (msg) => console.info(msg),
+      });
+    },
+    configureServer(server) {
+      const runSweep = () => {
+        try {
+          pruneUnusedReferenceAssets(rootDir, {
+            minAgeMs: DEV_REFERENCE_MEDIA_GRACE_MS,
+            logger: (msg) => console.info(msg),
+          });
+        } catch {
+          // Non-fatal during background dev sweep
+        }
+      };
+
+      runSweep();
+      const timer = setInterval(runSweep, DEV_REFERENCE_SWEEP_INTERVAL_MS);
+      timer.unref();
+      server.httpServer?.once('close', () => clearInterval(timer));
+    },
+  };
+}
+
 export default defineConfig(() => {
   const syncRes = syncReleaseSnapshots(__dirname);
   const summary = getBuildVersionSummary(syncRes.latestVersion);
@@ -128,6 +167,7 @@ export default defineConfig(() => {
       __APP_BUILD_TIME__: JSON.stringify(appBuildTime),
     },
     plugins: [
+      referenceMediaCleanupPlugin(__dirname),
       react(),
       tailwindcss(),
       appVersionManifestPlugin(appBuildTime),

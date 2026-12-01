@@ -8,6 +8,7 @@ import {
   calculateVersionSummary,
   RELEASE_CHANGES,
 } from '../src/services/app/appReleaseNotes.ts';
+import { pruneUnusedReferenceAssets } from './referenceMediaCleanup.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -70,6 +71,10 @@ function escapeInlineStyle(css: string): string {
 }
 
 async function exportStandaloneHtml(): Promise<void> {
+  pruneUnusedReferenceAssets(ROOT_DIR, {
+    minAgeMs: 0,
+    logger: (msg) => console.info(msg),
+  });
   fs.rmSync(TEMP_OUT_DIR, { recursive: true, force: true });
   fs.mkdirSync(DIST_HTML_DIR, { recursive: true });
 
