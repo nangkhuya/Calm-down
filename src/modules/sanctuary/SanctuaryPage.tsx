@@ -327,19 +327,19 @@ export const SanctuaryPage: React.FC = () => {
         </Suspense>
       )}
 
-      {/* Master Volume & Sleep Timer Bar (Compact 2-button row with smooth drawer) */}
+      {/* Master Volume & Sleep Timer Bar (Responsive across Mobile / Tablet / Desktop) */}
       <section
         aria-label="Điều khiển chung và hẹn giờ tắt"
-        className="zen-card p-3.5 sm:px-5 sm:py-4"
+        className="zen-card p-3.5 sm:px-5 sm:py-4 lg:px-6"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <div className="grid w-full grid-cols-2 gap-2 sm:inline-flex sm:w-auto sm:flex-nowrap sm:items-center sm:gap-2.5">
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+          <div className="grid w-full grid-cols-2 gap-2 sm:inline-flex sm:w-auto sm:flex-nowrap sm:items-center sm:gap-2.5 lg:gap-3">
             <button
               type="button"
               onClick={() => toggleUtilityPanel('volume')}
               aria-expanded={activeUtilityPanel === 'volume'}
               aria-controls="sanctuary-utility-drawer"
-              className={`inline-flex min-h-[42px] items-center justify-between gap-2 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-medium transition-all sm:min-h-[40px] sm:px-4 ${
+              className={`inline-flex min-h-[42px] min-w-0 items-center justify-between gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition-all sm:min-h-[40px] sm:min-w-[154px] sm:gap-2.5 sm:px-4 ${
                 activeUtilityPanel === 'volume'
                   ? 'zen-btn-glass-active'
                   : 'zen-btn-glass text-ink-soft hover:text-ink'
@@ -347,9 +347,9 @@ export const SanctuaryPage: React.FC = () => {
             >
               <span className="inline-flex min-w-0 items-center gap-1.5">
                 <Volume2 className="h-3.5 w-3.5 shrink-0 text-sage-deep" strokeWidth={1.6} aria-hidden="true" />
-                <span>Âm lượng</span>
+                <span className="truncate">Âm lượng</span>
               </span>
-              <span className="inline-flex shrink-0 items-center gap-1.5">
+              <span className="inline-flex shrink-0 items-center gap-1 sm:gap-1.5">
                 <span className="font-mono-tabular text-[11px] opacity-75">
                   {Math.round(masterVolume * 100)}%
                 </span>
@@ -368,7 +368,7 @@ export const SanctuaryPage: React.FC = () => {
               onClick={() => toggleUtilityPanel('timer')}
               aria-expanded={activeUtilityPanel === 'timer'}
               aria-controls="sanctuary-utility-drawer"
-              className={`inline-flex min-h-[42px] items-center justify-between gap-2 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-medium transition-all sm:min-h-[40px] sm:px-4 ${
+              className={`inline-flex min-h-[42px] min-w-0 items-center justify-between gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition-all sm:min-h-[40px] sm:min-w-[146px] sm:gap-2.5 sm:px-4 ${
                 activeUtilityPanel === 'timer'
                   ? 'zen-btn-glass-active'
                   : 'zen-btn-glass text-ink-soft hover:text-ink'
@@ -376,9 +376,9 @@ export const SanctuaryPage: React.FC = () => {
             >
               <span className="inline-flex min-w-0 items-center gap-1.5">
                 <Timer className="h-3.5 w-3.5 shrink-0 text-sage-deep" strokeWidth={1.6} aria-hidden="true" />
-                <span>Hẹn giờ</span>
+                <span className="truncate">Hẹn giờ</span>
               </span>
-              <span className="inline-flex shrink-0 items-center gap-1.5">
+              <span className="inline-flex shrink-0 items-center gap-1 sm:gap-1.5">
                 {sleepRemainingSec > 0 && (
                   <span className="font-mono-tabular text-[11px] text-sage-deep">
                     {formatPracticeTime(sleepRemainingSec)}
@@ -396,14 +396,19 @@ export const SanctuaryPage: React.FC = () => {
           </div>
 
           {activeCount > 0 && (
-            <button
-              type="button"
-              onClick={handleStopAll}
-              className="zen-btn-secondary !min-h-[40px] whitespace-nowrap px-3.5 py-1 text-xs"
-            >
-              <Square className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" />
-              <span>Dừng tất cả</span>
-            </button>
+            <div className="flex w-full items-center justify-between gap-2.5 sm:w-auto sm:justify-end">
+              <span className="hidden text-xs text-ink-soft md:inline">
+                Đang phát {activeCount} âm thanh
+              </span>
+              <button
+                type="button"
+                onClick={handleStopAll}
+                className="zen-btn-secondary !min-h-[40px] w-full justify-center whitespace-nowrap px-3.5 py-1 text-xs sm:w-auto"
+              >
+                <Square className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" />
+                <span>Dừng tất cả</span>
+              </button>
+            </div>
           )}
         </div>
 
@@ -419,7 +424,9 @@ export const SanctuaryPage: React.FC = () => {
             ease: [0.22, 1, 0.36, 1],
           }}
           aria-hidden={activeUtilityPanel === null}
-          className="overflow-hidden"
+          className={`overflow-hidden ${
+            activeUtilityPanel === null ? 'pointer-events-none' : 'pointer-events-auto'
+          }`}
         >
           <div ref={utilityInnerRef} className="pt-3.5">
             <div className="relative border-t border-hairline/80 pt-3.5">
@@ -436,24 +443,29 @@ export const SanctuaryPage: React.FC = () => {
                     }}
                     className="w-full"
                   >
-                    <div className="flex items-center justify-between gap-2 text-xs text-ink-soft">
-                      <label htmlFor="master-volume-slider" className="whitespace-nowrap">
-                        Âm lượng tổng
-                      </label>
-                      <span className="font-mono-tabular whitespace-nowrap">
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4 lg:max-w-2xl">
+                      <div className="flex items-center justify-between gap-2 text-xs text-ink-soft sm:shrink-0">
+                        <label htmlFor="master-volume-slider" className="whitespace-nowrap font-medium text-ink">
+                          Âm lượng tổng
+                        </label>
+                        <span className="font-mono-tabular whitespace-nowrap sm:hidden">
+                          {Math.round(masterVolume * 100)}%
+                        </span>
+                      </div>
+                      <input
+                        id="master-volume-slider"
+                        type="range"
+                        min={0}
+                        max={1}
+                        step={0.05}
+                        value={masterVolume}
+                        onChange={(e) => handleMasterVolume(Number(e.target.value))}
+                        className="zen-slider w-full sm:flex-1"
+                      />
+                      <span className="hidden w-10 shrink-0 text-right font-mono-tabular text-xs text-ink-soft sm:inline">
                         {Math.round(masterVolume * 100)}%
                       </span>
                     </div>
-                    <input
-                      id="master-volume-slider"
-                      type="range"
-                      min={0}
-                      max={1}
-                      step={0.05}
-                      value={masterVolume}
-                      onChange={(e) => handleMasterVolume(Number(e.target.value))}
-                      className="zen-slider mt-2 w-full"
-                    />
                   </motion.div>
                 )}
 
@@ -467,14 +479,22 @@ export const SanctuaryPage: React.FC = () => {
                       duration: prefersReduced ? 0 : 0.24,
                       ease: [0.22, 1, 0.36, 1],
                     }}
-                    className="flex w-full flex-wrap items-center justify-between gap-2.5"
+                    className="flex w-full flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between"
                   >
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-xs text-ink-soft">
-                        <Timer className="h-4 w-4 text-sage-deep" strokeWidth={1.5} aria-hidden="true" />
-                        <span>Hẹn giờ tắt:</span>
-                      </span>
-                      <div className="flex flex-wrap gap-1.5">
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-ink">
+                          <Timer className="h-3.5 w-3.5 text-sage-deep" strokeWidth={1.5} aria-hidden="true" />
+                          <span>Hẹn giờ tắt:</span>
+                        </span>
+                        {sleepRemainingSec > 0 && (
+                          <span className="font-mono-tabular text-xs font-medium text-sage-deep sm:hidden">
+                            Còn {formatPracticeTime(sleepRemainingSec)}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="grid grid-cols-5 gap-1.5 sm:flex sm:flex-wrap sm:items-center">
                         {SLEEP_TIMER_OPTIONS.map((mins) => {
                           const selected = sleepMinutes === mins;
                           return (
@@ -483,12 +503,12 @@ export const SanctuaryPage: React.FC = () => {
                               type="button"
                               aria-pressed={selected}
                               onClick={() => handleSelectSleepTimer(mins)}
-                              className={`min-h-[40px] px-3.5 py-1 text-xs font-medium ${
+                              className={`min-h-[40px] justify-center px-2 py-1 text-xs font-medium sm:px-3.5 ${
                                 selected ? 'zen-btn-glass-active' : 'zen-btn-glass'
                               }`}
                             >
                               {selected && (
-                                <span className="h-1.5 w-1.5 rounded-full bg-current opacity-70" aria-hidden="true" />
+                                <span className="hidden h-1.5 w-1.5 rounded-full bg-current opacity-70 sm:inline-block" aria-hidden="true" />
                               )}
                               <span>{mins === 0 ? 'Tắt' : `${mins}p`}</span>
                             </button>
@@ -498,7 +518,7 @@ export const SanctuaryPage: React.FC = () => {
                     </div>
 
                     {sleepRemainingSec > 0 && (
-                      <span className="font-mono-tabular text-xs font-medium text-sage-deep">
+                      <span className="hidden font-mono-tabular text-xs font-medium text-sage-deep sm:inline">
                         Còn {formatPracticeTime(sleepRemainingSec)}
                       </span>
                     )}
