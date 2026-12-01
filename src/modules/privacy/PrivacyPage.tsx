@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  Check,
   CheckCircle2,
   ChevronDown,
   Download,
@@ -8,6 +9,7 @@ import {
   Lock,
   RefreshCw,
   RotateCcw,
+  Share2,
   Shield,
   Trash2,
   Type,
@@ -59,6 +61,7 @@ import {
   type StoredUpdateCheckRecord,
 } from '../../services/app/appUpdateService.ts';
 import { getGroupedReleaseHistory } from '../../services/app/appReleaseNotes.ts';
+import { shareAppLink } from '../../services/app/appShareService.ts';
 
 export const PrivacyPage: React.FC = () => {
   const { preferences, updatePreferences, resetAllPreferences, refreshPreferences } =
@@ -101,6 +104,8 @@ export const PrivacyPage: React.FC = () => {
   const [updateResult, setUpdateResult] = useState<AppUpdateCheckResult | null>(null);
   const [updateChecking, setUpdateChecking] = useState(false);
   const [changelogOpen, setChangelogOpen] = useState(false);
+  const [shareCopied, setShareCopied] = useState(false);
+  const shareResetTimerRef = useRef<number | null>(null);
 
   const activeVersion = resolveNewestBuildVersion(
     buildInfo.version,
@@ -134,6 +139,14 @@ export const PrivacyPage: React.FC = () => {
     };
   }, []);
 
+  useEffect(() => {
+    return () => {
+      if (shareResetTimerRef.current !== null) {
+        window.clearTimeout(shareResetTimerRef.current);
+      }
+    };
+  }, []);
+
   const handleRefreshAppUpdate = async () => {
     if (updateChecking) return;
     setUpdateChecking(true);
@@ -149,6 +162,30 @@ export const PrivacyPage: React.FC = () => {
       }
     } finally {
       setUpdateChecking(false);
+    }
+  };
+
+  const handleShareApp = async () => {
+    setErrorMessage(null);
+    const result = await shareAppLink();
+    if (result.outcome === 'shared') {
+      setStatusMessage('Đã chia sẻ liên kết ứng dụng AN TÂM.');
+      return;
+    }
+    if (result.outcome === 'copied') {
+      setShareCopied(true);
+      if (shareResetTimerRef.current !== null) {
+        window.clearTimeout(shareResetTimerRef.current);
+      }
+      shareResetTimerRef.current = window.setTimeout(() => {
+        setShareCopied(false);
+        shareResetTimerRef.current = null;
+      }, 2200);
+      setStatusMessage(`Đã sao chép liên kết ứng dụng (${result.url}) để gửi đến người khác.`);
+      return;
+    }
+    if (result.outcome === 'manual') {
+      setErrorMessage(`Chưa thể tự động sao chép liên kết. Bạn có thể chia sẻ địa chỉ: ${result.url}`);
     }
   };
 
@@ -520,9 +557,23 @@ export const PrivacyPage: React.FC = () => {
           </div>
         )}
 
-        {/* Nhật ký thay đổi */}
+        {/* Chia sẻ ứng dụng & Nhật ký thay đổi */}
         <div className="space-y-3 border-t border-hairline pt-4">
-          <div className="flex justify-end">
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <button
+              type="button"
+              onClick={() => void handleShareApp()}
+              aria-label="Chia sẻ liên kết ứng dụng AN TÂM"
+              className="inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-hairline bg-paper px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-sage/45 hover:bg-mist/40"
+            >
+              {shareCopied ? (
+                <Check className="h-3.5 w-3.5 text-sage-deep" strokeWidth={1.8} aria-hidden="true" />
+              ) : (
+                <Share2 className="h-3.5 w-3.5 text-sage-deep" strokeWidth={1.7} aria-hidden="true" />
+              )}
+              <span>{shareCopied ? 'Đã sao chép link' : 'Share'}</span>
+            </button>
+
             <button
               type="button"
               onClick={() => setChangelogOpen((prev) => !prev)}

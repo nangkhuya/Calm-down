@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 import { NavLink, Link, useLocation } from 'react-router-dom';
 import {
   Bell,
+  Check,
   Compass,
   HeartHandshake,
   Home,
@@ -10,6 +11,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Settings2,
+  Share2,
   Sun,
   Moon,
   Volume2,
@@ -18,6 +20,7 @@ import {
 import { VI_COPY } from '../../i18n/vi-VN.ts';
 import { useNarrationSettings } from '../../hooks/useNarrationSettings.ts';
 import { usePreferences } from '../../hooks/usePreferences.tsx';
+import { shareAppLink } from '../../services/app/appShareService.ts';
 import { GlobalSearchBar } from '../search/GlobalSearchBar.tsx';
 import { RemindersQuickBell } from './RemindersQuickBell.tsx';
 
@@ -287,6 +290,17 @@ export const TabletSidebarNavigation: React.FC = () => {
     };
   }, [updateIndicator]);
 
+  const [shareCopied, setShareCopied] = useState(false);
+  const shareResetTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (shareResetTimerRef.current !== null) {
+        window.clearTimeout(shareResetTimerRef.current);
+      }
+    };
+  }, []);
+
   const toggleCollapsed = () => {
     const next = !collapsed;
     setCollapsed(next);
@@ -296,6 +310,20 @@ export const TabletSidebarNavigation: React.FC = () => {
       } catch {
         // Ignore storage error
       }
+    }
+  };
+
+  const handleSidebarShare = async () => {
+    const result = await shareAppLink();
+    if (result.outcome === 'copied') {
+      setShareCopied(true);
+      if (shareResetTimerRef.current !== null) {
+        window.clearTimeout(shareResetTimerRef.current);
+      }
+      shareResetTimerRef.current = window.setTimeout(() => {
+        setShareCopied(false);
+        shareResetTimerRef.current = null;
+      }, 2200);
     }
   };
 
@@ -422,6 +450,42 @@ export const TabletSidebarNavigation: React.FC = () => {
             </NavLink>
           );
         })}
+
+        <div aria-hidden="true" className="mx-2 my-1.5 border-t border-hairline/75" />
+
+        {/* Nút Share nằm vị trí cuối cùng của thanh sidebar */}
+        <button
+          type="button"
+          onClick={() => void handleSidebarShare()}
+          title={collapsed ? (shareCopied ? 'Đã sao chép link' : 'Share') : undefined}
+          aria-label="Chia sẻ liên kết ứng dụng AN TÂM"
+          className={`relative z-10 flex min-h-[44px] w-full cursor-pointer items-center rounded-2xl transition-colors duration-200 ${
+            collapsed ? 'justify-center px-0 py-2.5' : 'gap-3 px-3.5 py-2.5'
+          } ${
+            shareCopied
+              ? 'bg-mist/50 font-medium text-sage-deep'
+              : 'font-normal text-ink-soft hover:bg-paper/65 hover:text-ink'
+          }`}
+        >
+          {shareCopied ? (
+            <Check
+              className="h-[18px] w-[18px] shrink-0 text-sage-deep"
+              strokeWidth={1.85}
+              aria-hidden="true"
+            />
+          ) : (
+            <Share2
+              className="h-[18px] w-[18px] shrink-0"
+              strokeWidth={1.55}
+              aria-hidden="true"
+            />
+          )}
+          {!collapsed && (
+            <span className="truncate text-[13.5px] leading-none">
+              {shareCopied ? 'Đã chép link' : 'Share'}
+            </span>
+          )}
+        </button>
       </nav>
     </aside>
   );
