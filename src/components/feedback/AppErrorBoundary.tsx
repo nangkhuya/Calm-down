@@ -2,8 +2,8 @@ import React from 'react';
 import { RefreshCw } from 'lucide-react';
 import {
   checkForAppUpdate,
-  clearCachedShellEntry,
   clearPendingRestartUpdate,
+  performHardAppReload,
 } from '../../services/app/appUpdateService.ts';
 
 interface AppErrorBoundaryProps {
@@ -38,17 +38,16 @@ export class AppErrorBoundary extends React.Component<
 
     clearPendingRestartUpdate();
     const fallbackTimer = window.setTimeout(() => {
-      window.location.reload();
+      void performHardAppReload({ resetToRoot: true, unregisterWorkers: true });
     }, 1500);
 
     try {
       await checkForAppUpdate({ applyIfAvailable: true });
-      await clearCachedShellEntry();
     } catch {
       // Reload proceeds in finally
     } finally {
       window.clearTimeout(fallbackTimer);
-      window.location.reload();
+      await performHardAppReload({ resetToRoot: true, unregisterWorkers: true });
     }
   };
 

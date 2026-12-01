@@ -256,3 +256,73 @@ test('isChunkOrModuleLoadError recognizes stale bundle and CSS preload errors', 
   assert.equal(isChunkOrModuleLoadError(new Error('Regular validation error')), false);
   assert.equal(isChunkOrModuleLoadError(null), false);
 });
+
+test('isEmbeddedInAppBrowser detects Zalo, Messenger, Facebook, and iOS WKWebView without breaking Safari/Chrome', async () => {
+  const { isEmbeddedInAppBrowser } = await import('./appUpdateService.ts');
+
+  // Zalo iOS & Android WebViews
+  assert.equal(
+    isEmbeddedInAppBrowser(
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/21E219 Zalo iOS/240301'
+    ),
+    true
+  );
+  assert.equal(
+    isEmbeddedInAppBrowser(
+      'Mozilla/5.0 (Linux; Android 14; SM-S918B Build/UP1A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/122.0.0.0 Mobile Safari/537.36 ZaloTheme/light'
+    ),
+    true
+  );
+  // Facebook / Messenger in-app browsers
+  assert.equal(
+    isEmbeddedInAppBrowser(
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 17_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/21C62 [FBAN/FBIOS;FBAV/449.0.0.48]'
+    ),
+    true
+  );
+  // Generic iOS WKWebView lacking Safari token
+  assert.equal(
+    isEmbeddedInAppBrowser(
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 17_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/21C62'
+    ),
+    true
+  );
+
+  // Real mobile & desktop browsers must remain false so PWA/SW features keep working
+  assert.equal(
+    isEmbeddedInAppBrowser(
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1'
+    ),
+    false
+  );
+  assert.equal(
+    isEmbeddedInAppBrowser(
+      'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Mobile Safari/537.36'
+    ),
+    false
+  );
+  assert.equal(
+    isEmbeddedInAppBrowser(
+      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.3 Safari/605.1.15'
+    ),
+    false
+  );
+});
+
+test('buildCacheBustedReloadUrl preserves Zalo query params, normalizes /index.html, and supports resetToRoot', async () => {
+  const { buildCacheBustedReloadUrl } = await import('./appUpdateService.ts');
+
+  assert.equal(
+    buildCacheBustedReloadUrl('https://calm-down-orcin.vercel.app/?zarsrc=30&utm_source=zalo', 1700000),
+    'https://calm-down-orcin.vercel.app/?zarsrc=30&utm_source=zalo&_antam_v=1700000'
+  );
+  assert.equal(
+    buildCacheBustedReloadUrl('https://calm-down-orcin.vercel.app/index.html?_antam_v=111', 222),
+    'https://calm-down-orcin.vercel.app/?_antam_v=222'
+  );
+  assert.equal(
+    buildCacheBustedReloadUrl('https://calm-down-orcin.vercel.app/sanctuary?tab=koi#top', 333, true),
+    'https://calm-down-orcin.vercel.app/?tab=koi&_antam_v=333#top'
+  );
+});
+

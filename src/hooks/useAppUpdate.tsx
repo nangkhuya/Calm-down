@@ -5,18 +5,22 @@ import {
   APP_SESSION_ACTIVE_KEY,
   activateWaitingWorker,
   checkForAppUpdate,
+  clearAllAppCachesAndWorkers,
   clearCachedShellEntry,
   clearPendingRestartUpdate,
   consumeJustUpdatedNotice,
   getCurrentAppBuildInfo,
   getUpdateTargetSignature,
   isChunkOrModuleLoadError,
+  isEmbeddedInAppBrowser,
+  performHardAppReload,
   readAutoUpdateEnabled,
   readPendingRestartUpdate,
   readStoredUpdateCheck,
   saveAutoUpdateEnabled,
   saveJustUpdatedNotice,
   savePendingRestartUpdate,
+  stripCacheBustParamFromCurrentUrl,
   type AppBuildInfo,
   type AppUpdateCheckResult,
   type JustUpdatedNotice,
@@ -170,11 +174,11 @@ export const AppUpdateProvider: React.FC<{ children: React.ReactNode }> = ({ chi
             setLastCheckRecord(readStoredUpdateCheck());
             if (appliedRes.status === 'update-applied') {
               if (swUpdateFnRef.current) {
-                void swUpdateFnRef.current(true).catch(() => {});
+                void swUpdateFnRef.current(false).catch(() => {});
               }
               window.setTimeout(() => {
-                window.location.reload();
-              }, 450);
+                void performHardAppReload({ unregisterWorkers: isEmbeddedInAppBrowser() });
+              }, 350);
             }
             return appliedRes;
           }
@@ -212,19 +216,19 @@ export const AppUpdateProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     });
 
     const fallbackReloadTimer = window.setTimeout(() => {
-      window.location.reload();
+      void performHardAppReload({ unregisterWorkers: isEmbeddedInAppBrowser() });
     }, 1500);
 
     try {
       await checkForAppUpdate({ applyIfAvailable: true });
       if (swUpdateFnRef.current) {
-        await swUpdateFnRef.current(true);
+        await swUpdateFnRef.current(false);
       }
     } catch {
       // Fallback reload below will still apply cleanly
     } finally {
       window.clearTimeout(fallbackReloadTimer);
-      window.location.reload();
+      await performHardAppReload({ unregisterWorkers: isEmbeddedInAppBrowser() });
     }
   }, [isApplyingRestart, updateResult]);
 
@@ -246,12 +250,17 @@ export const AppUpdateProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     const alreadyBootApplied = safeSessionGet(APP_BOOT_APPLIED_KEY) === '1';
     const storedPending = readPendingRestartUpdate();
 
+    stripCacheBustParamFromCurrentUrl();
+    const embeddedInApp = isEmbeddedInAppBrowser();
+
     const applyColdStartPendingUpdateIfAny = async (): Promise<boolean> => {
       if (isStandaloneHtml() || wasSessionActive || alreadyBootApplied) {
         return false;
       }
 
-      if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+      if (embeddedInApp) {
+        await clearAllAppCachesAndWorkers({ unregisterWorkers: true });
+      } else if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
         try {
           const reg = await navigator.serviceWorker.getRegistration();
           if (reg?.waiting) {
@@ -265,7 +274,7 @@ export const AppUpdateProvider: React.FC<{ children: React.ReactNode }> = ({ chi
             });
             await activateWaitingWorker(reg);
             await clearCachedShellEntry();
-            window.location.reload();
+            await performHardAppReload({ unregisterWorkers: false });
             return true;
           }
         } catch {
@@ -279,7 +288,7 @@ export const AppUpdateProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         if (applied.status === 'update-applied') {
           safeSessionSet(APP_BOOT_APPLIED_KEY, '1');
           clearPendingRestartUpdate();
-          window.location.reload();
+          await performHardAppReload({ unregisterWorkers: embeddedInApp });
           return true;
         }
         if (applied.status === 'up-to-date') {
@@ -298,7 +307,7 @@ export const AppUpdateProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       }
     });
 
-    if (!isStandaloneHtml()) {
+    if (!isStandaloneHtml() && !embeddedInApp) {
       const updateSW = registerSW({
         onNeedRefresh() {
           window.dispatchEvent(new CustomEvent(SW_NEED_REFRESH_EVENT));
@@ -367,7 +376,12 @@ export const AppUpdateProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     }, BACKGROUND_POLL_INTERVAL_MS);
 
     let cleanupSwListener: (() => void) | undefined;
-    if (!isStandaloneHtml() && typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+    if (
+      !isStandaloneHtml() &&
+      !embeddedInApp &&
+      typeof navigator !== 'undefined' &&
+      'serviceWorker' in navigator
+    ) {
       void navigator.serviceWorker
         .getRegistration()
         .then((reg) => {

@@ -256,7 +256,15 @@ export default defineConfig(() => {
           globIgnores: ['assets/aistudio/**/*.mp3', 'version.json', 'widgets/mindful-today-data.json'],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           navigateFallback: '/index.html',
-          navigateFallbackDenylist: [/^\/api\//, /^\/version\.json$/, /^\/widgets\//],
+          navigateFallbackDenylist: [
+            /^\/api\//,
+            /^\/version\.json$/,
+            /^\/widgets\//,
+            /^\/assets\//,
+            /^\/audio\//,
+            /^\/sw.*\.js$/,
+            /^\/workbox-.*\.js$/,
+          ],
           cleanupOutdatedCaches: true,
           runtimeCaching: [
             {

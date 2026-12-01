@@ -48,11 +48,13 @@ function AppRoutes() {
   const [pinConfig, setPinConfig] = useState(() => readStoredPinConfig());
   const [isUnlocked, setIsUnlocked] = useState(() => !readStoredPinConfig());
 
+  const normalizedPathname =
+    location.pathname.length > 1 ? location.pathname.replace(/\/+$/, '') : location.pathname;
   const isKoiPondScreen =
-    location.pathname === '/sanctuary' &&
+    normalizedPathname === '/sanctuary' &&
     new URLSearchParams(location.search).get('tab') === 'koi';
   const isWidgetScreen =
-    location.pathname === '/widget/1' || location.pathname === '/widget/today';
+    normalizedPathname === '/widget/1' || normalizedPathname === '/widget/today';
 
   const isLocked = Boolean(pinConfig && !isUnlocked);
   useMindfulnessBellDeferral('app-gate', isLocked || (isWelcomeVisible && !isWidgetScreen));

@@ -1,5 +1,5 @@
 {
-  "lastUpdatedAt": "2026-12-01T11:52:09.436Z",
+  "lastUpdatedAt": "2026-12-01T12:49:29.150Z",
   "autoChanges": [
     {
       "id": "auto-1796125049664-0-e73942",
@@ -54,18 +54,90 @@
       "area": "Vườn Tâm",
       "summary": "Cập nhật MindGardenSection, SelfCompassionPage, WorryTimePage.",
       "date": "01/12/2026"
+    },
+    {
+      "id": "auto-1796129134885-0-c9dfb9",
+      "area": "Ứng dụng",
+      "summary": "Cập nhật MindfulnessBellCard.",
+      "date": "01/12/2026"
+    },
+    {
+      "id": "auto-1796129134885-1-ee582e",
+      "area": "Cập nhật & PWA",
+      "summary": "Cập nhật PWAInstallButton.",
+      "date": "01/12/2026"
+    },
+    {
+      "id": "auto-1796129134885-2-cdee5a",
+      "area": "Thực tập",
+      "summary": "Cập nhật PracticePage.",
+      "date": "01/12/2026"
+    },
+    {
+      "id": "auto-1796129134885-3-4fc62a",
+      "area": "Riêng tư",
+      "summary": "Cập nhật PrivacyPage.",
+      "date": "01/12/2026"
+    },
+    {
+      "id": "auto-1796129134885-4-12894e",
+      "area": "Nhắc lịch",
+      "summary": "Cập nhật NotificationSettingsCard, ReminderBanner.",
+      "date": "01/12/2026"
+    },
+    {
+      "id": "auto-1796129134885-5-edc37f",
+      "area": "Vườn Tâm",
+      "summary": "Cập nhật GardenCanvas3D, MindGardenSection, gardenEngine và 6 tệp khác.",
+      "date": "01/12/2026"
+    },
+    {
+      "id": "auto-1796129319391-0-43773d",
+      "area": "Ứng dụng",
+      "summary": "Cập nhật index.",
+      "date": "01/12/2026"
+    },
+    {
+      "id": "auto-1796129319391-1-84bd5b",
+      "area": "Hệ thống",
+      "summary": "Cập nhật server.",
+      "date": "01/12/2026"
+    },
+    {
+      "id": "auto-1796129319391-2-4dd348",
+      "area": "Cập nhật & PWA",
+      "summary": "Cập nhật vite.config.",
+      "date": "01/12/2026"
+    },
+    {
+      "id": "auto-1796129344338-0-fd6b28",
+      "area": "Cập nhật & PWA",
+      "summary": "Cập nhật appUpdateService.",
+      "date": "01/12/2026"
+    },
+    {
+      "id": "auto-1796129369150-0-d7d27b",
+      "area": "Ứng dụng",
+      "summary": "Cập nhật App.",
+      "date": "01/12/2026"
+    },
+    {
+      "id": "auto-1796129369150-1-dc2c60",
+      "area": "Cập nhật & PWA",
+      "summary": "Cập nhật AppErrorBoundary, useAppUpdate.",
+      "date": "01/12/2026"
     }
   ],
   "fileHashes": {
-    "index.html": "b9ca0e3019ad",
-    "server.ts": "893c7268f77b",
+    "index.html": "e0233de19fc3",
+    "server.ts": "4d3ee3410c71",
     "server/config/geminiConfig.ts": "43a5a9916d5e",
     "server/middleware/rate-limit.ts": "c3a8488b07f7",
     "server/middleware/validation.ts": "f3c5272220a8",
     "server/routes/ai.ts": "ff6dd0cac920",
     "server/services/gemini.ts": "25bb576e791a",
     "server/services/safety.ts": "ea437490039f",
-    "src/App.tsx": "6073e4495d87",
+    "src/App.tsx": "cc6cf3db6f0f",
     "src/components/FeedbackWidget.tsx": "fd963b029ef9",
     "src/components/artwork/Cairn.tsx": "8bb9d5751d1a",
     "src/components/artwork/Enso.tsx": "b7e01a663563",
@@ -75,14 +147,14 @@
     "src/components/artwork/SealProgressRing.tsx": "192bf26aab6b",
     "src/components/artwork/index.ts": "8cf27d6a4527",
     "src/components/audio/NarrationControls.tsx": "d8ab098f7dca",
-    "src/components/bell/MindfulnessBellCard.tsx": "96aec722df6d",
+    "src/components/bell/MindfulnessBellCard.tsx": "58fadeaff283",
     "src/components/bell/MindfulnessBellPopup.tsx": "094bd8b0041f",
     "src/components/common/ConfirmDialog.tsx": "ed45369cbde8",
     "src/components/common/EmptyState.tsx": "a3b68711c9a8",
     "src/components/dhammapada/DhammapadaModal.tsx": "ae266364708d",
-    "src/components/feedback/AppErrorBoundary.tsx": "bfedfbc3dae4",
+    "src/components/feedback/AppErrorBoundary.tsx": "0dbfc10a4e41",
     "src/components/feedback/OfflineIndicator.tsx": "845c2da0c8a2",
-    "src/components/feedback/PWAInstallButton.tsx": "c80895afe662",
+    "src/components/feedback/PWAInstallButton.tsx": "1021e88f9a75",
     "src/components/feedback/PWAUpdatePrompt.tsx": "e176154dbf7e",
     "src/components/layout/AppShell.tsx": "71814a41cef7",
     "src/components/layout/BookPageTransition.tsx": "ccc2ba19a695",
@@ -99,7 +171,7 @@
     "src/data/dailyMindfulness.ts": "d111d9954966",
     "src/data/dhammapada.ts": "2b908e12f977",
     "src/data/mn10Contemplations.ts": "ba76797c0d0c",
-    "src/hooks/useAppUpdate.tsx": "815058f6e18a",
+    "src/hooks/useAppUpdate.tsx": "998ff3a0fe0f",
     "src/hooks/useMindfulnessBell.tsx": "8c45c5e7ee37",
     "src/hooks/useNarrationSettings.ts": "0d565888fcfb",
     "src/hooks/useOnlineStatus.ts": "8829d034155b",
@@ -121,14 +193,14 @@
     "src/modules/mindful-practice/MindfulnessJournalCard.tsx": "3256e3511df2",
     "src/modules/mindful-practice/PostSessionJournalPrompt.tsx": "8927131875bb",
     "src/modules/mindful-practice/PracticeExerciseCard.tsx": "eb90796d986b",
-    "src/modules/mindful-practice/PracticePage.tsx": "d149789b4f55",
+    "src/modules/mindful-practice/PracticePage.tsx": "2994f9a52306",
     "src/modules/mindful-practice/breathingCadence.ts": "56589969886d",
     "src/modules/mindful-practice/practiceEngine.ts": "1b2e45390346",
     "src/modules/mood-checkin/moodGauge.ts": "324a34e337bd",
-    "src/modules/privacy/PrivacyPage.tsx": "3af4df8020f4",
+    "src/modules/privacy/PrivacyPage.tsx": "4d279c528cbd",
     "src/modules/reminders/MindfulPauseModal.tsx": "d6fd9ba319f6",
-    "src/modules/reminders/NotificationSettingsCard.tsx": "cb4a42a3408f",
-    "src/modules/reminders/ReminderBanner.tsx": "0c16c99b800e",
+    "src/modules/reminders/NotificationSettingsCard.tsx": "07eca15c2705",
+    "src/modules/reminders/ReminderBanner.tsx": "3323ccb69c9e",
     "src/modules/reminders/RemindersPage.tsx": "f5664426417c",
     "src/modules/reminders/notificationService.ts": "11adfd484d18",
     "src/modules/reminders/reminderEngine.ts": "6e88c17107e9",
@@ -166,19 +238,19 @@
     "src/modules/self-care/cbt/cognitiveTrapsData.ts": "eb5778fd0e26",
     "src/modules/self-care/cbt/thoughtRecordData.ts": "2e7787c449c4",
     "src/modules/self-care/emotionCatalog.ts": "8f1202e4077e",
-    "src/modules/self-care/mind-garden/GardenCanvas3D.tsx": "a461fdbed98a",
-    "src/modules/self-care/mind-garden/MindGardenSection.tsx": "b1546dd745b0",
+    "src/modules/self-care/mind-garden/GardenCanvas3D.tsx": "1693952ba617",
+    "src/modules/self-care/mind-garden/MindGardenSection.tsx": "33dbbdb71723",
     "src/modules/self-care/mind-garden/gardenAudio.ts": "246abbac0fae",
-    "src/modules/self-care/mind-garden/gardenEngine.ts": "e18302940cb8",
+    "src/modules/self-care/mind-garden/gardenEngine.ts": "d4a66f413bc7",
     "src/modules/self-care/mind-garden/gardenParticles.ts": "26d2c29477a2",
-    "src/modules/self-care/mind-garden/gardenStorage.ts": "8e2f5ecc37e8",
-    "src/modules/self-care/mind-garden/gardenVisitors.ts": "bd85bf4f5c48",
-    "src/modules/self-care/mind-garden/plantModels.ts": "1c3f5396c00a",
-    "src/modules/self-care/mind-garden/types.ts": "97aea90d339d",
+    "src/modules/self-care/mind-garden/gardenStorage.ts": "9cecf1a04276",
+    "src/modules/self-care/mind-garden/gardenVisitors.ts": "19191c0e78e6",
+    "src/modules/self-care/mind-garden/plantModels.ts": "dd0b3021deec",
+    "src/modules/self-care/mind-garden/types.ts": "5b257c98a795",
     "src/modules/self-care/safety-plan/SafetyPlanPage.tsx": "8ad9521b51e8",
     "src/modules/self-care/safety-plan/imageCompression.ts": "c00947fe9227",
     "src/modules/self-care/safety-plan/safetyPlanData.ts": "e6cd6d2a991d",
-    "src/modules/self-care/self-compassion/SelfCompassionPage.tsx": "1fd8126ce7e9",
+    "src/modules/self-care/self-compassion/SelfCompassionPage.tsx": "1a57822a0e90",
     "src/modules/self-care/self-compassion/SelfKindnessReminderBanner.tsx": "ab3ee89062e8",
     "src/modules/self-care/self-compassion/selfCompassionData.ts": "1ea32e7e3321",
     "src/modules/self-care/sleep/SleepPage.tsx": "6450c8d6888b",
@@ -192,7 +264,7 @@
     "src/modules/self-care/stabilize/stabilizeData.ts": "e962c4d7200c",
     "src/modules/self-care/stabilize/stabilizeEfficacyUtils.ts": "fc5266530b97",
     "src/modules/self-care/trendsUtils.ts": "cbaee7ec93a9",
-    "src/modules/self-care/worry-time/WorryTimePage.tsx": "e80da92bbe98",
+    "src/modules/self-care/worry-time/WorryTimePage.tsx": "3695d3ee214b",
     "src/modules/self-care/worry-time/WorryTimeReminderBanner.tsx": "c22dd729f60a",
     "src/modules/self-care/worry-time/worryTimeSchedule.ts": "d5fda1fd69a4",
     "src/modules/worry-box/PaperFoldAnimation.tsx": "8b5a2af1a4dc",
@@ -200,7 +272,7 @@
     "src/services/ai/companionClient.ts": "185d9744e645",
     "src/services/app/appReleaseNotes.ts": "022753b29ec3",
     "src/services/app/appShareService.ts": "acb8d7dc78df",
-    "src/services/app/appUpdateService.ts": "93f461bff117",
+    "src/services/app/appUpdateService.ts": "604c5a14f6d3",
     "src/services/app/pwaWidgetService.ts": "d4a655f85ae4",
     "src/services/audio/bambooLayers.ts": "9adb4f9a4c7a",
     "src/services/audio/narrationService.ts": "39fba8d477c9",
@@ -224,6 +296,6 @@
     "src/utils/standaloneAssets.ts": "8ac3aa212313",
     "src/utils/vietnameseLunar.ts": "3fac2277e3bc",
     "src/vite-env.d.ts": "688d3217f267",
-    "vite.config.ts": "627b8a695756"
+    "vite.config.ts": "7cab9a492cb7"
   }
 }

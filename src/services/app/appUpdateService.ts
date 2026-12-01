@@ -418,6 +418,75 @@ export async function activateWaitingWorker(
   });
 }
 
+export const CACHE_BUST_QUERY_PARAM = '_antam_v';
+
+export function isEmbeddedInAppBrowser(userAgent?: string): boolean {
+  const ua =
+    typeof userAgent === 'string'
+      ? userAgent
+      : typeof navigator !== 'undefined' && typeof navigator.userAgent === 'string'
+        ? navigator.userAgent
+        : '';
+  if (!ua) return false;
+
+  if (
+    /\b(zalo|zalotheme|zalowebview|fban|fbav|fb_iab|messenger|instagram|micromessenger|bytedancewebview|musical_ly)\b/i.test(
+      ua
+    ) ||
+    /\bline\//i.test(ua) ||
+    /;\s*wv\)/i.test(ua)
+  ) {
+    return true;
+  }
+
+  // Detect iOS third-party WKWebView (embedded in-app browser) vs real Safari / iOS browsers / standalone PWA
+  const isIos = /iphone|ipad|ipod/i.test(ua);
+  if (isIos) {
+    const isStandalonePwa =
+      typeof window !== 'undefined' &&
+      ((window.navigator as unknown as { standalone?: boolean }).standalone === true ||
+        (typeof window.matchMedia === 'function' &&
+          window.matchMedia('(display-mode: standalone)').matches));
+    const hasKnownIosBrowserToken =
+      /safari/i.test(ua) || /crios|fxios|edgios|opios|coc_coc_browser|duckduckgo/i.test(ua);
+    if (!isStandalonePwa && !hasKnownIosBrowserToken) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+export function buildCacheBustedReloadUrl(
+  currentHref: string,
+  timestampMs = Date.now(),
+  resetToRoot = false
+): string {
+  try {
+    const url = new URL(currentHref);
+    if (resetToRoot || url.pathname === '/index.html') {
+      url.pathname = '/';
+    }
+    url.searchParams.set(CACHE_BUST_QUERY_PARAM, String(timestampMs));
+    return url.toString();
+  } catch {
+    return `/?${CACHE_BUST_QUERY_PARAM}=${timestampMs}`;
+  }
+}
+
+export function stripCacheBustParamFromCurrentUrl(): void {
+  if (typeof window === 'undefined' || !window.history?.replaceState) return;
+  try {
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has(CACHE_BUST_QUERY_PARAM)) return;
+    url.searchParams.delete(CACHE_BUST_QUERY_PARAM);
+    const cleaned = `${url.pathname}${url.search}${url.hash}`;
+    window.history.replaceState(window.history.state, '', cleaned || '/');
+  } catch {
+    // Ignore history API errors
+  }
+}
+
 export async function clearCachedShellEntry(): Promise<void> {
   if (typeof window === 'undefined' || !('caches' in window)) return;
   try {
@@ -438,6 +507,76 @@ export async function clearCachedShellEntry(): Promise<void> {
     );
   } catch {
     // Ignore cache API errors
+  }
+}
+
+export async function clearAllAppCachesAndWorkers(options?: {
+  unregisterWorkers?: boolean;
+}): Promise<void> {
+  if (typeof window === 'undefined') return;
+  const tasks: Array<Promise<unknown>> = [];
+
+  if ('caches' in window && window.caches?.keys) {
+    tasks.push(
+      window.caches
+        .keys()
+        .then((names) => Promise.all(names.map((name) => window.caches.delete(name))))
+        .catch(() => undefined)
+    );
+  }
+
+  if (
+    options?.unregisterWorkers &&
+    typeof navigator !== 'undefined' &&
+    'serviceWorker' in navigator &&
+    navigator.serviceWorker?.getRegistrations
+  ) {
+    tasks.push(
+      navigator.serviceWorker
+        .getRegistrations()
+        .then((registrations) => Promise.all(registrations.map((reg) => reg.unregister())))
+        .catch(() => undefined)
+    );
+  }
+
+  await Promise.allSettled(tasks);
+}
+
+export async function performHardAppReload(options?: {
+  resetToRoot?: boolean;
+  unregisterWorkers?: boolean;
+}): Promise<void> {
+  if (typeof window === 'undefined') return;
+  const shouldUnregister = options?.unregisterWorkers ?? isEmbeddedInAppBrowser();
+  const targetUrl = buildCacheBustedReloadUrl(
+    window.location.href,
+    Date.now(),
+    options?.resetToRoot ?? false
+  );
+
+  let navigated = false;
+  const navigateNow = () => {
+    if (navigated) return;
+    navigated = true;
+    try {
+      window.location.replace(targetUrl);
+    } catch {
+      window.location.reload();
+    }
+  };
+
+  const fallbackTimer = window.setTimeout(navigateNow, 1200);
+  try {
+    if (shouldUnregister || options?.resetToRoot) {
+      await clearAllAppCachesAndWorkers({ unregisterWorkers: shouldUnregister });
+    } else {
+      await clearCachedShellEntry();
+    }
+  } catch {
+    // Proceed with navigation in finally
+  } finally {
+    window.clearTimeout(fallbackTimer);
+    navigateNow();
   }
 }
 

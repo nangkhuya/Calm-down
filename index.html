@@ -3,6 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
     <title>AN TÂM — Một khoảng lặng dành cho tâm trí</title>
     <meta name="description" content="Một khoảng lặng dành cho tâm trí. Không gian số tĩnh lặng, ưu tiên quyền riêng tư giúp bạn lắng nghe cảm xúc và thực hành chánh niệm." />
     <meta property="og:title" content="AN TÂM — Một khoảng lặng dành cho tâm trí" />
@@ -10,6 +13,116 @@
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#F6F1E7" />
+    <script>
+      (function () {
+        if (window.location.protocol === 'file:' || window.__AN_TAM_STANDALONE__) return;
+        var RECOVER_KEY = 'antam:preboot-recover:v1';
+        var triggering = false;
+
+        function canRecoverNow() {
+          try {
+            var raw = window.sessionStorage.getItem(RECOVER_KEY);
+            if (!raw) return true;
+            var parsed = JSON.parse(raw);
+            var now = Date.now();
+            if (parsed && typeof parsed.ts === 'number' && now - parsed.ts < 15000) {
+              return (parsed.count || 0) < 2;
+            }
+            return true;
+          } catch (e) {
+            return true;
+          }
+        }
+
+        function markRecoverAttempt() {
+          try {
+            var raw = window.sessionStorage.getItem(RECOVER_KEY);
+            var prev = raw ? JSON.parse(raw) : null;
+            var now = Date.now();
+            var count =
+              prev && typeof prev.ts === 'number' && now - prev.ts < 15000
+                ? (prev.count || 0) + 1
+                : 1;
+            window.sessionStorage.setItem(RECOVER_KEY, JSON.stringify({ ts: now, count: count }));
+          } catch (e) {}
+        }
+
+        function hardRecover() {
+          if (triggering || !canRecoverNow()) return;
+          triggering = true;
+          markRecoverAttempt();
+
+          var tasks = [];
+          try {
+            if ('caches' in window && window.caches && window.caches.keys) {
+              tasks.push(
+                window.caches.keys().then(function (keys) {
+                  return Promise.all(
+                    keys.map(function (k) {
+                      return window.caches.delete(k);
+                    })
+                  );
+                })
+              );
+            }
+          } catch (e) {}
+
+          try {
+            if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+              tasks.push(
+                navigator.serviceWorker.getRegistrations().then(function (regs) {
+                  return Promise.all(
+                    regs.map(function (r) {
+                      return r.unregister();
+                    })
+                  );
+                })
+              );
+            }
+          } catch (e) {}
+
+          var go = function () {
+            try {
+              var url = new URL(window.location.href);
+              if (url.pathname === '/index.html') url.pathname = '/';
+              url.searchParams.set('_antam_v', String(Date.now()));
+              window.location.replace(url.toString());
+            } catch (e) {
+              window.location.reload();
+            }
+          };
+
+          var timer = window.setTimeout(go, 600);
+          Promise.allSettled(tasks).then(function () {
+            window.clearTimeout(timer);
+            go();
+          });
+        }
+
+        window.addEventListener(
+          'error',
+          function (event) {
+            var target = event && event.target;
+            if (!target || target === window) return;
+            var tag = target.tagName;
+            var src = target.src || target.href || '';
+            if (
+              (tag === 'SCRIPT' || tag === 'LINK') &&
+              typeof src === 'string' &&
+              (src.indexOf('/assets/') !== -1 || src.indexOf('/src/') !== -1)
+            ) {
+              hardRecover();
+            }
+          },
+          true
+        );
+
+        window.addEventListener('vite:preloadError', function (event) {
+          if (event && event.preventDefault) event.preventDefault();
+          hardRecover();
+        });
+      })();
+    </script>
     <script>
       (function () {
         try {
