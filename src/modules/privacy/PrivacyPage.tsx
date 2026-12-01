@@ -851,9 +851,20 @@ export const PrivacyPage: React.FC = () => {
               prefersReduced={prefersReduced}
             />
 
-            <p className="text-xs leading-relaxed text-ink-faint">
-              <strong className="font-medium text-ink-soft">Cách dùng sau khi cài:</strong> Trên Windows 11 (Edge/Chrome), mở bảng Widgets (<span className="font-mono-tabular">Win + W</span>) và chọn thêm <em>AN TÂM · Ngày giờ &amp; Kinh</em>. Trên Android hoặc iPhone/iPad, nhấn giữ biểu tượng ứng dụng để mở nhanh lối tắt <em>Widget 1</em> hoặc ghim trang <span className="font-mono-tabular">/widget/1</span> ra màn hình chính.
-            </p>
+            <div className="space-y-1.5 text-xs leading-relaxed text-ink-faint">
+              <p className="font-medium text-ink-soft">Cách dùng sau khi cài:</p>
+              <ul className="space-y-1 pl-4 list-disc">
+                <li>
+                  <strong className="font-medium text-ink-soft">Windows (Edge / Chrome / Cốc Cốc):</strong> Trên Windows 11 (Edge/Chrome), mở bảng Widgets (<span className="font-mono-tabular">Win + W</span>) và chọn thêm <em>AN TÂM · Ngày giờ &amp; Kinh</em>. Trên Cốc Cốc, nhấn biểu tượng cài đặt trên thanh địa chỉ (hoặc <em>Menu → Lưu và chia sẻ → Cài đặt AN TÂM</em>) rồi chuột phải vào biểu tượng ứng dụng để mở nhanh <em>Widget 1</em>, hoặc tạo lối tắt mở thẳng trang <span className="font-mono-tabular">/widget/1</span>.
+                </li>
+                <li>
+                  <strong className="font-medium text-ink-soft">macOS (Safari / Cốc Cốc / Chrome):</strong> Trên Safari (macOS Sonoma trở lên), chọn <em>Tệp (File) → Thêm vào Dock (Add to Dock)</em> hoặc nút <em>Chia sẻ → Thêm vào Dock</em>. Trên Cốc Cốc hoặc Chrome, bấm biểu tượng cài đặt ở cuối thanh địa chỉ (hoặc <em>Menu → Tạo lối tắt…</em>). Bạn có thể mở trang <span className="font-mono-tabular">/widget/1</span> rồi thêm riêng vào Dock để xem nhanh như một thẻ đồng hành tối giản.
+                </li>
+                <li>
+                  <strong className="font-medium text-ink-soft">iPhone / iPad / Android (Safari / Chrome / Cốc Cốc):</strong> Nhấn giữ biểu tượng ứng dụng đã cài để mở nhanh lối tắt <em>Widget 1</em>, hoặc mở trang <span className="font-mono-tabular">/widget/1</span> rồi chọn <em>Chia sẻ → Thêm vào Màn hình chính</em> (Safari) hay <em>Menu → Thêm vào Màn hình chính</em> (Chrome/Cốc Cốc).
+                </li>
+              </ul>
+            </div>
           </div>
         </div>
       </section>

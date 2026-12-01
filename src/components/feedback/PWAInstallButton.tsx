@@ -77,7 +77,8 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ variant = 'd
 
   return (
     <p className="text-xs leading-relaxed text-ink-soft">
-      Bạn có thể cài đặt AN TÂM từ biểu tượng cài đặt trên thanh địa chỉ trình duyệt để dùng ngoại tuyến.
+      Bạn có thể cài đặt AN TÂM từ biểu tượng cài đặt trên thanh địa chỉ (Chrome, Edge, Cốc Cốc) hoặc chọn{' '}
+      <strong>Tệp / Chia sẻ → Thêm vào Dock</strong> trên Safari (macOS) để dùng ngoại tuyến.
     </p>
   );
 };
