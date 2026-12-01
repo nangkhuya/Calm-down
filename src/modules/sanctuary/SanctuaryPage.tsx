@@ -5,6 +5,8 @@ import {
   BookOpen,
   Check,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ChevronUp,
   Pause,
   Play,
@@ -86,6 +88,23 @@ export const SanctuaryPage: React.FC = () => {
   const [restoreAudioToastTracks, setRestoreAudioToastTracks] = useState<string[] | null>(null);
   const restoreToastTimerRef = useRef<number | null>(null);
 
+  const carouselRef = useRef<HTMLDivElement | null>(null);
+  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const scrollRafRef = useRef<number | null>(null);
+  const mouseDragRef = useRef<{
+    active: boolean;
+    startX: number;
+    startScrollLeft: number;
+    moved: boolean;
+  }>({ active: false, startX: 0, startScrollLeft: 0, moved: false });
+  const suppressNextCardClickRef = useRef(false);
+  const [isDraggingCarousel, setIsDraggingCarousel] = useState(false);
+  const [activeCardIndex, setActiveCardIndex] = useState<number>(() => {
+    if (!trackParam) return 0;
+    const idx = VI_COPY.sanctuary.tracks.findIndex((t) => t.id === trackParam);
+    return idx >= 0 ? idx : 0;
+  });
+
   useEffect(() => {
     if (tabParam === 'koi') {
       setSanctuaryTab('koi');
@@ -112,11 +131,16 @@ export const SanctuaryPage: React.FC = () => {
 
   useEffect(() => {
     if (!trackParam || sanctuaryTab !== 'sounds') return;
-    const el = document.getElementById(`sanctuary-track-${trackParam}`);
-    if (el) {
-      el.scrollIntoView({
+    const idx = VI_COPY.sanctuary.tracks.findIndex((t) => t.id === trackParam);
+    if (idx >= 0) {
+      setActiveCardIndex(idx);
+    }
+    const cardEl = idx >= 0 ? cardRefs.current[idx] : document.getElementById(`sanctuary-track-${trackParam}`);
+    if (cardEl) {
+      cardEl.scrollIntoView({
         behavior: preferences.reducedMotion ? 'auto' : 'smooth',
-        block: 'center',
+        block: 'nearest',
+        inline: 'center',
       });
     }
   }, [trackParam, sanctuaryTab, preferences.reducedMotion]);
@@ -277,6 +301,131 @@ export const SanctuaryPage: React.FC = () => {
     preferences.reducedMotion ||
     (typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  const scrollToCard = (index: number) => {
+    const clamped = Math.max(0, Math.min(VI_COPY.sanctuary.tracks.length - 1, index));
+    setActiveCardIndex(clamped);
+    const container = carouselRef.current;
+    const targetCard = cardRefs.current[clamped];
+    if (!container || !targetCard) return;
+
+    const targetLeft =
+      targetCard.offsetLeft - (container.clientWidth - targetCard.offsetWidth) / 2;
+    container.scrollTo({
+      left: Math.max(0, targetLeft),
+      behavior: prefersReduced ? 'auto' : 'smooth',
+    });
+  };
+
+  const syncNearestCardFromScroll = () => {
+    const container = carouselRef.current;
+    if (!container) return;
+    const viewportCenter = container.scrollLeft + container.clientWidth / 2;
+    let bestIdx = 0;
+    let bestDist = Number.POSITIVE_INFINITY;
+
+    cardRefs.current.forEach((cardEl, idx) => {
+      if (!cardEl) return;
+      const cardCenter = cardEl.offsetLeft + cardEl.offsetWidth / 2;
+      const dist = Math.abs(cardCenter - viewportCenter);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestIdx = idx;
+      }
+    });
+
+    setActiveCardIndex((prev) => (prev === bestIdx ? prev : bestIdx));
+  };
+
+  const handleCarouselScroll = () => {
+    if (scrollRafRef.current !== null) {
+      window.cancelAnimationFrame(scrollRafRef.current);
+    }
+    scrollRafRef.current = window.requestAnimationFrame(() => {
+      scrollRafRef.current = null;
+      syncNearestCardFromScroll();
+    });
+  };
+
+  useEffect(() => {
+    return () => {
+      if (scrollRafRef.current !== null) {
+        window.cancelAnimationFrame(scrollRafRef.current);
+      }
+    };
+  }, []);
+
+  const handleCarouselMouseDown = (event: React.MouseEvent<HTMLDivElement>) => {
+    if (event.button !== 0) return;
+    const target = event.target as HTMLElement | null;
+    if (target?.closest('button, input, a, label, [role="listbox"], [role="option"]')) return;
+    const container = carouselRef.current;
+    if (!container) return;
+
+    mouseDragRef.current = {
+      active: true,
+      startX: event.clientX,
+      startScrollLeft: container.scrollLeft,
+      moved: false,
+    };
+  };
+
+  useEffect(() => {
+    const handleWindowMouseMove = (event: MouseEvent) => {
+      const drag = mouseDragRef.current;
+      const container = carouselRef.current;
+      if (!drag.active || !container) return;
+
+      const deltaX = event.clientX - drag.startX;
+      if (!drag.moved && Math.abs(deltaX) > 6) {
+        drag.moved = true;
+        setIsDraggingCarousel(true);
+      }
+      if (drag.moved) {
+        container.scrollLeft = drag.startScrollLeft - deltaX;
+      }
+    };
+
+    const handleWindowMouseUp = () => {
+      const drag = mouseDragRef.current;
+      if (!drag.active) return;
+      const didMove = drag.moved;
+      mouseDragRef.current.active = false;
+      mouseDragRef.current.moved = false;
+      setIsDraggingCarousel(false);
+
+      if (didMove) {
+        suppressNextCardClickRef.current = true;
+        window.setTimeout(() => {
+          suppressNextCardClickRef.current = false;
+        }, 80);
+
+        const container = carouselRef.current;
+        if (container) {
+          const viewportCenter = container.scrollLeft + container.clientWidth / 2;
+          let bestIdx = 0;
+          let bestDist = Number.POSITIVE_INFINITY;
+          cardRefs.current.forEach((cardEl, idx) => {
+            if (!cardEl) return;
+            const dist = Math.abs(cardEl.offsetLeft + cardEl.offsetWidth / 2 - viewportCenter);
+            if (dist < bestDist) {
+              bestDist = dist;
+              bestIdx = idx;
+            }
+          });
+          scrollToCard(bestIdx);
+        }
+      }
+    };
+
+    window.addEventListener('mousemove', handleWindowMouseMove);
+    window.addEventListener('mouseup', handleWindowMouseUp);
+    return () => {
+      window.removeEventListener('mousemove', handleWindowMouseMove);
+      window.removeEventListener('mouseup', handleWindowMouseUp);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prefersReduced]);
 
   useLayoutEffect(() => {
     const el = utilityInnerRef.current;
@@ -599,46 +748,153 @@ export const SanctuaryPage: React.FC = () => {
         </motion.div>
       </section>
 
-      {/* Four Soundscape Cards (Frosted Glass Player Aesthetic) */}
-      <section className="grid grid-cols-1 items-start gap-5 sm:grid-cols-2 sm:gap-6">
-        {VI_COPY.sanctuary.tracks.map((track) => {
-          const state = trackStates[track.id] || { status: 'idle', volume: 0.7 };
-          const isRainCard = track.id === 'rain';
-          const isBambooCard = track.id === 'bamboo-night';
+      {/* Four Soundscape Cards (Horizontal Swipe Carousel with Pagination Dots) */}
+      <section aria-label="Âm thanh tĩnh lặng" className="space-y-3 sm:space-y-4">
+        <div
+          ref={carouselRef}
+          onScroll={handleCarouselScroll}
+          onMouseDown={handleCarouselMouseDown}
+          onKeyDown={(event) => {
+            if (event.key === 'ArrowRight') {
+              event.preventDefault();
+              scrollToCard(activeCardIndex + 1);
+            } else if (event.key === 'ArrowLeft') {
+              event.preventDefault();
+              scrollToCard(activeCardIndex - 1);
+            }
+          }}
+          tabIndex={0}
+          aria-roledescription="carousel"
+          aria-label="Danh sách âm thanh tĩnh lặng — vuốt ngang để chuyển"
+          className={`no-scrollbar -mx-4 flex items-start gap-3.5 overflow-x-auto overscroll-x-contain py-3 pb-6 pl-[9%] focus-visible:outline-none sm:-mx-6 sm:gap-5 sm:pl-[16%] md:mx-0 md:pl-[18%] lg:gap-6 lg:pl-[24%] ${
+            isDraggingCarousel ? 'cursor-grabbing select-none snap-none' : 'snap-x snap-mandatory cursor-grab'
+          }`}
+        >
+          {VI_COPY.sanctuary.tracks.map((track, idx) => {
+            const state = trackStates[track.id] || { status: 'idle', volume: 0.7 };
+            const isRainCard = track.id === 'rain';
+            const isBambooCard = track.id === 'bamboo-night';
+            const isActiveSlide = activeCardIndex === idx;
 
-          return (
-            <SoundTrackCard
-              key={track.id}
-              track={track}
-              state={state}
-              isHighlighted={trackParam === track.id}
-              imgFailed={Boolean(brokenImages[track.id])}
-              onImageError={() =>
-                setBrokenImages((prev) => ({ ...prev, [track.id]: true }))
-              }
-              onToggleTrack={() => handleToggleTrack(track.id)}
-              onTrackVolume={(val) => handleTrackVolume(track.id, val)}
-              prefersReduced={prefersReduced}
-              shades={
-                isRainCard ? RAIN_SHADES : isBambooCard ? BAMBOO_SHADES : undefined
-              }
-              selectedShadeId={
-                isRainCard
-                  ? selectedRainShade
-                  : isBambooCard
-                    ? selectedBambooShade
-                    : undefined
-              }
-              onSelectShade={
-                isRainCard
-                  ? (shadeId) => handleSelectRainShade(shadeId as RainShadeId)
-                  : isBambooCard
-                    ? (shadeId) => handleSelectBambooShade(shadeId as BambooShadeId)
-                    : undefined
-              }
-            />
-          );
-        })}
+            return (
+              <div
+                key={track.id}
+                ref={(el) => {
+                  cardRefs.current[idx] = el;
+                }}
+                onClick={(event) => {
+                  if (suppressNextCardClickRef.current) {
+                    event.stopPropagation();
+                    return;
+                  }
+                  if (!isActiveSlide) {
+                    scrollToCard(idx);
+                  }
+                }}
+                className={`w-[82%] shrink-0 snap-center transition-[transform,opacity] ${
+                  prefersReduced ? 'duration-0' : 'duration-300 ease-out'
+                } sm:w-[68%] md:w-[64%] lg:w-[52%] ${
+                  isActiveSlide
+                    ? 'scale-100 opacity-100'
+                    : 'scale-[0.95] opacity-85 hover:opacity-95 sm:scale-[0.97] sm:opacity-90'
+                }`}
+              >
+                <SoundTrackCard
+                  track={track}
+                  state={state}
+                  isHighlighted={trackParam === track.id}
+                  imgFailed={Boolean(brokenImages[track.id])}
+                  onImageError={() =>
+                    setBrokenImages((prev) => ({ ...prev, [track.id]: true }))
+                  }
+                  onToggleTrack={() => {
+                    if (!isActiveSlide) scrollToCard(idx);
+                    handleToggleTrack(track.id);
+                  }}
+                  onTrackVolume={(val) => handleTrackVolume(track.id, val)}
+                  onFocusCard={() => scrollToCard(idx)}
+                  prefersReduced={prefersReduced}
+                  shades={
+                    isRainCard ? RAIN_SHADES : isBambooCard ? BAMBOO_SHADES : undefined
+                  }
+                  selectedShadeId={
+                    isRainCard
+                      ? selectedRainShade
+                      : isBambooCard
+                        ? selectedBambooShade
+                        : undefined
+                  }
+                  onSelectShade={
+                    isRainCard
+                      ? (shadeId) => handleSelectRainShade(shadeId as RainShadeId)
+                      : isBambooCard
+                        ? (shadeId) => handleSelectBambooShade(shadeId as BambooShadeId)
+                        : undefined
+                  }
+                />
+              </div>
+            );
+          })}
+
+          {/* Symmetric trailing spacer so the last card also snaps dead-center */}
+          <div
+            aria-hidden="true"
+            className="w-[calc(9%-0.875rem)] shrink-0 sm:w-[calc(16%-1.25rem)] md:w-[calc(18%-1.25rem)] lg:w-[calc(24%-1.5rem)]"
+          />
+        </div>
+
+        {/* Pagination Dots + Optional Desktop Prev/Next Arrows */}
+        <div className="flex items-center justify-center gap-3">
+          <button
+            type="button"
+            onClick={() => scrollToCard(activeCardIndex - 1)}
+            disabled={activeCardIndex <= 0}
+            aria-label="Âm thanh trước"
+            className="zen-btn-glass hidden !min-h-[36px] !min-w-[36px] !p-0 text-ink-soft hover:text-ink disabled:pointer-events-none disabled:opacity-30 sm:inline-flex"
+          >
+            <ChevronLeft className="h-4 w-4" strokeWidth={1.7} aria-hidden="true" />
+          </button>
+
+          <div
+            role="tablist"
+            aria-label="Chọn thẻ âm thanh"
+            className="flex items-center gap-1"
+          >
+            {VI_COPY.sanctuary.tracks.map((track, idx) => {
+              const selected = activeCardIndex === idx;
+              return (
+                <button
+                  key={track.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  aria-label={`Chuyển đến ${track.title}`}
+                  onClick={() => scrollToCard(idx)}
+                  className="inline-flex h-8 cursor-pointer items-center justify-center px-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sage-deep)]"
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`block h-2 rounded-full transition-all duration-300 ${
+                      selected
+                        ? 'w-7 bg-sage-deep'
+                        : 'w-2 bg-ink/20 hover:bg-ink/40'
+                    }`}
+                  />
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => scrollToCard(activeCardIndex + 1)}
+            disabled={activeCardIndex >= VI_COPY.sanctuary.tracks.length - 1}
+            aria-label="Âm thanh tiếp theo"
+            className="zen-btn-glass hidden !min-h-[36px] !min-w-[36px] !p-0 text-ink-soft hover:text-ink disabled:pointer-events-none disabled:opacity-30 sm:inline-flex"
+          >
+            <ChevronRight className="h-4 w-4" strokeWidth={1.7} aria-hidden="true" />
+          </button>
+        </div>
       </section>
 
       {/* Restore Background Audio Prompt Toast after closing "Nghe" */}
@@ -699,6 +955,7 @@ interface SoundTrackCardProps {
   onImageError: () => void;
   onToggleTrack: () => void;
   onTrackVolume: (value: number) => void;
+  onFocusCard?: () => void;
   prefersReduced: boolean;
   shades?: readonly ShadeOption[];
   selectedShadeId?: string;
@@ -713,6 +970,7 @@ const SoundTrackCard: React.FC<SoundTrackCardProps> = ({
   onImageError,
   onToggleTrack,
   onTrackVolume,
+  onFocusCard,
   prefersReduced,
   shades,
   selectedShadeId,
@@ -735,6 +993,7 @@ const SoundTrackCard: React.FC<SoundTrackCardProps> = ({
   const displayCredit = activeShade ? activeShade.credit : track.credit;
 
   const togglePanel = (panel: 'details' | 'shades') => {
+    onFocusCard?.();
     setActivePanel((prev) => (prev === panel ? null : panel));
   };
 
@@ -938,6 +1197,7 @@ const SoundTrackCard: React.FC<SoundTrackCardProps> = ({
                         max={1}
                         step={0.05}
                         value={state.volume}
+                        onPointerDown={(e) => e.stopPropagation()}
                         onChange={(e) => onTrackVolume(Number(e.target.value))}
                         className="zen-slider mt-1.5 w-full"
                       />
