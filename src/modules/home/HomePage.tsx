@@ -272,7 +272,7 @@ export const HomePage: React.FC = () => {
           style={staggerStyle(5)}
           className="animate-stagger-enter"
         >
-          <div className="rounded-[24px] bg-surface px-6 py-7 sm:px-8">
+          <div className="rounded-[24px] border border-hairline bg-surface px-6 py-7 sm:px-8">
             <p className="font-serif-zen text-2xl font-medium text-ink">
               Chánh Niệm - Tỉnh Giác
             </p>

@@ -272,10 +272,10 @@ export const RemindersQuickBell: React.FC<RemindersQuickBellProps> = ({
           compact ? 'min-h-[42px] px-2.5 py-1 sm:min-h-[44px]' : 'min-h-[42px] px-3 py-1.5'
         } ${
           open
-            ? 'border-sage/55 bg-white text-ink shadow-[0_6px_18px_-6px_rgba(43,42,38,0.2)] dark:bg-[#38352E] dark:text-[#EDE6D8]'
+            ? 'border-sage/55 bg-white text-ink shadow-[0_6px_18px_-6px_rgba(43,42,38,0.2)] fresh:bg-white fresh:text-ink fresh:shadow-[0_6px_18px_-6px_rgba(15,28,46,0.16)] dark:bg-[#38352E] dark:text-[#EDE6D8]'
             : allCompleted
             ? 'border-sage/35 bg-mist/60 text-sage-deep hover:border-sage/55'
-            : 'border-[#2B2A26]/10 bg-[#FDFBF7]/95 text-ink-soft shadow-[0_6px_18px_-8px_rgba(43,42,38,0.16)] hover:border-sage/40 hover:text-ink dark:border-white/10 dark:bg-[#2B2923]/95 dark:text-[#CFC8BA]'
+            : 'border-[#2B2A26]/10 bg-[#FDFBF7]/95 text-ink-soft shadow-[0_6px_18px_-8px_rgba(43,42,38,0.16)] hover:border-sage/40 hover:text-ink fresh:border-[#0F1C2E]/10 fresh:bg-[#F7FAFC]/95 fresh:shadow-[0_6px_18px_-8px_rgba(15,28,46,0.14)] dark:border-white/10 dark:bg-[#2B2923]/95 dark:text-[#CFC8BA]'
         }`}
       >
         <Bell

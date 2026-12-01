@@ -289,14 +289,16 @@ export const SanctuaryPage: React.FC = () => {
       {/* Master Volume & Sleep Timer Bar */}
       <section
         aria-label="Điều khiển chung và hẹn giờ tắt"
-        className="zen-card flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-5 sm:p-6"
+        className="zen-card flex flex-col gap-4 p-4 sm:p-6 lg:flex-row lg:items-center lg:justify-between lg:gap-5"
       >
         <div className="flex flex-1 items-center gap-3">
           <Volume2 className="h-5 w-5 shrink-0 text-sage-deep" strokeWidth={1.5} aria-hidden="true" />
-          <div className="w-full max-w-xs">
-            <div className="flex items-center justify-between text-xs text-ink-soft">
-              <label htmlFor="master-volume-slider">Âm lượng tổng</label>
-              <span className="font-mono-tabular">{Math.round(masterVolume * 100)}%</span>
+          <div className="w-full lg:max-w-xs">
+            <div className="flex items-center justify-between gap-2 text-xs text-ink-soft">
+              <label htmlFor="master-volume-slider" className="whitespace-nowrap">
+                Âm lượng tổng
+              </label>
+              <span className="font-mono-tabular whitespace-nowrap">{Math.round(masterVolume * 100)}%</span>
             </div>
             <input
               id="master-volume-slider"
@@ -385,7 +387,7 @@ export const SanctuaryPage: React.FC = () => {
             <article
               key={track.id}
               id={`sanctuary-track-${track.id}`}
-              className={`relative flex flex-col rounded-[24px] border border-white/75 bg-[linear-gradient(155deg,rgba(255,253,248,0.74)_0%,rgba(232,222,207,0.50)_55%,rgba(218,207,190,0.46)_100%)] p-4 shadow-[inset_0_1.5px_2px_rgba(255,255,255,0.88),0_20px_44px_-16px_rgba(70,56,38,0.22)] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 dark:border-white/15 dark:bg-[linear-gradient(155deg,rgba(56,53,46,0.76)_0%,rgba(34,32,27,0.78)_100%)] dark:shadow-[inset_0_1px_1.5px_rgba(255,255,255,0.16),0_20px_44px_-16px_rgba(0,0,0,0.55)] sm:rounded-[30px] sm:p-6 ${
+              className={`relative flex flex-col rounded-[24px] border border-white/75 bg-[linear-gradient(155deg,rgba(255,253,248,0.74)_0%,rgba(232,222,207,0.50)_55%,rgba(218,207,190,0.46)_100%)] p-4 shadow-[inset_0_1.5px_2px_rgba(255,255,255,0.88),0_20px_44px_-16px_rgba(70,56,38,0.22)] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 fresh:border-white/85 fresh:bg-[linear-gradient(155deg,rgba(255,255,255,0.88)_0%,rgba(233,242,249,0.70)_55%,rgba(218,232,243,0.62)_100%)] fresh:shadow-[inset_0_1.5px_2px_rgba(255,255,255,0.96),0_20px_44px_-16px_rgba(15,28,46,0.14)] dark:border-white/15 dark:bg-[linear-gradient(155deg,rgba(56,53,46,0.76)_0%,rgba(34,32,27,0.78)_100%)] dark:shadow-[inset_0_1px_1.5px_rgba(255,255,255,0.16),0_20px_44px_-16px_rgba(0,0,0,0.55)] sm:rounded-[30px] sm:p-6 ${
                 isPlaying || trackParam === track.id ? 'ring-1 ring-sage/45 dark:ring-sage/40' : ''
               } ${isMenuOpen ? 'z-30' : 'z-0'}`}
             >
@@ -412,8 +414,8 @@ export const SanctuaryPage: React.FC = () => {
               />
 
               {/* Framed Cream Mat with Oval Artwork Cutout + Bottom-Right Play Button */}
-              <div className="relative z-10 mx-auto w-full max-w-[248px] rounded-[18px] bg-[#EFE3CF] px-4 py-3.5 shadow-[0_14px_30px_-10px_rgba(48,38,24,0.28)] dark:bg-[#2C2922] dark:shadow-[0_14px_30px_-10px_rgba(0,0,0,0.55)] sm:max-w-[270px] sm:px-5 sm:py-4">
-                <p className="text-center font-serif-zen text-[10px] uppercase tracking-[0.22em] text-[#4B4337]/80 dark:text-[#D9D0C1]/75">
+              <div className="relative z-10 mx-auto w-full max-w-[248px] rounded-[18px] bg-[#EFE3CF] px-4 py-3.5 shadow-[0_14px_30px_-10px_rgba(48,38,24,0.28)] fresh:bg-[#E2ECF4] fresh:shadow-[0_14px_30px_-10px_rgba(15,28,46,0.18)] dark:bg-[#2C2922] dark:shadow-[0_14px_30px_-10px_rgba(0,0,0,0.55)] sm:max-w-[270px] sm:px-5 sm:py-4">
+                <p className="text-center font-serif-zen text-[10px] uppercase tracking-[0.22em] text-[#4B4337]/80 fresh:text-[#334155]/85 dark:text-[#D9D0C1]/75">
                   An Tâm
                 </p>
 
@@ -437,7 +439,7 @@ export const SanctuaryPage: React.FC = () => {
                   )}
                 </div>
 
-                <p className="mt-2.5 text-center font-serif-zen text-[10px] tracking-[0.05em] text-[#4B4337]/75 dark:text-[#D9D0C1]/70">
+                <p className="mt-2.5 text-center font-serif-zen text-[10px] tracking-[0.05em] text-[#4B4337]/75 fresh:text-[#334155]/80 dark:text-[#D9D0C1]/70">
                   Âm thanh tĩnh lặng
                 </p>
 
@@ -446,7 +448,7 @@ export const SanctuaryPage: React.FC = () => {
                   disabled={isLoading}
                   onClick={() => handleToggleTrack(track.id)}
                   aria-label={isPlaying ? `Tạm dừng ${track.title}` : `Phát ${track.title}`}
-                  className="absolute bottom-2.5 right-2.5 flex h-11 w-11 items-center justify-center rounded-full border border-[#8CB396]/60 bg-[linear-gradient(155deg,#DCEEE0_0%,#B7D7BF_100%)] text-[#213626] shadow-[0_6px_16px_-4px_rgba(68,98,76,0.32),inset_0_1px_1.5px_rgba(255,255,255,0.88)] transition-all duration-200 hover:scale-[1.06] hover:bg-[linear-gradient(155deg,#E5F3E8_0%,#C3E0C9_100%)] active:scale-[0.96] disabled:opacity-60 dark:border-[#9EC4A7]/45 dark:bg-[linear-gradient(155deg,#9BC4A6_0%,#79A685_100%)] dark:text-[#152018]"
+                  className="absolute bottom-2.5 right-2.5 flex h-11 w-11 items-center justify-center rounded-full border border-[#8CB396]/60 bg-[linear-gradient(155deg,#DCEEE0_0%,#B7D7BF_100%)] text-[#213626] shadow-[0_6px_16px_-4px_rgba(68,98,76,0.32),inset_0_1px_1.5px_rgba(255,255,255,0.88)] transition-all duration-200 hover:scale-[1.06] hover:bg-[linear-gradient(155deg,#E5F3E8_0%,#C3E0C9_100%)] active:scale-[0.96] disabled:opacity-60 fresh:border-[#7EAAB8]/60 fresh:bg-[linear-gradient(155deg,#E3F1F8_0%,#BDDAE8_100%)] fresh:text-[#0F2130] fresh:hover:bg-[linear-gradient(155deg,#ECF6FB_0%,#CBE3EE_100%)] dark:border-[#9EC4A7]/45 dark:bg-[linear-gradient(155deg,#9BC4A6_0%,#79A685_100%)] dark:text-[#152018]"
                 >
                   {isPlaying ? (
                     <Pause className="h-4 w-4" strokeWidth={1.9} aria-hidden="true" />
@@ -512,14 +514,14 @@ export const SanctuaryPage: React.FC = () => {
                             return !prev;
                           });
                         }}
-                        className="zen-btn-glass min-h-[44px] w-full !justify-between px-4 py-2 text-xs"
+                        className="zen-btn-glass min-h-[44px] w-full !justify-between !rounded-2xl px-3.5 py-2 text-left text-xs"
                       >
-                        <span className="text-ink-soft">Sắc thái mưa</span>
-                        <span className="inline-flex items-center gap-1.5 font-medium text-sage-deep">
-                          <span>{activeRainShade.label}</span>
+                        <span className="shrink-0 text-ink-soft">Sắc thái mưa</span>
+                        <span className="inline-flex min-w-0 items-center justify-end gap-1.5 text-right font-medium text-sage-deep">
+                          <span className="truncate">{activeRainShade.label}</span>
                           <ChevronDown
                             strokeWidth={1.5}
-                            className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                            className={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 ${
                               rainMenuOpen ? 'rotate-180' : ''
                             }`}
                             aria-hidden="true"
@@ -587,14 +589,14 @@ export const SanctuaryPage: React.FC = () => {
                             return !prev;
                           });
                         }}
-                        className="zen-btn-glass min-h-[44px] w-full !justify-between px-4 py-2 text-xs"
+                        className="zen-btn-glass min-h-[44px] w-full !justify-between !rounded-2xl px-3.5 py-2 text-left text-xs"
                       >
-                        <span className="text-ink-soft">Sắc thái rừng trúc</span>
-                        <span className="inline-flex items-center gap-1.5 font-medium text-sage-deep">
-                          <span>{activeBambooShade.label}</span>
+                        <span className="shrink-0 text-ink-soft">Sắc thái rừng trúc</span>
+                        <span className="inline-flex min-w-0 items-center justify-end gap-1.5 text-right font-medium text-sage-deep">
+                          <span className="truncate">{activeBambooShade.label}</span>
                           <ChevronDown
                             strokeWidth={1.5}
-                            className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                            className={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 ${
                               bambooMenuOpen ? 'rotate-180' : ''
                             }`}
                             aria-hidden="true"

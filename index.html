@@ -130,7 +130,7 @@
           var STORAGE_KEY = 'an_tam_theme_mode_v1';
           var stored = window.localStorage.getItem(STORAGE_KEY);
           var pref =
-            stored === 'light' || stored === 'dark' || stored === 'system'
+            stored === 'light' || stored === 'fresh' || stored === 'dark' || stored === 'system'
               ? stored
               : DEFAULT_THEME;
           var prefersDark =
@@ -139,14 +139,14 @@
           var resolved = pref === 'system' ? (prefersDark ? 'dark' : 'light') : pref;
           var root = document.documentElement;
           root.setAttribute('data-theme', resolved);
-          if (resolved === 'dark') {
-            root.classList.add('dark');
-          } else {
-            root.classList.remove('dark');
-          }
+          root.classList.toggle('dark', resolved === 'dark');
+          root.classList.toggle('fresh', resolved === 'fresh');
           var meta = document.querySelector('meta[name="theme-color"]');
           if (meta) {
-            meta.setAttribute('content', resolved === 'dark' ? '#1C1B18' : '#F6F1E7');
+            meta.setAttribute(
+              'content',
+              resolved === 'dark' ? '#1C1B18' : resolved === 'fresh' ? '#EBF1F6' : '#F6F1E7'
+            );
           }
         } catch (e) {}
       })();

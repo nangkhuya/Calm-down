@@ -137,8 +137,8 @@ const WheelCard: React.FC<WheelCardProps> = ({
         onClick={() => onSelectCard(index)}
         className={`flex w-full items-center justify-between gap-3 rounded-2xl border px-3.5 py-2.5 text-left transition-shadow duration-200 ${
           isFocused
-            ? 'min-h-[60px] bg-white shadow-[0_14px_32px_-12px_rgba(43,42,38,0.18)] dark:bg-[#2F2D27] dark:shadow-[0_14px_30px_-10px_rgba(0,0,0,0.52)]'
-            : 'min-h-[56px] bg-[#FAF8F4]/95 shadow-[0_4px_14px_-6px_rgba(43,42,38,0.08)] dark:bg-[#25241F]/95'
+            ? 'min-h-[60px] bg-white shadow-[0_14px_32px_-12px_rgba(43,42,38,0.18)] fresh:bg-white fresh:shadow-[0_14px_32px_-12px_rgba(15,28,46,0.14)] dark:bg-[#2F2D27] dark:shadow-[0_14px_30px_-10px_rgba(0,0,0,0.52)]'
+            : 'min-h-[56px] bg-[#FAF8F4]/95 shadow-[0_4px_14px_-6px_rgba(43,42,38,0.08)] fresh:bg-[#F3F8FB]/95 fresh:shadow-[0_4px_14px_-6px_rgba(15,28,46,0.07)] dark:bg-[#25241F]/95'
         } ${
           item.selected
             ? activeBorderClass

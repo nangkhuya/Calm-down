@@ -446,8 +446,8 @@ export const MindfulnessJournalCard: React.FC = () => {
                       }
                       className={`cursor-pointer rounded-xl px-3.5 py-2.5 transition-colors duration-150 ${
                         isSelected
-                          ? 'bg-[#EAE4D7]/80 dark:bg-white/[0.08]'
-                          : 'hover:bg-[#EFEAE0]/70 dark:hover:bg-white/[0.05]'
+                          ? 'bg-[#EAE4D7]/80 fresh:bg-[#DCE7F0]/80 dark:bg-white/[0.08]'
+                          : 'hover:bg-[#EFEAE0]/70 fresh:hover:bg-[#E4EEF5]/75 dark:hover:bg-white/[0.05]'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-3">
@@ -576,7 +576,7 @@ export const MindfulnessJournalCard: React.FC = () => {
           <div
             role="tablist"
             aria-label="Lọc nhật ký theo khoảng thời gian"
-            className="inline-flex items-center gap-0.5 rounded-xl border border-hairline bg-[#EFE9DD]/70 p-1 dark:bg-white/[0.05]"
+            className="inline-flex items-center gap-0.5 rounded-xl border border-hairline bg-[#EFE9DD]/70 p-1 fresh:bg-[#E2ECF4]/80 dark:bg-white/[0.05]"
           >
             {TIME_FILTER_OPTIONS.map((tab) => {
               const active = timeFilter === tab.id;
@@ -589,7 +589,7 @@ export const MindfulnessJournalCard: React.FC = () => {
                   onClick={() => setTimeFilter(tab.id)}
                   className={`min-h-[36px] whitespace-nowrap rounded-lg px-3 py-1 text-xs font-medium transition-all ${
                     active
-                      ? 'bg-white text-ink shadow-xs dark:bg-[#38352E] dark:text-[#EDE6D8]'
+                      ? 'bg-white text-ink shadow-xs fresh:bg-white fresh:text-ink dark:bg-[#38352E] dark:text-[#EDE6D8]'
                       : 'text-ink-soft hover:text-ink'
                   }`}
                 >
@@ -608,7 +608,7 @@ export const MindfulnessJournalCard: React.FC = () => {
               aria-label="Mở menu xuất nhật ký"
               onClick={() => setExportMenuOpen((prev) => !prev)}
               disabled={exportBusy !== null}
-              className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl border border-hairline bg-[#EFE9DD]/70 px-3 py-1.5 text-xs font-medium text-ink-soft transition-colors hover:border-sage/45 hover:text-ink disabled:opacity-60 dark:bg-white/[0.05]"
+              className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl border border-hairline bg-[#EFE9DD]/70 px-3 py-1.5 text-xs font-medium text-ink-soft transition-colors hover:border-sage/45 hover:text-ink disabled:opacity-60 fresh:bg-[#E2ECF4]/80 dark:bg-white/[0.05]"
             >
               <Download className="h-3.5 w-3.5" strokeWidth={1.7} aria-hidden="true" />
               <span>{exportBusy ? 'Đang xuất…' : 'Xuất'}</span>
@@ -715,7 +715,7 @@ export const MindfulnessJournalCard: React.FC = () => {
             <button
               type="button"
               onClick={() => setComposeOpen(true)}
-              className="inline-flex min-h-[44px] w-full max-w-md cursor-pointer items-center gap-2.5 rounded-2xl border border-hairline bg-white/95 px-4 py-2.5 text-left text-sm text-ink-soft shadow-[0_10px_26px_-10px_rgba(43,42,38,0.18),0_2px_6px_-1px_rgba(43,42,38,0.06)] transition-all hover:border-sage/45 hover:text-ink dark:bg-[#2F2C26] dark:shadow-[0_10px_26px_-10px_rgba(0,0,0,0.45)]"
+              className="inline-flex min-h-[44px] w-full max-w-md cursor-pointer items-center gap-2.5 rounded-2xl border border-hairline bg-white/95 px-4 py-2.5 text-left text-sm text-ink-soft shadow-[0_10px_26px_-10px_rgba(43,42,38,0.18),0_2px_6px_-1px_rgba(43,42,38,0.06)] transition-all hover:border-sage/45 hover:text-ink fresh:bg-white fresh:shadow-[0_10px_26px_-10px_rgba(15,28,46,0.12),0_2px_6px_-1px_rgba(15,28,46,0.05)] dark:bg-[#2F2C26] dark:shadow-[0_10px_26px_-10px_rgba(0,0,0,0.45)]"
             >
               <Plus className="h-4 w-4 shrink-0 text-sage-deep" strokeWidth={1.7} aria-hidden="true" />
               <span>Ghi nhanh cảm xúc lúc này...</span>

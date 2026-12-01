@@ -697,21 +697,22 @@ export const PrivacyPage: React.FC = () => {
       <section className="zen-card space-y-6 p-5 sm:p-8">
         <h2 className="font-serif-zen text-2xl font-medium text-ink">Giao diện & Trợ năng</h2>
 
-        <div className="flex flex-col gap-3.5 border-b border-hairline pb-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3.5 border-b border-hairline pb-5 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <div className="text-sm font-medium text-ink">Giao diện hiển thị</div>
             <div className="text-xs text-ink-soft">
-              Chọn nền giấy ấm ban ngày, trà thất ban đêm hoặc theo cài đặt thiết bị.
+              Chọn nền giấy ấm ban ngày, sương mai tươi mát, trà thất ban đêm hoặc theo cài đặt thiết bị.
             </div>
           </div>
           <div
             role="group"
-            aria-label="Chọn giao diện Ngày, Đêm hoặc Theo thiết bị"
-            className="zen-btn-glass grid w-full grid-cols-3 p-1 sm:inline-flex sm:w-auto"
+            aria-label="Chọn giao diện Ngày, Tươi mát, Đêm hoặc Theo thiết bị"
+            className="zen-btn-glass grid w-full grid-cols-2 gap-1.5 !rounded-[20px] p-1.5 sm:inline-flex sm:w-auto sm:flex-nowrap sm:items-center sm:gap-1 sm:!rounded-full sm:p-1"
           >
             {(
               [
                 { value: 'light', label: 'Ngày' },
+                { value: 'fresh', label: 'Tươi mát' },
                 { value: 'dark', label: 'Đêm' },
                 { value: 'system', label: 'Theo thiết bị' },
               ] as const
@@ -723,7 +724,7 @@ export const PrivacyPage: React.FC = () => {
                   type="button"
                   aria-pressed={active}
                   onClick={() => void updatePreferences({ theme: option.value })}
-                  className={`min-h-[40px] whitespace-nowrap rounded-full px-2.5 text-xs font-medium transition-all sm:px-4 ${
+                  className={`min-h-[42px] whitespace-nowrap rounded-full px-3 text-xs font-medium transition-all sm:min-h-[40px] sm:px-3.5 ${
                     active
                       ? 'zen-btn-glass-active'
                       : 'text-ink-soft hover:bg-mist/40 hover:text-ink'

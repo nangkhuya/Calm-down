@@ -4,6 +4,7 @@ import {
   Bell,
   Check,
   Compass,
+  Droplets,
   HeartHandshake,
   Home,
   MessageCircleHeart,
@@ -17,6 +18,7 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
+import { getNextCycledTheme } from '../../config/themeConfig.ts';
 import { VI_COPY } from '../../i18n/vi-VN.ts';
 import { useNarrationSettings } from '../../hooks/useNarrationSettings.ts';
 import { usePreferences } from '../../hooks/usePreferences.tsx';
@@ -64,6 +66,7 @@ export const TopNavigation: React.FC = () => {
   const { resolvedTheme, updatePreferences } = usePreferences();
   const { settings: narrationSettings, toggleMute } = useNarrationSettings();
   const { hasUpdateAvailable } = useAppUpdate();
+  const isFresh = resolvedTheme === 'fresh';
   const isDark = resolvedTheme === 'dark';
 
   const navRef = useRef<HTMLElement | null>(null);
@@ -116,9 +119,20 @@ export const TopNavigation: React.FC = () => {
     };
   }, [updateIndicator]);
 
-  const toggleTheme = () => {
-    void updatePreferences({ theme: isDark ? 'light' : 'dark' });
+  const cycleTheme = () => {
+    void updatePreferences({ theme: getNextCycledTheme(resolvedTheme) });
   };
+
+  const nextThemeLabel = isDark
+    ? 'Ngày'
+    : isFresh
+      ? 'Đêm'
+      : 'Tươi mát';
+  const currentThemeLabel = isDark
+    ? 'Đêm'
+    : isFresh
+      ? 'Tươi mát'
+      : 'Ngày';
 
   return (
     <header className="sticky top-0 z-30 border-b border-hairline bg-surface/92 backdrop-blur-md pt-safe">
@@ -136,7 +150,7 @@ export const TopNavigation: React.FC = () => {
           <nav
             ref={navRef}
             aria-label="Điều hướng chính"
-            className="relative flex shrink-0 items-center gap-0.5 rounded-full border border-[#2B2A26]/8 bg-[#FDFBF7]/95 px-1.5 py-1 text-[13.5px] shadow-[0_10px_26px_-10px_rgba(43,42,38,0.18),0_2px_6px_-2px_rgba(43,42,38,0.06)] dark:border-white/10 dark:bg-[#2B2923]/95 dark:shadow-[0_10px_26px_-10px_rgba(0,0,0,0.48)] xl:gap-1 xl:px-2 xl:text-sm"
+            className="relative flex shrink-0 items-center gap-0.5 rounded-full border border-[#2B2A26]/8 bg-[#FDFBF7]/95 px-1.5 py-1 text-[13.5px] shadow-[0_10px_26px_-10px_rgba(43,42,38,0.18),0_2px_6px_-2px_rgba(43,42,38,0.06)] fresh:border-[#0F1C2E]/10 fresh:bg-[#F7FAFC]/95 fresh:shadow-[0_10px_26px_-10px_rgba(15,28,46,0.14),0_2px_6px_-2px_rgba(15,28,46,0.05)] dark:border-white/10 dark:bg-[#2B2923]/95 dark:shadow-[0_10px_26px_-10px_rgba(0,0,0,0.48)] xl:gap-1 xl:px-2 xl:text-sm"
           >
             {/* Sliding elevated active tab highlight + bottom crimson underline */}
             <span
@@ -145,7 +159,7 @@ export const TopNavigation: React.FC = () => {
                 width: `${indicator.width}px`,
                 transform: `translate3d(${indicator.left}px, 0, 0)`,
               }}
-              className={`pointer-events-none absolute inset-y-1 left-0 z-0 rounded-xl bg-white shadow-[0_3px_10px_-3px_rgba(43,42,38,0.12),0_1px_2px_rgba(43,42,38,0.05)] transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] dark:bg-[#38352E] dark:shadow-[0_3px_10px_-3px_rgba(0,0,0,0.38)] ${
+              className={`pointer-events-none absolute inset-y-1 left-0 z-0 rounded-xl bg-white shadow-[0_3px_10px_-3px_rgba(43,42,38,0.12),0_1px_2px_rgba(43,42,38,0.05)] transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] fresh:bg-white fresh:shadow-[0_3px_10px_-3px_rgba(15,28,46,0.12),0_1px_2px_rgba(15,28,46,0.05)] dark:bg-[#38352E] dark:shadow-[0_3px_10px_-3px_rgba(0,0,0,0.38)] ${
                 indicator.visible ? 'opacity-100' : 'opacity-0'
               }`}
             >
@@ -210,15 +224,17 @@ export const TopNavigation: React.FC = () => {
 
           <button
             type="button"
-            onClick={toggleTheme}
-            aria-label={isDark ? 'Chuyển sang giao diện Ngày' : 'Chuyển sang giao diện Đêm'}
-            title={isDark ? 'Chuyển sang Ngày' : 'Chuyển sang Đêm'}
+            onClick={cycleTheme}
+            aria-label={`Giao diện hiện tại: ${currentThemeLabel}. Chuyển sang ${nextThemeLabel}`}
+            title={`Giao diện: ${currentThemeLabel} · Chạm để đổi sang ${nextThemeLabel}`}
             className="zen-btn-glass min-h-[42px] min-w-[42px] text-ink-soft hover:text-ink sm:min-h-[44px] sm:min-w-[44px]"
           >
             {isDark ? (
-              <Sun className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-            ) : (
               <Moon className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+            ) : isFresh ? (
+              <Droplets className="h-4 w-4 text-sage-deep" strokeWidth={1.6} aria-hidden="true" />
+            ) : (
+              <Sun className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
             )}
           </button>
 
@@ -385,7 +401,7 @@ export const TabletSidebarNavigation: React.FC = () => {
             height: `${indicator.height}px`,
             transform: `translate3d(0, ${indicator.top}px, 0)`,
           }}
-          className={`pointer-events-none absolute inset-x-2.5 top-0 z-0 rounded-2xl bg-white shadow-[0_6px_18px_-6px_rgba(43,42,38,0.14),0_1px_3px_rgba(43,42,38,0.06)] transition-[transform,height,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] dark:bg-[#38352E] dark:shadow-[0_6px_18px_-6px_rgba(0,0,0,0.44)] ${
+          className={`pointer-events-none absolute inset-x-2.5 top-0 z-0 rounded-2xl bg-white shadow-[0_6px_18px_-6px_rgba(43,42,38,0.14),0_1px_3px_rgba(43,42,38,0.06)] transition-[transform,height,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] fresh:bg-white fresh:shadow-[0_6px_18px_-6px_rgba(15,28,46,0.12),0_1px_3px_rgba(15,28,46,0.05)] dark:bg-[#38352E] dark:shadow-[0_6px_18px_-6px_rgba(0,0,0,0.44)] ${
             indicator.visible ? 'opacity-100' : 'opacity-0'
           }`}
         >
@@ -526,7 +542,7 @@ export const MobileBottomNavigation: React.FC = () => {
               aria-current={active ? 'page' : undefined}
               className={`relative flex min-h-[48px] min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-1 transition-all duration-200 ${
                 active
-                  ? 'bg-white font-medium text-seal-text shadow-[0_3px_10px_-3px_rgba(43,42,38,0.14)] dark:bg-[#35322B] dark:shadow-[0_3px_10px_-3px_rgba(0,0,0,0.4)]'
+                  ? 'bg-white font-medium text-seal-text shadow-[0_3px_10px_-3px_rgba(43,42,38,0.14)] fresh:bg-white fresh:shadow-[0_3px_10px_-3px_rgba(15,28,46,0.12)] dark:bg-[#35322B] dark:shadow-[0_3px_10px_-3px_rgba(0,0,0,0.4)]'
                   : 'text-ink-faint hover:text-ink-soft'
               }`}
             >

@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./styles/tokens.css";
 @custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
+@custom-variant fresh (&:where(.fresh, .fresh *, [data-theme="fresh"], [data-theme="fresh"] *));
 
 @layer base {
   html {
@@ -686,6 +687,17 @@
   --page-turn-edge: rgba(232, 223, 207, 0.86);
   --page-turn-shadow: rgba(58, 46, 30, 0.12);
   --page-turn-shadow-soft: rgba(58, 46, 30, 0.045);
+}
+
+[data-theme="fresh"],
+.fresh {
+  --page-turn-veil: rgba(235, 241, 246, 0.88);
+  --page-turn-crease: rgba(15, 28, 46, 0.08);
+  --page-turn-back: rgba(226, 235, 243, 0.92);
+  --page-turn-highlight: rgba(255, 255, 255, 0.98);
+  --page-turn-edge: rgba(208, 222, 234, 0.86);
+  --page-turn-shadow: rgba(15, 28, 46, 0.12);
+  --page-turn-shadow-soft: rgba(15, 28, 46, 0.045);
 }
 
 [data-theme="dark"],

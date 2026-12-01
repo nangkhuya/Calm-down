@@ -326,7 +326,7 @@ export const FeedbackWidget: React.FC<FeedbackWidgetProps> = ({
             ? { bottom: `${collisionBottomPx}px` }
             : undefined
         }
-        className={`fixed z-40 inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-full border border-[#2B2A26]/12 bg-[#FDFBF7]/94 px-3 py-1.5 text-xs font-medium text-[#2B2A26] shadow-[0_10px_24px_-8px_rgba(43,42,38,0.22),0_2px_6px_-1px_rgba(43,42,38,0.08)] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#FAF6ED] active:translate-y-0 dark:border-white/15 dark:bg-[#2A2823]/94 dark:text-[#EDE6D8] dark:hover:bg-[#33302A] sm:min-h-[40px] ${basePositionClass}`}
+        className={`fixed z-40 inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-full border border-[#2B2A26]/12 bg-[#FDFBF7]/94 px-3 py-1.5 text-xs font-medium text-[#2B2A26] shadow-[0_10px_24px_-8px_rgba(43,42,38,0.22),0_2px_6px_-1px_rgba(43,42,38,0.08)] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#FAF6ED] active:translate-y-0 fresh:border-[#0F1C2E]/10 fresh:bg-[#F7FAFC]/94 fresh:text-[#111927] fresh:shadow-[0_10px_24px_-8px_rgba(15,28,46,0.16),0_2px_6px_-1px_rgba(15,28,46,0.06)] fresh:hover:bg-white dark:border-white/15 dark:bg-[#2A2823]/94 dark:text-[#EDE6D8] dark:hover:bg-[#33302A] sm:min-h-[40px] ${basePositionClass}`}
       >
         {!imgFailed ? (
           <img
@@ -360,7 +360,7 @@ export const FeedbackWidget: React.FC<FeedbackWidgetProps> = ({
               if (event.target === event.currentTarget) handleClose();
             }}
           >
-            <div className="animate-view-enter relative max-h-[calc(100dvh-1.5rem)] w-full max-w-md overflow-y-auto rounded-[24px] border border-hairline bg-[#FDFBF7] p-5 text-[#2B2A26] shadow-2xl zen-scrollbar dark:bg-[#25241F] dark:text-[#EDE6D8] sm:max-h-[calc(100dvh-2.5rem)] sm:p-7">
+            <div className="animate-view-enter relative max-h-[calc(100dvh-1.5rem)] w-full max-w-md overflow-y-auto rounded-[24px] border border-hairline bg-surface p-5 text-ink shadow-2xl zen-scrollbar sm:max-h-[calc(100dvh-2.5rem)] sm:p-7">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-center gap-2.5">
                   {!imgFailed ? (
@@ -444,7 +444,7 @@ export const FeedbackWidget: React.FC<FeedbackWidgetProps> = ({
                             onClick={() => setGroup(item)}
                             className={`min-h-[36px] whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all ${
                               selected
-                                ? 'border-sage-deep bg-[#55695A] text-[#FDFBF7] shadow-xs dark:border-sage dark:bg-sage dark:text-[#1C1B18]'
+                                ? 'border-sage-deep bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] shadow-xs dark:border-sage dark:bg-sage dark:text-[#1C1B18]'
                                 : 'border-hairline bg-white/75 text-ink-soft hover:border-sage/40 hover:text-ink dark:bg-white/[0.04]'
                             }`}
                           >

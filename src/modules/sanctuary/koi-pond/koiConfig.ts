@@ -1,3 +1,5 @@
+import type { ResolvedTheme } from '../../../config/themeConfig.ts';
+
 export type KoiMode = 'sit' | 'feed';
 export type KoiLightingPreset = 'day' | 'night';
 export type BreathCadence = '4-6' | '5-5';
@@ -335,13 +337,10 @@ export function getNextQualityTier(
 }
 
 export function resolveDefaultLightingPreset(
-  resolvedTheme: 'light' | 'dark',
+  resolvedTheme: ResolvedTheme,
   hour: number = new Date().getHours()
 ): KoiLightingPreset {
   if (resolvedTheme === 'dark') return 'night';
-  if (resolvedTheme === 'light') {
-    return hour >= 18 || hour < 5 ? 'night' : 'day';
-  }
   return hour >= 18 || hour < 5 ? 'night' : 'day';
 }
 

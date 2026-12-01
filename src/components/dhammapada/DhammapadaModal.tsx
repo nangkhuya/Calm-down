@@ -54,7 +54,7 @@ export const DhammapadaModal: React.FC<DhammapadaModalProps> = ({
         {/* Subtle warm atmospheric glaze so the sheet blends seamlessly with Giấy – Mực – Lá */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[#F6F1E7]/10 dark:bg-[#1C1B18]/16"
+          className="pointer-events-none absolute inset-0 bg-[#F6F1E7]/10 fresh:bg-[#EBF1F6]/12 dark:bg-[#1C1B18]/16"
         />
 
         {/* Frosted glass close button matching app button language */}
