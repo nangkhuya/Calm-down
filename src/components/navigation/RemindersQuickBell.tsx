@@ -178,14 +178,14 @@ export const RemindersQuickBell: React.FC<RemindersQuickBellProps> = ({
       ref={dialogRef}
       role="dialog"
       aria-modal={isMobileViewport ? true : undefined}
-      aria-label="Lịch trong ngày và lịch cảm xúc"
+      aria-label="Todo và lịch cảm xúc"
       className={
         isMobileViewport
           ? 'animate-view-enter flex max-h-[min(86dvh,600px)] w-[calc(100vw-24px)] max-w-[376px] flex-col overflow-hidden rounded-[22px] border border-hairline bg-surface shadow-[0_24px_60px_-14px_rgba(43,42,38,0.32)] dark:shadow-[0_24px_60px_-14px_rgba(0,0,0,0.72)]'
           : 'animate-view-enter absolute right-0 z-50 mt-2 flex max-h-[min(80dvh,600px)] w-[23.5rem] max-w-[calc(100vw-24px)] flex-col overflow-hidden rounded-2xl border border-hairline bg-surface shadow-[0_18px_42px_-12px_rgba(43,42,38,0.26)] dark:shadow-[0_18px_42px_-12px_rgba(0,0,0,0.68)] sm:w-[24.5rem]'
       }
     >
-      {/* Dòng đầu: Nút "Lịch trong ngày" + Nút "Cảm xúc" + Nút đóng (hoạt động như Âm lượng & Hẹn giờ) */}
+      {/* Dòng đầu: Nút "Todo" + Nút "Cảm xúc" + Nút đóng (hoạt động như Âm lượng & Hẹn giờ) */}
       <div
         className={`shrink-0 bg-paper/80 px-2.5 py-2.5 sm:px-3.5 ${
           activePanel ? 'border-b border-hairline' : ''
@@ -210,10 +210,10 @@ export const RemindersQuickBell: React.FC<RemindersQuickBellProps> = ({
                   strokeWidth={1.65}
                   aria-hidden="true"
                 />
-                <span className="truncate">Lịch trong ngày</span>
+                <span className="truncate">Todo</span>
               </span>
               <span className="inline-flex shrink-0 items-center gap-1">
-                <span className="hidden font-mono-tabular text-[10.5px] opacity-75 min-[390px]:inline">
+                <span className="font-mono-tabular text-[10.5px] opacity-75">
                   {progress.completed}/{progress.total}
                 </span>
                 <ChevronDown
