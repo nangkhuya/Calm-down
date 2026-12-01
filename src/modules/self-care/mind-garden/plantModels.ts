@@ -13,6 +13,75 @@ function hashString(input: string): number {
 
 const FLOWER_PALETTE_HUES = [0.95, 0.04, 0.11, 0.56, 0.78, 0.88]; // rose, coral, warm gold, sky-lotus, lavender, blossom
 
+const _upAxis = new THREE.Vector3(0, 1, 0);
+const _frontAxis = new THREE.Vector3(0, 0, 1);
+const _surfaceNormal = new THREE.Vector3();
+
+function createSunRayGeometry(): THREE.ExtrudeGeometry {
+  const shape = new THREE.Shape();
+  shape.moveTo(-0.044, -0.012);
+  shape.quadraticCurveTo(-0.022, 0.048, -0.004, 0.098);
+  shape.quadraticCurveTo(0, 0.106, 0.004, 0.098);
+  shape.quadraticCurveTo(0.022, 0.048, 0.044, -0.012);
+  shape.closePath();
+
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: 0.02,
+    bevelEnabled: true,
+    bevelThickness: 0.005,
+    bevelSize: 0.004,
+    bevelSegments: 2,
+    curveSegments: 6,
+  });
+  geo.translate(0, 0, -0.01);
+  return geo;
+}
+
+function createSmileMouthGeometry(): THREE.ExtrudeGeometry {
+  const shape = new THREE.Shape();
+  shape.moveTo(-0.036, 0.004);
+  shape.quadraticCurveTo(0, 0.008, 0.036, 0.004);
+  shape.quadraticCurveTo(0.034, -0.034, 0, -0.034);
+  shape.quadraticCurveTo(-0.034, -0.034, -0.036, 0.004);
+  shape.closePath();
+
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: 0.01,
+    bevelEnabled: true,
+    bevelThickness: 0.002,
+    bevelSize: 0.002,
+    bevelSegments: 1,
+    curveSegments: 8,
+  });
+  geo.translate(0, 0, -0.005);
+  return geo;
+}
+
+function createFourPointStarGeometry(): THREE.ExtrudeGeometry {
+  const shape = new THREE.Shape();
+  const outer = 0.038;
+  const inner = 0.011;
+  for (let i = 0; i < 8; i += 1) {
+    const ang = (i / 8) * Math.PI * 2;
+    const r = i % 2 === 0 ? outer : inner;
+    const px = Math.cos(ang) * r;
+    const py = Math.sin(ang) * r;
+    if (i === 0) shape.moveTo(px, py);
+    else shape.lineTo(px, py);
+  }
+  shape.closePath();
+
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: 0.01,
+    bevelEnabled: true,
+    bevelThickness: 0.002,
+    bevelSize: 0.002,
+    bevelSegments: 1,
+  });
+  geo.translate(0, 0, -0.005);
+  return geo;
+}
+
 export class PlantMeshFactory {
   private geometries: THREE.BufferGeometry[] = [];
   private materials: THREE.Material[] = [];
@@ -51,8 +120,15 @@ export class PlantMeshFactory {
     new THREE.CylinderGeometry(0.1, 0.14, 0.34, 12, 1, false, 0, Math.PI)
   );
   private readonly geoPlinth = this.trackGeo(new THREE.CylinderGeometry(0.19, 0.25, 0.1, 14));
-  private readonly geoHalo = this.trackGeo(new THREE.TorusGeometry(0.22, 0.016, 8, 28));
-  private readonly geoCelestialOrb = this.trackGeo(new THREE.SphereGeometry(0.165, 18, 14));
+  private readonly geoHalo = this.trackGeo(new THREE.TorusGeometry(0.245, 0.012, 8, 28));
+  private readonly geoCelestialOrb = this.trackGeo(new THREE.SphereGeometry(0.185, 28, 22));
+  private readonly geoSunRay = this.trackGeo(createSunRayGeometry());
+  private readonly geoMoonCrater = this.trackGeo(new THREE.CylinderGeometry(1, 0.9, 0.2, 20));
+  private readonly geoCelestialEye = this.trackGeo(new THREE.SphereGeometry(0.017, 10, 8));
+  private readonly geoCelestialCheek = this.trackGeo(new THREE.CylinderGeometry(0.022, 0.022, 0.008, 16));
+  private readonly geoCelestialSmile = this.trackGeo(createSmileMouthGeometry());
+  private readonly geoCelestialTongue = this.trackGeo(new THREE.SphereGeometry(0.014, 10, 8));
+  private readonly geoStar4 = this.trackGeo(createFourPointStarGeometry());
   private readonly geoCloudPuff = this.trackGeo(new THREE.SphereGeometry(0.115, 12, 10));
 
   // Weed shared geometries
@@ -150,23 +226,41 @@ export class PlantMeshFactory {
     })
   );
 
-  // Celestial fresh / drooping / dried materials
+  // Celestial fresh / drooping / dried materials (matched to golden Sun & icy-blue cratered Moon)
   private readonly matSunFresh = this.trackMat(
     new THREE.MeshStandardMaterial({
-      color: 0xf7ca58,
-      emissive: 0xe09520,
-      emissiveIntensity: 0.65,
-      roughness: 0.24,
-      metalness: 0.08,
+      color: 0xffe259,
+      emissive: 0xeb9e1a,
+      emissiveIntensity: 0.34,
+      roughness: 0.36,
+      metalness: 0.04,
+    })
+  );
+  private readonly matSunRayFresh = this.trackMat(
+    new THREE.MeshStandardMaterial({
+      color: 0xff8f1c,
+      emissive: 0xd95f08,
+      emissiveIntensity: 0.24,
+      roughness: 0.42,
+      metalness: 0.06,
     })
   );
   private readonly matSunDroop = this.trackMat(
     new THREE.MeshStandardMaterial({
-      color: 0xd9b368,
-      emissive: 0x8d6322,
-      emissiveIntensity: 0.22,
-      roughness: 0.45,
-      metalness: 0.04,
+      color: 0xe3bd64,
+      emissive: 0x946822,
+      emissiveIntensity: 0.16,
+      roughness: 0.5,
+      metalness: 0.03,
+    })
+  );
+  private readonly matSunRayDroop = this.trackMat(
+    new THREE.MeshStandardMaterial({
+      color: 0xd67c33,
+      emissive: 0x7d3f12,
+      emissiveIntensity: 0.1,
+      roughness: 0.56,
+      metalness: 0.03,
     })
   );
   private readonly matSunDried = this.trackMat(
@@ -180,29 +274,86 @@ export class PlantMeshFactory {
   );
   private readonly matMoonFresh = this.trackMat(
     new THREE.MeshStandardMaterial({
-      color: 0xf6f0de,
-      emissive: 0x9bb2c9,
-      emissiveIntensity: 0.55,
-      roughness: 0.3,
-      metalness: 0.06,
+      color: 0xd9eeff,
+      emissive: 0x78aee0,
+      emissiveIntensity: 0.28,
+      roughness: 0.38,
+      metalness: 0.04,
+    })
+  );
+  private readonly matMoonCraterFresh = this.trackMat(
+    new THREE.MeshStandardMaterial({
+      color: 0x97bce2,
+      emissive: 0x4b74a3,
+      emissiveIntensity: 0.14,
+      roughness: 0.6,
+      metalness: 0.02,
     })
   );
   private readonly matMoonDroop = this.trackMat(
     new THREE.MeshStandardMaterial({
-      color: 0xcbc7ba,
-      emissive: 0x5c6b7a,
-      emissiveIntensity: 0.18,
-      roughness: 0.52,
-      metalness: 0.03,
+      color: 0xbacadc,
+      emissive: 0x526b87,
+      emissiveIntensity: 0.14,
+      roughness: 0.54,
+      metalness: 0.02,
+    })
+  );
+  private readonly matMoonCraterDroop = this.trackMat(
+    new THREE.MeshStandardMaterial({
+      color: 0x869db8,
+      emissive: 0x384b63,
+      emissiveIntensity: 0.08,
+      roughness: 0.66,
+      metalness: 0.01,
     })
   );
   private readonly matMoonDried = this.trackMat(
     new THREE.MeshStandardMaterial({
-      color: 0x979388,
-      emissive: 0x2b3036,
+      color: 0x90969e,
+      emissive: 0x292f38,
       emissiveIntensity: 0.03,
       roughness: 0.78,
       metalness: 0.01,
+    })
+  );
+  private readonly matSunFaceInk = this.trackMat(
+    new THREE.MeshStandardMaterial({ color: 0x381912, roughness: 0.28, metalness: 0.05 })
+  );
+  private readonly matSunCheek = this.trackMat(
+    new THREE.MeshStandardMaterial({
+      color: 0xf6a13b,
+      emissive: 0xd47617,
+      emissiveIntensity: 0.18,
+      roughness: 0.56,
+      metalness: 0.0,
+    })
+  );
+  private readonly matSunTongue = this.trackMat(
+    new THREE.MeshStandardMaterial({ color: 0xd9643a, roughness: 0.45, metalness: 0.0 })
+  );
+  private readonly matMoonFaceInk = this.trackMat(
+    new THREE.MeshStandardMaterial({ color: 0x222a54, roughness: 0.28, metalness: 0.05 })
+  );
+  private readonly matMoonCheek = this.trackMat(
+    new THREE.MeshStandardMaterial({
+      color: 0xe3bedb,
+      emissive: 0xb080a8,
+      emissiveIntensity: 0.12,
+      roughness: 0.62,
+      metalness: 0.0,
+    })
+  );
+  private readonly matMoonTongue = this.trackMat(
+    new THREE.MeshStandardMaterial({ color: 0x6b84ba, roughness: 0.45, metalness: 0.0 })
+  );
+  private readonly matMoonStar = this.trackMat(
+    new THREE.MeshStandardMaterial({
+      color: 0x7c8ae6,
+      emissive: 0x4c58b8,
+      emissiveIntensity: 0.35,
+      roughness: 0.32,
+      metalness: 0.08,
     })
   );
   private readonly matCloudFresh = this.trackMat(
@@ -347,8 +498,8 @@ export class PlantMeshFactory {
 
     group.traverse((obj) => {
       if ((obj as THREE.Mesh).isMesh) {
-        obj.castShadow = true;
-        obj.receiveShadow = true;
+        obj.castShadow = !obj.userData.skipShadow;
+        obj.receiveShadow = !obj.userData.skipReceiveShadow;
       }
     });
 
@@ -533,7 +684,7 @@ export class PlantMeshFactory {
   }
 
   // 2. MẶT TRĂNG / MẶT TRỜI (Chánh kiến, Chánh tư duy, Trí tuệ, Trạch pháp)
-  // Mới gieo: lơ lửng trên không nhưng bị mây che; càng phát triển mây càng tan; max: quang đãng + tia sáng ít/nhiều
+  // Mặt trời vàng ấm với vành tia cam nhọn đều; Mặt trăng xanh băng dịu với miệng hố trũng & sao nhỏ
   private populateCelestialGroup(group: THREE.Group, plant: GardenPlant, seed: number) {
     const wilt = getFlowerWiltState(plant);
     const isMoon =
@@ -553,16 +704,19 @@ export class PlantMeshFactory {
           ? this.matSunDroop
           : this.matSunFresh;
 
-    const haloMat =
+    const rayMat =
+      wilt === 'dried'
+        ? this.matSunDried
+        : wilt === 'drooping'
+          ? this.matSunRayDroop
+          : this.matSunRayFresh;
+
+    const craterMat =
       wilt === 'dried'
         ? this.matStoneGrey
         : wilt === 'drooping'
-          ? isMoon
-            ? this.matMoonDroop
-            : this.matSunDroop
-          : isMoon
-            ? this.matMoonFresh
-            : this.matGoldenSeed;
+          ? this.matMoonCraterDroop
+          : this.matMoonCraterFresh;
 
     const cloudMat =
       wilt === 'dried'
@@ -592,158 +746,234 @@ export class PlantMeshFactory {
       group.add(petal);
     }
 
-    // Orb always hovers in mid-air from the very first stage (seed)
     const stageHeightMap: Record<string, number> = {
       seed: 0.72,
-      sprout: 0.78,
-      sapling: 0.85,
-      mature: 0.92,
-      blooming: 0.98,
-      fruiting: 1.04,
-      'seeds-fallen': 0.88,
+      sprout: 0.79,
+      sapling: 0.86,
+      mature: 0.93,
+      blooming: 0.99,
+      fruiting: 1.05,
+      'seeds-fallen': 0.9,
     };
     const stageScaleMap: Record<string, number> = {
       seed: 0.78,
       sprout: 0.88,
-      sapling: 0.98,
-      mature: 1.08,
-      blooming: 1.2,
-      fruiting: 1.3,
-      'seeds-fallen': 1.02,
+      sapling: 0.96,
+      mature: 1.05,
+      blooming: 1.16,
+      fruiting: 1.24,
+      'seeds-fallen': 0.98,
     };
 
-    const baseHeight = stageHeightMap[plant.stage] ?? 0.88;
+    const baseHeight = stageHeightMap[plant.stage] ?? 0.9;
     const orbHeight =
-      wilt === 'dried' ? baseHeight * 0.78 : wilt === 'drooping' ? baseHeight * 0.9 : baseHeight;
+      wilt === 'dried' ? baseHeight * 0.8 : wilt === 'drooping' ? baseHeight * 0.92 : baseHeight;
     const baseScale = stageScaleMap[plant.stage] ?? 1.0;
     const orbScale =
-      wilt === 'dried' ? baseScale * 0.78 : wilt === 'drooping' ? baseScale * 0.9 : baseScale;
+      wilt === 'dried' ? baseScale * 0.82 : wilt === 'drooping' ? baseScale * 0.92 : baseScale;
 
+    // Celestial rig faces default 3/4 isometric camera (+X, +Z at 45deg) cleanly
+    const celestialRig = new THREE.Group();
+    celestialRig.position.set(0, orbHeight, 0);
+    celestialRig.rotation.y = Math.PI * 0.25 - group.rotation.y;
+    celestialRig.rotation.x = -0.24;
+    celestialRig.scale.setScalar(orbScale);
+    group.add(celestialRig);
+
+    const orbRadius = 0.185;
     const orb = new THREE.Mesh(this.geoCelestialOrb, orbMat);
-    orb.scale.setScalar(orbScale);
-    orb.position.set(0, orbHeight, 0);
-    group.add(orb);
+    orb.userData.skipReceiveShadow = true;
+    celestialRig.add(orb);
 
-    // Helper to place sculpted soft cloud puffs around the hovering orb
-    const addCloud = (x: number, y: number, z: number, sx: number, sy: number, sz: number) => {
-      const puff = new THREE.Mesh(this.geoCloudPuff, cloudMat);
-      puff.position.set(x, orbHeight + y, z);
-      puff.scale.set(sx, sy, sz);
-      group.add(puff);
+    // Helper: orient surface decal on sphere at azimuth/elevation
+    const placeOnOrb = (
+      mesh: THREE.Object3D,
+      az: number,
+      el: number,
+      radialFactor: number,
+      alignAxis: 'y' | 'z'
+    ) => {
+      _surfaceNormal.set(
+        Math.cos(el) * Math.sin(az),
+        Math.sin(el),
+        Math.cos(el) * Math.cos(az)
+      );
+      mesh.position.copy(_surfaceNormal).multiplyScalar(orbRadius * radialFactor);
+      mesh.quaternion.setFromUnitVectors(alignAxis === 'y' ? _upAxis : _frontAxis, _surfaceNormal);
     };
 
-    // Cloud coverage by stage (fresh): seed = heavy veil, sprout = medium, sapling = light, mature = 1 wisp, max = 0 clouds
-    // If neglected (drooping/dried), clouds gently gather back
-    if (wilt === 'dried') {
-      addCloud(0.14, -0.02, 0.14, 1.25, 0.85, 1.15);
-      addCloud(-0.15, 0.02, 0.12, 1.15, 0.82, 1.1);
-      addCloud(0.0, -0.06, 0.18, 1.3, 0.8, 1.05);
-      addCloud(0.16, 0.06, -0.1, 1.05, 0.78, 1.0);
-      addCloud(-0.14, -0.05, -0.12, 1.1, 0.75, 1.0);
-    } else if (plant.stage === 'seed') {
-      // Mới gieo: bị mây che dày quanh vầng sáng
-      addCloud(0.13, -0.02, 0.13, 1.28, 0.86, 1.15);
-      addCloud(-0.14, 0.03, 0.11, 1.18, 0.82, 1.1);
-      addCloud(0.01, -0.06, 0.16, 1.32, 0.8, 1.08);
-      addCloud(0.15, 0.06, -0.11, 1.08, 0.76, 1.02);
-      addCloud(-0.12, 0.08, -0.08, 1.05, 0.74, 0.98);
-      addCloud(0.0, 0.11, 0.06, 0.96, 0.7, 0.94);
-    } else if (plant.stage === 'sprout') {
-      // Mây che vừa phải, hở phần trên vầng sáng
-      addCloud(0.14, -0.05, 0.13, 1.18, 0.78, 1.05);
-      addCloud(-0.14, -0.03, 0.12, 1.1, 0.75, 1.0);
-      addCloud(0.0, -0.08, 0.16, 1.2, 0.72, 1.0);
-      addCloud(0.15, -0.04, -0.12, 0.96, 0.7, 0.92);
-    } else if (plant.stage === 'sapling') {
-      // Mây thưa dần, lộ rõ phần lớn mặt trời / mặt trăng
-      addCloud(0.18, -0.09, 0.13, 1.0, 0.68, 0.9);
-      addCloud(-0.17, -0.07, 0.11, 0.92, 0.64, 0.86);
-      addCloud(0.02, -0.12, -0.14, 0.88, 0.62, 0.84);
-    } else if (plant.stage === 'mature') {
-      // Chỉ còn 1-2 cụm mây mỏng tan bên dưới
-      addCloud(-0.2, -0.12, 0.12, 0.82, 0.56, 0.76);
-      if (wilt === 'drooping') {
-        addCloud(0.18, -0.06, 0.14, 0.92, 0.64, 0.85);
+    // Sculpted gentle expression (hidden only when completely dried/tucked away)
+    if (wilt !== 'dried') {
+      const inkMat = isMoon ? this.matMoonFaceInk : this.matSunFaceInk;
+      const cheekMat = isMoon ? this.matMoonCheek : this.matSunCheek;
+      const tongueMat = isMoon ? this.matMoonTongue : this.matSunTongue;
+
+      [-1, 1].forEach((side) => {
+        const eye = new THREE.Mesh(this.geoCelestialEye, inkMat);
+        eye.userData.skipShadow = true;
+        eye.userData.skipReceiveShadow = true;
+        placeOnOrb(eye, side * 0.35, 0.1, 0.985, 'z');
+        if (wilt === 'drooping') {
+          eye.scale.set(1.05, 0.38, 0.72);
+        } else {
+          eye.scale.set(0.95, 1.05, 0.72);
+        }
+        celestialRig.add(eye);
+
+        const cheek = new THREE.Mesh(this.geoCelestialCheek, cheekMat);
+        cheek.userData.skipShadow = true;
+        cheek.userData.skipReceiveShadow = true;
+        placeOnOrb(cheek, side * 0.56, -0.13, 0.992, 'y');
+        cheek.scale.set(1.1, 1, 0.85);
+        celestialRig.add(cheek);
+      });
+
+      const mouth = new THREE.Mesh(this.geoCelestialSmile, inkMat);
+      mouth.userData.skipShadow = true;
+      mouth.userData.skipReceiveShadow = true;
+      placeOnOrb(mouth, 0, -0.2, 0.995, 'z');
+      mouth.scale.setScalar(wilt === 'drooping' ? 0.78 : 1.0);
+      celestialRig.add(mouth);
+
+      if (wilt === 'fresh') {
+        const tongue = new THREE.Mesh(this.geoCelestialTongue, tongueMat);
+        tongue.userData.skipShadow = true;
+        tongue.userData.skipReceiveShadow = true;
+        placeOnOrb(tongue, 0, -0.29, 1.004, 'z');
+        tongue.scale.set(1.15, 0.65, 0.48);
+        celestialRig.add(tongue);
       }
-    } else if (wilt === 'drooping' && plant.stage !== 'seeds-fallen') {
-      // Max stage nhưng đang thiếu chăm sóc: chút mây mờ quay lại
-      addCloud(0.17, -0.05, 0.14, 0.94, 0.66, 0.88);
-      addCloud(-0.16, -0.08, 0.12, 0.86, 0.62, 0.82);
     }
 
-    // Halo emerges from sapling onward (unless dried)
-    if (wilt !== 'dried' && plant.stage !== 'seed' && plant.stage !== 'sprout') {
-      const halo = new THREE.Mesh(this.geoHalo, haloMat);
-      halo.scale.setScalar(orbScale * 1.12);
-      halo.position.set(0, orbHeight, 0);
-      halo.rotation.x = Math.PI * 0.35;
-      group.add(halo);
-    }
+    if (isMoon) {
+      // Sculpted circular lunar craters matching reference moon
+      const craterSpecs: Array<[number, number, number]> = [
+        [-0.86, 0.36, 0.036],
+        [-0.64, 0.68, 0.021],
+        [-0.06, 0.82, 0.025],
+        [0.44, 0.62, 0.028],
+        [0.72, -0.42, 0.044],
+        [-0.78, -0.44, 0.032],
+        [-0.48, -0.68, 0.018],
+        [0.25, 0.98, 0.022],
+        [2.25, 0.24, 0.034],
+        [-2.35, -0.18, 0.03],
+      ];
+      craterSpecs.forEach(([az, el, rad]) => {
+        const crater = new THREE.Mesh(this.geoMoonCrater, craterMat);
+        crater.userData.skipShadow = true;
+        crater.userData.skipReceiveShadow = true;
+        placeOnOrb(crater, az, el, 0.99, 'y');
+        crater.scale.set(rad, 0.035, rad);
+        celestialRig.add(crater);
+      });
 
-    // Light rays:
-    // - mature: 4 short emerging rays
-    // - blooming (max 1): 0 clouds + 8 clear rays
-    // - fruiting (max 2): 0 clouds + 12 longer, fuller rays + starlight motes
-    const rayMat = isMoon
-      ? wilt === 'drooping'
-        ? this.matMoonDroop
-        : this.matMoonFresh
-      : wilt === 'drooping'
-        ? this.matSunDroop
-        : this.matSunFresh;
+      // Subtle cool lunar halo & 4-point star sparkles on blooming / fruiting
+      if (wilt !== 'dried' && (plant.stage === 'mature' || plant.stage === 'blooming' || plant.stage === 'fruiting')) {
+        const starPositions: Array<[number, number, number, number]> =
+          plant.stage === 'fruiting'
+            ? [
+                [-0.25, 0.16, 0.03, 1.05],
+                [0.24, 0.18, -0.02, 0.85],
+                [-0.23, -0.14, 0.04, 0.9],
+                [0.25, -0.12, 0.03, 0.78],
+              ]
+            : plant.stage === 'blooming'
+              ? [
+                  [-0.24, -0.1, 0.04, 0.92],
+                  [0.24, 0.16, -0.02, 0.82],
+                ]
+              : [[-0.23, -0.08, 0.03, 0.76]];
 
-    if (wilt !== 'dried' && (plant.stage === 'mature' || plant.stage === 'blooming' || plant.stage === 'fruiting')) {
-      const rayCount =
+        starPositions.forEach(([sx, sy, sz, sc]) => {
+          const star = new THREE.Mesh(this.geoStar4, this.matMoonStar);
+          star.userData.skipShadow = true;
+          star.position.set(sx, sy, sz);
+          star.scale.setScalar(sc);
+          celestialRig.add(star);
+        });
+      }
+
+      if (plant.stage === 'fruiting' && wilt === 'fresh') {
+        const lunarRing = new THREE.Mesh(this.geoHalo, this.matMoonFresh);
+        lunarRing.scale.setScalar(1.16);
+        lunarRing.rotation.x = Math.PI * 0.42;
+        lunarRing.rotation.y = 0.25;
+        celestialRig.add(lunarRing);
+      }
+    } else {
+      // Sun: crisp 14-point orange sunburst corona hugging sphere equator
+      const rayCount = 14;
+      const rayLengthScale =
         plant.stage === 'fruiting'
-          ? wilt === 'drooping'
-            ? 8
-            : 12
+          ? 1.15
           : plant.stage === 'blooming'
-            ? wilt === 'drooping'
-              ? 6
-              : 8
-            : 4;
-      const rayDist = orbScale * 0.24;
-      const rayLength =
-        plant.stage === 'fruiting' ? 0.74 : plant.stage === 'blooming' ? 0.54 : 0.36;
-      const rayWidth = plant.stage === 'fruiting' ? 0.38 : 0.32;
-
-      const rayRing = new THREE.Group();
-      rayRing.position.set(0, orbHeight, 0);
-      rayRing.rotation.y = Math.PI * 0.25 - group.rotation.y;
-      rayRing.rotation.x = -0.22;
+            ? 1.05
+            : plant.stage === 'mature'
+              ? 0.94
+              : plant.stage === 'sapling'
+                ? 0.84
+                : plant.stage === 'sprout'
+                  ? 0.74
+                  : 0.62;
+      const rayBaseRadius = orbRadius * 0.9;
 
       for (let i = 0; i < rayCount; i += 1) {
         const ang = (i / rayCount) * Math.PI * 2;
-        const ray = new THREE.Mesh(this.geoBud, rayMat);
-        const altScale = plant.stage === 'fruiting' && i % 2 === 1 ? 0.78 : 1.0;
-        ray.scale.set(
-          rayWidth * altScale,
-          rayLength * altScale * (wilt === 'drooping' ? 0.68 : 1.0),
-          rayWidth * 0.85
-        );
-        ray.position.set(Math.cos(ang) * rayDist, Math.sin(ang) * rayDist, 0);
+        const ray = new THREE.Mesh(this.geoSunRay, rayMat);
+        ray.userData.skipReceiveShadow = true;
+        ray.position.set(Math.cos(ang) * rayBaseRadius, Math.sin(ang) * rayBaseRadius, -0.008);
         ray.rotation.z = ang - Math.PI / 2;
-        rayRing.add(ray);
+        ray.scale.set(
+          1.0,
+          rayLengthScale * (wilt === 'drooping' ? 0.78 : wilt === 'dried' ? 0.65 : 1.0),
+          1.0
+        );
+        celestialRig.add(ray);
       }
-      group.add(rayRing);
+
+      if (plant.stage === 'fruiting' && wilt === 'fresh') {
+        for (let i = 0; i < 4; i += 1) {
+          const ang = (i / 4) * Math.PI * 2 + Math.PI * 0.25;
+          const mote = new THREE.Mesh(this.geoSeed, this.matGoldenSeed);
+          mote.scale.setScalar(0.36);
+          mote.position.set(Math.cos(ang) * 0.31, Math.sin(ang) * 0.29, 0.04);
+          celestialRig.add(mote);
+        }
+      }
     }
 
-    if (plant.stage === 'fruiting' && wilt === 'fresh') {
-      const halo2 = new THREE.Mesh(this.geoHalo, haloMat);
-      halo2.scale.setScalar(orbScale * 1.28);
-      halo2.position.set(0, orbHeight, 0);
-      halo2.rotation.y = Math.PI * 0.4;
-      halo2.rotation.x = -Math.PI * 0.22;
-      group.add(halo2);
+    // Soft clouds cradle bottom/sides so Sun/Moon silhouette and expression remain visible from sprout upward
+    const addCloud = (x: number, y: number, z: number, sx: number, sy: number, sz: number) => {
+      const puff = new THREE.Mesh(this.geoCloudPuff, cloudMat);
+      puff.position.set(x, y, z);
+      puff.scale.set(sx, sy, sz);
+      celestialRig.add(puff);
+    };
 
-      for (let i = 0; i < 4; i += 1) {
-        const ang = (i / 4) * Math.PI * 2;
-        const star = new THREE.Mesh(this.geoSeed, this.matGoldenSeed);
-        star.scale.setScalar(0.5);
-        star.position.set(Math.cos(ang) * 0.32, orbHeight + 0.1, Math.sin(ang) * 0.32);
-        group.add(star);
+    if (wilt === 'dried') {
+      addCloud(0.11, -0.03, 0.14, 1.08, 0.74, 0.96);
+      addCloud(-0.12, 0.01, 0.12, 1.0, 0.72, 0.92);
+      addCloud(0.0, -0.07, 0.16, 1.14, 0.7, 0.94);
+    } else if (plant.stage === 'seed') {
+      // Mới gieo: mây êm nâng phía dưới và hai bên, vẫn hé lộ phần vầng sáng & tia/hố trăng
+      addCloud(0.13, -0.1, 0.13, 1.05, 0.68, 0.92);
+      addCloud(-0.13, -0.09, 0.12, 1.0, 0.65, 0.88);
+      addCloud(0.0, -0.13, 0.15, 1.12, 0.62, 0.86);
+    } else if (plant.stage === 'sprout') {
+      addCloud(0.14, -0.11, 0.12, 0.95, 0.62, 0.82);
+      addCloud(-0.14, -0.1, 0.11, 0.9, 0.6, 0.8);
+    } else if (plant.stage === 'sapling') {
+      addCloud(-0.16, -0.13, 0.1, 0.82, 0.54, 0.74);
+      addCloud(0.17, -0.14, 0.08, 0.74, 0.5, 0.7);
+    } else if (plant.stage === 'mature') {
+      addCloud(-0.18, -0.15, 0.09, 0.72, 0.48, 0.66);
+      if (wilt === 'drooping') {
+        addCloud(0.16, -0.09, 0.12, 0.84, 0.56, 0.76);
       }
+    } else if (wilt === 'drooping' && plant.stage !== 'seeds-fallen') {
+      addCloud(0.15, -0.09, 0.12, 0.85, 0.58, 0.78);
+      addCloud(-0.15, -0.11, 0.1, 0.78, 0.54, 0.74);
     }
 
     if (plant.stage === 'seeds-fallen') {
