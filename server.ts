@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { aiRouter } from './server/routes/ai.ts';
+import { embedCheckRouter } from './server/routes/embedCheck.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -43,6 +44,7 @@ async function startServer() {
   });
 
   app.use('/api', aiRouter);
+  app.use('/api', embedCheckRouter);
 
   app.get('/api/export/html', (_req, res) => {
     const htmlFile = path.resolve(__dirname, 'dist-html', 'an-tam-standalone.html');

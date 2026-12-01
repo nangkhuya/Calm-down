@@ -1,10 +1,28 @@
 import React, { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
-import { Check, ChevronDown, ChevronUp, Pause, Play, Sparkles, Square, Timer, Volume2 } from 'lucide-react';
+import {
+  BookOpen,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  Pause,
+  Play,
+  RotateCcw,
+  Sparkles,
+  Square,
+  Timer,
+  Volume2,
+  X,
+} from 'lucide-react';
+import {
+  ONE_SUTRA_PAGE_CONFIG,
+  type OneSutraMode,
+} from '../../config/oneSutraPageConfig.ts';
 import { VI_COPY } from '../../i18n/vi-VN.ts';
 import { useMindfulnessBellDeferral } from '../../hooks/useMindfulnessBell.tsx';
 import { useNarrationSettings } from '../../hooks/useNarrationSettings.ts';
+import { useOneSutraPage } from '../../hooks/useOneSutraPage.tsx';
 import { usePreferences } from '../../hooks/usePreferences.tsx';
 import {
   SanctuaryAudioEngine,
@@ -57,6 +75,16 @@ export const SanctuaryPage: React.FC = () => {
       ? bambooShadeParam
       : 'default'
   );
+  const {
+    isOpen: sutraModalOpen,
+    isMinimized: sutraModalMinimized,
+    openModal: openOneSutraModal,
+    registerAudioBridge,
+  } = useOneSutraPage();
+  const oneSutraButtonRef = useRef<HTMLButtonElement | null>(null);
+  const pausedTracksBySutraRef = useRef<string[]>([]);
+  const [restoreAudioToastTracks, setRestoreAudioToastTracks] = useState<string[] | null>(null);
+  const restoreToastTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (tabParam === 'koi') {
@@ -133,7 +161,18 @@ export const SanctuaryPage: React.FC = () => {
     return () => window.clearInterval(timer);
   }, [sleepRemainingSec]);
 
+  const clearRestoreToastTimer = () => {
+    if (restoreToastTimerRef.current !== null) {
+      window.clearTimeout(restoreToastTimerRef.current);
+      restoreToastTimerRef.current = null;
+    }
+  };
+
+  useEffect(() => clearRestoreToastTimer, []);
+
   const handleToggleTrack = (id: string) => {
+    clearRestoreToastTimer();
+    setRestoreAudioToastTracks(null);
     void engineRef.current?.toggleTrack(id);
   };
 
@@ -153,9 +192,69 @@ export const SanctuaryPage: React.FC = () => {
   };
 
   const handleStopAll = () => {
+    clearRestoreToastTimer();
+    setRestoreAudioToastTracks(null);
+    pausedTracksBySutraRef.current = [];
     engineRef.current?.stopAllWithFade();
     setSleepMinutes(0);
     setSleepRemainingSec(0);
+  };
+
+  const handleOpenOneSutraModal = () => {
+    clearRestoreToastTimer();
+    setRestoreAudioToastTracks(null);
+    openOneSutraModal(oneSutraButtonRef.current);
+  };
+
+  useEffect(() => {
+    registerAudioBridge({
+      onModeSelected: (mode: OneSutraMode) => {
+        if (mode !== 'listen' || !engineRef.current) return;
+        const states = engineRef.current.getTrackStates();
+        const playingIds = Object.entries(states)
+          .filter(([, runtime]) => runtime.status === 'playing' || runtime.status === 'loading')
+          .map(([id]) => id);
+
+        if (playingIds.length > 0) {
+          pausedTracksBySutraRef.current = playingIds;
+          for (const id of playingIds) {
+            engineRef.current.pauseTrack(id, ONE_SUTRA_PAGE_CONFIG.audio.fadeOutMs);
+          }
+        }
+      },
+      onCloseAfterSession: () => {
+        const pausedIds = pausedTracksBySutraRef.current;
+        pausedTracksBySutraRef.current = [];
+
+        if (pausedIds.length > 0) {
+          clearRestoreToastTimer();
+          setRestoreAudioToastTracks(pausedIds);
+          restoreToastTimerRef.current = window.setTimeout(() => {
+            restoreToastTimerRef.current = null;
+            setRestoreAudioToastTracks(null);
+          }, ONE_SUTRA_PAGE_CONFIG.audio.restoreToastAutoHideMs);
+        }
+      },
+    });
+
+    return () => {
+      registerAudioBridge(null);
+    };
+  }, [registerAudioBridge]);
+
+  const handleRestoreBackgroundAudio = () => {
+    if (!restoreAudioToastTracks || restoreAudioToastTracks.length === 0) return;
+    const tracksToResume = restoreAudioToastTracks;
+    clearRestoreToastTimer();
+    setRestoreAudioToastTracks(null);
+    for (const id of tracksToResume) {
+      void engineRef.current?.playTrack(id, ONE_SUTRA_PAGE_CONFIG.audio.fadeInMs);
+    }
+  };
+
+  const handleDismissRestoreToast = () => {
+    clearRestoreToastTimer();
+    setRestoreAudioToastTracks(null);
   };
 
   const handleSelectRainShade = (shadeId: RainShadeId) => {
@@ -286,14 +385,14 @@ export const SanctuaryPage: React.FC = () => {
         aria-label="Điều khiển chung và hẹn giờ tắt"
         className="zen-card p-3.5 sm:px-5 sm:py-4 lg:px-6"
       >
-        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-          <div className="grid w-full grid-cols-2 gap-2 sm:inline-flex sm:w-auto sm:flex-nowrap sm:items-center sm:gap-2.5 lg:gap-3">
+        <div className="flex flex-col gap-2 min-[600px]:flex-row min-[600px]:flex-wrap min-[600px]:items-center min-[600px]:justify-between min-[600px]:gap-3">
+          <div className="grid w-full grid-cols-2 gap-2 min-[600px]:inline-flex min-[600px]:w-auto min-[600px]:flex-wrap min-[600px]:items-center min-[600px]:gap-2.5 lg:gap-3">
             <button
               type="button"
               onClick={() => toggleUtilityPanel('volume')}
               aria-expanded={activeUtilityPanel === 'volume'}
               aria-controls="sanctuary-utility-drawer"
-              className={`inline-flex min-h-[42px] min-w-0 items-center justify-between gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition-all sm:min-h-[40px] sm:min-w-[154px] sm:gap-2.5 sm:px-4 ${
+              className={`inline-flex min-h-[42px] min-w-0 items-center justify-between gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition-all min-[600px]:min-h-[40px] min-[600px]:min-w-[154px] min-[600px]:gap-2.5 min-[600px]:px-4 ${
                 activeUtilityPanel === 'volume'
                   ? 'zen-btn-glass-active'
                   : 'zen-btn-glass text-ink-soft hover:text-ink'
@@ -303,7 +402,7 @@ export const SanctuaryPage: React.FC = () => {
                 <Volume2 className="h-3.5 w-3.5 shrink-0 text-sage-deep" strokeWidth={1.6} aria-hidden="true" />
                 <span className="truncate">Âm lượng</span>
               </span>
-              <span className="inline-flex shrink-0 items-center gap-1 sm:gap-1.5">
+              <span className="inline-flex shrink-0 items-center gap-1 min-[600px]:gap-1.5">
                 <span className="font-mono-tabular text-[11px] opacity-75">
                   {Math.round(masterVolume * 100)}%
                 </span>
@@ -322,7 +421,7 @@ export const SanctuaryPage: React.FC = () => {
               onClick={() => toggleUtilityPanel('timer')}
               aria-expanded={activeUtilityPanel === 'timer'}
               aria-controls="sanctuary-utility-drawer"
-              className={`inline-flex min-h-[42px] min-w-0 items-center justify-between gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition-all sm:min-h-[40px] sm:min-w-[146px] sm:gap-2.5 sm:px-4 ${
+              className={`inline-flex min-h-[42px] min-w-0 items-center justify-between gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition-all min-[600px]:min-h-[40px] min-[600px]:min-w-[146px] min-[600px]:gap-2.5 min-[600px]:px-4 ${
                 activeUtilityPanel === 'timer'
                   ? 'zen-btn-glass-active'
                   : 'zen-btn-glass text-ink-soft hover:text-ink'
@@ -332,7 +431,7 @@ export const SanctuaryPage: React.FC = () => {
                 <Timer className="h-3.5 w-3.5 shrink-0 text-sage-deep" strokeWidth={1.6} aria-hidden="true" />
                 <span className="truncate">Hẹn giờ</span>
               </span>
-              <span className="inline-flex shrink-0 items-center gap-1 sm:gap-1.5">
+              <span className="inline-flex shrink-0 items-center gap-1 min-[600px]:gap-1.5">
                 {sleepRemainingSec > 0 && (
                   <span className="font-mono-tabular text-[11px] text-sage-deep">
                     {formatPracticeTime(sleepRemainingSec)}
@@ -347,17 +446,33 @@ export const SanctuaryPage: React.FC = () => {
                 />
               </span>
             </button>
+
+            <button
+              ref={oneSutraButtonRef}
+              type="button"
+              aria-haspopup="dialog"
+              aria-expanded={sutraModalOpen && !sutraModalMinimized}
+              onClick={handleOpenOneSutraModal}
+              className={`col-span-2 inline-flex min-h-[50px] w-full min-w-0 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-medium transition-all min-[600px]:col-span-1 min-[600px]:min-h-[40px] min-[600px]:w-auto min-[600px]:px-4 ${
+                sutraModalOpen
+                  ? 'zen-btn-glass-active'
+                  : 'zen-btn-glass text-ink-soft hover:text-ink'
+              }`}
+            >
+              <BookOpen className="h-3.5 w-3.5 shrink-0 text-sage-deep" strokeWidth={1.6} aria-hidden="true" />
+              <span>{VI_COPY.sanctuary.oneSutraPage.buttonLabel}</span>
+            </button>
           </div>
 
           {activeCount > 0 && (
-            <div className="flex w-full items-center justify-between gap-2.5 sm:w-auto sm:justify-end">
+            <div className="flex w-full items-center justify-between gap-2.5 min-[600px]:w-auto min-[600px]:justify-end">
               <span className="hidden text-xs text-ink-soft md:inline">
                 Đang phát {activeCount} âm thanh
               </span>
               <button
                 type="button"
                 onClick={handleStopAll}
-                className="zen-btn-secondary !min-h-[40px] w-full justify-center whitespace-nowrap px-3.5 py-1 text-xs sm:w-auto"
+                className="zen-btn-secondary !min-h-[40px] w-full justify-center whitespace-nowrap px-3.5 py-1 text-xs min-[600px]:w-auto"
               >
                 <Square className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" />
                 <span>Dừng tất cả</span>
@@ -525,6 +640,46 @@ export const SanctuaryPage: React.FC = () => {
           );
         })}
       </section>
+
+      {/* Restore Background Audio Prompt Toast after closing "Nghe" */}
+      <AnimatePresence>
+        {restoreAudioToastTracks && restoreAudioToastTracks.length > 0 && (
+          <motion.div
+            key="sutra-audio-restore-toast"
+            role="status"
+            aria-live="polite"
+            initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.98 }}
+            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] right-3 z-[90] w-[min(324px,calc(100vw-1.5rem))] md:bottom-6 md:right-6"
+          >
+            <div className="zen-notification-surface flex items-center justify-between gap-2.5 rounded-2xl border px-3.5 py-2.5 shadow-[0_16px_38px_-12px_rgba(43,42,38,0.22)] backdrop-blur-xl dark:shadow-[0_18px_40px_-12px_rgba(0,0,0,0.68)]">
+              <span className="text-xs font-medium text-ink">
+                {VI_COPY.sanctuary.oneSutraPage.audioRestore.prompt}
+              </span>
+              <div className="flex shrink-0 items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={handleRestoreBackgroundAudio}
+                  className="zen-btn-primary !min-h-[36px] whitespace-nowrap px-3 py-1 text-xs"
+                >
+                  <RotateCcw className="h-3 w-3" strokeWidth={1.7} aria-hidden="true" />
+                  <span>{VI_COPY.sanctuary.oneSutraPage.audioRestore.action}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDismissRestoreToast}
+                  aria-label={VI_COPY.sanctuary.oneSutraPage.audioRestore.dismiss}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink-faint transition-colors hover:bg-surface/70 hover:text-ink"
+                >
+                  <X className="h-3.5 w-3.5" strokeWidth={1.7} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

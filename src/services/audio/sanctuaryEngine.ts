@@ -152,7 +152,7 @@ export class SanctuaryAudioEngine {
     }
   }
 
-  public async playTrack(id: string): Promise<void> {
+  public async playTrack(id: string, fadeMs?: number): Promise<void> {
     const channel = this.channels.get(id);
     if (!channel || this.disposed) return;
 
@@ -196,8 +196,9 @@ export class SanctuaryAudioEngine {
 
       const gainNode = ctx.createGain();
       const now = ctx.currentTime;
+      const fadeSeconds = typeof fadeMs === 'number' && fadeMs >= 0 ? fadeMs / 1000 : FADE_DURATION_SEC;
       gainNode.gain.setValueAtTime(0, now);
-      gainNode.gain.linearRampToValueAtTime(channel.volume, now + FADE_DURATION_SEC);
+      gainNode.gain.linearRampToValueAtTime(channel.volume, now + fadeSeconds);
 
       source.connect(gainNode);
       gainNode.connect(this.masterGain);
@@ -215,21 +216,24 @@ export class SanctuaryAudioEngine {
     }
   }
 
-  public pauseTrack(id: string): void {
+  public pauseTrack(id: string, fadeMs?: number): void {
     const channel = this.channels.get(id);
     if (!channel) return;
+
+    const fadeDurationMs = typeof fadeMs === 'number' && fadeMs >= 0 ? fadeMs : 350;
+    const fadeSeconds = fadeDurationMs / 1000;
 
     if (this.ctx && channel.gainNode && channel.status === 'playing') {
       const now = this.ctx.currentTime;
       channel.gainNode.gain.cancelScheduledValues(now);
       channel.gainNode.gain.setValueAtTime(channel.gainNode.gain.value, now);
-      channel.gainNode.gain.linearRampToValueAtTime(0, now + 0.35);
+      channel.gainNode.gain.linearRampToValueAtTime(0, now + fadeSeconds);
       const sourceRef = channel.sourceNode;
       setTimeout(() => {
         if (channel.status === 'paused' && channel.sourceNode === sourceRef) {
           this.stopChannelNodes(channel);
         }
-      }, 360);
+      }, fadeDurationMs + 20);
     } else {
       this.stopChannelNodes(channel);
     }

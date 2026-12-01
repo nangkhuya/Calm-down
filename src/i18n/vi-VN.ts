@@ -140,6 +140,49 @@ export const VI_COPY = {
   sanctuary: {
     title: 'Bình yên',
     subtitle: 'Lắng nghe hoặc hòa trộn những thanh âm dịu nhẹ.',
+    oneSutraPage: {
+      buttonLabel: '1 trang kinh',
+      modalTitle: 'Một trang kinh',
+      modalSubtitle: 'Dừng lại một chút. Bạn muốn đọc hay lắng nghe?',
+      modalFootnotePrefix: 'Nội dung từ ',
+      lastChoiceHint: 'Gợi ý lần trước',
+      modes: {
+        read: {
+          label: 'Đọc',
+          description: 'Thong thả đọc một trang.',
+          iframeTitle: 'Trang đọc',
+        },
+        listen: {
+          label: 'Nghe',
+          description: 'Lắng nghe một trang.',
+          iframeTitle: 'Trang nghe',
+        },
+      },
+      controls: {
+        back: 'Quay lại',
+        minimize: 'Thu',
+        minimizeAria: 'Thu nhỏ xuống góc dưới để tiếp tục dùng ứng dụng',
+        expand: 'Mở rộng',
+        expandAria: 'Mở rộng lại trang kinh',
+        miniPlayerTitle: 'Trình phát thu nhỏ Một trang kinh',
+        openNewTab: 'Mở trong tab mới',
+        close: 'Đóng',
+        modeSwitchLabel: 'Chọn chế độ Đọc hoặc Nghe',
+        dragHandleLabel: 'Kéo xuống để đóng',
+      },
+      iframe: {
+        loading: 'Đang mở trang…',
+        fallbackMessage:
+          'Trang này chưa cho hiển thị ngay trong app. Bạn có thể mở ở tab mới nhé.',
+        openExternal: 'Mở trang',
+        retry: 'Thử lại',
+      },
+      audioRestore: {
+        prompt: 'Bật lại âm thanh nền?',
+        action: 'Bật lại',
+        dismiss: 'Đóng thông báo',
+      },
+    },
     tracks: [
       {
         id: 'rain',
