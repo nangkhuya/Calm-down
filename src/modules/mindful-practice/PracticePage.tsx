@@ -162,8 +162,7 @@ export const PracticePage: React.FC = () => {
       <div className="relative space-y-9 overflow-x-clip sm:space-y-12">
         <header className="relative z-10 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
           <div className="zen-prose">
-            <p className="zen-label">Thực tập chánh niệm</p>
-            <h1 className="mt-1.5 font-serif-zen text-[2rem] font-medium text-ink sm:mt-2 sm:text-[2.65rem]">
+            <h1 className="font-serif-zen text-[2rem] font-medium text-ink sm:text-[2.65rem]">
               Thực tập chánh niệm
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-ink-soft sm:mt-2.5 sm:text-base">
