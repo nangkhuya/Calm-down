@@ -162,6 +162,8 @@ export const VI_COPY = {
         back: 'Quay lại',
         minimize: 'Thu',
         minimizeAria: 'Thu nhỏ xuống góc dưới để tiếp tục dùng ứng dụng',
+        tuckAria: 'Ẩn gọn mini player vào mép phải',
+        peekExpandAria: 'Hiển thị lại mini player',
         expand: 'Mở rộng',
         expandAria: 'Mở rộng lại trang kinh',
         miniPlayerTitle: 'Trình phát thu nhỏ Một trang kinh',

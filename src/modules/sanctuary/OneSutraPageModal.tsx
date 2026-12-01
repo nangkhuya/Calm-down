@@ -5,6 +5,8 @@ import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowLeft,
   BookOpen,
+  ChevronLeft,
+  ChevronRight,
   ExternalLink,
   Headphones,
   Loader2,
@@ -83,8 +85,11 @@ export const OneSutraPageModal: React.FC = () => {
   const {
     isOpen,
     isMinimized,
+    isMiniPlayerTucked,
     triggerRef,
     minimizeModal,
+    tuckMiniPlayer,
+    untuckMiniPlayer,
     expandModal,
     closeModal,
     notifyModeSelected,
@@ -600,7 +605,13 @@ export const OneSutraPageModal: React.FC = () => {
             onClick={(event) => event.stopPropagation()}
             className={
               isMinimized
-                ? 'pointer-events-none flex w-full flex-col overflow-visible bg-transparent text-ink'
+                ? `pointer-events-none flex w-full flex-col overflow-visible bg-transparent text-ink transition-transform ${
+                    prefersReduced ? 'duration-0' : 'duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]'
+                  } ${
+                    isMiniPlayerTucked
+                      ? 'translate-x-[calc(100%-6px)] md:translate-x-[calc(100%+6px)]'
+                      : 'translate-x-0'
+                  }`
                 : isMobileViewport
                   ? 'flex h-[calc(100dvh-max(12px,env(safe-area-inset-top)))] max-h-[calc(100dvh-12px)] w-full flex-col overflow-hidden rounded-t-[24px] border border-b-0 border-hairline bg-surface/95 pb-[env(safe-area-inset-bottom)] text-ink shadow-[var(--card-shadow)] backdrop-blur-2xl'
                   : 'flex h-[min(86dvh,820px)] w-[min(960px,92vw)] flex-col overflow-hidden rounded-[24px] border border-hairline bg-surface/95 text-ink shadow-[var(--card-shadow)] backdrop-blur-2xl'
@@ -731,10 +742,30 @@ export const OneSutraPageModal: React.FC = () => {
 
                   {/* Slot 1: Floating top-right controls above mini-player when minimized vs full Step 2 bar when expanded */}
                   {isMinimized ? (
-                    <div className="pointer-events-none relative z-20 mb-1.5 flex items-center justify-end pr-1">
-                      <div className="pointer-events-auto inline-flex items-center gap-1.5">
+                    <div
+                      aria-hidden={isMiniPlayerTucked}
+                      className={`pointer-events-none relative z-20 mb-1.5 flex items-center justify-end pr-1 transition-opacity ${
+                        prefersReduced ? 'duration-0' : 'duration-200'
+                      } ${isMiniPlayerTucked ? 'opacity-0' : 'opacity-100'}`}
+                    >
+                      <div
+                        className={`inline-flex items-center gap-1.5 ${
+                          isMiniPlayerTucked ? 'pointer-events-none' : 'pointer-events-auto'
+                        }`}
+                      >
                         <button
                           type="button"
+                          tabIndex={isMiniPlayerTucked ? -1 : undefined}
+                          onClick={tuckMiniPlayer}
+                          aria-label={copy.controls.tuckAria}
+                          title={copy.controls.tuckAria}
+                          className="zen-btn-glass !min-h-[34px] !min-w-[34px] shrink-0 !p-0 text-ink shadow-[0_6px_18px_-6px_rgba(43,42,38,0.24)] backdrop-blur-md hover:text-ink"
+                        >
+                          <ChevronRight className="h-3.5 w-3.5 text-sage-deep" strokeWidth={1.85} aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          tabIndex={isMiniPlayerTucked ? -1 : undefined}
                           onClick={expandModal}
                           aria-label={copy.controls.expandAria}
                           title={copy.controls.expandAria}
@@ -745,6 +776,7 @@ export const OneSutraPageModal: React.FC = () => {
                         </button>
                         <button
                           type="button"
+                          tabIndex={isMiniPlayerTucked ? -1 : undefined}
                           onClick={requestClose}
                           aria-label={copy.controls.close}
                           title={copy.controls.close}
@@ -858,6 +890,18 @@ export const OneSutraPageModal: React.FC = () => {
                         : 'relative min-h-0 flex-1 overflow-hidden overscroll-contain bg-paper'
                     }
                   >
+                    {isMinimized && isMiniPlayerTucked && (
+                      <button
+                        type="button"
+                        onClick={untuckMiniPlayer}
+                        aria-label={copy.controls.peekExpandAria}
+                        title={copy.controls.peekExpandAria}
+                        className="pointer-events-auto absolute inset-y-0 left-0 z-30 flex w-10 cursor-pointer items-center justify-start rounded-l-full bg-gradient-to-r from-surface/95 via-surface/80 to-transparent pl-0.5 text-sage-deep transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sage-deep)]"
+                      >
+                        <ChevronLeft className="h-3.5 w-3.5 shrink-0" strokeWidth={2.2} aria-hidden="true" />
+                      </button>
+                    )}
+
                     {shouldMountIframe && (
                       <iframe
                         key={`${selectedMode}-${retryNonce}`}
@@ -881,7 +925,9 @@ export const OneSutraPageModal: React.FC = () => {
                         }
                         className={
                           isMinimized
-                            ? 'absolute block border-0 bg-transparent'
+                            ? `absolute block border-0 bg-transparent ${
+                                isMiniPlayerTucked ? 'pointer-events-none' : ''
+                              }`
                             : 'block h-full w-full border-0 bg-paper'
                         }
                       />

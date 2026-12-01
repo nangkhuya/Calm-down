@@ -17,9 +17,12 @@ export interface OneSutraAudioBridge {
 interface OneSutraPageContextValue {
   isOpen: boolean;
   isMinimized: boolean;
+  isMiniPlayerTucked: boolean;
   triggerRef: React.MutableRefObject<HTMLButtonElement | null>;
   openModal: (triggerEl?: HTMLButtonElement | null) => void;
   minimizeModal: () => void;
+  tuckMiniPlayer: () => void;
+  untuckMiniPlayer: () => void;
   expandModal: () => void;
   closeModal: () => void;
   registerAudioBridge: (bridge: OneSutraAudioBridge | null) => void;
@@ -33,6 +36,7 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
+  const [isMiniPlayerTucked, setIsMiniPlayerTucked] = useState(false);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const audioBridgeRef = useRef<OneSutraAudioBridge | null>(null);
 
@@ -43,9 +47,11 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({
       }
       if (isOpen && isMinimized) {
         setIsMinimized(false);
+        setIsMiniPlayerTucked(false);
         return;
       }
       setIsMinimized(false);
+      setIsMiniPlayerTucked(false);
       setIsOpen(true);
     },
     [isOpen, isMinimized]
@@ -53,15 +59,26 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const minimizeModal = useCallback(() => {
     setIsMinimized(true);
+    setIsMiniPlayerTucked(true);
+  }, []);
+
+  const tuckMiniPlayer = useCallback(() => {
+    setIsMiniPlayerTucked(true);
+  }, []);
+
+  const untuckMiniPlayer = useCallback(() => {
+    setIsMiniPlayerTucked(false);
   }, []);
 
   const expandModal = useCallback(() => {
     setIsMinimized(false);
+    setIsMiniPlayerTucked(false);
   }, []);
 
   const closeModal = useCallback(() => {
     setIsOpen(false);
     setIsMinimized(false);
+    setIsMiniPlayerTucked(false);
     audioBridgeRef.current?.onCloseAfterSession();
   }, []);
 
@@ -70,6 +87,7 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({
     const handleLock = () => {
       setIsOpen(false);
       setIsMinimized(false);
+      setIsMiniPlayerTucked(false);
     };
     window.addEventListener('antam:lock-screen', handleLock);
     return () => window.removeEventListener('antam:lock-screen', handleLock);
@@ -87,9 +105,12 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({
     () => ({
       isOpen,
       isMinimized,
+      isMiniPlayerTucked,
       triggerRef,
       openModal,
       minimizeModal,
+      tuckMiniPlayer,
+      untuckMiniPlayer,
       expandModal,
       closeModal,
       registerAudioBridge,
@@ -98,8 +119,11 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({
     [
       isOpen,
       isMinimized,
+      isMiniPlayerTucked,
       openModal,
       minimizeModal,
+      tuckMiniPlayer,
+      untuckMiniPlayer,
       expandModal,
       closeModal,
       registerAudioBridge,
