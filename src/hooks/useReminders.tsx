@@ -26,14 +26,26 @@ import {
   requestNotificationPermission,
   sendActivityReminderNotification,
 } from '../modules/reminders/notificationService.ts';
+import {
+  clearReminderSoundPreference,
+  loadReminderSoundPreference,
+  playReminderNotificationSound,
+  REMINDER_SOUND_EVENT,
+  REMINDER_SOUND_STORAGE_KEY,
+  saveReminderSoundPreference,
+  unlockReminderSoundAudio,
+  type ReminderSoundId,
+  type ReminderSoundPreference,
+} from '../modules/reminders/reminderSoundService.ts';
+import { loadNarrationSettings } from '../services/audio/narrationService.ts';
 import type { ReminderActivity, ReminderStoreState } from '../types/index.ts';
 
-export type { BrowserNotificationPermission };
+export type { BrowserNotificationPermission, ReminderSoundId, ReminderSoundPreference };
 
-interface ActiveReminderAlert {
+export interface ActiveReminderAlert {
   activity: ReminderActivity;
   triggeredAt: number;
-  reason: 'scheduled' | 'snoozed';
+  reason: 'scheduled' | 'snoozed' | 'preview';
 }
 
 interface RemindersContextValue {
@@ -41,6 +53,7 @@ interface RemindersContextValue {
   activeAlert: ActiveReminderAlert | null;
   practicingActivity: ReminderActivity | null;
   notificationPermission: BrowserNotificationPermission;
+  soundPreference: ReminderSoundPreference;
   progress: { completed: number; total: number; ratio: number };
   nextReminder: { activity: ReminderActivity; time: string } | null;
   toggleActivityEnabled: (id: string) => void;
@@ -63,6 +76,9 @@ interface RemindersContextValue {
   closePracticeModal: () => void;
   toggleBrowserNotifications: () => Promise<{ ok: boolean; message: string }>;
   sendTestNotification: () => Promise<{ ok: boolean; message: string }>;
+  triggerTestPopupAlert: (activity?: ReminderActivity) => { playedSound: boolean; globalMuted: boolean };
+  updateSoundPreference: (patch: Partial<ReminderSoundPreference>) => ReminderSoundPreference;
+  previewReminderSound: (soundId?: ReminderSoundId) => { played: boolean; globalMuted: boolean };
   clearRemindersData: () => void;
 }
 
@@ -75,12 +91,54 @@ export const RemindersProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const [practicingActivity, setPracticingActivity] = useState<ReminderActivity | null>(null);
   const [notificationPermission, setNotificationPermission] =
     useState<BrowserNotificationPermission>(() => getNotificationPermission());
+  const [soundPreference, setSoundPreference] = useState<ReminderSoundPreference>(() =>
+    loadReminderSoundPreference()
+  );
+  const soundPreferenceRef = useRef<ReminderSoundPreference>(soundPreference);
 
   // Keep ref synchronized and persist to localStorage
   useEffect(() => {
     stateRef.current = state;
     saveReminderState(state);
   }, [state]);
+
+  useEffect(() => {
+    soundPreferenceRef.current = soundPreference;
+  }, [soundPreference]);
+
+  useEffect(() => {
+    const handleSoundEvent = (e: Event) => {
+      const custom = e as CustomEvent<ReminderSoundPreference>;
+      if (custom.detail) {
+        soundPreferenceRef.current = custom.detail;
+        setSoundPreference(custom.detail);
+      } else {
+        const loaded = loadReminderSoundPreference();
+        soundPreferenceRef.current = loaded;
+        setSoundPreference(loaded);
+      }
+    };
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === REMINDER_SOUND_STORAGE_KEY || e.key === null) {
+        const loaded = loadReminderSoundPreference();
+        soundPreferenceRef.current = loaded;
+        setSoundPreference(loaded);
+      }
+    };
+    const handleGestureUnlock = () => {
+      unlockReminderSoundAudio();
+    };
+    window.addEventListener(REMINDER_SOUND_EVENT, handleSoundEvent);
+    window.addEventListener('storage', handleStorage);
+    window.addEventListener('pointerdown', handleGestureUnlock, { passive: true, once: true });
+    window.addEventListener('keydown', handleGestureUnlock, { passive: true, once: true });
+    return () => {
+      window.removeEventListener(REMINDER_SOUND_EVENT, handleSoundEvent);
+      window.removeEventListener('storage', handleStorage);
+      window.removeEventListener('pointerdown', handleGestureUnlock);
+      window.removeEventListener('keydown', handleGestureUnlock);
+    };
+  }, []);
 
   const openPracticeModal = useCallback((activity: ReminderActivity) => {
     setPracticingActivity(activity);
@@ -128,6 +186,9 @@ export const RemindersProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       triggeredAt: now.getTime(),
       reason: due.reason,
     });
+
+    const globalMuted = loadNarrationSettings().muted;
+    playReminderNotificationSound(soundPreferenceRef.current, { globalMuted });
 
     if (nextState.browserNotificationEnabled) {
       const currentPerm = getNotificationPermission();
@@ -367,12 +428,68 @@ export const RemindersProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     };
   }, [state.browserNotificationEnabled]);
 
+  const updateSoundPreference = useCallback(
+    (patch: Partial<ReminderSoundPreference>): ReminderSoundPreference => {
+      const next = saveReminderSoundPreference(patch);
+      soundPreferenceRef.current = next;
+      setSoundPreference(next);
+      return next;
+    },
+    []
+  );
+
+  const previewReminderSound = useCallback(
+    (soundId?: ReminderSoundId): { played: boolean; globalMuted: boolean } => {
+      unlockReminderSoundAudio();
+      const globalMuted = loadNarrationSettings().muted;
+      const played = playReminderNotificationSound(soundPreferenceRef.current, {
+        globalMuted,
+        forcePlayEvenIfDisabled: true,
+        overrideSoundId: soundId,
+      });
+      return { played, globalMuted };
+    },
+    []
+  );
+
+  const triggerTestPopupAlert = useCallback(
+    (activity?: ReminderActivity): { playedSound: boolean; globalMuted: boolean } => {
+      unlockReminderSoundAudio();
+      const targetActivity =
+        activity ??
+        stateRef.current.activities.find((a) => a.enabled) ??
+        stateRef.current.activities[0] ?? {
+          id: 'preview-breathe',
+          title: 'Ngồi thở',
+          description: 'Dừng lại vài phút theo dõi hơi thở vào – ra',
+          times: ['08:00'],
+          enabled: true,
+          customMessage: 'Thả lỏng đôi vai, dừng lại một nhịp để theo dõi hơi thở vào – ra tự nhiên.',
+          isDefault: true,
+        };
+
+      setActiveAlert({
+        activity: targetActivity,
+        triggeredAt: Date.now(),
+        reason: 'preview',
+      });
+
+      const globalMuted = loadNarrationSettings().muted;
+      const playedSound = playReminderNotificationSound(soundPreferenceRef.current, {
+        globalMuted,
+      });
+      return { playedSound, globalMuted };
+    },
+    []
+  );
+
   const sendTestNotification = useCallback(async (): Promise<{
     ok: boolean;
     message: string;
   }> => {
     const perm = getNotificationPermission();
     setNotificationPermission(perm);
+    triggerTestPopupAlert();
 
     const result = await dispatchGentleNotification({
       title: 'AN TÂM · Nhịp chánh niệm',
@@ -383,36 +500,39 @@ export const RemindersProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     if (result.sent) {
       return {
         ok: true,
-        message: 'Đã gửi một thông báo thử nhẹ nhàng qua trình duyệt.',
+        message: 'Đã hiển thị popup nhắc lịch bên phải và gửi thông báo trình duyệt.',
       };
     }
 
     if (result.reason === 'unsupported') {
       return {
         ok: false,
-        message: 'Trình duyệt hiện tại không hỗ trợ API thông báo.',
+        message: 'Đã mở popup trong ứng dụng. Trình duyệt hiện tại không hỗ trợ API thông báo hệ thống.',
       };
     }
     if (result.reason === 'permission_denied') {
       return {
         ok: false,
-        message: 'Quyền thông báo đang bị chặn trong cài đặt trình duyệt.',
+        message: 'Đã mở popup trong ứng dụng. Quyền thông báo trình duyệt đang bị chặn.',
       };
     }
     if (result.reason === 'permission_not_granted') {
       return {
         ok: false,
-        message: 'Chưa có quyền gửi thông báo. Vui lòng bật và cho phép thông báo trước.',
+        message: 'Đã mở popup trong ứng dụng. Vui lòng cấp quyền nếu bạn muốn nhận thêm thông báo hệ thống.',
       };
     }
     return {
       ok: false,
-      message: 'Chưa thể gửi thông báo trình duyệt trong ngữ cảnh hiện tại.',
+      message: 'Đã mở popup trong ứng dụng, nhưng chưa thể gửi thông báo hệ thống.',
     };
-  }, []);
+  }, [triggerTestPopupAlert]);
 
   const clearRemindersData = useCallback(() => {
     clearReminderStorage();
+    const resetSound = clearReminderSoundPreference();
+    soundPreferenceRef.current = resetSound;
+    setSoundPreference(resetSound);
     setState(createDefaultReminderState());
     setActiveAlert(null);
     setPracticingActivity(null);
@@ -426,6 +546,7 @@ export const RemindersProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     activeAlert,
     practicingActivity,
     notificationPermission,
+    soundPreference,
     progress,
     nextReminder,
     toggleActivityEnabled,
@@ -440,6 +561,9 @@ export const RemindersProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     closePracticeModal,
     toggleBrowserNotifications,
     sendTestNotification,
+    triggerTestPopupAlert,
+    updateSoundPreference,
+    previewReminderSound,
     clearRemindersData,
   };
 
