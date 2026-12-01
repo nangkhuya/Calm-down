@@ -17,6 +17,7 @@ import { VI_COPY } from '../../i18n/vi-VN.ts';
 import { useNarrationSettings } from '../../hooks/useNarrationSettings.ts';
 import { usePreferences } from '../../hooks/usePreferences.tsx';
 import { GlobalSearchBar } from '../search/GlobalSearchBar.tsx';
+import { RemindersQuickBell } from './RemindersQuickBell.tsx';
 
 const PRIMARY_NAV_LINKS = [
   { to: '/care', label: VI_COPY.nav.care },
@@ -122,49 +123,53 @@ export const TopNavigation: React.FC = () => {
             <span>{VI_COPY.brand.name}</span>
           </Link>
 
-          {/* Desktop Floating Pill Navigation with sliding elevated active indicator & bottom accent bar */}
-          <nav
-            ref={navRef}
-            aria-label="Điều hướng chính"
-            className="no-scrollbar relative hidden min-w-0 items-center gap-0.5 overflow-x-auto rounded-full border border-[#2B2A26]/8 bg-[#FDFBF7]/95 px-1.5 py-1 text-[13px] shadow-[0_10px_26px_-10px_rgba(43,42,38,0.18),0_2px_6px_-2px_rgba(43,42,38,0.06)] dark:border-white/10 dark:bg-[#2B2923]/95 dark:shadow-[0_10px_26px_-10px_rgba(0,0,0,0.48)] md:flex lg:gap-1 lg:px-2 lg:text-sm"
-          >
-            {/* Sliding elevated active tab highlight + bottom crimson underline */}
-            <span
-              aria-hidden="true"
-              style={{
-                width: `${indicator.width}px`,
-                transform: `translate3d(${indicator.left}px, 0, 0)`,
-              }}
-              className={`pointer-events-none absolute inset-y-1 left-0 z-0 rounded-xl bg-white shadow-[0_3px_10px_-3px_rgba(43,42,38,0.12),0_1px_2px_rgba(43,42,38,0.05)] transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] dark:bg-[#38352E] dark:shadow-[0_3px_10px_-3px_rgba(0,0,0,0.38)] ${
-                indicator.visible ? 'opacity-100' : 'opacity-0'
-              }`}
+          {/* Desktop Floating Pill Navigation + Quick Reminder Bell right next to Nhắc lịch */}
+          <div className="hidden min-w-0 items-center gap-2 md:flex">
+            <nav
+              ref={navRef}
+              aria-label="Điều hướng chính"
+              className="no-scrollbar relative flex min-w-0 items-center gap-0.5 overflow-x-auto rounded-full border border-[#2B2A26]/8 bg-[#FDFBF7]/95 px-1.5 py-1 text-[13px] shadow-[0_10px_26px_-10px_rgba(43,42,38,0.18),0_2px_6px_-2px_rgba(43,42,38,0.06)] dark:border-white/10 dark:bg-[#2B2923]/95 dark:shadow-[0_10px_26px_-10px_rgba(0,0,0,0.48)] lg:gap-1 lg:px-2 lg:text-sm"
             >
-              <span className="absolute bottom-0 left-1 right-1 h-[3px] rounded-full bg-[var(--seal)]" />
-            </span>
+              {/* Sliding elevated active tab highlight + bottom crimson underline */}
+              <span
+                aria-hidden="true"
+                style={{
+                  width: `${indicator.width}px`,
+                  transform: `translate3d(${indicator.left}px, 0, 0)`,
+                }}
+                className={`pointer-events-none absolute inset-y-1 left-0 z-0 rounded-xl bg-white shadow-[0_3px_10px_-3px_rgba(43,42,38,0.12),0_1px_2px_rgba(43,42,38,0.05)] transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] dark:bg-[#38352E] dark:shadow-[0_3px_10px_-3px_rgba(0,0,0,0.38)] ${
+                  indicator.visible ? 'opacity-100' : 'opacity-0'
+                }`}
+              >
+                <span className="absolute bottom-0 left-1 right-1 h-[3px] rounded-full bg-[var(--seal)]" />
+              </span>
 
-            {PRIMARY_NAV_LINKS.map((item) => {
-              const isItemActive = activePrimaryRoute === item.to;
-              return (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  ref={(el) => {
-                    linkRefs.current[item.to] = el;
-                  }}
-                  aria-current={isItemActive ? 'page' : undefined}
-                  className={() =>
-                    `relative z-10 inline-flex min-h-[38px] shrink-0 items-center justify-center whitespace-nowrap rounded-xl px-2.5 py-1.5 transition-colors duration-200 lg:px-3.5 ${
-                      isItemActive
-                        ? 'font-medium text-seal-text'
-                        : 'font-normal text-ink-soft hover:text-ink'
-                    }`
-                  }
-                >
-                  <span>{item.label}</span>
-                </NavLink>
-              );
-            })}
-          </nav>
+              {PRIMARY_NAV_LINKS.map((item) => {
+                const isItemActive = activePrimaryRoute === item.to;
+                return (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    ref={(el) => {
+                      linkRefs.current[item.to] = el;
+                    }}
+                    aria-current={isItemActive ? 'page' : undefined}
+                    className={() =>
+                      `relative z-10 inline-flex min-h-[38px] shrink-0 items-center justify-center whitespace-nowrap rounded-xl px-2.5 py-1.5 transition-colors duration-200 lg:px-3.5 ${
+                        isItemActive
+                          ? 'font-medium text-seal-text'
+                          : 'font-normal text-ink-soft hover:text-ink'
+                      }`
+                    }
+                  >
+                    <span>{item.label}</span>
+                  </NavLink>
+                );
+              })}
+            </nav>
+
+            <RemindersQuickBell />
+          </div>
 
           {/* Utility Controls */}
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -215,37 +220,41 @@ export const TopNavigation: React.FC = () => {
         </div>
       </header>
 
-      {/* Mobile horizontal scrollable text nav bar */}
-      <nav
-        aria-label="Điều hướng chính trên di động"
-        className="no-scrollbar flex items-center gap-1.5 overflow-x-auto border-b border-hairline bg-surface/85 px-4 py-1.5 text-sm md:hidden"
-      >
-        {PRIMARY_NAV_LINKS.map((item) => {
-          const isItemActive = activePrimaryRoute === item.to;
-          return (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              aria-current={isItemActive ? 'page' : undefined}
-              className={() =>
-                `relative inline-flex min-h-[40px] shrink-0 items-center justify-center whitespace-nowrap rounded-xl px-3 py-1.5 transition-all duration-200 ${
-                  isItemActive
-                    ? 'bg-white font-medium text-seal-text shadow-[0_3px_10px_-3px_rgba(43,42,38,0.14)] dark:bg-[#35322B] dark:shadow-[0_3px_10px_-3px_rgba(0,0,0,0.4)]'
-                    : 'font-normal text-ink-soft hover:text-ink'
-                }`
-              }
-            >
-              <span>{item.label}</span>
-              <span
-                aria-hidden="true"
-                className={`pointer-events-none absolute bottom-0 left-1.5 right-1.5 h-[3px] rounded-full bg-[var(--seal)] transition-all duration-200 ${
-                  isItemActive ? 'scale-x-100 opacity-100' : 'scale-x-50 opacity-0'
-                }`}
-              />
-            </NavLink>
-          );
-        })}
-      </nav>
+      {/* Mobile horizontal scrollable text nav bar + Quick Reminder Bell right next to Nhắc lịch */}
+      <div className="flex items-center justify-between gap-2 border-b border-hairline bg-surface/85 px-3 py-1.5 md:hidden">
+        <nav
+          aria-label="Điều hướng chính trên di động"
+          className="no-scrollbar flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto text-sm"
+        >
+          {PRIMARY_NAV_LINKS.map((item) => {
+            const isItemActive = activePrimaryRoute === item.to;
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                aria-current={isItemActive ? 'page' : undefined}
+                className={() =>
+                  `relative inline-flex min-h-[40px] shrink-0 items-center justify-center whitespace-nowrap rounded-xl px-3 py-1.5 transition-all duration-200 ${
+                    isItemActive
+                      ? 'bg-white font-medium text-seal-text shadow-[0_3px_10px_-3px_rgba(43,42,38,0.14)] dark:bg-[#35322B] dark:shadow-[0_3px_10px_-3px_rgba(0,0,0,0.4)]'
+                      : 'font-normal text-ink-soft hover:text-ink'
+                  }`
+                }
+              >
+                <span>{item.label}</span>
+                <span
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute bottom-0 left-1.5 right-1.5 h-[3px] rounded-full bg-[var(--seal)] transition-all duration-200 ${
+                    isItemActive ? 'scale-x-100 opacity-100' : 'scale-x-50 opacity-0'
+                  }`}
+                />
+              </NavLink>
+            );
+          })}
+        </nav>
+
+        <RemindersQuickBell compact />
+      </div>
 
       {/* Thanh tìm kiếm toàn ứng dụng: mặc định nằm ngay dưới nút Riêng tư, mở rộng sang trái (ẩn ở trang Hồ Koi) */}
       {!isKoiPondScreen && (

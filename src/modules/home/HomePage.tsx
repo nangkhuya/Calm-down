@@ -75,11 +75,15 @@ export const HomePage: React.FC = () => {
   );
 
   useEffect(() => {
-    const timer = window.setInterval(() => {
+    const timer = window.setTimeout(() => {
       setMn10Index((prev) => getNextMn10Index(prev));
     }, MN10_ROTATION_INTERVAL_MS);
-    return () => window.clearInterval(timer);
-  }, []);
+    return () => window.clearTimeout(timer);
+  }, [mn10Index]);
+
+  const handleAdvanceContemplation = () => {
+    setMn10Index((prev) => getNextMn10Index(prev));
+  };
 
   useEffect(() => {
     let active = true;
@@ -132,7 +136,13 @@ export const HomePage: React.FC = () => {
             <h1 className="mt-2 font-serif-zen text-3xl font-medium tracking-tight text-ink sm:mt-2.5 sm:text-[3.1rem]">
               {greeting}
             </h1>
-            <div className="mt-2 flex items-start gap-2.5 text-sm text-ink-soft sm:mt-2.5 sm:text-base">
+            <button
+              type="button"
+              onClick={handleAdvanceContemplation}
+              title="Chạm để chuyển câu quán niệm tiếp theo (tự chuyển mỗi 30 giây)"
+              aria-label={`Câu quán niệm hiện tại: ${activeContemplation.text}. Chạm để chuyển câu tiếp theo.`}
+              className="group mt-2 flex w-full cursor-pointer items-start gap-2.5 rounded-xl py-0.5 pr-2 text-left text-sm text-ink-soft transition-colors hover:text-ink sm:mt-2.5 sm:text-base"
+            >
               <div className="-mt-1.5 shrink-0">
                 <SealProgressRing
                   cycleKey={mn10Index}
@@ -159,13 +169,13 @@ export const HomePage: React.FC = () => {
                         (<em>{activeContemplation.paliTerm}</em>).
                       </>
                     )}{' '}
-                    <span className="text-[0.88em] text-ink-faint">
+                    <span className="text-[0.88em] text-ink-faint transition-colors group-hover:text-ink-soft">
                       ({MN10_SOURCE_LABEL})
                     </span>
                   </motion.span>
                 </AnimatePresence>
               </div>
-            </div>
+            </button>
           </div>
         </header>
 
