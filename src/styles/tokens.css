@@ -120,6 +120,10 @@
   --media-bg-from: #34362D;
   --media-ink: #EDE6D8;
 
+  /* Notification modal / banner surface (distinct from paper, within sage-mist palette) */
+  --notification-surface: linear-gradient(155deg, rgba(235, 241, 232, 0.97) 0%, rgba(224, 233, 221, 0.97) 100%);
+  --notification-border: rgba(85, 105, 90, 0.28);
+
   /* Typography weights */
   --heading-weight: 500;
 
@@ -263,6 +267,10 @@
   --media-bg-from: #27374A;
   --media-ink: #F2F7FB;
 
+  /* Notification modal / banner surface (distinct from cool mist paper) */
+  --notification-surface: linear-gradient(155deg, rgba(222, 236, 245, 0.97) 0%, rgba(210, 228, 240, 0.97) 100%);
+  --notification-border: rgba(43, 91, 109, 0.26);
+
   --heading-weight: 500;
 
   /* Legacy CSS variable aliases */
@@ -403,6 +411,10 @@
   --media-bg: #1C1B18;
   --media-bg-from: #2C2A24;
   --media-ink: #EDE6D8;
+
+  /* Notification modal / banner surface (distinct from dark paper & cards) */
+  --notification-surface: linear-gradient(155deg, rgba(44, 52, 45, 0.97) 0%, rgba(36, 43, 37, 0.97) 100%);
+  --notification-border: rgba(169, 189, 169, 0.24);
 
   --heading-weight: 500;
 

@@ -112,6 +112,12 @@
       transform 180ms ease;
   }
 
+  .zen-notification-surface {
+    background-image: var(--notification-surface);
+    border-color: var(--notification-border);
+    color: var(--ink);
+  }
+
   .zen-btn-primary {
     display: inline-flex;
     align-items: center;
@@ -410,20 +416,20 @@
     accent-color: var(--btn-primary-bg);
   }
 
-  /* Hero Focus Card ("Điều nhỏ cho lúc này") — Mobile Compact Split & Desktop 2-col */
+  /* Hero Focus Card ("Điều nhỏ cho lúc này") — Balanced 2-col split */
   .hero-focus-card {
     padding: 20px;
   }
 
   @media (min-width: 480px) {
     .hero-focus-card {
-      padding: 24px;
+      padding: 24px 26px;
     }
   }
 
   @media (min-width: 640px) {
     .hero-focus-card {
-      padding: 36px;
+      padding: 28px 34px;
     }
   }
 
@@ -432,62 +438,75 @@
     container-type: inline-size;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
     column-gap: 16px;
-    row-gap: 0;
   }
 
-  .hero-focus-eyebrow {
-    grid-column: 1 / -1;
-    grid-row: 1;
-    margin-bottom: 12px;
-  }
-
-  .hero-focus-copy {
+  .hero-focus-content {
     position: relative;
     z-index: 10;
     grid-column: 1;
-    grid-row: 2;
+    grid-row: 1;
     align-self: center;
     min-width: 0;
   }
 
+  .hero-focus-eyebrow {
+    margin-bottom: 8px;
+  }
+
+  .hero-focus-heading-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
   .hero-focus-title {
-    font-size: clamp(28px, 8vw, 34px);
-    line-height: 1.1;
+    min-width: 0;
+    font-size: clamp(24px, 6.2vw, 32px);
+    line-height: 1.15;
     text-wrap: balance;
   }
 
   @media (max-width: 360px) {
     .hero-focus-title {
-      font-size: 26px;
+      font-size: 22px;
     }
   }
 
+  .hero-focus-arrow-btn {
+    min-height: 38px;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border-radius: 9999px;
+  }
+
   .hero-focus-desc {
-    margin-top: 6px;
-    font-size: 16px;
+    margin-top: 8px;
+    font-size: 15px;
     line-height: 1.5;
-    max-width: 22ch;
+    max-width: 26ch;
   }
 
   .hero-focus-clock-slot {
     position: relative;
     z-index: 1;
     grid-column: 2;
-    grid-row: 2;
+    grid-row: 1;
     align-self: center;
     justify-self: end;
     display: flex;
     align-items: center;
     justify-content: center;
-    width: clamp(104px, 30vw, 136px);
+    width: clamp(96px, 26vw, 128px);
     aspect-ratio: 1 / 1;
     max-width: 100%;
   }
 
   @media (max-width: 360px) {
     .hero-focus-clock-slot {
-      width: 96px;
+      width: 88px;
     }
   }
 
@@ -496,22 +515,9 @@
     height: 100%;
   }
 
-  .hero-focus-cta {
-    position: relative;
-    z-index: 10;
-    grid-column: 1 / -1;
-    grid-row: 3;
-    margin-top: 20px;
-  }
-
-  .hero-focus-cta-btn {
-    width: 100%;
-    min-height: 52px;
-  }
-
   /* When card inner width forces left column < 150px (e.g. 320px portrait), tuck clock into background */
   @container (max-width: 261px) {
-    .hero-focus-copy {
+    .hero-focus-content {
       grid-column: 1 / -1;
     }
 
@@ -519,47 +525,57 @@
       position: absolute;
       right: 0;
       top: 50%;
-      width: 96px;
+      width: 92px;
       transform: translateY(-50%);
-      opacity: 0.12;
+      opacity: 0.14;
       pointer-events: none;
       z-index: 0;
     }
   }
 
-  /* Mobile landscape (480px-599px) uses horizontal 2-column split */
-  @media (min-width: 480px) and (max-width: 599px) and (orientation: landscape) {
+  @media (min-width: 480px) and (max-width: 599px) {
     .hero-focus-grid {
-      grid-template-columns: minmax(0, 1fr) auto;
       column-gap: 20px;
     }
 
-    .hero-focus-eyebrow {
-      grid-column: 1;
-      grid-row: 1;
-      margin-bottom: 8px;
+    .hero-focus-clock-slot {
+      width: 132px;
+    }
+  }
+
+  /* Tablet & Desktop (>= 600px) balanced 2-column layout */
+  @media (min-width: 600px) {
+    .hero-focus-grid {
+      column-gap: 28px;
     }
 
-    .hero-focus-copy {
-      grid-column: 1;
-      grid-row: 2;
-      align-self: start;
-      max-width: 26rem;
+    .hero-focus-content {
+      max-width: 28rem;
+    }
+
+    .hero-focus-eyebrow {
+      margin-bottom: 10px;
+    }
+
+    .hero-focus-heading-row {
+      gap: 12px;
+    }
+
+    .hero-focus-title {
+      font-size: 2.25rem;
+      line-height: 1.16;
+    }
+
+    .hero-focus-arrow-btn {
+      min-height: 40px;
+      width: 40px;
+      height: 40px;
     }
 
     .hero-focus-desc {
-      max-width: 26rem;
-    }
-
-    .hero-focus-cta {
-      grid-column: 1;
-      grid-row: 3;
-      margin-top: 18px;
-    }
-
-    .hero-focus-cta-btn {
-      width: auto;
-      min-height: 44px;
+      margin-top: 10px;
+      font-size: 16px;
+      max-width: 28rem;
     }
 
     .hero-focus-clock-slot {
@@ -567,77 +583,20 @@
       transform: none;
       opacity: 1;
       pointer-events: auto;
-      grid-column: 2;
-      grid-row: 1 / span 3;
-      align-self: center;
       justify-self: center;
       width: 152px;
     }
   }
 
-  /* Tablet & Desktop (>= 600px) preserves 2-column layout */
-  @media (min-width: 600px) {
-    .hero-focus-grid {
-      grid-template-columns: minmax(0, 1fr) auto;
-      column-gap: 24px;
-    }
-
-    .hero-focus-eyebrow {
-      grid-column: 1;
-      grid-row: 1;
-      margin-bottom: 8px;
-    }
-
-    .hero-focus-copy {
-      grid-column: 1;
-      grid-row: 2;
-      align-self: start;
-      max-width: 28rem;
-    }
-
-    .hero-focus-title {
-      font-size: 2.25rem;
-      line-height: 1.2;
-    }
-
-    .hero-focus-desc {
-      margin-top: 8px;
-      max-width: 28rem;
-    }
-
-    .hero-focus-cta {
-      grid-column: 1;
-      grid-row: 3;
-      margin-top: 24px;
-    }
-
-    .hero-focus-cta-btn {
-      width: auto;
-      min-height: 44px;
-    }
-
-    .hero-focus-clock-slot {
-      position: static;
-      transform: none;
-      opacity: 1;
-      pointer-events: auto;
-      grid-column: 2;
-      grid-row: 1 / span 3;
-      align-self: center;
-      justify-self: center;
-      width: clamp(184px, 31vw, 224px);
-    }
-  }
-
   @media (min-width: 640px) {
     .hero-focus-clock-slot {
-      width: 14rem;
+      width: 164px;
     }
   }
 
   @media (min-width: 768px) {
     .hero-focus-clock-slot {
-      width: 15rem;
+      width: 172px;
     }
   }
 

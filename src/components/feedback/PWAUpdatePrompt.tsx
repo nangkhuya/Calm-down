@@ -71,12 +71,12 @@ export const PWAUpdatePrompt: React.FC = () => {
           }
           className="fixed right-3 top-[calc(4.15rem+env(safe-area-inset-top))] z-[110] w-[min(308px,calc(100vw-1.5rem))] sm:right-5 sm:top-[calc(4.75rem+env(safe-area-inset-top))]"
         >
-          <div className="overflow-hidden rounded-[18px] border border-hairline bg-surface/94 text-ink shadow-[0_18px_42px_-14px_rgba(43,42,38,0.22),0_4px_12px_-4px_rgba(43,42,38,0.08)] backdrop-blur-2xl dark:shadow-[0_20px_44px_-12px_rgba(0,0,0,0.65),0_4px_14px_-4px_rgba(0,0,0,0.38)]">
+          <div className="zen-notification-surface overflow-hidden rounded-[18px] border shadow-[0_18px_42px_-14px_rgba(43,42,38,0.22),0_4px_12px_-4px_rgba(43,42,38,0.08)] backdrop-blur-2xl dark:shadow-[0_20px_44px_-12px_rgba(0,0,0,0.65),0_4px_14px_-4px_rgba(0,0,0,0.38)]">
             {/* Compact notification header aligned with ReminderBanner */}
             <div className="flex items-center gap-2 px-3.5 pt-2.5">
               <span
                 aria-hidden="true"
-                className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[8px] border border-hairline bg-mist text-sage-deep"
+                className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[8px] border border-sage/30 bg-surface/85 text-sage-deep"
               >
                 <RefreshCw
                   className={`h-3 w-3 ${isApplyingRestart ? 'animate-spin' : ''}`}
@@ -98,7 +98,7 @@ export const PWAUpdatePrompt: React.FC = () => {
             <div className="px-3.5 pb-3 pt-1.5">
               <h2
                 id="app-restart-update-title"
-                className="font-serif-zen text-[1.0625rem] font-medium leading-snug text-ink"
+                className="font-serif-zen text-[1.0625rem] font-semibold leading-snug text-[#7D1E2E] dark:text-[#DF7A84]"
               >
                 {isErrorRecovery ? 'Cần đồng bộ lại phiên bản' : 'Đã có phiên bản mới'}
               </h2>

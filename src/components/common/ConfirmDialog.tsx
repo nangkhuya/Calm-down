@@ -46,7 +46,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
         if (e.target === e.currentTarget) onCancel();
       }}
     >
-      <div className="zen-card max-h-[calc(100dvh-1.5rem)] w-full max-w-md overflow-y-auto p-5 zen-scrollbar sm:max-h-[calc(100dvh-2.5rem)] sm:p-7">
+      <div className="zen-card zen-notification-surface max-h-[calc(100dvh-1.5rem)] w-full max-w-md overflow-y-auto p-5 zen-scrollbar sm:max-h-[calc(100dvh-2.5rem)] sm:p-7">
         <h2
           id="confirm-dialog-title"
           className="font-serif-zen text-xl font-medium text-ink sm:text-2xl"

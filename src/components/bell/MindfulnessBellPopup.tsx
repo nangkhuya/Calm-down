@@ -90,7 +90,7 @@ export const MindfulnessBellPopup: React.FC = () => {
         role="status"
         aria-live="polite"
         onClick={(e) => e.stopPropagation()}
-        className={`zen-card zen-scrollbar max-h-[calc(100dvh-1.5rem)] w-full max-w-md overflow-y-auto px-6 py-7 text-center sm:max-h-[calc(100dvh-2.5rem)] sm:px-7 sm:py-8 ${
+        className={`zen-card zen-notification-surface zen-scrollbar max-h-[calc(100dvh-1.5rem)] w-full max-w-md overflow-y-auto px-6 py-7 text-center sm:max-h-[calc(100dvh-2.5rem)] sm:px-7 sm:py-8 ${
           prefersReduced ? '' : 'transition-all duration-300 ease-out'
         } ${visible ? 'translate-y-0 opacity-100' : 'translate-y-1.5 opacity-0'}`}
       >

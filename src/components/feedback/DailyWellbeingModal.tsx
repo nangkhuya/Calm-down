@@ -108,7 +108,7 @@ export const DailyWellbeingModal: React.FC<DailyWellbeingModalProps> = ({ open, 
         aria-modal="true"
         aria-labelledby="daily-wellbeing-title"
         onClick={(e) => e.stopPropagation()}
-        className={`zen-card zen-scrollbar relative max-h-[calc(100dvh-1.5rem)] w-full max-w-md overflow-y-auto px-4 py-6 sm:max-h-[calc(100dvh-2.5rem)] sm:max-w-xl sm:px-8 sm:py-9 ${
+        className={`zen-card zen-notification-surface zen-scrollbar relative max-h-[calc(100dvh-1.5rem)] w-full max-w-md overflow-y-auto px-4 py-6 sm:max-h-[calc(100dvh-2.5rem)] sm:max-w-xl sm:px-8 sm:py-9 ${
           prefersReduced ? '' : 'transition-all duration-300 ease-out'
         } ${visible ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'}`}
       >
@@ -140,7 +140,7 @@ export const DailyWellbeingModal: React.FC<DailyWellbeingModalProps> = ({ open, 
                   type="button"
                   onClick={() => handleSelectOption(option)}
                   aria-label={`Chọn mức năng lượng ${option.percent}%, ${option.label}`}
-                  className="group flex min-h-[144px] cursor-pointer flex-col items-center justify-between rounded-2xl border border-hairline bg-paper/75 px-2 py-4 text-center transition-[border-color,background-color,transform,box-shadow] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:border-sage/55 hover:bg-mist/45 active:scale-[0.98] sm:min-h-[178px] sm:px-4 sm:py-5"
+                  className="group flex min-h-[144px] cursor-pointer flex-col items-center justify-between rounded-2xl border border-hairline bg-paper/85 px-2 py-4 text-center transition-[border-color,background-color,transform,box-shadow] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:border-sage/55 hover:bg-surface active:scale-[0.98] sm:min-h-[178px] sm:px-4 sm:py-5"
                 >
                   <CloverBatteryIllustration
                     levelId={option.id}

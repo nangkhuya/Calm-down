@@ -181,8 +181,8 @@ export const RemindersQuickBell: React.FC<RemindersQuickBellProps> = ({
       aria-label="Todo và lịch cảm xúc"
       className={
         isMobileViewport
-          ? 'animate-view-enter flex max-h-[min(86dvh,600px)] w-[calc(100vw-24px)] max-w-[376px] flex-col overflow-hidden rounded-[22px] border border-hairline bg-surface shadow-[0_24px_60px_-14px_rgba(43,42,38,0.32)] dark:shadow-[0_24px_60px_-14px_rgba(0,0,0,0.72)]'
-          : 'animate-view-enter absolute right-0 z-50 mt-2 flex max-h-[min(80dvh,600px)] w-[23.5rem] max-w-[calc(100vw-24px)] flex-col overflow-hidden rounded-2xl border border-hairline bg-surface shadow-[0_18px_42px_-12px_rgba(43,42,38,0.26)] dark:shadow-[0_18px_42px_-12px_rgba(0,0,0,0.68)] sm:w-[24.5rem]'
+          ? 'animate-view-enter zen-notification-surface flex max-h-[min(86dvh,600px)] w-[calc(100vw-24px)] max-w-[376px] flex-col overflow-hidden rounded-[22px] border shadow-[0_24px_60px_-14px_rgba(43,42,38,0.32)] dark:shadow-[0_24px_60px_-14px_rgba(0,0,0,0.72)]'
+          : 'animate-view-enter zen-notification-surface absolute right-0 z-50 mt-2 flex max-h-[min(80dvh,600px)] w-[23.5rem] max-w-[calc(100vw-24px)] flex-col overflow-hidden rounded-2xl border shadow-[0_18px_42px_-12px_rgba(43,42,38,0.26)] dark:shadow-[0_18px_42px_-12px_rgba(0,0,0,0.68)] sm:w-[24.5rem]'
       }
     >
       {/* Dòng đầu: Nút "Todo" + Nút "Cảm xúc" + Nút đóng (hoạt động như Âm lượng & Hẹn giờ) */}

@@ -188,12 +188,12 @@ export const ReminderBanner: React.FC = () => {
     >
       <div
         ref={cardRef}
-        className="overflow-hidden rounded-[22px] border border-hairline bg-surface/94 text-ink shadow-[0_22px_52px_-14px_rgba(43,42,38,0.24),0_4px_14px_-4px_rgba(43,42,38,0.08)] backdrop-blur-2xl dark:shadow-[0_24px_54px_-12px_rgba(0,0,0,0.68),0_4px_16px_-4px_rgba(0,0,0,0.4)]"
+        className="zen-notification-surface overflow-hidden rounded-[22px] border shadow-[0_22px_52px_-14px_rgba(43,42,38,0.24),0_4px_14px_-4px_rgba(43,42,38,0.08)] backdrop-blur-2xl dark:shadow-[0_24px_54px_-12px_rgba(0,0,0,0.68),0_4px_16px_-4px_rgba(0,0,0,0.4)]"
       >
         {/* Top Apple-like notification header */}
         <div className="flex items-center justify-between gap-2 px-4 pt-3.5">
           <div className="flex min-w-0 items-center gap-2">
-            <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[10px] border border-hairline bg-mist text-sage-deep">
+            <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[10px] border border-sage/30 bg-surface/85 text-sage-deep">
               {activeAlert.kind === 'self-kindness' ? (
                 <Sparkles className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
               ) : activeAlert.kind === 'worry-time' ? (
@@ -429,7 +429,7 @@ export const ReminderBanner: React.FC = () => {
                       onClick={() => handleSelectSound(option.id)}
                       className={`inline-flex min-h-[30px] items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
                         selected
-                          ? 'border-sage-deep/50 bg-mist text-sage-deep'
+                          ? 'border-sage-deep/55 bg-surface text-sage-deep shadow-[0_1px_2px_rgba(43,42,38,0.08)] dark:bg-sage/20 dark:text-ink'
                           : 'border-hairline bg-paper/80 text-ink-soft hover:border-sage/40 hover:text-ink'
                       }`}
                     >

@@ -101,7 +101,7 @@ export const MindfulPauseModal: React.FC = () => {
       aria-modal="true"
       aria-labelledby="mindful-pause-title"
     >
-      <div className="zen-card zen-scrollbar max-h-[calc(100dvh-1.5rem)] w-full max-w-md overflow-y-auto p-5 text-ink sm:max-h-[calc(100dvh-2.5rem)] sm:p-7">
+      <div className="zen-card zen-notification-surface zen-scrollbar max-h-[calc(100dvh-1.5rem)] w-full max-w-md overflow-y-auto p-5 text-ink sm:max-h-[calc(100dvh-2.5rem)] sm:p-7">
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="zen-label">Khoảng dừng chánh niệm</p>

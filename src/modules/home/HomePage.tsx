@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Cloud, Feather, Heart, Wind } from 'lucide-react';
+import { ChevronRight, Cloud, Feather, Flower2, Heart, Wind } from 'lucide-react';
 import { NowClock } from '../../components/artwork/index.ts';
 import { DhammapadaModal } from '../../components/dhammapada/DhammapadaModal.tsx';
 import { getDailyDhammapadaVerse } from '../../data/dhammapada.ts';
@@ -54,6 +54,26 @@ const PRACTICE_VISUALS: Record<string, PracticeVisualConfig> = {
 
 function staggerStyle(step: number): React.CSSProperties {
   return { ['--stagger-delay' as string]: `${step * 60}ms` };
+}
+
+function MeditationIcon({ className = 'h-4 w-4' }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
+      <circle cx="12" cy="5.5" r="2.2" />
+      <path d="M7.5 13.5c1-2.6 2.6-4 4.5-4s3.5 1.4 4.5 4" />
+      <path d="M9.5 14.8c.8.6 1.6.9 2.5.9s1.7-.3 2.5-.9" />
+      <path d="M5.5 17.5c1.6-2 3.8-2.5 6.5-2.5s4.9.5 6.5 2.5c-1.8 1.3-4.1 2-6.5 2s-4.7-.7-6.5-2Z" />
+    </svg>
+  );
 }
 
 export const HomePage: React.FC = () => {
@@ -195,15 +215,30 @@ export const HomePage: React.FC = () => {
         >
 
           <div className="hero-focus-grid">
-            <p className="hero-focus-eyebrow zen-label">Điều nhỏ cho lúc này</p>
+            <div className="hero-focus-content">
+              <p className="hero-focus-eyebrow zen-label">Điều nhỏ cho lúc này</p>
 
-            <div className="hero-focus-copy">
-              <h2
-                id="hero-focus-heading"
-                className="hero-focus-title font-serif-zen font-medium text-ink"
-              >
-                Trở về hơi thở
-              </h2>
+              <div className="hero-focus-heading-row">
+                <h2
+                  id="hero-focus-heading"
+                  className="hero-focus-title font-serif-zen font-medium text-ink"
+                >
+                  Trở về hơi thở
+                </h2>
+                <Link
+                  to={`/practice?exercise=${heroExercise.id}`}
+                  aria-label="Thở cùng nhau — Trở về hơi thở"
+                  title="Thở cùng nhau"
+                  className="zen-btn-primary hero-focus-arrow-btn group shrink-0"
+                >
+                  <ChevronRight
+                    className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 sm:h-[18px] sm:w-[18px]"
+                    strokeWidth={2}
+                    aria-hidden="true"
+                  />
+                </Link>
+              </div>
+
               <p className="hero-focus-desc text-ink-soft">
                 Một phút dừng lại giữa guồng quay.
               </p>
@@ -212,15 +247,6 @@ export const HomePage: React.FC = () => {
             {/* Right artwork slot: Real-time hand-drawn "Now" clock */}
             <div className="hero-focus-clock-slot">
               <NowClock className="hero-focus-clock" />
-            </div>
-
-            <div className="hero-focus-cta">
-              <Link
-                to={`/practice?exercise=${heroExercise.id}`}
-                className="zen-btn-primary hero-focus-cta-btn text-sm"
-              >
-                Thở cùng nhau
-              </Link>
             </div>
           </div>
         </section>
@@ -258,8 +284,12 @@ export const HomePage: React.FC = () => {
           className="animate-stagger-enter space-y-4"
         >
           <div className="flex items-baseline justify-between gap-4">
-            <h2 id="home-practice-heading" className="zen-label">
-              Thực tập
+            <h2
+              id="home-practice-heading"
+              className="zen-label inline-flex items-center gap-2 text-[13px] font-semibold tracking-[0.12em] text-[#7D1E2E] dark:text-[#DF7A84]"
+            >
+              <MeditationIcon className="h-[17px] w-[17px] shrink-0" />
+              <span>Thực tập</span>
             </h2>
             <Link
               to="/practice"
@@ -281,8 +311,12 @@ export const HomePage: React.FC = () => {
           style={staggerStyle(4)}
           className="animate-stagger-enter border-t border-hairline pt-6"
         >
-          <h2 id="home-garden-heading" className="zen-label">
-            Vườn Tâm
+          <h2
+            id="home-garden-heading"
+            className="zen-label inline-flex items-center gap-2 text-[13px] font-semibold tracking-[0.12em] text-[#7D1E2E] dark:text-[#DF7A84]"
+          >
+            <Flower2 className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <span>Vườn Tâm</span>
           </h2>
           <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
             <p className="text-base text-ink-soft">
@@ -294,22 +328,6 @@ export const HomePage: React.FC = () => {
             >
               Xem xu hướng &amp; lịch sử
             </Link>
-          </div>
-        </section>
-
-        {/* 6. Thẻ nhắc nhỏ cuối trang */}
-        <section
-          aria-label="Lời nhắc chánh niệm"
-          style={staggerStyle(5)}
-          className="animate-stagger-enter"
-        >
-          <div className="rounded-[24px] border border-hairline bg-surface px-6 py-7 sm:px-8">
-            <p className="font-serif-zen text-2xl font-medium text-ink">
-              Chánh Niệm - Tỉnh Giác
-            </p>
-            <p className="mt-1 font-serif-zen text-base italic text-ink-soft">
-              (thở vào, thở ra)
-            </p>
           </div>
         </section>
       </div>

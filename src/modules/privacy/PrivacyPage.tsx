@@ -1311,7 +1311,7 @@ export const PrivacyPage: React.FC = () => {
               if (e.target === e.currentTarget) setConfirmClearStep2Open(false);
             }}
           >
-            <div className="zen-card max-h-[calc(100dvh-1.5rem)] w-full max-w-md space-y-4 overflow-y-auto p-5 zen-scrollbar sm:max-h-[calc(100dvh-2.5rem)] sm:p-6">
+            <div className="zen-card zen-notification-surface max-h-[calc(100dvh-1.5rem)] w-full max-w-md space-y-4 overflow-y-auto p-5 zen-scrollbar sm:max-h-[calc(100dvh-2.5rem)] sm:p-6">
               <h2
                 id="wipe-step2-title"
                 className="font-serif-zen text-xl font-medium text-ink sm:text-2xl"
@@ -1383,7 +1383,7 @@ export const PrivacyPage: React.FC = () => {
               if (e.target === e.currentTarget) setInstallGuideOpen(false);
             }}
           >
-            <div className="zen-card zen-scrollbar max-h-[calc(100dvh-1.5rem)] w-full max-w-lg space-y-4 overflow-y-auto p-5 sm:max-h-[calc(100dvh-2.5rem)] sm:p-6">
+            <div className="zen-card zen-notification-surface zen-scrollbar max-h-[calc(100dvh-1.5rem)] w-full max-w-lg space-y-4 overflow-y-auto p-5 sm:max-h-[calc(100dvh-2.5rem)] sm:p-6">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-2 text-sage-deep">
                   <HelpCircle className="h-5 w-5 shrink-0" strokeWidth={1.6} aria-hidden="true" />
