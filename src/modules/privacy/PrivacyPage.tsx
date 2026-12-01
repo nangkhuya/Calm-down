@@ -631,7 +631,7 @@ export const PrivacyPage: React.FC = () => {
                     </span>
                     <span className="font-mono-tabular text-[11px] text-ink-faint">
                       {group.status === 'released'
-                        ? `Đã phát hành · ${group.changes.length}/${versionSummary.changesPerBump} thay đổi`
+                        ? `Đã phát hành · ${group.changes.length} thay đổi${group.date ? ` · ${group.date}` : ''}`
                         : `Đang tích lũy · ${group.changes.length}/${versionSummary.changesPerBump} thay đổi`}
                     </span>
                   </div>

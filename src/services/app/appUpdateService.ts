@@ -2,7 +2,8 @@ import { isStandaloneHtml } from '../../utils/standaloneAssets.ts';
 import {
   calculateVersionSummary,
   compareSemverVersions,
-  RELEASE_CHANGES,
+  getAllReleaseChanges,
+  getLatestReleaseTimestamp,
   type AppVersionCalculation,
 } from './appReleaseNotes.ts';
 
@@ -227,7 +228,7 @@ export function markAutoReloadAttempt(
 }
 
 export function getComputedAppVersionSummary(): AppVersionCalculation {
-  return calculateVersionSummary(RELEASE_CHANGES.length);
+  return calculateVersionSummary(getAllReleaseChanges());
 }
 
 export function getCurrentAppBuildInfo(): AppBuildInfo {
@@ -243,7 +244,7 @@ export function getCurrentAppBuildInfo(): AppBuildInfo {
   const buildTime =
     typeof __APP_BUILD_TIME__ !== 'undefined' && __APP_BUILD_TIME__.trim()
       ? __APP_BUILD_TIME__.trim()
-      : FALLBACK_BUILD_TIME;
+      : getLatestReleaseTimestamp() || FALLBACK_BUILD_TIME;
   return {
     version,
     buildTime,

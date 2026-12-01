@@ -143,9 +143,11 @@ test('formatAppDateTime formats valid ISO timestamps and ignores invalid ones', 
   assert.equal(formatAppDateTime(null), '');
 });
 
-test('calculateVersionSummary increments patch once per 5 changes from v1.2.0', async () => {
+test('calculateVersionSummary computes version from release entries and numeric counts', async () => {
   const {
     calculateVersionSummary,
+    compareSemverVersions,
+    getAllReleaseChanges,
     getGroupedReleaseHistory,
     RELEASE_CHANGES,
   } = await import('./appReleaseNotes.ts');
@@ -168,13 +170,28 @@ test('calculateVersionSummary increments patch once per 5 changes from v1.2.0', 
   const atTen = calculateVersionSummary(10, '1.2.0', 5);
   assert.equal(atTen.version, '1.2.2');
 
-  const currentSummary = calculateVersionSummary(RELEASE_CHANGES.length);
-  assert.ok(RELEASE_CHANGES.length >= 10);
-  assert.equal(currentSummary.version, '1.2.2');
+  const allChanges = getAllReleaseChanges();
+  const currentSummary = calculateVersionSummary(allChanges);
+  assert.ok(RELEASE_CHANGES.length >= 15);
+  assert.ok(compareSemverVersions(currentSummary.version, '1.2.4') >= 0);
 
-  const groups = getGroupedReleaseHistory();
+  const withAutoBump = calculateVersionSummary([
+    ...allChanges,
+    {
+      id: 'auto-test-bump',
+      area: 'Hệ thống',
+      summary: 'Thử nghiệm tự động tăng phiên bản.',
+      date: '01/12/2026',
+      version: currentSummary.nextVersion,
+    },
+  ]);
+  assert.equal(withAutoBump.version, currentSummary.nextVersion);
+
+  const groups = getGroupedReleaseHistory(allChanges);
   assert.ok(groups.some((g) => g.version === '1.2.1' && g.status === 'released' && g.changes.length === 5));
   assert.ok(groups.some((g) => g.version === '1.2.2' && g.status === 'released' && g.changes.length === 5));
+  assert.ok(groups.some((g) => g.version === '1.2.4' && g.status === 'released'));
+  assert.equal(groups[0]?.version, currentSummary.version);
 
   assert.equal(resolveNewestBuildVersion('1.2.0', '1.2.1', '1.2.0'), '1.2.1');
 });

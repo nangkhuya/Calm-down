@@ -5,7 +5,12 @@ import path from 'node:path';
 import {defineConfig, type Plugin} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 import {
+  readReleaseHashState,
+  syncReleaseSnapshots,
+} from './scripts/releaseSnapshotSync.ts';
+import {
   calculateVersionSummary,
+  compareSemverVersions,
   RELEASE_CHANGES,
 } from './src/services/app/appReleaseNotes.ts';
 
@@ -20,28 +25,61 @@ function readPackageVersion(): string {
   } catch {
     // Fallback below
   }
-  return '1.2.0';
+  return '1.2.4';
 }
 
-function getBuildVersionSummary() {
+function getBuildVersionSummary(syncVersion?: string) {
   const pkgVersion = readPackageVersion();
-  const computed = calculateVersionSummary(RELEASE_CHANGES.length);
+  const hashState = readReleaseHashState(__dirname);
+  const combinedEntries = [
+    ...RELEASE_CHANGES,
+    ...hashState.autoChanges,
+  ];
+  const computed = calculateVersionSummary(combinedEntries);
+  let version = computed.version || pkgVersion;
+  if (syncVersion && compareSemverVersions(syncVersion, version) > 0) {
+    version = syncVersion;
+  }
   return {
     ...computed,
-    version: computed.version || pkgVersion,
+    version,
+    lastUpdatedAt: hashState.lastUpdatedAt,
   };
 }
 
 function appVersionManifestPlugin(initialBuildTime: string): Plugin {
+  let lastSyncAt = 0;
+
   return {
     name: 'antam-app-version-manifest',
     configureServer(server) {
       server.middlewares.use('/version.json', (_req, res) => {
-        const summary = getBuildVersionSummary();
+        const nowMs = Date.now();
+        let syncVersion: string | undefined;
+        let syncedBuildTime: string | undefined;
+        if (nowMs - lastSyncAt > 3000) {
+          lastSyncAt = nowMs;
+          try {
+            const syncRes = syncReleaseSnapshots(__dirname);
+            syncVersion = syncRes.latestVersion;
+            syncedBuildTime = syncRes.lastUpdatedAt;
+            if (syncRes.changed) {
+              const snapFile = path.resolve(__dirname, 'src/services/app/releaseSnapshots.ts');
+              const notesFile = path.resolve(__dirname, 'src/services/app/appReleaseNotes.ts');
+              const modSnap = server.moduleGraph.getModuleById(snapFile);
+              if (modSnap) server.moduleGraph.invalidateModule(modSnap);
+              const modNotes = server.moduleGraph.getModuleById(notesFile);
+              if (modNotes) server.moduleGraph.invalidateModule(modNotes);
+            }
+          } catch {
+            // Keep existing version summary on transient read error
+          }
+        }
+        const summary = getBuildVersionSummary(syncVersion);
         const payload = JSON.stringify(
           {
             version: summary.version,
-            buildTime: initialBuildTime,
+            buildTime: syncedBuildTime || summary.lastUpdatedAt || initialBuildTime,
             totalChanges: summary.totalChanges,
             pendingChanges: summary.pendingChanges,
             changesPerBump: summary.changesPerBump,
@@ -60,7 +98,7 @@ function appVersionManifestPlugin(initialBuildTime: string): Plugin {
       const payload = JSON.stringify(
         {
           version: summary.version,
-          buildTime: initialBuildTime,
+          buildTime: summary.lastUpdatedAt || initialBuildTime,
           totalChanges: summary.totalChanges,
           pendingChanges: summary.pendingChanges,
           changesPerBump: summary.changesPerBump,
@@ -79,9 +117,10 @@ function appVersionManifestPlugin(initialBuildTime: string): Plugin {
 }
 
 export default defineConfig(() => {
-  const summary = getBuildVersionSummary();
+  const syncRes = syncReleaseSnapshots(__dirname);
+  const summary = getBuildVersionSummary(syncRes.latestVersion);
   const appVersion = summary.version;
-  const appBuildTime = new Date().toISOString();
+  const appBuildTime = syncRes.lastUpdatedAt || new Date().toISOString();
 
   return {
     define: {
@@ -295,7 +334,15 @@ export default defineConfig(() => {
       // Do not modify—file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',
       // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
-      watch: process.env.DISABLE_HMR === 'true' ? null : {},
+      watch:
+        process.env.DISABLE_HMR === 'true'
+          ? null
+          : {
+              ignored: [
+                '**/.antam-release-hashes.json',
+                '**/src/services/app/releaseSnapshots.ts',
+              ],
+            },
     },
   };
 });
