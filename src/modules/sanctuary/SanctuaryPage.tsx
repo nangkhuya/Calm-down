@@ -1,6 +1,6 @@
 import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Check, ChevronDown, Pause, Play, Sparkles, Square, Timer, Volume2 } from 'lucide-react';
+import { Check, ChevronDown, ChevronUp, Pause, Play, Sparkles, Square, Timer, Volume2 } from 'lucide-react';
 import { VI_COPY } from '../../i18n/vi-VN.ts';
 import { useMindfulnessBellDeferral } from '../../hooks/useMindfulnessBell.tsx';
 import { useNarrationSettings } from '../../hooks/useNarrationSettings.ts';
@@ -45,6 +45,7 @@ export const SanctuaryPage: React.FC = () => {
   const [sleepMinutes, setSleepMinutes] = useState(0);
   const [sleepRemainingSec, setSleepRemainingSec] = useState(0);
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
+  const [expandedTracks, setExpandedTracks] = useState<Record<string, boolean>>({});
   const [selectedRainShade, setSelectedRainShade] = useState<RainShadeId>(() =>
     rainShadeParam && RAIN_SHADES.some((s) => s.id === rainShadeParam) ? rainShadeParam : 'mix'
   );
@@ -199,6 +200,14 @@ export const SanctuaryPage: React.FC = () => {
     setBambooMenuOpen(false);
     const cfg = getBambooShadeConfig(shadeId);
     void engineRef.current?.setChannelSource('bamboo-night', cfg.audioSrc);
+  };
+
+  const toggleTrackExpanded = (id: string) => {
+    setExpandedTracks((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const collapseTrack = (id: string) => {
+    setExpandedTracks((prev) => ({ ...prev, [id]: false }));
   };
 
   const activeCount = Object.values(trackStates).filter((s) => s.status === 'playing').length;
@@ -360,18 +369,19 @@ export const SanctuaryPage: React.FC = () => {
       </section>
 
       {/* Four Soundscape Cards (Frosted Glass Player Aesthetic) */}
-      <section className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+      <section className="grid grid-cols-1 items-start gap-5 sm:grid-cols-2 sm:gap-6">
         {VI_COPY.sanctuary.tracks.map((track) => {
           const state = trackStates[track.id] || { status: 'idle', volume: 0.7 };
           const isPlaying = state.status === 'playing';
           const isLoading = state.status === 'loading';
           const hasError = state.status === 'error';
           const imgFailed = brokenImages[track.id];
+          const isExpanded = Boolean(expandedTracks[track.id]);
 
           const isRainCard = track.id === 'rain';
           const isBambooCard = track.id === 'bamboo-night';
           const isMenuOpen =
-            (isRainCard && rainMenuOpen) || (isBambooCard && bambooMenuOpen);
+            isExpanded && ((isRainCard && rainMenuOpen) || (isBambooCard && bambooMenuOpen));
           const displaySubtitle = isRainCard
             ? activeRainShade.description
             : isBambooCard
@@ -458,203 +468,242 @@ export const SanctuaryPage: React.FC = () => {
                 </button>
               </div>
 
-              {/* Lower Glass Player Controls (exact existing controls preserved) */}
-              <div className="relative z-10 mt-5 flex flex-1 flex-col justify-between gap-4">
-                <div className="space-y-3.5">
-                  <div>
-                    <h2 className="font-serif-zen text-2xl font-medium leading-tight text-ink">
-                      {track.title}
-                    </h2>
-                    <p className="mt-0.5 text-xs text-ink-soft">{displaySubtitle}</p>
-                  </div>
-
-                  <div>
-                    <div className="flex items-center justify-between text-xs text-ink-soft">
-                      <label htmlFor={`volume-${track.id}`}>Âm lượng riêng</label>
-                      <span className="font-mono-tabular">
-                        {isPlaying ? 'Đang phát' : isLoading ? 'Đang tải...' : 'Đã dừng'} ·{' '}
-                        {Math.round(state.volume * 100)}%
-                      </span>
-                    </div>
-                    <input
-                      id={`volume-${track.id}`}
-                      type="range"
-                      min={0}
-                      max={1}
-                      step={0.05}
-                      value={state.volume}
-                      onChange={(e) => handleTrackVolume(track.id, Number(e.target.value))}
-                      className="zen-slider mt-1.5 w-full"
+              {/* Lower Glass Player Controls (Collapsible behind title arrow, collapsed by default) */}
+              <div className="relative z-10 mt-4 flex flex-col gap-3">
+                <button
+                  type="button"
+                  onClick={() => toggleTrackExpanded(track.id)}
+                  aria-expanded={isExpanded}
+                  aria-controls={`sanctuary-track-panel-${track.id}`}
+                  className="flex w-full cursor-pointer items-center gap-2.5 text-left"
+                >
+                  <h2 className="font-serif-zen text-xl font-medium leading-tight text-ink sm:text-[1.375rem]">
+                    {track.title}
+                  </h2>
+                  <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-hairline bg-paper/80 text-ink-soft transition-colors hover:border-sage/45 hover:text-ink">
+                    <ChevronDown
+                      className={`h-4 w-4 transition-transform duration-200 ${
+                        isExpanded ? 'rotate-180' : ''
+                      }`}
+                      strokeWidth={1.7}
+                      aria-hidden="true"
                     />
-                  </div>
+                  </span>
+                </button>
 
-                  {isRainCard && (
-                    <div
-                      ref={rainMenuRef}
-                      onMouseEnter={() => {
-                        rainHoverAtRef.current = Date.now();
-                        setRainMenuOpen(true);
-                      }}
-                      onMouseLeave={() => {
-                        rainHoverAtRef.current = 0;
-                        setRainMenuOpen(false);
-                      }}
-                      className="relative border-t border-hairline pt-3"
-                    >
-                      <button
-                        type="button"
-                        aria-expanded={rainMenuOpen}
-                        aria-haspopup="listbox"
-                        aria-controls="rain-shade-menu"
-                        onClick={() => {
-                          setRainMenuOpen((prev) => {
-                            if (prev && Date.now() - rainHoverAtRef.current < 450) {
-                              return true;
-                            }
-                            return !prev;
-                          });
-                        }}
-                        className="zen-btn-glass min-h-[44px] w-full !justify-between !rounded-2xl px-3.5 py-2 text-left text-xs"
-                      >
-                        <span className="shrink-0 text-ink-soft">Sắc thái mưa</span>
-                        <span className="inline-flex min-w-0 items-center justify-end gap-1.5 text-right font-medium text-sage-deep">
-                          <span className="truncate">{activeRainShade.label}</span>
-                          <ChevronDown
-                            strokeWidth={1.5}
-                            className={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 ${
-                              rainMenuOpen ? 'rotate-180' : ''
-                            }`}
-                            aria-hidden="true"
-                          />
-                        </span>
-                      </button>
-
-                      {rainMenuOpen && (
-                        <div
-                          id="rain-shade-menu"
-                          role="listbox"
-                          aria-label="Chọn sắc thái Mưa bên hiên"
-                          className="absolute left-0 right-0 top-full z-20 pt-1.5"
-                        >
-                          <div className="zen-card-sm space-y-1 p-1.5 shadow-lg">
-                            {RAIN_SHADES.map((shade) => {
-                              const active = selectedRainShade === shade.id;
-                              return (
-                                <button
-                                  key={shade.id}
-                                  type="button"
-                                  role="option"
-                                  aria-selected={active}
-                                  onClick={() => handleSelectRainShade(shade.id)}
-                                  className={`flex min-h-[40px] w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs transition-colors ${
-                                    active
-                                      ? 'bg-mist font-medium text-ink'
-                                      : 'text-ink hover:bg-mist/50'
-                                  }`}
-                                >
-                                  <span>{shade.label}</span>
-                                  {active && <Check className="h-3.5 w-3.5 shrink-0 text-leaf" strokeWidth={1.75} aria-hidden="true" />}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {isBambooCard && (
-                    <div
-                      ref={bambooMenuRef}
-                      onMouseEnter={() => {
-                        bambooHoverAtRef.current = Date.now();
-                        setBambooMenuOpen(true);
-                      }}
-                      onMouseLeave={() => {
-                        bambooHoverAtRef.current = 0;
-                        setBambooMenuOpen(false);
-                      }}
-                      className="relative border-t border-hairline pt-3"
-                    >
-                      <button
-                        type="button"
-                        aria-expanded={bambooMenuOpen}
-                        aria-haspopup="listbox"
-                        aria-controls="bamboo-shade-menu"
-                        onClick={() => {
-                          setBambooMenuOpen((prev) => {
-                            if (prev && Date.now() - bambooHoverAtRef.current < 450) {
-                              return true;
-                            }
-                            return !prev;
-                          });
-                        }}
-                        className="zen-btn-glass min-h-[44px] w-full !justify-between !rounded-2xl px-3.5 py-2 text-left text-xs"
-                      >
-                        <span className="shrink-0 text-ink-soft">Sắc thái rừng trúc</span>
-                        <span className="inline-flex min-w-0 items-center justify-end gap-1.5 text-right font-medium text-sage-deep">
-                          <span className="truncate">{activeBambooShade.label}</span>
-                          <ChevronDown
-                            strokeWidth={1.5}
-                            className={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 ${
-                              bambooMenuOpen ? 'rotate-180' : ''
-                            }`}
-                            aria-hidden="true"
-                          />
-                        </span>
-                      </button>
-
-                      {bambooMenuOpen && (
-                        <div
-                          id="bamboo-shade-menu"
-                          role="listbox"
-                          aria-label="Chọn sắc thái Rừng trúc đêm"
-                          className="absolute left-0 right-0 top-full z-20 pt-1.5"
-                        >
-                          <div className="zen-card-sm space-y-1 p-1.5 shadow-lg">
-                            {BAMBOO_SHADES.map((shade) => {
-                              const active = selectedBambooShade === shade.id;
-                              return (
-                                <button
-                                  key={shade.id}
-                                  type="button"
-                                  role="option"
-                                  aria-selected={active}
-                                  onClick={() => handleSelectBambooShade(shade.id)}
-                                  className={`flex min-h-[40px] w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs transition-colors ${
-                                    active
-                                      ? 'bg-mist font-medium text-ink'
-                                      : 'text-ink hover:bg-mist/50'
-                                  }`}
-                                >
-                                  <span>{shade.label}</span>
-                                  {active && (
-                                    <Check
-                                      className="h-3.5 w-3.5 shrink-0 text-leaf"
-                                      strokeWidth={1.75}
-                                      aria-hidden="true"
-                                    />
-                                  )}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {hasError && (
-                    <p role="alert" className="text-xs text-seal-text">
-                      {state.errorMessage || 'Không thể phát âm thanh này.'}
-                    </p>
-                  )}
-                </div>
-
-                {displayCredit && (
-                  <p className="text-[11px] leading-relaxed text-ink-faint">
-                    {displayCredit}
+                {!isExpanded && hasError && (
+                  <p role="alert" className="text-xs text-seal-text">
+                    {state.errorMessage || 'Không thể phát âm thanh này.'}
                   </p>
+                )}
+
+                {isExpanded && (
+                  <div
+                    id={`sanctuary-track-panel-${track.id}`}
+                    className="space-y-3.5 border-t border-hairline/75 pt-3.5"
+                  >
+                    <p className="text-xs leading-relaxed text-ink-soft">{displaySubtitle}</p>
+
+                    <div>
+                      <div className="flex items-center justify-between text-xs text-ink-soft">
+                        <label htmlFor={`volume-${track.id}`}>Âm lượng riêng</label>
+                        <span className="font-mono-tabular">
+                          {isPlaying ? 'Đang phát' : isLoading ? 'Đang tải...' : 'Đã dừng'} ·{' '}
+                          {Math.round(state.volume * 100)}%
+                        </span>
+                      </div>
+                      <input
+                        id={`volume-${track.id}`}
+                        type="range"
+                        min={0}
+                        max={1}
+                        step={0.05}
+                        value={state.volume}
+                        onChange={(e) => handleTrackVolume(track.id, Number(e.target.value))}
+                        className="zen-slider mt-1.5 w-full"
+                      />
+                    </div>
+
+                    {isRainCard && (
+                      <div
+                        ref={rainMenuRef}
+                        onMouseEnter={() => {
+                          rainHoverAtRef.current = Date.now();
+                          setRainMenuOpen(true);
+                        }}
+                        onMouseLeave={() => {
+                          rainHoverAtRef.current = 0;
+                          setRainMenuOpen(false);
+                        }}
+                        className="relative border-t border-hairline pt-3"
+                      >
+                        <button
+                          type="button"
+                          aria-expanded={rainMenuOpen}
+                          aria-haspopup="listbox"
+                          aria-controls="rain-shade-menu"
+                          onClick={() => {
+                            setRainMenuOpen((prev) => {
+                              if (prev && Date.now() - rainHoverAtRef.current < 450) {
+                                return true;
+                              }
+                              return !prev;
+                            });
+                          }}
+                          className="zen-btn-glass min-h-[44px] w-full !justify-between !rounded-2xl px-3.5 py-2 text-left text-xs"
+                        >
+                          <span className="shrink-0 text-ink-soft">Sắc thái mưa</span>
+                          <span className="inline-flex min-w-0 items-center justify-end gap-1.5 text-right font-medium text-sage-deep">
+                            <span className="truncate">{activeRainShade.label}</span>
+                            <ChevronDown
+                              strokeWidth={1.5}
+                              className={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 ${
+                                rainMenuOpen ? 'rotate-180' : ''
+                              }`}
+                              aria-hidden="true"
+                            />
+                          </span>
+                        </button>
+
+                        {rainMenuOpen && (
+                          <div
+                            id="rain-shade-menu"
+                            role="listbox"
+                            aria-label="Chọn sắc thái Mưa bên hiên"
+                            className="absolute left-0 right-0 top-full z-20 pt-1.5"
+                          >
+                            <div className="zen-card-sm space-y-1 p-1.5 shadow-lg">
+                              {RAIN_SHADES.map((shade) => {
+                                const active = selectedRainShade === shade.id;
+                                return (
+                                  <button
+                                    key={shade.id}
+                                    type="button"
+                                    role="option"
+                                    aria-selected={active}
+                                    onClick={() => handleSelectRainShade(shade.id)}
+                                    className={`flex min-h-[40px] w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs transition-colors ${
+                                      active
+                                        ? 'bg-mist font-medium text-ink'
+                                        : 'text-ink hover:bg-mist/50'
+                                    }`}
+                                  >
+                                    <span>{shade.label}</span>
+                                    {active && <Check className="h-3.5 w-3.5 shrink-0 text-leaf" strokeWidth={1.75} aria-hidden="true" />}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {isBambooCard && (
+                      <div
+                        ref={bambooMenuRef}
+                        onMouseEnter={() => {
+                          bambooHoverAtRef.current = Date.now();
+                          setBambooMenuOpen(true);
+                        }}
+                        onMouseLeave={() => {
+                          bambooHoverAtRef.current = 0;
+                          setBambooMenuOpen(false);
+                        }}
+                        className="relative border-t border-hairline pt-3"
+                      >
+                        <button
+                          type="button"
+                          aria-expanded={bambooMenuOpen}
+                          aria-haspopup="listbox"
+                          aria-controls="bamboo-shade-menu"
+                          onClick={() => {
+                            setBambooMenuOpen((prev) => {
+                              if (prev && Date.now() - bambooHoverAtRef.current < 450) {
+                                return true;
+                              }
+                              return !prev;
+                            });
+                          }}
+                          className="zen-btn-glass min-h-[44px] w-full !justify-between !rounded-2xl px-3.5 py-2 text-left text-xs"
+                        >
+                          <span className="shrink-0 text-ink-soft">Sắc thái rừng trúc</span>
+                          <span className="inline-flex min-w-0 items-center justify-end gap-1.5 text-right font-medium text-sage-deep">
+                            <span className="truncate">{activeBambooShade.label}</span>
+                            <ChevronDown
+                              strokeWidth={1.5}
+                              className={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 ${
+                                bambooMenuOpen ? 'rotate-180' : ''
+                              }`}
+                              aria-hidden="true"
+                            />
+                          </span>
+                        </button>
+
+                        {bambooMenuOpen && (
+                          <div
+                            id="bamboo-shade-menu"
+                            role="listbox"
+                            aria-label="Chọn sắc thái Rừng trúc đêm"
+                            className="absolute left-0 right-0 top-full z-20 pt-1.5"
+                          >
+                            <div className="zen-card-sm space-y-1 p-1.5 shadow-lg">
+                              {BAMBOO_SHADES.map((shade) => {
+                                const active = selectedBambooShade === shade.id;
+                                return (
+                                  <button
+                                    key={shade.id}
+                                    type="button"
+                                    role="option"
+                                    aria-selected={active}
+                                    onClick={() => handleSelectBambooShade(shade.id)}
+                                    className={`flex min-h-[40px] w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs transition-colors ${
+                                      active
+                                        ? 'bg-mist font-medium text-ink'
+                                        : 'text-ink hover:bg-mist/50'
+                                    }`}
+                                  >
+                                    <span>{shade.label}</span>
+                                    {active && (
+                                      <Check
+                                        className="h-3.5 w-3.5 shrink-0 text-leaf"
+                                        strokeWidth={1.75}
+                                        aria-hidden="true"
+                                      />
+                                    )}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {hasError && (
+                      <p role="alert" className="text-xs text-seal-text">
+                        {state.errorMessage || 'Không thể phát âm thanh này.'}
+                      </p>
+                    )}
+
+                    {displayCredit && (
+                      <p className="text-[11px] leading-relaxed text-ink-faint">
+                        {displayCredit}
+                      </p>
+                    )}
+
+                    <div className="flex justify-end border-t border-hairline/70 pt-3">
+                      <button
+                        type="button"
+                        onClick={() => collapseTrack(track.id)}
+                        aria-label={`Thu gọn ${track.title}`}
+                        title="Thu gọn"
+                        className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-hairline bg-paper/80 text-ink-soft transition-colors hover:border-sage/45 hover:text-ink"
+                      >
+                        <ChevronUp className="h-4 w-4" strokeWidth={1.7} aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
                 )}
               </div>
             </article>
