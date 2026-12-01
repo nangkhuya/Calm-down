@@ -1,5 +1,130 @@
 import type { ResolvedTheme } from '../../../config/themeConfig.ts';
 
+export type KoiPatternId = 'kohaku' | 'sanke' | 'showa' | 'ogon' | 'platinum';
+
+export interface KoiRosterSpec {
+  variant: KoiPatternId;
+  seed: number;
+  scale: number;
+  depth: number;
+  finScale: number;
+}
+
+/**
+ * Centralized Koi simulation & rendering constants (all distances/speeds in BL = Body Length of each fish).
+ */
+export const KOI_CONFIG = {
+  geometry: {
+    baseBodyLength: 1.0,
+    headPivotS: 0.2,
+    bodyLengthSegments: 28,
+    bodyRadialSegments: 10,
+    maxWidthBL: 0.22,
+    peakWidthS: 0.3,
+    peduncleWidthBL: 0.05,
+    peduncleS: 0.72,
+    tailTipWidthBL: 0.032,
+    heightToWidthRatio: 0.85,
+    caudalLengthBL: 0.22,
+    caudalWidthBL: 0.3,
+    caudalSegmentsSpan: 6,
+    caudalSegmentsLength: 4,
+    pectoralLengthBL: 0.18,
+    pectoralHingeS: 0.22,
+    pelvicLengthBL: 0.1,
+    pelvicHingeS: 0.48,
+    dorsalLengthBL: 0.3,
+    dorsalStartS: 0.34,
+    dorsalHeightBL: 0.105,
+    butterflyFinScale: 1.4,
+    finAlphaBase: 0.84,
+  },
+  atlas: {
+    width: 1024,
+    height: 512,
+    cols: 4,
+    rows: 2,
+    tileInsetPx: 2,
+  },
+  swim: {
+    wavelengthBL: 1.1,
+    ampHeadCoeff: 0.08,
+    ampMidCoeff: 0.12,
+    ampTailCoeff: 0.8,
+    kappaStartS: 0.15,
+    kappaClampPerBL: 1.6,
+    speedPulseAmp: 0.06,
+    rollGain: 0.12,
+    rollMaxRad: 0.25,
+    yawJitterMaxRad: 0.04,
+    jitterPercent: 0.1,
+    caudalPhaseLagRad: 0.5,
+    pectoralIdleFreqHz: 0.9,
+    pectoralIdleAmpRad: (18 * Math.PI) / 180,
+    smoothTau: {
+      ampSec: 0.24,
+      freqSec: 0.26,
+      kappaSec: 0.22,
+      rollSec: 0.24,
+      finSec: 0.22,
+    },
+    states: {
+      IDLE: {
+        speedMinBL: 0.05,
+        speedMaxBL: 0.25,
+        freqHz: 0.5,
+        ampMaxBL: 0.03,
+        durationMinSec: 2.0,
+        durationMaxSec: 5.0,
+      },
+      CRUISE: {
+        speedMinBL: 0.7,
+        speedMaxBL: 1.1,
+        freqMinHz: 1.2,
+        freqMaxHz: 1.8,
+        ampMinBL: 0.1,
+        ampMaxBL: 0.12,
+        durationMinSec: 6.0,
+        durationMaxSec: 14.0,
+      },
+      GLIDE: {
+        ampMaxBL: 0.02,
+        freqHz: 0.65,
+        durationMinSec: 0.6,
+        durationMaxSec: 1.5,
+      },
+      BURST: {
+        speedMinBL: 3.0,
+        speedMaxBL: 4.0,
+        freqMinHz: 3.0,
+        freqMaxHz: 4.0,
+        ampMaxBL: 0.18,
+        durationMinSec: 0.4,
+        durationMaxSec: 0.6,
+        cStartSec: 0.15,
+      },
+    },
+  },
+  steering: {
+    maxDtSec: 1 / 30,
+    turnTauSec: 0.25,
+    accelTauSec: 0.5,
+    decelTauSec: 1.2,
+    maxTurnRateIdle: 0.8,
+    maxTurnRateCruise: 1.2,
+    maxTurnRateCStart: 5.0,
+  },
+  roster: [
+    { variant: 'kohaku', seed: 1011, scale: 1.16, depth: -0.26, finScale: 1.0 },
+    { variant: 'sanke', seed: 2029, scale: 0.96, depth: -0.34, finScale: 1.0 },
+    { variant: 'ogon', seed: 3041, scale: 1.08, depth: -0.29, finScale: 1.4 },
+    { variant: 'showa', seed: 4073, scale: 1.02, depth: -0.41, finScale: 1.0 },
+    { variant: 'platinum', seed: 5099, scale: 0.88, depth: -0.32, finScale: 1.4 },
+    { variant: 'kohaku', seed: 6113, scale: 0.84, depth: -0.44, finScale: 1.0 },
+    { variant: 'sanke', seed: 7127, scale: 1.12, depth: -0.37, finScale: 1.0 },
+  ] as readonly KoiRosterSpec[],
+} as const;
+
 export type KoiMode = 'sit' | 'feed';
 export type KoiLightingPreset = 'day' | 'night';
 export type BreathCadence = '4-6' | '5-5';

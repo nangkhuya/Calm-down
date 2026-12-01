@@ -1,6 +1,18 @@
 import * as THREE from 'three';
+import { KOI_CONFIG, type KoiPatternId, type KoiRosterSpec } from './koiConfig.ts';
 
-export type KoiPatternVariant = 'kohaku' | 'sanke' | 'showa' | 'ogon' | 'platinum';
+export type KoiPatternVariant = KoiPatternId;
+
+export interface KoiAtlasTile {
+  uvRect: [number, number, number, number];
+  finColorHex: string;
+}
+
+export interface KoiPatternAtlas {
+  texture: THREE.CanvasTexture;
+  tiles: KoiAtlasTile[];
+  dispose: () => void;
+}
 
 function createSeededRandom(seed: number): () => number {
   let s = seed >>> 0;
@@ -70,35 +82,28 @@ const PALETTE = {
   goldSoft: [236, 206, 134] as [number, number, number],
 };
 
-/**
- * Generates a procedural 2D CanvasTexture (SRGBColorSpace) for each koi fish.
- * U wraps symmetrically across the dorsal ridge (u=0.5 is dorsal center, v=0 is head, v=1 is tail).
- */
-export function createKoiPatternTexture(
+function paintKoiTile(
+  data: Uint8ClampedArray,
+  atlasWidth: number,
+  offsetX: number,
+  offsetY: number,
+  tileW: number,
+  tileH: number,
   variant: KoiPatternVariant,
   seed: number
-): THREE.CanvasTexture {
-  const width = 128;
-  const height = 256;
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext('2d')!;
-  const imgData = ctx.createImageData(width, height);
-  const data = imgData.data;
-
+): void {
   const nRedA = createValueNoise2D(seed + 101, 6);
   const nRedB = createValueNoise2D(seed + 203, 12);
   const nBlackA = createValueNoise2D(seed + 409, 7);
   const nBlackB = createValueNoise2D(seed + 601, 14);
   const nScale = createValueNoise2D(seed + 887, 28);
 
-  for (let y = 0; y < height; y++) {
-    const v = y / (height - 1); // 0 = nose, 1 = tail
-    for (let x = 0; x < width; x++) {
-      const u = x / (width - 1);
+  for (let y = 0; y < tileH; y++) {
+    const v = y / (tileH - 1); // 0 = nose, 1 = tail (matches flipY=false directly)
+    for (let x = 0; x < tileW; x++) {
+      const u = x / (tileW - 1);
       // Symmetry bias near dorsal center so markings wrap organically over the back
-      const dorsalSym = Math.abs(u - 0.5) * 2.0; // 0 at back spine, 1 at belly
+      const dorsalSym = Math.abs(u - 0.5) * 2.0; // 0 at dorsal spine, 1 at belly
       const warpedU = 0.5 + (u - 0.5) * 0.85 + (nScale(u, v) - 0.5) * 0.08;
 
       const redField =
@@ -109,7 +114,7 @@ export function createKoiPatternTexture(
         nBlackA(warpedU + 0.15, v * 1.25) * 0.68 +
         nBlackB(warpedU * 1.6, v * 1.7) * 0.32 -
         dorsalSym * 0.12;
-      const subtleScale = 0.94 + 0.08 * Math.sin(v * 72.0) * Math.sin(u * 38.0);
+      const subtleScale = 0.94 + 0.07 * Math.sin(v * 72.0) * Math.sin(u * 38.0);
 
       let rgb: [number, number, number] = [...PALETTE.cream];
 
@@ -118,7 +123,8 @@ export function createKoiPatternTexture(
         rgb = mixRgb(PALETTE.cream, PALETTE.vermilion, redMask);
       } else if (variant === 'sanke') {
         const redMask = smoothstep(0.47, 0.53, redField);
-        const blackMask = smoothstep(0.57, 0.62, blackField) * (1 - smoothstep(0.0, 0.14, 0.14 - v));
+        const blackMask =
+          smoothstep(0.57, 0.62, blackField) * (1 - smoothstep(0.0, 0.14, 0.14 - v));
         rgb = mixRgb(PALETTE.cream, PALETTE.vermilion, redMask);
         rgb = mixRgb(rgb, PALETTE.sumi, blackMask * 0.95);
       } else if (variant === 'showa') {
@@ -139,25 +145,115 @@ export function createKoiPatternTexture(
       const bellyFade = smoothstep(0.65, 1.0, dorsalSym) * 0.22;
       rgb = mixRgb(rgb, PALETTE.cream, bellyFade);
 
-      // Gentle koi eye dots near head (v ~ 0.11, side u ~ 0.25 & 0.75)
-      const eyeL = Math.hypot((u - 0.27) * 1.4, (v - 0.095) * 2.5);
-      const eyeR = Math.hypot((u - 0.73) * 1.4, (v - 0.095) * 2.5);
+      // Gentle koi eye dots near head (v ~ 0.105, side u ~ 0.27 & 0.73)
+      const eyeL = Math.hypot((u - 0.27) * 1.4, (v - 0.105) * 2.5);
+      const eyeR = Math.hypot((u - 0.73) * 1.4, (v - 0.105) * 2.5);
       const eyeMask = 1 - smoothstep(0.025, 0.042, Math.min(eyeL, eyeR));
-      rgb = mixRgb(rgb, [24, 24, 24], eyeMask * 0.9);
+      rgb = mixRgb(rgb, [24, 24, 24], eyeMask * 0.92);
 
-      const idx = (y * width + x) * 4;
+      const idx = ((offsetY + y) * atlasWidth + (offsetX + x)) * 4;
       data[idx] = Math.min(255, Math.max(0, Math.round(rgb[0] * subtleScale)));
       data[idx + 1] = Math.min(255, Math.max(0, Math.round(rgb[1] * subtleScale)));
       data[idx + 2] = Math.min(255, Math.max(0, Math.round(rgb[2] * subtleScale)));
       data[idx + 3] = 255;
     }
   }
+}
+
+export function getKoiFinColorHex(variant: KoiPatternVariant): string {
+  if (variant === 'ogon') return '#e7c97a';
+  if (variant === 'showa') return '#3c3a37';
+  if (variant === 'platinum') return '#f5f2eb';
+  return '#f4efe6';
+}
+
+/**
+ * Generates a single 1024x512 mipmapped CanvasTexture atlas (4x2 tiles of 256x256)
+ * preserving every fish's original variant and seeded pattern while saving texture binds.
+ */
+export function createKoiPatternAtlas(roster: readonly KoiRosterSpec[]): KoiPatternAtlas {
+  const { width, height, cols, rows, tileInsetPx } = KOI_CONFIG.atlas;
+  const tileW = Math.floor(width / cols);
+  const tileH = Math.floor(height / rows);
+
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d')!;
+  const imgData = ctx.createImageData(width, height);
+
+  const tiles: KoiAtlasTile[] = [];
+  const maxTiles = Math.min(roster.length, cols * rows);
+
+  for (let i = 0; i < maxTiles; i++) {
+    const spec = roster[i];
+    const col = i % cols;
+    const row = Math.floor(i / cols);
+    const ox = col * tileW;
+    const oy = row * tileH;
+
+    paintKoiTile(imgData.data, width, ox, oy, tileW, tileH, spec.variant, spec.seed);
+
+    const insetU = tileInsetPx / width;
+    const insetV = tileInsetPx / height;
+    tiles.push({
+      uvRect: [
+        ox / width + insetU,
+        oy / height + insetV,
+        tileW / width - insetU * 2,
+        tileH / height - insetV * 2,
+      ],
+      finColorHex: getKoiFinColorHex(spec.variant),
+    });
+  }
 
   ctx.putImageData(imgData, 0, 0);
   const texture = new THREE.CanvasTexture(canvas);
+  texture.flipY = false;
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.wrapS = THREE.ClampToEdgeWrapping;
   texture.wrapT = THREE.ClampToEdgeWrapping;
+  texture.generateMipmaps = true;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.magFilter = THREE.LinearFilter;
+  texture.anisotropy = 4;
+  texture.needsUpdate = true;
+
+  return {
+    texture,
+    tiles,
+    dispose: () => {
+      texture.dispose();
+    },
+  };
+}
+
+/**
+ * Generates an individual procedural 2D CanvasTexture (128x256, SRGBColorSpace) for a single koi.
+ */
+export function createKoiPatternTexture(
+  variant: KoiPatternVariant,
+  seed: number
+): THREE.CanvasTexture {
+  const width = 128;
+  const height = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d')!;
+  const imgData = ctx.createImageData(width, height);
+
+  paintKoiTile(imgData.data, width, 0, 0, width, height, variant, seed);
+
+  ctx.putImageData(imgData, 0, 0);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.flipY = false;
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = THREE.ClampToEdgeWrapping;
+  texture.wrapT = THREE.ClampToEdgeWrapping;
+  texture.generateMipmaps = true;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.magFilter = THREE.LinearFilter;
   texture.needsUpdate = true;
   return texture;
 }
