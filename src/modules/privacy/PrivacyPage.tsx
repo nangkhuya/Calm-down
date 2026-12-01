@@ -528,10 +528,10 @@ export const PrivacyPage: React.FC = () => {
 
           <div className="rounded-2xl border border-hairline bg-paper p-4">
             <h3 className="text-sm font-medium text-ink">
-              Gửi tới Google Gemini khi bạn trò chuyện
+              Gửi tới Google Gemini khi bạn trò chuyện với AI
             </h3>
             <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-ink-soft">
-              <li>· Chỉ gửi khi bạn chủ động nhấn gửi tại mục Đồng hành.</li>
+              <li>· Chỉ gửi khi bạn chủ động nhấn gửi tại mục 'Trò chuyện cùng AI' trong trang Đồng hành.</li>
               <li>· Gửi qua máy chủ bảo mật để tạo phản hồi tiếng Việt phù hợp.</li>
               <li>· Không lưu lịch sử chat vào cơ sở dữ liệu ứng dụng.</li>
               <li>· Không bao giờ gửi dữ liệu từ nhóm tính năng Vườn Tâm.</li>
