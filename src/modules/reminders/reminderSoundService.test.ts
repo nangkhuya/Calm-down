@@ -32,7 +32,7 @@ function createMockWindow() {
   return { mockWindow, storage, events };
 }
 
-test('loadReminderSoundPreference returns crystal-chime enabled by default', () => {
+test('loadReminderSoundPreference returns soft-harp enabled by default', () => {
   const originalWindow = (globalThis as { window?: unknown }).window;
   const { mockWindow } = createMockWindow();
   (globalThis as { window?: unknown }).window = mockWindow;
@@ -41,7 +41,7 @@ test('loadReminderSoundPreference returns crystal-chime enabled by default', () 
     const pref = loadReminderSoundPreference();
     assert.deepEqual(pref, DEFAULT_REMINDER_SOUND_PREFERENCE);
     assert.equal(pref.enabled, true);
-    assert.equal(pref.soundId, 'crystal-chime');
+    assert.equal(pref.soundId, 'soft-harp');
   } finally {
     (globalThis as { window?: unknown }).window = originalWindow;
   }
@@ -78,7 +78,7 @@ test('loadReminderSoundPreference falls back cleanly on malformed JSON or invali
   try {
     storage.set(REMINDER_SOUND_STORAGE_KEY, '{"soundId":"unknown-tone","enabled":false}');
     const pref = loadReminderSoundPreference();
-    assert.equal(pref.soundId, 'crystal-chime');
+    assert.equal(pref.soundId, 'soft-harp');
     assert.equal(pref.enabled, false);
 
     storage.set(REMINDER_SOUND_STORAGE_KEY, 'not-valid-json');

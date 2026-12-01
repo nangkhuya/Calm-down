@@ -147,7 +147,7 @@ export const ReminderBanner: React.FC = () => {
     const nextEnabled = !soundPreference.enabled;
     const nextSoundId =
       nextEnabled && soundPreference.soundId === 'silent'
-        ? 'crystal-chime'
+        ? 'soft-harp'
         : soundPreference.soundId;
     updateSoundPreference({ enabled: nextEnabled, soundId: nextSoundId });
     if (nextEnabled) {

@@ -6,6 +6,7 @@ import {
   Check,
   CheckCircle2,
   ChevronDown,
+  ChevronUp,
   Download,
   FileCode2,
   HelpCircle,
@@ -122,8 +123,13 @@ export const PrivacyPage: React.FC = () => {
     updateChecking,
     refreshAndApplyUpdate,
   } = useAppUpdate();
+  const [appUpdateOpen, setAppUpdateOpen] = useState(false);
   const [changelogOpen, setChangelogOpen] = useState(false);
   const [dataDisclosureOpen, setDataDisclosureOpen] = useState(false);
+  const [appearanceOpen, setAppearanceOpen] = useState(false);
+  const [themeOptionsOpen, setThemeOptionsOpen] = useState(false);
+  const [pinSectionOpen, setPinSectionOpen] = useState(false);
+  const [dataManagementOpen, setDataManagementOpen] = useState(false);
   const [installGuideOpen, setInstallGuideOpen] = useState(false);
   useMindfulnessBellDeferral('install-guide-dialog', installGuideOpen);
   const [shareCopied, setShareCopied] = useState(false);
@@ -398,8 +404,8 @@ export const PrivacyPage: React.FC = () => {
   };
 
   return (
-    <div className="mx-auto max-w-[740px] space-y-8 sm:space-y-10">
-      <header>
+    <div className="mx-auto max-w-[740px] space-y-3.5 sm:space-y-4">
+      <header className="pb-1 sm:pb-2">
         <h1 className="font-serif-zen text-[2rem] font-medium text-ink sm:text-[2.65rem]">
           Quyền riêng tư & Cài đặt
         </h1>
@@ -423,248 +429,280 @@ export const PrivacyPage: React.FC = () => {
         </div>
       )}
 
-      {/* App Version & Refresh Update Control */}
-      <section aria-labelledby="app-update-heading" className="zen-card space-y-5 p-5 sm:p-8">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0 space-y-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2
-                id="app-update-heading"
-                className="font-serif-zen text-2xl font-medium text-ink"
-              >
-                Phiên bản & Cập nhật ứng dụng
-              </h2>
-              {updateResult?.status === 'update-available' ? (
-                <span className="rounded-md border border-[var(--seal-border)] bg-[var(--seal-tint)] px-2 py-0.5 text-[11px] font-medium text-seal-text">
-                  Có bản cập nhật mới
-                </span>
-              ) : updateResult?.status === 'offline' ? (
-                <span className="rounded-md border border-hairline bg-paper px-2 py-0.5 text-[11px] font-medium text-ink-soft">
-                  Ngoại tuyến
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-1 rounded-md border border-sage/35 bg-mist/60 px-2 py-0.5 text-[11px] font-medium text-sage-deep">
-                  <CheckCircle2 className="h-3 w-3" strokeWidth={1.8} aria-hidden="true" />
-                  <span>Up-to-date</span>
-                </span>
-              )}
-            </div>
-            <p className="text-xs leading-relaxed text-ink-soft">
-              Làm mới để nhận các tính năng mới nhất của AN TÂM mà vẫn giữ nguyên toàn bộ dữ liệu trên thiết bị.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              role="switch"
-              aria-checked={autoUpdateEnabled}
-              onClick={toggleAutoUpdate}
-              aria-label={`Tự động cập nhật: ${autoUpdateEnabled ? 'Đang mở' : 'Đang tắt'}`}
-              className={`inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-2.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
-                autoUpdateEnabled
-                  ? 'border-sage/40 bg-mist/60 text-sage-deep hover:border-sage/60'
-                  : 'border-hairline bg-paper text-ink-soft hover:border-sage/35 hover:text-ink'
-              }`}
+      {/* App Version & Refresh Update Control (Collapsed by default) */}
+      <section aria-labelledby="app-update-heading" className="zen-card p-4 sm:p-6">
+        <button
+          type="button"
+          onClick={() => setAppUpdateOpen((prev) => !prev)}
+          aria-expanded={appUpdateOpen}
+          aria-controls="app-update-panel"
+          className="flex w-full cursor-pointer items-center justify-between gap-3 text-left"
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            <h2
+              id="app-update-heading"
+              className="font-serif-zen text-xl font-medium text-ink sm:text-[1.375rem]"
             >
-              <span className="whitespace-nowrap">Tự động cập nhật</span>
-              <span
-                aria-hidden="true"
-                data-checked={autoUpdateEnabled ? 'true' : 'false'}
-                className="zen-switch zen-switch-sm pointer-events-none"
-              >
-                <span className="zen-switch-thumb" />
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => void handleRefreshAppUpdate()}
-              disabled={updateChecking}
-              aria-label="Làm mới và kiểm tra phiên bản mới nhất của ứng dụng"
-              className="zen-btn-primary !min-h-[42px] shrink-0 px-4 py-2 text-xs disabled:opacity-65"
-            >
-              <RefreshCw
-                className={`h-3.5 w-3.5 ${updateChecking ? 'animate-spin' : ''}`}
-                strokeWidth={1.7}
-                aria-hidden="true"
-              />
-              <span>{updateChecking ? 'Đang kiểm tra…' : 'Làm mới & Cập nhật'}</span>
-            </button>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 gap-3 border-t border-hairline pt-4 sm:grid-cols-3">
-          <div className="rounded-xl border border-hairline bg-paper/70 px-3.5 py-2.5">
-            <div className="text-[11px] font-medium uppercase tracking-wider text-ink-faint">
-              Phiên bản hiện tại
-            </div>
-            <div className="mt-1 font-mono-tabular text-sm font-medium text-ink">
-              v{activeVersion}
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-hairline bg-paper/70 px-3.5 py-2.5">
-            <div className="text-[11px] font-medium uppercase tracking-wider text-ink-faint">
-              Thời gian phiên bản
-            </div>
-            <div className="mt-1 font-mono-tabular text-xs font-medium text-ink">
-              {formatAppDateTime(activeBuildTime) || '—'}
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-hairline bg-paper/70 px-3.5 py-2.5">
-            <div className="text-[11px] font-medium uppercase tracking-wider text-ink-faint">
-              Kiểm tra gần nhất
-            </div>
-            <div className="mt-1 font-mono-tabular text-xs font-medium text-ink">
-              {lastCheckRecord?.checkedAt
-                ? formatAppDateTime(lastCheckRecord.checkedAt)
-                : 'Đang kiểm tra…'}
-            </div>
-          </div>
-        </div>
-
-        {(justUpdated ||
-          updateResult?.status === 'update-applied' ||
-          updateResult?.status === 'update-available' ||
-          updateResult?.status === 'offline' ||
-          updateResult?.status === 'standalone') && (
-          <div
-            role="status"
-            aria-live="polite"
-            className="rounded-2xl border border-sage/25 bg-mist/45 px-4 py-3 text-xs leading-relaxed text-ink"
-          >
-            {justUpdated ? (
-              <span>
-                <strong className="font-medium text-sage-deep">Đã cập nhật mới nhất: </strong>
-                Ứng dụng vừa làm mới sang phiên bản{' '}
-                <span className="font-mono-tabular font-medium">
-                  v{resolveNewestBuildVersion(activeVersion, justUpdated.version)}
-                </span>{' '}
-                lúc{' '}
-                <span className="font-mono-tabular">
-                  {formatAppDateTime(justUpdated.updatedAt)}
-                </span>
-                . Dữ liệu cá nhân của bạn vẫn được giữ nguyên vẹn.
-              </span>
-            ) : updateResult?.status === 'update-applied' ? (
-              <span>
-                <strong className="font-medium text-sage-deep">Đang cập nhật phiên bản mới: </strong>
-                Phát hiện bản{' '}
-                <span className="font-mono-tabular font-medium">
-                  v{updateResult.latest?.version ?? activeVersion}
-                </span>
-                {updateResult.latest?.buildTime
-                  ? ` (${formatAppDateTime(updateResult.latest.buildTime)})`
-                  : ''}
-                . Ứng dụng đang tải lại để áp dụng các tính năng mới…
-              </span>
-            ) : updateResult?.status === 'update-available' ? (
-              <span>
-                <strong className="font-medium text-seal-text">Có bản cập nhật mới: </strong>
-                Phiên bản{' '}
-                <span className="font-mono-tabular font-medium">
-                  v{updateResult.latest?.version ?? activeVersion}
-                </span>
-                {updateResult.latest?.buildTime
-                  ? ` (${formatAppDateTime(updateResult.latest.buildTime)})`
-                  : ''}{' '}
-                đã sẵn sàng. Nhấn <strong>Làm mới &amp; Cập nhật</strong> để áp dụng ngay.
+              Phiên bản &amp; Cập nhật ứng dụng
+            </h2>
+            {updateResult?.status === 'update-available' ? (
+              <span className="rounded-md border border-[var(--seal-border)] bg-[var(--seal-tint)] px-2 py-0.5 text-[11px] font-medium text-seal-text">
+                Có bản cập nhật mới
               </span>
             ) : updateResult?.status === 'offline' ? (
-              <span>
-                <strong className="font-medium text-ink">Đang ngoại tuyến: </strong>
-                Chưa thể kết nối máy chủ để kiểm tra bản mới. Bạn vẫn đang dùng ổn định phiên bản{' '}
-                <span className="font-mono-tabular font-medium">v{activeVersion}</span>.
+              <span className="rounded-md border border-hairline bg-paper px-2 py-0.5 text-[11px] font-medium text-ink-soft">
+                Ngoại tuyến
               </span>
             ) : (
-              <span>
-                <strong className="font-medium text-sage-deep">Bản HTML độc lập (Up-to-date): </strong>
-                Phiên bản{' '}
-                <span className="font-mono-tabular font-medium">v{activeVersion}</span> · phát hành{' '}
-                <span className="font-mono-tabular">
-                  {formatAppDateTime(activeBuildTime)}
-                </span>
-                .
+              <span className="inline-flex items-center gap-1 rounded-md border border-sage/35 bg-mist/60 px-2 py-0.5 text-[11px] font-medium text-sage-deep">
+                <CheckCircle2 className="h-3 w-3" strokeWidth={1.8} aria-hidden="true" />
+                <span>Up-to-date</span>
               </span>
             )}
           </div>
-        )}
+          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-hairline bg-paper text-ink-soft transition-colors hover:border-sage/45 hover:text-ink">
+            <ChevronDown
+              className={`h-4 w-4 transition-transform duration-200 ${
+                appUpdateOpen ? 'rotate-180' : ''
+              }`}
+              strokeWidth={1.7}
+              aria-hidden="true"
+            />
+          </span>
+        </button>
 
-        {/* Chia sẻ ứng dụng & Nhật ký thay đổi */}
-        <div className="space-y-3 border-t border-hairline pt-4">
-          <div className="flex flex-wrap items-center justify-between gap-2.5">
-            <button
-              type="button"
-              onClick={() => void handleShareApp()}
-              aria-label="Chia sẻ liên kết ứng dụng AN TÂM"
-              className="inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-hairline bg-paper px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-sage/45 hover:bg-mist/40"
-            >
-              {shareCopied ? (
-                <Check className="h-3.5 w-3.5 text-sage-deep" strokeWidth={1.8} aria-hidden="true" />
-              ) : (
-                <Share2 className="h-3.5 w-3.5 text-sage-deep" strokeWidth={1.7} aria-hidden="true" />
-              )}
-              <span>{shareCopied ? 'Đã sao chép link' : 'Share'}</span>
-            </button>
+        {appUpdateOpen && (
+          <div id="app-update-panel" className="mt-5 space-y-5 border-t border-hairline pt-5">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <p className="min-w-0 flex-1 text-xs leading-relaxed text-ink-soft">
+                Làm mới để nhận các tính năng mới nhất của AN TÂM mà vẫn giữ nguyên toàn bộ dữ liệu trên thiết bị.
+              </p>
 
-            <button
-              type="button"
-              onClick={() => setChangelogOpen((prev) => !prev)}
-              aria-expanded={changelogOpen}
-              className="inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-hairline bg-paper px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-sage/45 hover:bg-mist/40"
-            >
-              <span>Nhật ký thay đổi ({versionSummary.totalChanges})</span>
-              <ChevronDown
-                className={`h-3.5 w-3.5 text-ink-faint transition-transform duration-150 ${
-                  changelogOpen ? 'rotate-180' : ''
-                }`}
-                strokeWidth={1.7}
-                aria-hidden="true"
-              />
-            </button>
-          </div>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={autoUpdateEnabled}
+                  onClick={toggleAutoUpdate}
+                  aria-label={`Tự động cập nhật: ${autoUpdateEnabled ? 'Đang mở' : 'Đang tắt'}`}
+                  className={`inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-2.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                    autoUpdateEnabled
+                      ? 'border-sage/40 bg-mist/60 text-sage-deep hover:border-sage/60'
+                      : 'border-hairline bg-paper text-ink-soft hover:border-sage/35 hover:text-ink'
+                  }`}
+                >
+                  <span className="whitespace-nowrap">Tự động cập nhật</span>
+                  <span
+                    aria-hidden="true"
+                    data-checked={autoUpdateEnabled ? 'true' : 'false'}
+                    className="zen-switch zen-switch-sm pointer-events-none"
+                  >
+                    <span className="zen-switch-thumb" />
+                  </span>
+                </button>
 
-          {changelogOpen && (
-            <div className="space-y-3 border-t border-hairline/75 pt-3">
-              {releaseHistoryGroups.map((group) => (
-                <div key={group.version} className="space-y-1.5">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <span className="font-mono-tabular text-xs font-medium text-ink">
-                      v{group.version}
-                    </span>
-                    <span className="font-mono-tabular text-[11px] text-ink-faint">
-                      {group.status === 'released'
-                        ? `Đã phát hành · ${group.changes.length}/${versionSummary.changesPerBump} thay đổi${group.date ? ` · ${group.date}` : ''}`
-                        : `Đang tích lũy · ${group.changes.length}/${versionSummary.changesPerBump} thay đổi (còn ${versionSummary.changesPerBump - group.changes.length} để nâng cấp)`}
-                    </span>
-                  </div>
-                  <ul className="space-y-1 pl-3 text-xs leading-relaxed text-ink-soft">
-                    {group.changes.map((entry) => (
-                      <li key={entry.id}>
-                        <span className="font-medium text-ink">{entry.area}</span>
-                        <span aria-hidden="true"> · </span>
-                        <span>{entry.summary}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-              <div className="border-t border-hairline/60 pt-2 text-[11px] text-ink-faint">
-                <span className="font-mono-tabular font-medium text-ink-soft">
-                  v{versionSummary.baseVersion}
-                </span>
-                <span aria-hidden="true"> · </span>
-                <span>Mốc nền ban đầu của ứng dụng AN TÂM</span>
+                <button
+                  type="button"
+                  onClick={() => void handleRefreshAppUpdate()}
+                  disabled={updateChecking}
+                  aria-label="Làm mới và kiểm tra phiên bản mới nhất của ứng dụng"
+                  className="zen-btn-primary !min-h-[42px] shrink-0 px-4 py-2 text-xs disabled:opacity-65"
+                >
+                  <RefreshCw
+                    className={`h-3.5 w-3.5 ${updateChecking ? 'animate-spin' : ''}`}
+                    strokeWidth={1.7}
+                    aria-hidden="true"
+                  />
+                  <span>{updateChecking ? 'Đang kiểm tra…' : 'Làm mới & Cập nhật'}</span>
+                </button>
               </div>
             </div>
-          )}
-        </div>
+
+            <div className="grid grid-cols-1 gap-3 border-t border-hairline pt-4 sm:grid-cols-3">
+              <div className="rounded-xl border border-hairline bg-paper/70 px-3.5 py-2.5">
+                <div className="text-[11px] font-medium uppercase tracking-wider text-ink-faint">
+                  Phiên bản hiện tại
+                </div>
+                <div className="mt-1 font-mono-tabular text-sm font-medium text-ink">
+                  v{activeVersion}
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-hairline bg-paper/70 px-3.5 py-2.5">
+                <div className="text-[11px] font-medium uppercase tracking-wider text-ink-faint">
+                  Thời gian phiên bản
+                </div>
+                <div className="mt-1 font-mono-tabular text-xs font-medium text-ink">
+                  {formatAppDateTime(activeBuildTime) || '—'}
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-hairline bg-paper/70 px-3.5 py-2.5">
+                <div className="text-[11px] font-medium uppercase tracking-wider text-ink-faint">
+                  Kiểm tra gần nhất
+                </div>
+                <div className="mt-1 font-mono-tabular text-xs font-medium text-ink">
+                  {lastCheckRecord?.checkedAt
+                    ? formatAppDateTime(lastCheckRecord.checkedAt)
+                    : 'Đang kiểm tra…'}
+                </div>
+              </div>
+            </div>
+
+            {(justUpdated ||
+              updateResult?.status === 'update-applied' ||
+              updateResult?.status === 'update-available' ||
+              updateResult?.status === 'offline' ||
+              updateResult?.status === 'standalone') && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="rounded-2xl border border-sage/25 bg-mist/45 px-4 py-3 text-xs leading-relaxed text-ink"
+              >
+                {justUpdated ? (
+                  <span>
+                    <strong className="font-medium text-sage-deep">Đã cập nhật mới nhất: </strong>
+                    Ứng dụng vừa làm mới sang phiên bản{' '}
+                    <span className="font-mono-tabular font-medium">
+                      v{resolveNewestBuildVersion(activeVersion, justUpdated.version)}
+                    </span>{' '}
+                    lúc{' '}
+                    <span className="font-mono-tabular">
+                      {formatAppDateTime(justUpdated.updatedAt)}
+                    </span>
+                    . Dữ liệu cá nhân của bạn vẫn được giữ nguyên vẹn.
+                  </span>
+                ) : updateResult?.status === 'update-applied' ? (
+                  <span>
+                    <strong className="font-medium text-sage-deep">Đang cập nhật phiên bản mới: </strong>
+                    Phát hiện bản{' '}
+                    <span className="font-mono-tabular font-medium">
+                      v{updateResult.latest?.version ?? activeVersion}
+                    </span>
+                    {updateResult.latest?.buildTime
+                      ? ` (${formatAppDateTime(updateResult.latest.buildTime)})`
+                      : ''}
+                    . Ứng dụng đang tải lại để áp dụng các tính năng mới…
+                  </span>
+                ) : updateResult?.status === 'update-available' ? (
+                  <span>
+                    <strong className="font-medium text-seal-text">Có bản cập nhật mới: </strong>
+                    Phiên bản{' '}
+                    <span className="font-mono-tabular font-medium">
+                      v{updateResult.latest?.version ?? activeVersion}
+                    </span>
+                    {updateResult.latest?.buildTime
+                      ? ` (${formatAppDateTime(updateResult.latest.buildTime)})`
+                      : ''}{' '}
+                    đã sẵn sàng. Nhấn <strong>Làm mới &amp; Cập nhật</strong> để áp dụng ngay.
+                  </span>
+                ) : updateResult?.status === 'offline' ? (
+                  <span>
+                    <strong className="font-medium text-ink">Đang ngoại tuyến: </strong>
+                    Chưa thể kết nối máy chủ để kiểm tra bản mới. Bạn vẫn đang dùng ổn định phiên bản{' '}
+                    <span className="font-mono-tabular font-medium">v{activeVersion}</span>.
+                  </span>
+                ) : (
+                  <span>
+                    <strong className="font-medium text-sage-deep">Bản HTML độc lập (Up-to-date): </strong>
+                    Phiên bản{' '}
+                    <span className="font-mono-tabular font-medium">v{activeVersion}</span> · phát hành{' '}
+                    <span className="font-mono-tabular">
+                      {formatAppDateTime(activeBuildTime)}
+                    </span>
+                    .
+                  </span>
+                )}
+              </div>
+            )}
+
+            {/* Chia sẻ ứng dụng & Nhật ký thay đổi */}
+            <div className="space-y-3 border-t border-hairline pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => void handleShareApp()}
+                  aria-label="Chia sẻ liên kết ứng dụng AN TÂM"
+                  className="inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-hairline bg-paper px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-sage/45 hover:bg-mist/40"
+                >
+                  {shareCopied ? (
+                    <Check className="h-3.5 w-3.5 text-sage-deep" strokeWidth={1.8} aria-hidden="true" />
+                  ) : (
+                    <Share2 className="h-3.5 w-3.5 text-sage-deep" strokeWidth={1.7} aria-hidden="true" />
+                  )}
+                  <span>{shareCopied ? 'Đã sao chép link' : 'Share'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setChangelogOpen((prev) => !prev)}
+                  aria-expanded={changelogOpen}
+                  className="inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-hairline bg-paper px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-sage/45 hover:bg-mist/40"
+                >
+                  <span>Nhật ký thay đổi ({versionSummary.totalChanges})</span>
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 text-ink-faint transition-transform duration-150 ${
+                      changelogOpen ? 'rotate-180' : ''
+                    }`}
+                    strokeWidth={1.7}
+                    aria-hidden="true"
+                  />
+                </button>
+              </div>
+
+              {changelogOpen && (
+                <div className="space-y-3 border-t border-hairline/75 pt-3">
+                  {releaseHistoryGroups.map((group) => (
+                    <div key={group.version} className="space-y-1.5">
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <span className="font-mono-tabular text-xs font-medium text-ink">
+                          v{group.version}
+                        </span>
+                        <span className="font-mono-tabular text-[11px] text-ink-faint">
+                          {group.status === 'released'
+                            ? `Đã phát hành · ${group.changes.length}/${versionSummary.changesPerBump} thay đổi${group.date ? ` · ${group.date}` : ''}`
+                            : `Đang tích lũy · ${group.changes.length}/${versionSummary.changesPerBump} thay đổi (còn ${versionSummary.changesPerBump - group.changes.length} để nâng cấp)`}
+                        </span>
+                      </div>
+                      <ul className="space-y-1 pl-3 text-xs leading-relaxed text-ink-soft">
+                        {group.changes.map((entry) => (
+                          <li key={entry.id}>
+                            <span className="font-medium text-ink">{entry.area}</span>
+                            <span aria-hidden="true"> · </span>
+                            <span>{entry.summary}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                  <div className="border-t border-hairline/60 pt-2 text-[11px] text-ink-faint">
+                    <span className="font-mono-tabular font-medium text-ink-soft">
+                      v{versionSummary.baseVersion}
+                    </span>
+                    <span aria-hidden="true"> · </span>
+                    <span>Mốc nền ban đầu của ứng dụng AN TÂM</span>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="flex justify-end border-t border-hairline/70 pt-3">
+              <button
+                type="button"
+                onClick={() => setAppUpdateOpen(false)}
+                aria-label="Thu gọn Phiên bản & Cập nhật ứng dụng"
+                title="Thu gọn"
+                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-hairline bg-paper text-ink-soft transition-colors hover:border-sage/45 hover:text-ink"
+              >
+                <ChevronUp className="h-4 w-4" strokeWidth={1.7} aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        )}
       </section>
 
       {/* Privacy Architecture Disclosure (Collapsed by default) */}
-      <section aria-labelledby="data-disclosure-heading" className="zen-card p-5 sm:p-8">
+      <section aria-labelledby="data-disclosure-heading" className="zen-card p-4 sm:p-6">
         <button
           type="button"
           onClick={() => setDataDisclosureOpen((prev) => !prev)}
@@ -676,7 +714,7 @@ export const PrivacyPage: React.FC = () => {
             <Shield className="h-5 w-5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
             <h2
               id="data-disclosure-heading"
-              className="font-serif-zen text-2xl font-medium text-ink"
+              className="font-serif-zen text-xl font-medium text-ink sm:text-[1.375rem]"
             >
               Dữ liệu của bạn đi đâu?
             </h2>
@@ -695,30 +733,44 @@ export const PrivacyPage: React.FC = () => {
         {dataDisclosureOpen && (
           <div
             id="privacy-data-disclosure-panel"
-            className="mt-5 grid grid-cols-1 gap-4 border-t border-hairline pt-5 sm:grid-cols-2 sm:gap-5"
+            className="mt-4 space-y-4 border-t border-hairline pt-4"
           >
-            <div className="rounded-2xl border border-hairline bg-paper p-4">
-              <h3 className="text-sm font-medium text-ink">
-                Ở lại hoàn toàn trên thiết bị của bạn
-              </h3>
-              <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-ink-soft">
-                <li>· Toàn bộ Vườn Tâm (Check-in, CBT, ACT, Hộp cứu hộ, Giấc ngủ).</li>
-                <li>· Hộp lo lắng (chỉ khi bạn chọn "Cất vào hộp cá nhân").</li>
-                <li>· Thời gian thực tập chánh niệm, Chuông chánh niệm và Nhắc lịch trong ngày.</li>
-                <li>· Cài đặt giao diện, cỡ chữ lớn, âm lượng và khóa PIN màn hình.</li>
-              </ul>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
+              <div className="rounded-2xl border border-hairline bg-paper p-4">
+                <h3 className="text-sm font-medium text-ink">
+                  Ở lại hoàn toàn trên thiết bị của bạn
+                </h3>
+                <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-ink-soft">
+                  <li>· Toàn bộ Vườn Tâm (Check-in, CBT, ACT, Hộp cứu hộ, Giấc ngủ).</li>
+                  <li>· Hộp lo lắng (chỉ khi bạn chọn "Cất vào hộp cá nhân").</li>
+                  <li>· Thời gian thực tập chánh niệm, Chuông chánh niệm và Nhắc lịch trong ngày.</li>
+                  <li>· Cài đặt giao diện, cỡ chữ lớn, âm lượng và khóa PIN màn hình.</li>
+                </ul>
+              </div>
+
+              <div className="rounded-2xl border border-hairline bg-paper p-4">
+                <h3 className="text-sm font-medium text-ink">
+                  Gửi tới Google Gemini khi bạn trò chuyện với AI
+                </h3>
+                <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-ink-soft">
+                  <li>· Chỉ gửi khi bạn chủ động nhấn gửi tại mục 'Trò chuyện cùng AI' trong trang Đồng hành.</li>
+                  <li>· Gửi qua máy chủ bảo mật để tạo phản hồi tiếng Việt phù hợp.</li>
+                  <li>· Không lưu lịch sử chat vào cơ sở dữ liệu ứng dụng.</li>
+                  <li>· Không bao giờ gửi dữ liệu từ nhóm tính năng Vườn Tâm.</li>
+                </ul>
+              </div>
             </div>
 
-            <div className="rounded-2xl border border-hairline bg-paper p-4">
-              <h3 className="text-sm font-medium text-ink">
-                Gửi tới Google Gemini khi bạn trò chuyện với AI
-              </h3>
-              <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-ink-soft">
-                <li>· Chỉ gửi khi bạn chủ động nhấn gửi tại mục 'Trò chuyện cùng AI' trong trang Đồng hành.</li>
-                <li>· Gửi qua máy chủ bảo mật để tạo phản hồi tiếng Việt phù hợp.</li>
-                <li>· Không lưu lịch sử chat vào cơ sở dữ liệu ứng dụng.</li>
-                <li>· Không bao giờ gửi dữ liệu từ nhóm tính năng Vườn Tâm.</li>
-              </ul>
+            <div className="flex justify-end border-t border-hairline/70 pt-3">
+              <button
+                type="button"
+                onClick={() => setDataDisclosureOpen(false)}
+                aria-label="Thu gọn Dữ liệu của bạn đi đâu?"
+                title="Thu gọn"
+                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-hairline bg-paper text-ink-soft transition-colors hover:border-sage/45 hover:text-ink"
+              >
+                <ChevronUp className="h-4 w-4" strokeWidth={1.7} aria-hidden="true" />
+              </button>
             </div>
           </div>
         )}
@@ -730,355 +782,493 @@ export const PrivacyPage: React.FC = () => {
       {/* Mindfulness Bell Settings Card (right after Notification & Sound) */}
       <MindfulnessBellCard />
 
-      {/* Appearance & Accessibility Preferences */}
-      <section className="zen-card space-y-6 p-5 sm:p-8">
-        <h2 className="font-serif-zen text-2xl font-medium text-ink">Giao diện & Trợ năng</h2>
+      {/* Appearance & Accessibility Preferences (Collapsed by default) */}
+      <section aria-labelledby="appearance-heading" className="zen-card p-4 sm:p-6">
+        <button
+          type="button"
+          onClick={() => setAppearanceOpen((prev) => !prev)}
+          aria-expanded={appearanceOpen}
+          aria-controls="appearance-options-panel"
+          className="flex w-full cursor-pointer items-center justify-between gap-3 text-left"
+        >
+          <h2
+            id="appearance-heading"
+            className="font-serif-zen text-xl font-medium text-ink sm:text-[1.375rem]"
+          >
+            Giao diện &amp; Trợ năng
+          </h2>
+          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-hairline bg-paper text-ink-soft transition-colors hover:border-sage/45 hover:text-ink">
+            <ChevronDown
+              className={`h-4 w-4 transition-transform duration-200 ${
+                appearanceOpen ? 'rotate-180' : ''
+              }`}
+              strokeWidth={1.7}
+              aria-hidden="true"
+            />
+          </span>
+        </button>
 
-        <div className="flex flex-col gap-3.5 border-b border-hairline pb-5 lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            <div className="text-sm font-medium text-ink">Giao diện hiển thị</div>
-            <div className="text-xs text-ink-soft">
-              Chọn nền giấy ấm ban ngày, sương mai tươi mát, trà thất ban đêm hoặc theo cài đặt thiết bị.
-            </div>
-          </div>
+        {appearanceOpen && (
           <div
-            role="group"
-            aria-label="Chọn giao diện Ngày, Tươi mát, Đêm hoặc Theo thiết bị"
-            className="zen-btn-glass grid w-full grid-cols-2 gap-1.5 !rounded-[20px] p-1.5 sm:inline-flex sm:w-auto sm:flex-nowrap sm:items-center sm:gap-1 sm:!rounded-full sm:p-1"
+            id="appearance-options-panel"
+            className="mt-4 space-y-5 border-t border-hairline pt-4"
           >
-            {(
-              [
-                { value: 'light', label: 'Ngày' },
-                { value: 'fresh', label: 'Tươi mát' },
-                { value: 'dark', label: 'Đêm' },
-                { value: 'system', label: 'Theo thiết bị' },
-              ] as const
-            ).map((option) => {
-              const active = preferences.theme === option.value;
-              return (
-                <button
-                  key={option.value}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => void updatePreferences({ theme: option.value })}
-                  className={`min-h-[42px] whitespace-nowrap rounded-full px-3 text-xs font-medium transition-all sm:min-h-[40px] sm:px-3.5 ${
-                    active
-                      ? 'zen-btn-glass-active'
-                      : 'text-ink-soft hover:bg-mist/40 hover:text-ink'
-                  }`}
-                >
-                  {option.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-hairline pb-5">
-          <div>
-            <label
-              htmlFor="large-text-toggle"
-              className="flex items-center gap-1.5 text-sm font-medium text-ink"
-            >
-              <Type className="h-4 w-4 text-sage-deep" strokeWidth={1.5} aria-hidden="true" />
-              <span>Cỡ chữ lớn (Large Text)</span>
-            </label>
-            <p className="text-xs text-ink-soft">
-              Tăng kích thước chữ toàn ứng dụng để đọc nhẹ mắt và rõ ràng hơn.
-            </p>
-          </div>
-          <button
-            id="large-text-toggle"
-            type="button"
-            role="switch"
-            aria-checked={Boolean(preferences.largeText)}
-            aria-label="Cỡ chữ lớn"
-            onClick={() => void updatePreferences({ largeText: !preferences.largeText })}
-            className="zen-switch"
-          >
-            <span className="zen-switch-thumb" aria-hidden="true" />
-          </button>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-hairline pb-5">
-          <div>
-            <label htmlFor="reduced-motion-toggle" className="block text-sm font-medium text-ink">
-              Giảm chuyển động (Reduced Motion)
-            </label>
-            <p className="text-xs text-ink-soft">
-              Thu gọn hiệu ứng gấp giấy, cuộn chữ và chuyển cảnh để tạo cảm giác tĩnh hơn.
-            </p>
-          </div>
-          <button
-            id="reduced-motion-toggle"
-            type="button"
-            role="switch"
-            aria-checked={preferences.reducedMotion}
-            aria-label="Giảm chuyển động"
-            onClick={() => void updatePreferences({ reducedMotion: !preferences.reducedMotion })}
-            className="zen-switch"
-          >
-            <span className="zen-switch-thumb" aria-hidden="true" />
-          </button>
-        </div>
-
-        <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <div className="text-sm font-medium text-ink">Cài đặt ứng dụng ngoại tuyến (PWA)</div>
-              <div className="text-xs text-ink-soft">
-                Sử dụng Hộp lo lắng, Vườn Tâm và Bình yên ngay cả khi không có mạng.
-              </div>
-            </div>
-            <PWAInstallButton />
-          </div>
-
-          <div className="space-y-3 border-t border-hairline pt-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <div className="flex items-center gap-1.5 text-sm font-medium text-ink">
-                  <LayoutGrid className="h-4 w-4 text-sage-deep" strokeWidth={1.6} aria-hidden="true" />
-                  <span>Widget 1 · Ngày giờ &amp; Kinh trên màn hình chính</span>
+            <div className="border-b border-hairline pb-4">
+              <button
+                type="button"
+                onClick={() => setThemeOptionsOpen((prev) => !prev)}
+                aria-expanded={themeOptionsOpen}
+                aria-controls="theme-options-panel"
+                className="flex w-full cursor-pointer items-center justify-between gap-4 text-left"
+              >
+                <div className="min-w-0">
+                  <div className="text-sm font-medium text-ink">Giao diện hiển thị</div>
+                  <div className="text-xs text-ink-soft">
+                    Chọn nền giấy ấm ban ngày, sương mai tươi mát, trà thất ban đêm hoặc theo cài đặt thiết bị.
+                  </div>
                 </div>
-                <p className="mt-0.5 text-xs text-ink-soft">
-                  Hiển thị ngày dương – âm lịch, lời chào an lành và câu quán niệm MN 10 ngay ngoài ứng dụng.
+                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-hairline bg-paper text-ink-soft transition-colors hover:border-sage/45 hover:text-ink">
+                  <ChevronDown
+                    className={`h-4 w-4 transition-transform duration-200 ${
+                      themeOptionsOpen ? 'rotate-180' : ''
+                    }`}
+                    strokeWidth={1.7}
+                    aria-hidden="true"
+                  />
+                </span>
+              </button>
+
+              {themeOptionsOpen && (
+                <div
+                  id="theme-options-panel"
+                  role="group"
+                  aria-label="Chọn giao diện Ngày, Tươi mát, Đêm hoặc Theo thiết bị"
+                  className="zen-btn-glass mt-3.5 grid w-full grid-cols-2 gap-1.5 !rounded-[20px] p-1.5 sm:inline-flex sm:w-auto sm:flex-nowrap sm:items-center sm:gap-1 sm:!rounded-full sm:p-1"
+                >
+                  {(
+                    [
+                      { value: 'light', label: 'Ngày' },
+                      { value: 'fresh', label: 'Tươi mát' },
+                      { value: 'dark', label: 'Đêm' },
+                      { value: 'system', label: 'Theo thiết bị' },
+                    ] as const
+                  ).map((option) => {
+                    const active = preferences.theme === option.value;
+                    return (
+                      <button
+                        key={option.value}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => void updatePreferences({ theme: option.value })}
+                        className={`min-h-[42px] whitespace-nowrap rounded-full px-3 text-xs font-medium transition-all sm:min-h-[40px] sm:px-3.5 ${
+                          active
+                            ? 'zen-btn-glass-active'
+                            : 'text-ink-soft hover:bg-mist/40 hover:text-ink'
+                        }`}
+                      >
+                        {option.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-hairline pb-4">
+              <div>
+                <label
+                  htmlFor="large-text-toggle"
+                  className="flex items-center gap-1.5 text-sm font-medium text-ink"
+                >
+                  <Type className="h-4 w-4 text-sage-deep" strokeWidth={1.5} aria-hidden="true" />
+                  <span>Cỡ chữ lớn (Large Text)</span>
+                </label>
+                <p className="text-xs text-ink-soft">
+                  Tăng kích thước chữ toàn ứng dụng để đọc nhẹ mắt và rõ ràng hơn.
                 </p>
               </div>
+              <button
+                id="large-text-toggle"
+                type="button"
+                role="switch"
+                aria-checked={Boolean(preferences.largeText)}
+                aria-label="Cỡ chữ lớn"
+                onClick={() => void updatePreferences({ largeText: !preferences.largeText })}
+                className="zen-switch"
+              >
+                <span className="zen-switch-thumb" aria-hidden="true" />
+              </button>
+            </div>
 
-              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    void refreshInstalledPwaWidgets(widgetMn10Index).then((res) => {
-                      setStatusMessage(
-                        res.synced
-                          ? 'Đã gửi yêu cầu làm mới dữ liệu Widget 1 tới Service Worker.'
-                          : 'Service Worker chưa kích hoạt ở ngữ cảnh hiện tại; Widget 1 sẽ tự đồng bộ khi cài PWA.'
-                      );
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-hairline pb-4">
+              <div>
+                <label htmlFor="reduced-motion-toggle" className="block text-sm font-medium text-ink">
+                  Giảm chuyển động (Reduced Motion)
+                </label>
+                <p className="text-xs text-ink-soft">
+                  Thu gọn hiệu ứng gấp giấy, cuộn chữ và chuyển cảnh để tạo cảm giác tĩnh hơn.
+                </p>
+              </div>
+              <button
+                id="reduced-motion-toggle"
+                type="button"
+                role="switch"
+                aria-checked={preferences.reducedMotion}
+                aria-label="Giảm chuyển động"
+                onClick={() => void updatePreferences({ reducedMotion: !preferences.reducedMotion })}
+                className="zen-switch"
+              >
+                <span className="zen-switch-thumb" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <div className="text-sm font-medium text-ink">Cài đặt ứng dụng ngoại tuyến (PWA)</div>
+                  <div className="text-xs text-ink-soft">
+                    Sử dụng Hộp lo lắng, Vườn Tâm và Bình yên ngay cả khi không có mạng.
+                  </div>
+                </div>
+                <PWAInstallButton />
+              </div>
+
+              <div className="space-y-3 border-t border-hairline pt-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <div className="flex items-center gap-1.5 text-sm font-medium text-ink">
+                      <LayoutGrid className="h-4 w-4 text-sage-deep" strokeWidth={1.6} aria-hidden="true" />
+                      <span>Widget 1 · Ngày giờ &amp; Kinh trên màn hình chính</span>
+                    </div>
+                    <p className="mt-0.5 text-xs text-ink-soft">
+                      Hiển thị ngày dương – âm lịch, lời chào an lành và câu quán niệm MN 10 ngay ngoài ứng dụng.
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void refreshInstalledPwaWidgets(widgetMn10Index).then((res) => {
+                          setStatusMessage(
+                            res.synced
+                              ? 'Đã gửi yêu cầu làm mới dữ liệu Widget 1 tới Service Worker.'
+                              : 'Service Worker chưa kích hoạt ở ngữ cảnh hiện tại; Widget 1 sẽ tự đồng bộ khi cài PWA.'
+                          );
+                        });
+                      }}
+                      className="zen-btn-glass min-h-[36px] whitespace-nowrap px-2.5 py-1 text-[11.5px] text-ink-soft hover:text-ink sm:px-3.5 sm:text-xs"
+                    >
+                      <RefreshCw className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} aria-hidden="true" />
+                      <span>Đồng bộ Widget</span>
+                    </button>
+
+                    <Link
+                      to={WIDGET_1_ROUTE}
+                      className="zen-btn-secondary min-h-[36px]! whitespace-nowrap px-2.5! py-1! text-[11.5px] sm:px-3.5! sm:text-xs"
+                    >
+                      <span>Mở Widget 1</span>
+                      <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-sage-deep" strokeWidth={1.6} aria-hidden="true" />
+                    </Link>
+
+                    <button
+                      type="button"
+                      onClick={() => setInstallGuideOpen(true)}
+                      aria-label="Cách dùng sau khi cài"
+                      title="Cách dùng sau khi cài"
+                      className="zen-btn-glass inline-flex h-9 w-9 min-h-[36px] min-w-[36px] shrink-0 items-center justify-center p-0! text-ink-soft hover:text-ink"
+                    >
+                      <HelpCircle className="h-4 w-4 text-sage-deep" strokeWidth={1.7} aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+
+                <HomeTodayWidgetCard
+                  variant="preview"
+                  dateMeta={widgetDateMeta}
+                  greeting={widgetGreeting}
+                  monkVisual={widgetMonk}
+                  activeContemplation={widgetContemplation}
+                  mn10Index={widgetMn10Index}
+                  onAdvanceContemplation={() => {
+                    setWidgetMn10Index((prev) => {
+                      const next = getNextMn10Index(prev);
+                      notifyServiceWorkerWidgetRefresh(next);
+                      return next;
                     });
                   }}
-                  className="zen-btn-glass min-h-[36px] whitespace-nowrap px-2.5 py-1 text-[11.5px] text-ink-soft hover:text-ink sm:px-3.5 sm:text-xs"
-                >
-                  <RefreshCw className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} aria-hidden="true" />
-                  <span>Đồng bộ Widget</span>
-                </button>
-
-                <Link
-                  to={WIDGET_1_ROUTE}
-                  className="zen-btn-secondary min-h-[36px]! whitespace-nowrap px-2.5! py-1! text-[11.5px] sm:px-3.5! sm:text-xs"
-                >
-                  <span>Mở Widget 1</span>
-                  <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-sage-deep" strokeWidth={1.6} aria-hidden="true" />
-                </Link>
-
-                <button
-                  type="button"
-                  onClick={() => setInstallGuideOpen(true)}
-                  aria-label="Cách dùng sau khi cài"
-                  title="Cách dùng sau khi cài"
-                  className="zen-btn-glass inline-flex h-9 w-9 min-h-[36px] min-w-[36px] shrink-0 items-center justify-center p-0! text-ink-soft hover:text-ink"
-                >
-                  <HelpCircle className="h-4 w-4 text-sage-deep" strokeWidth={1.7} aria-hidden="true" />
-                </button>
+                  prefersReduced={prefersReduced}
+                />
               </div>
             </div>
 
-            <HomeTodayWidgetCard
-              variant="preview"
-              dateMeta={widgetDateMeta}
-              greeting={widgetGreeting}
-              monkVisual={widgetMonk}
-              activeContemplation={widgetContemplation}
-              mn10Index={widgetMn10Index}
-              onAdvanceContemplation={() => {
-                setWidgetMn10Index((prev) => {
-                  const next = getNextMn10Index(prev);
-                  notifyServiceWorkerWidgetRefresh(next);
-                  return next;
-                });
-              }}
-              prefersReduced={prefersReduced}
-            />
+            <div className="flex justify-end border-t border-hairline/70 pt-3">
+              <button
+                type="button"
+                onClick={() => setAppearanceOpen(false)}
+                aria-label="Thu gọn Giao diện & Trợ năng"
+                title="Thu gọn"
+                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-hairline bg-paper text-ink-soft transition-colors hover:border-sage/45 hover:text-ink"
+              >
+                <ChevronUp className="h-4 w-4" strokeWidth={1.7} aria-hidden="true" />
+              </button>
+            </div>
           </div>
-        </div>
+        )}
       </section>
 
-      {/* Screen-Lock PIN (4-6 digits, WebCrypto salted PBKDF2 hash) */}
-      <section className="zen-card space-y-4 p-5 sm:p-8">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      {/* Screen-Lock PIN (4-6 digits, WebCrypto salted PBKDF2 hash, Collapsed by default) */}
+      <section aria-labelledby="pin-lock-heading" className="zen-card p-4 sm:p-6">
+        <button
+          type="button"
+          onClick={() => setPinSectionOpen((prev) => !prev)}
+          aria-expanded={pinSectionOpen}
+          aria-controls="pin-lock-panel"
+          className="flex w-full cursor-pointer items-center justify-between gap-3 text-left"
+        >
           <div className="flex items-center gap-2 text-sage-deep">
-            <KeyRound className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
-            <h2 className="font-serif-zen text-2xl font-medium text-ink">
+            <KeyRound className="h-5 w-5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+            <h2
+              id="pin-lock-heading"
+              className="font-serif-zen text-xl font-medium text-ink sm:text-[1.375rem]"
+            >
               Khóa ứng dụng bằng mã PIN (4–6 số)
             </h2>
           </div>
-          {pinConfig && (
-            <button
-              type="button"
-              onClick={handleLockNow}
-              className="zen-btn-secondary !min-h-[40px] px-4 text-xs"
-            >
-              <Lock className="h-3.5 w-3.5 text-sage-deep" strokeWidth={1.5} aria-hidden="true" />
-              <span>Khóa màn hình ngay</span>
-            </button>
-          )}
-        </div>
+          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-hairline bg-paper text-ink-soft transition-colors hover:border-sage/45 hover:text-ink">
+            <ChevronDown
+              className={`h-4 w-4 transition-transform duration-200 ${
+                pinSectionOpen ? 'rotate-180' : ''
+              }`}
+              strokeWidth={1.7}
+              aria-hidden="true"
+            />
+          </span>
+        </button>
 
-        <p className="rounded-2xl border border-hairline bg-paper px-4 py-3 text-xs leading-relaxed text-ink-soft">
-          <strong className="text-ink">Thông tin trung thực: </strong>
-          Đây là khóa màn hình, không phải mã hóa dữ liệu. Mã PIN được băm có muối (salted hash) bằng WebCrypto và chỉ lưu cục bộ để tránh người khác mở ứng dụng trực tiếp trên trình duyệt.
-        </p>
-
-        <form onSubmit={(e) => void handleSavePin(e)} className="space-y-3">
-          {pinConfig && (
-            <div>
-              <label
-                htmlFor="current-pin-input"
-                className="block text-xs font-medium text-ink-soft"
-              >
-                Mã PIN hiện tại
-              </label>
-              <input
-                id="current-pin-input"
-                type="password"
-                inputMode="numeric"
-                maxLength={6}
-                value={currentPinInput}
-                onChange={(e) => setCurrentPinInput(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                placeholder="Nhập PIN đang dùng"
-                className="zen-input mt-1 w-full bg-paper font-mono-tabular text-sm sm:max-w-xs"
-              />
-            </div>
-          )}
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label htmlFor="new-pin-input" className="block text-xs font-medium text-ink-soft">
-                {pinConfig ? 'Mã PIN mới (4–6 chữ số)' : 'Đặt mã PIN (4–6 chữ số)'}
-              </label>
-              <input
-                id="new-pin-input"
-                type="password"
-                inputMode="numeric"
-                maxLength={6}
-                value={newPinInput}
-                onChange={(e) => setNewPinInput(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                placeholder="Ví dụ: 1234"
-                className="zen-input mt-1 w-full bg-paper font-mono-tabular text-sm"
-              />
-            </div>
-            <div>
-              <label
-                htmlFor="confirm-pin-input"
-                className="block text-xs font-medium text-ink-soft"
-              >
-                Nhập lại mã PIN
-              </label>
-              <input
-                id="confirm-pin-input"
-                type="password"
-                inputMode="numeric"
-                maxLength={6}
-                value={confirmPinInput}
-                onChange={(e) => setConfirmPinInput(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                placeholder="Nhập lại để xác nhận"
-                className="zen-input mt-1 w-full bg-paper font-mono-tabular text-sm"
-              />
-            </div>
-          </div>
-
-          {pinError && (
-            <p role="alert" className="text-xs text-seal-text">
-              {pinError}
-            </p>
-          )}
-
-          <div className="flex flex-wrap gap-2.5">
-            <button
-              type="submit"
-              disabled={pinBusy}
-              className="zen-btn-primary text-xs disabled:opacity-50"
-            >
-              <Lock className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
-              <span>{pinConfig ? 'Đổi mã PIN' : 'Bật khóa màn hình PIN'}</span>
-            </button>
-
+        {pinSectionOpen && (
+          <div id="pin-lock-panel" className="mt-4 space-y-4 border-t border-hairline pt-4">
             {pinConfig && (
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={handleLockNow}
+                  className="zen-btn-secondary !min-h-[40px] px-4 text-xs"
+                >
+                  <Lock className="h-3.5 w-3.5 text-sage-deep" strokeWidth={1.5} aria-hidden="true" />
+                  <span>Khóa màn hình ngay</span>
+                </button>
+              </div>
+            )}
+
+            <p className="rounded-2xl border border-hairline bg-paper px-4 py-3 text-xs leading-relaxed text-ink-soft">
+              <strong className="text-ink">Thông tin trung thực: </strong>
+              Đây là khóa màn hình, không phải mã hóa dữ liệu. Mã PIN được băm có muối (salted hash) bằng WebCrypto và chỉ lưu cục bộ để tránh người khác mở ứng dụng trực tiếp trên trình duyệt.
+            </p>
+
+            <form onSubmit={(e) => void handleSavePin(e)} className="space-y-3">
+              {pinConfig && (
+                <div>
+                  <label
+                    htmlFor="current-pin-input"
+                    className="block text-xs font-medium text-ink-soft"
+                  >
+                    Mã PIN hiện tại
+                  </label>
+                  <input
+                    id="current-pin-input"
+                    type="password"
+                    inputMode="numeric"
+                    maxLength={6}
+                    value={currentPinInput}
+                    onChange={(e) => setCurrentPinInput(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    placeholder="Nhập PIN đang dùng"
+                    className="zen-input mt-1 w-full bg-paper font-mono-tabular text-sm sm:max-w-xs"
+                  />
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="new-pin-input" className="block text-xs font-medium text-ink-soft">
+                    {pinConfig ? 'Mã PIN mới (4–6 chữ số)' : 'Đặt mã PIN (4–6 chữ số)'}
+                  </label>
+                  <input
+                    id="new-pin-input"
+                    type="password"
+                    inputMode="numeric"
+                    maxLength={6}
+                    value={newPinInput}
+                    onChange={(e) => setNewPinInput(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    placeholder="Ví dụ: 1234"
+                    className="zen-input mt-1 w-full bg-paper font-mono-tabular text-sm"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="confirm-pin-input"
+                    className="block text-xs font-medium text-ink-soft"
+                  >
+                    Nhập lại mã PIN
+                  </label>
+                  <input
+                    id="confirm-pin-input"
+                    type="password"
+                    inputMode="numeric"
+                    maxLength={6}
+                    value={confirmPinInput}
+                    onChange={(e) => setConfirmPinInput(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    placeholder="Nhập lại để xác nhận"
+                    className="zen-input mt-1 w-full bg-paper font-mono-tabular text-sm"
+                  />
+                </div>
+              </div>
+
+              {pinError && (
+                <p role="alert" className="text-xs text-seal-text">
+                  {pinError}
+                </p>
+              )}
+
+              <div className="flex flex-wrap gap-2.5">
+                <button
+                  type="submit"
+                  disabled={pinBusy}
+                  className="zen-btn-primary text-xs disabled:opacity-50"
+                >
+                  <Lock className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
+                  <span>{pinConfig ? 'Đổi mã PIN' : 'Bật khóa màn hình PIN'}</span>
+                </button>
+
+                {pinConfig && (
+                  <button
+                    type="button"
+                    onClick={() => void handleRemovePin()}
+                    className="zen-btn-secondary text-xs text-ink-soft"
+                  >
+                    <span>Tắt khóa PIN</span>
+                  </button>
+                )}
+              </div>
+            </form>
+
+            <div className="flex justify-end border-t border-hairline/70 pt-3">
               <button
                 type="button"
-                onClick={() => void handleRemovePin()}
-                className="zen-btn-secondary text-xs text-ink-soft"
+                onClick={() => setPinSectionOpen(false)}
+                aria-label="Thu gọn Khóa ứng dụng bằng mã PIN"
+                title="Thu gọn"
+                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-hairline bg-paper text-ink-soft transition-colors hover:border-sage/45 hover:text-ink"
               >
-                <span>Tắt khóa PIN</span>
+                <ChevronUp className="h-4 w-4" strokeWidth={1.7} aria-hidden="true" />
               </button>
-            )}
+            </div>
           </div>
-        </form>
+        )}
       </section>
 
-      {/* Data Ownership Controls */}
-      <section className="zen-card space-y-4 p-5 sm:p-8">
-        <h2 className="font-serif-zen text-2xl font-medium text-ink">Quản lý dữ liệu cá nhân</h2>
-        <p className="text-xs leading-relaxed text-ink-soft">
-          Xuất toàn bộ dữ liệu (bao gồm Hộp lo lắng, Check-in, Thought Record, Hộp cứu hộ, Giấc ngủ và cài đặt) để lưu giữ hoặc khôi phục trên thiết bị khác.
-        </p>
-        <div className="flex flex-wrap gap-3 pt-2">
-          <button
-            type="button"
-            onClick={() => void handleExportAll()}
-            className="zen-btn-secondary text-sm"
+      {/* Data Ownership Controls (Collapsed by default) */}
+      <section aria-labelledby="data-management-heading" className="zen-card p-4 sm:p-6">
+        <button
+          type="button"
+          onClick={() => setDataManagementOpen((prev) => !prev)}
+          aria-expanded={dataManagementOpen}
+          aria-controls="data-management-panel"
+          className="flex w-full cursor-pointer items-center justify-between gap-3 text-left"
+        >
+          <h2
+            id="data-management-heading"
+            className="font-serif-zen text-xl font-medium text-ink sm:text-[1.375rem]"
           >
-            <Download className="h-4 w-4 text-sage-deep" strokeWidth={1.5} aria-hidden="true" />
-            <span>Xuất toàn bộ dữ liệu (JSON)</span>
-          </button>
+            Quản lý dữ liệu cá nhân
+          </h2>
+          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-hairline bg-paper text-ink-soft transition-colors hover:border-sage/45 hover:text-ink">
+            <ChevronDown
+              className={`h-4 w-4 transition-transform duration-200 ${
+                dataManagementOpen ? 'rotate-180' : ''
+              }`}
+              strokeWidth={1.7}
+              aria-hidden="true"
+            />
+          </span>
+        </button>
 
-          <input
-            ref={importInputRef}
-            type="file"
-            accept="application/json,.json"
-            onChange={(e) => void handleImportAllJson(e)}
-            className="sr-only"
-            aria-label="Chọn tệp JSON để nhập dữ liệu AN TÂM"
-          />
-          <button
-            type="button"
-            onClick={() => importInputRef.current?.click()}
-            className="zen-btn-secondary text-sm"
-          >
-            <Upload className="h-4 w-4 text-sage-deep" strokeWidth={1.5} aria-hidden="true" />
-            <span>Nhập dữ liệu (JSON)</span>
-          </button>
+        {dataManagementOpen && (
+          <div id="data-management-panel" className="mt-4 space-y-4 border-t border-hairline pt-4">
+            <p className="text-xs leading-relaxed text-ink-soft">
+              Xuất toàn bộ dữ liệu (bao gồm Hộp lo lắng, Check-in, Thought Record, Hộp cứu hộ, Giấc ngủ và cài đặt) để lưu giữ hoặc khôi phục trên thiết bị khác.
+            </p>
+            <div className="flex flex-wrap gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => void handleExportAll()}
+                className="zen-btn-secondary text-sm"
+              >
+                <Download className="h-4 w-4 text-sage-deep" strokeWidth={1.5} aria-hidden="true" />
+                <span>Xuất toàn bộ dữ liệu (JSON)</span>
+              </button>
 
-          {!standaloneMode && (
-            <button
-              type="button"
-              disabled={exportingHtml}
-              onClick={() => void handleExportHtmlApp()}
-              className="zen-btn-secondary text-sm disabled:opacity-60"
-            >
-              <FileCode2 className="h-4 w-4 text-sage-deep" strokeWidth={1.5} aria-hidden="true" />
-              <span>{exportingHtml ? 'Đang tạo tệp HTML...' : 'Xuất ứng dụng (file .html)'}</span>
-            </button>
-          )}
+              <input
+                ref={importInputRef}
+                type="file"
+                accept="application/json,.json"
+                onChange={(e) => void handleImportAllJson(e)}
+                className="sr-only"
+                aria-label="Chọn tệp JSON để nhập dữ liệu AN TÂM"
+              />
+              <button
+                type="button"
+                onClick={() => importInputRef.current?.click()}
+                className="zen-btn-secondary text-sm"
+              >
+                <Upload className="h-4 w-4 text-sage-deep" strokeWidth={1.5} aria-hidden="true" />
+                <span>Nhập dữ liệu (JSON)</span>
+              </button>
 
-          <button
-            type="button"
-            onClick={() => setConfirmResetOpen(true)}
-            className="zen-btn-secondary text-sm"
-          >
-            <RotateCcw className="h-4 w-4 text-ink-soft" strokeWidth={1.5} aria-hidden="true" />
-            <span>Đặt lại cài đặt mặc định</span>
-          </button>
+              {!standaloneMode && (
+                <button
+                  type="button"
+                  disabled={exportingHtml}
+                  onClick={() => void handleExportHtmlApp()}
+                  className="zen-btn-secondary text-sm disabled:opacity-60"
+                >
+                  <FileCode2 className="h-4 w-4 text-sage-deep" strokeWidth={1.5} aria-hidden="true" />
+                  <span>{exportingHtml ? 'Đang tạo tệp HTML...' : 'Xuất ứng dụng (file .html)'}</span>
+                </button>
+              )}
 
-          <button
-            type="button"
-            onClick={() => setConfirmClearStep1Open(true)}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[var(--seal-border)] bg-[var(--seal-tint)] px-5 py-2 text-sm font-medium text-seal-text transition-colors hover:border-seal"
-          >
-            <Trash2 className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-            <span>Xóa toàn bộ dữ liệu cá nhân</span>
-          </button>
-        </div>
+              <button
+                type="button"
+                onClick={() => setConfirmResetOpen(true)}
+                className="zen-btn-secondary text-sm"
+              >
+                <RotateCcw className="h-4 w-4 text-ink-soft" strokeWidth={1.5} aria-hidden="true" />
+                <span>Đặt lại cài đặt mặc định</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setConfirmClearStep1Open(true)}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[var(--seal-border)] bg-[var(--seal-tint)] px-5 py-2 text-sm font-medium text-seal-text transition-colors hover:border-seal"
+              >
+                <Trash2 className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                <span>Xóa toàn bộ dữ liệu cá nhân</span>
+              </button>
+            </div>
+
+            <div className="flex justify-end border-t border-hairline/70 pt-3">
+              <button
+                type="button"
+                onClick={() => setDataManagementOpen(false)}
+                aria-label="Thu gọn Quản lý dữ liệu cá nhân"
+                title="Thu gọn"
+                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-hairline bg-paper text-ink-soft transition-colors hover:border-sage/45 hover:text-ink"
+              >
+                <ChevronUp className="h-4 w-4" strokeWidth={1.7} aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        )}
       </section>
 
       <ConfirmDialog

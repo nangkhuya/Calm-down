@@ -22,7 +22,7 @@ export const REMINDER_SOUND_EVENT = 'antam:reminder-sound-changed';
 
 export const DEFAULT_REMINDER_SOUND_PREFERENCE: ReminderSoundPreference = {
   enabled: true,
-  soundId: 'crystal-chime',
+  soundId: 'soft-harp',
 };
 
 export const REMINDER_SOUND_OPTIONS: ReminderSoundOption[] = [
@@ -72,7 +72,9 @@ function isValidSoundId(value: unknown): value is ReminderSoundId {
 
 export function getReminderSoundOption(soundId: ReminderSoundId): ReminderSoundOption {
   return (
-    REMINDER_SOUND_OPTIONS.find((item) => item.id === soundId) ?? REMINDER_SOUND_OPTIONS[0]
+    REMINDER_SOUND_OPTIONS.find((item) => item.id === soundId) ??
+    REMINDER_SOUND_OPTIONS.find((item) => item.id === DEFAULT_REMINDER_SOUND_PREFERENCE.soundId) ??
+    REMINDER_SOUND_OPTIONS[0]
   );
 }
 
