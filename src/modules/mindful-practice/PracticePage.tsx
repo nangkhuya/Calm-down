@@ -297,34 +297,27 @@ export const PracticePage: React.FC = () => {
         </div>
 
         {/* Scrollable inner body constrained safely within viewport */}
-        <div className="zen-scrollbar min-h-0 flex-1 overflow-y-auto p-4 sm:p-8">
+        <div className="zen-scrollbar min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-7 sm:py-6">
           {status === 'intro' && (
-            <div className="space-y-5 sm:space-y-6">
+            <div className="space-y-4 sm:space-y-5">
               <div>
                 <p className="font-mono-tabular text-xs text-sage-deep">
                   {selected.durationMinutes} phút · Thực hành ngoại tuyến
                 </p>
-                <h1 className="mt-1.5 font-serif-zen text-3xl font-medium text-ink sm:mt-2 sm:text-4xl">
+                <h1 className="mt-1.5 font-serif-zen text-2xl font-medium text-ink sm:mt-2 sm:text-4xl">
                   {selected.title}
                 </h1>
-                <p className="mt-3 text-sm leading-relaxed text-ink-soft sm:mt-4 sm:text-base">
+                <p className="mt-2.5 text-sm leading-relaxed text-ink-soft sm:mt-3.5 sm:text-base">
                   {selected.introduction}
                 </p>
-              </div>
-
-              <div className="border-t border-hairline pt-4 sm:pt-5">
-                <button type="button" onClick={handleStart} className="zen-btn-primary text-sm">
-                  <Play className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-                  <span>Bắt đầu bài tập</span>
-                </button>
               </div>
             </div>
           )}
 
           {(status === 'running' || status === 'paused') && (
-            <div className="flex flex-col items-center space-y-3.5 py-1 text-center sm:space-y-6 sm:py-2">
+            <div className="flex flex-col items-center space-y-3 py-0.5 text-center sm:space-y-5 sm:py-1">
               <div>
-                <h1 className="font-serif-zen text-2xl font-medium text-ink sm:text-3xl">
+                <h1 className="font-serif-zen text-xl font-medium text-ink sm:text-3xl">
                   {selected.title}
                 </h1>
                 <p className="mt-0.5 font-mono-tabular text-2xl font-normal tracking-wider text-sage-deep sm:mt-1 sm:text-3xl">
@@ -372,45 +365,13 @@ export const PracticePage: React.FC = () => {
                   {activeCue.guidance}
                 </p>
               </div>
-
-              {/* Playback Controls */}
-              <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1 sm:gap-3">
-                {status === 'running' ? (
-                  <button
-                    type="button"
-                    onClick={() => setStatus('paused')}
-                    className="zen-btn-secondary !min-h-[42px] px-4 text-xs sm:text-sm"
-                  >
-                    <Pause className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-                    <span>Tạm dừng</span>
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setStatus('running')}
-                    className="zen-btn-primary !min-h-[42px] px-4 text-xs sm:text-sm"
-                  >
-                    <Play className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-                    <span>Tiếp tục</span>
-                  </button>
-                )}
-
-                <button
-                  type="button"
-                  onClick={handleStop}
-                  className="zen-btn-secondary !min-h-[42px] px-4 text-xs text-ink-soft sm:text-sm"
-                >
-                  <Square className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
-                  <span>Dừng lại</span>
-                </button>
-              </div>
             </div>
           )}
 
           {status === 'completed' && (
-            <div className="space-y-5 py-2 text-center sm:space-y-6 sm:py-4">
-              <div className="flex flex-col items-center gap-2.5 sm:gap-3">
-                <Seal size="md" animate />
+            <div className="space-y-4 py-1 text-center sm:space-y-5 sm:py-2">
+              <div className="flex flex-col items-center gap-2">
+                <Seal size="sm" animate />
                 <p className="font-serif-zen text-base italic text-ink-soft sm:text-lg">
                   Một lần có mặt.
                 </p>
@@ -428,23 +389,74 @@ export const PracticePage: React.FC = () => {
                 exerciseTitle={selected.title}
                 durationLabel={`${selected.durationMinutes} phút`}
               />
+            </div>
+          )}
+        </div>
 
-              <div className="flex flex-wrap justify-center gap-3 pt-1 sm:pt-2">
+        {/* Pinned Bottom Action Bar */}
+        <div className="shrink-0 border-t border-hairline/80 bg-surface/95 px-4 py-2.5 sm:px-7 sm:py-3.5">
+          {status === 'intro' && (
+            <div className="flex items-center justify-end sm:justify-start">
+              <button
+                type="button"
+                onClick={handleStart}
+                className="zen-btn-primary min-h-[44px] w-full px-6 text-sm sm:w-auto"
+              >
+                <Play className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                <span>Bắt đầu bài tập</span>
+              </button>
+            </div>
+          )}
+
+          {(status === 'running' || status === 'paused') && (
+            <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+              {status === 'running' ? (
                 <button
                   type="button"
-                  onClick={handleStart}
-                  className="zen-btn-secondary text-sm"
+                  onClick={() => setStatus('paused')}
+                  className="zen-btn-secondary !min-h-[42px] px-4 text-xs sm:text-sm"
                 >
-                  Thực tập lại
+                  <Pause className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                  <span>Tạm dừng</span>
                 </button>
+              ) : (
                 <button
                   type="button"
-                  onClick={handleBackToList}
-                  className="zen-btn-primary text-sm"
+                  onClick={() => setStatus('running')}
+                  className="zen-btn-primary !min-h-[42px] px-4 text-xs sm:text-sm"
                 >
-                  Quay lại danh sách
+                  <Play className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                  <span>Tiếp tục</span>
                 </button>
-              </div>
+              )}
+
+              <button
+                type="button"
+                onClick={handleStop}
+                className="zen-btn-secondary !min-h-[42px] px-4 text-xs text-ink-soft sm:text-sm"
+              >
+                <Square className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
+                <span>Dừng lại</span>
+              </button>
+            </div>
+          )}
+
+          {status === 'completed' && (
+            <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+              <button
+                type="button"
+                onClick={handleStart}
+                className="zen-btn-secondary !min-h-[42px] px-4 text-xs sm:text-sm"
+              >
+                Thực tập lại
+              </button>
+              <button
+                type="button"
+                onClick={handleBackToList}
+                className="zen-btn-primary !min-h-[42px] px-4 text-xs sm:text-sm"
+              >
+                Quay lại danh sách
+              </button>
             </div>
           )}
         </div>

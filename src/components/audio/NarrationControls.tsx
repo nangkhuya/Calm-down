@@ -14,12 +14,16 @@ interface NarrationControlsProps {
   hasAudioClip?: boolean;
   onMuteActivated?: () => void;
   className?: string;
+  compact?: boolean;
+  prefixControls?: React.ReactNode;
 }
 
 export const NarrationControls: React.FC<NarrationControlsProps> = ({
   hasAudioClip = false,
   onMuteActivated,
   className = '',
+  compact = false,
+  prefixControls,
 }) => {
   const {
     settings,
@@ -41,10 +45,14 @@ export const NarrationControls: React.FC<NarrationControlsProps> = ({
 
   const activeProvider = narrationService.getActiveProviderLabel(hasAudioClip);
   const rateDescriptor = describeSpeechRate(settings.rate);
+  const btnSizeClass = compact
+    ? 'min-h-[38px] px-3 py-1.5 text-xs font-medium'
+    : 'min-h-[44px] px-4 py-2 text-xs font-medium';
 
   return (
-    <div className={`space-y-3 ${className}`}>
-      <div className="flex flex-wrap items-center gap-2">
+    <div className={`${compact ? 'space-y-2.5' : 'space-y-3'} ${className}`}>
+      <div className={`flex flex-wrap items-center ${compact ? 'gap-1.5 sm:gap-2' : 'gap-2'}`}>
+        {prefixControls}
         <button
           type="button"
           onClick={handleToggleMute}
@@ -54,7 +62,7 @@ export const NarrationControls: React.FC<NarrationControlsProps> = ({
               ? 'Đang tắt tiếng — bấm để bật tiếng'
               : 'Đang bật tiếng — bấm để tắt tiếng'
           }
-          className={`min-h-[44px] px-4 py-2 text-xs font-medium ${
+          className={`${btnSizeClass} ${
             settings.muted
               ? 'zen-btn-glass text-ink-soft hover:text-ink'
               : 'zen-btn-glass-active'
@@ -73,7 +81,7 @@ export const NarrationControls: React.FC<NarrationControlsProps> = ({
             type="button"
             onClick={() => setPanelOpen((prev) => !prev)}
             aria-expanded={panelOpen}
-            className={`min-h-[44px] px-4 py-2 text-xs font-medium ${
+            className={`${btnSizeClass} ${
               panelOpen ? 'zen-btn-glass-active' : 'zen-btn-glass'
             }`}
           >
@@ -86,7 +94,7 @@ export const NarrationControls: React.FC<NarrationControlsProps> = ({
       </div>
 
       {panelOpen && isSpeechSupported && (
-        <div className="zen-card-sm space-y-4 bg-paper p-4 text-ink">
+        <div className={`zen-card-sm bg-paper text-ink ${compact ? 'space-y-3 p-3.5' : 'space-y-4 p-4'}`}>
           <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-ink-soft">
             <span>Nguồn âm thanh: {activeProvider}</span>
             <span>Tùy chọn lưu tự động trên thiết bị</span>
