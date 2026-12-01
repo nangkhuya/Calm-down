@@ -57,13 +57,13 @@ export class AppErrorBoundary extends React.Component<
     }
 
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-paper p-4 text-ink">
+      <div className="fixed inset-0 z-[110] flex items-center justify-center bg-paper p-3 text-ink sm:p-5">
         <div
           role="alertdialog"
           aria-modal="true"
           aria-labelledby="app-boundary-restart-title"
           aria-describedby="app-boundary-restart-desc"
-          className="zen-card w-full max-w-md p-6 sm:p-7"
+          className="zen-card max-h-[calc(100dvh-1.5rem)] w-full max-w-md overflow-y-auto p-5 zen-scrollbar sm:max-h-[calc(100dvh-2.5rem)] sm:p-7"
         >
           <div className="flex items-start gap-3">
             <span
@@ -78,7 +78,7 @@ export class AppErrorBoundary extends React.Component<
             <div className="min-w-0">
               <h2
                 id="app-boundary-restart-title"
-                className="font-serif-zen text-2xl font-medium leading-snug text-ink"
+                className="font-serif-zen text-xl font-medium leading-snug text-ink sm:text-2xl"
               >
                 Cần khởi động lại ứng dụng để cập nhật phiên bản
               </h2>

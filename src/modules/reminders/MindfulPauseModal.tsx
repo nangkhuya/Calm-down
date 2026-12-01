@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { ArrowUpRight, Check, Pause, Play, RotateCcw, X } from 'lucide-react';
 import { useMindfulnessBellDeferral } from '../../hooks/useMindfulnessBell.tsx';
@@ -57,6 +58,15 @@ export const MindfulPauseModal: React.FC = () => {
     return () => window.clearInterval(timer);
   }, [running, practicingActivity]);
 
+  useEffect(() => {
+    if (!practicingActivity) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closePracticeModal();
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [practicingActivity, closePracticeModal]);
+
   if (!practicingActivity) return null;
 
   const isFinished = remainingSeconds === 0;
@@ -81,20 +91,23 @@ export const MindfulPauseModal: React.FC = () => {
     navigate(target);
   };
 
-  return (
+  const modalNode = (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--backdrop-scrim)] p-4 backdrop-blur-xs"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) closePracticeModal();
+      }}
+      className="fixed inset-0 z-[95] flex items-center justify-center bg-[var(--backdrop-scrim)] p-3 backdrop-blur-xs sm:p-5"
       role="dialog"
       aria-modal="true"
       aria-labelledby="mindful-pause-title"
     >
-      <div className="zen-card w-full max-w-md p-6 text-ink sm:p-8">
-        <div className="flex items-start justify-between gap-4">
+      <div className="zen-card zen-scrollbar max-h-[calc(100dvh-1.5rem)] w-full max-w-md overflow-y-auto p-5 text-ink sm:max-h-[calc(100dvh-2.5rem)] sm:p-7">
+        <div className="flex items-start justify-between gap-3">
           <div>
             <p className="zen-label">Khoảng dừng chánh niệm</p>
             <h2
               id="mindful-pause-title"
-              className="mt-1 font-serif-zen text-3xl font-medium text-ink"
+              className="mt-1 font-serif-zen text-2xl font-medium text-ink sm:text-3xl"
             >
               {practicingActivity.title}
             </h2>
@@ -140,21 +153,21 @@ export const MindfulPauseModal: React.FC = () => {
         </div>
 
         {/* Serene Timer Circle */}
-        <div className="my-7 flex flex-col items-center justify-center text-center">
+        <div className="my-4 flex flex-col items-center justify-center text-center sm:my-6">
           <div
-            className={`flex h-40 w-40 flex-col items-center justify-center rounded-full border border-sage/35 bg-paper transition-transform duration-1000 ${
+            className={`flex h-32 w-32 flex-col items-center justify-center rounded-full border border-sage/35 bg-paper transition-transform duration-1000 sm:h-40 sm:w-40 ${
               running && !prefersReduced ? 'animate-breathe-float' : ''
             }`}
           >
-            <span className="font-mono-tabular text-3xl font-medium tracking-wider text-ink">
+            <span className="font-mono-tabular text-2xl font-medium tracking-wider text-ink sm:text-3xl">
               {formatPracticeTime(remainingSeconds)}
             </span>
-            <span className="mt-1.5 text-xs text-sage-deep">
+            <span className="mt-1 text-[11px] text-sage-deep sm:mt-1.5 sm:text-xs">
               {isFinished ? 'Đã trọn vẹn' : running ? breathText : 'Sẵn sàng khi bạn muốn'}
             </span>
           </div>
 
-          <div className="mt-5 flex items-center gap-2.5">
+          <div className="mt-4 flex items-center gap-2.5 sm:mt-5">
             {!isFinished && (
               <button
                 type="button"
@@ -215,4 +228,6 @@ export const MindfulPauseModal: React.FC = () => {
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(modalNode, document.body) : modalNode;
 };

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { BELL_POPUP_AUTO_CLOSE_MS } from '../../config/mindfulnessBellConfig.ts';
 import { useMindfulnessBell } from '../../hooks/useMindfulnessBell.tsx';
 import { usePreferences } from '../../hooks/usePreferences.tsx';
@@ -78,10 +79,10 @@ export const MindfulnessBellPopup: React.FC = () => {
 
   if (!mounted) return null;
 
-  return (
+  const modalNode = (
     <div
       onClick={requestClose}
-      className={`fixed inset-0 z-50 flex items-center justify-center bg-[var(--backdrop-scrim)] p-4 backdrop-blur-xs ${
+      className={`fixed inset-0 z-[95] flex items-center justify-center bg-[var(--backdrop-scrim)] p-3 backdrop-blur-xs sm:p-5 ${
         prefersReduced ? '' : 'transition-opacity duration-300 ease-out'
       } ${visible ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
     >
@@ -89,7 +90,7 @@ export const MindfulnessBellPopup: React.FC = () => {
         role="status"
         aria-live="polite"
         onClick={(e) => e.stopPropagation()}
-        className={`zen-card w-full max-w-md px-7 py-8 text-center ${
+        className={`zen-card zen-scrollbar max-h-[calc(100dvh-1.5rem)] w-full max-w-md overflow-y-auto px-6 py-7 text-center sm:max-h-[calc(100dvh-2.5rem)] sm:px-7 sm:py-8 ${
           prefersReduced ? '' : 'transition-all duration-300 ease-out'
         } ${visible ? 'translate-y-0 opacity-100' : 'translate-y-1.5 opacity-0'}`}
       >
@@ -116,4 +117,6 @@ export const MindfulnessBellPopup: React.FC = () => {
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(modalNode, document.body) : modalNode;
 };

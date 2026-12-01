@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Download } from 'lucide-react';
 import { usePWAInstall } from '../../hooks/usePWAInstall.ts';
 
@@ -9,6 +10,15 @@ interface PWAInstallButtonProps {
 export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ variant = 'default' }) => {
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
   const [showIOSGuide, setShowIOSGuide] = useState(false);
+
+  useEffect(() => {
+    if (!showIOSGuide) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowIOSGuide(false);
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [showIOSGuide]);
 
   if (isInstalled) {
     return (
@@ -45,32 +55,38 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ variant = 'd
           <span>Cài đặt trên iPhone / iPad</span>
         </button>
 
-        {showIOSGuide && (
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--backdrop-scrim)] p-4 backdrop-blur-xs"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="ios-install-title"
-          >
-            <div className="zen-card w-full max-w-sm p-6">
-              <h3 id="ios-install-title" className="font-serif-zen text-2xl font-medium text-ink">
-                Thêm AN TÂM vào Màn hình chính
-              </h3>
-              <ol className="mt-3 space-y-2 text-sm leading-relaxed text-ink-soft">
-                <li>1. Chạm vào biểu tượng <strong>Chia sẻ (Share)</strong> trên thanh công cụ Safari.</li>
-                <li>2. Cuộn xuống và chọn <strong>Thêm vào Màn hình chính (Add to Home Screen)</strong>.</li>
-                <li>3. Nhấn <strong>Thêm (Add)</strong> để sử dụng ngoại tuyến như ứng dụng độc lập.</li>
-              </ol>
-              <button
-                type="button"
-                onClick={() => setShowIOSGuide(false)}
-                className="zen-btn-primary mt-5 w-full text-sm"
-              >
-                Đã hiểu
-              </button>
-            </div>
-          </div>
-        )}
+        {showIOSGuide &&
+          typeof document !== 'undefined' &&
+          createPortal(
+            <div
+              className="fixed inset-0 z-[95] flex items-center justify-center bg-[var(--backdrop-scrim)] p-3 backdrop-blur-xs sm:p-5"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="ios-install-title"
+              onClick={(e) => {
+                if (e.target === e.currentTarget) setShowIOSGuide(false);
+              }}
+            >
+              <div className="zen-card max-h-[calc(100dvh-1.5rem)] w-full max-w-sm overflow-y-auto p-5 zen-scrollbar sm:max-h-[calc(100dvh-2.5rem)] sm:p-6">
+                <h3 id="ios-install-title" className="font-serif-zen text-xl font-medium text-ink sm:text-2xl">
+                  Thêm AN TÂM vào Màn hình chính
+                </h3>
+                <ol className="mt-3 space-y-2 text-sm leading-relaxed text-ink-soft">
+                  <li>1. Chạm vào biểu tượng <strong>Chia sẻ (Share)</strong> trên thanh công cụ Safari.</li>
+                  <li>2. Cuộn xuống và chọn <strong>Thêm vào Màn hình chính (Add to Home Screen)</strong>.</li>
+                  <li>3. Nhấn <strong>Thêm (Add)</strong> để sử dụng ngoại tuyến như ứng dụng độc lập.</li>
+                </ol>
+                <button
+                  type="button"
+                  onClick={() => setShowIOSGuide(false)}
+                  className="zen-btn-primary mt-5 w-full text-sm"
+                >
+                  Đã hiểu
+                </button>
+              </div>
+            </div>,
+            document.body
+          )}
       </>
     );
   }

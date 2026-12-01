@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useMindfulnessBellDeferral } from '../../hooks/useMindfulnessBell.tsx';
 
 interface ConfirmDialogProps {
@@ -33,24 +34,27 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
     return () => window.removeEventListener('keydown', handleKey);
   }, [open, onCancel]);
 
-  if (!open) return null;
+  if (!open || typeof document === 'undefined') return null;
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--backdrop-scrim)] p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-[var(--backdrop-scrim)] p-3 backdrop-blur-xs sm:p-5"
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-dialog-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onCancel();
+      }}
     >
-      <div className="zen-card w-full max-w-md p-6 sm:p-7">
+      <div className="zen-card max-h-[calc(100dvh-1.5rem)] w-full max-w-md overflow-y-auto p-5 zen-scrollbar sm:max-h-[calc(100dvh-2.5rem)] sm:p-7">
         <h2
           id="confirm-dialog-title"
-          className="font-serif-zen text-2xl font-medium text-ink"
+          className="font-serif-zen text-xl font-medium text-ink sm:text-2xl"
         >
           {title}
         </h2>
         <p className="mt-2.5 text-sm leading-relaxed text-ink-soft">{description}</p>
-        <div className="mt-6 flex items-center justify-end gap-3">
+        <div className="mt-5 flex items-center justify-end gap-3 sm:mt-6">
           <button
             type="button"
             onClick={onCancel}
@@ -67,6 +71,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

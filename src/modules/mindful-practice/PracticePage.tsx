@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { BookOpenText, ArrowLeft, Pause, Play, Square } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { BookOpenText, ArrowLeft, Pause, Play, Square, X } from 'lucide-react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { Enso, Seal } from '../../components/artwork/index.ts';
 import { useMindfulnessBellDeferral } from '../../hooks/useMindfulnessBell.tsx';
@@ -145,6 +146,20 @@ export const PracticePage: React.FC = () => {
     setSearchParams({});
   };
 
+  useEffect(() => {
+    if (!selected) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSelected(null);
+        setStatus('intro');
+        setRemainingSeconds(0);
+        setSearchParams({});
+      }
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [selected, setSearchParams]);
+
   if (selectedDaily) {
     return (
       <DailyMindfulnessGuide
@@ -247,162 +262,195 @@ export const PracticePage: React.FC = () => {
   );
   const progressRatio = selected.durationSeconds > 0 ? elapsed / selected.durationSeconds : 0;
 
-  return (
-    <div className="mx-auto max-w-[680px] space-y-6">
-      <button
-        type="button"
-        onClick={handleBackToList}
-        className="zen-btn-link px-1 text-sm text-ink-soft"
-      >
-        <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-        <span>Chọn bài tập khác</span>
-      </button>
+  const modalBody = (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={selected.title}
+      onClick={(e) => {
+        if (e.target === e.currentTarget && status !== 'running') {
+          handleBackToList();
+        }
+      }}
+      className="fixed inset-0 z-[95] flex items-center justify-center bg-[var(--backdrop-scrim)] p-3 backdrop-blur-xs sm:p-5"
+    >
+      <section className="zen-card animate-view-enter flex max-h-[calc(100dvh-1.5rem)] w-full max-w-[680px] flex-col overflow-hidden sm:max-h-[calc(100dvh-2.5rem)]">
+        {/* Compact modal top bar */}
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-hairline/80 px-4 py-2.5 sm:px-6 sm:py-3">
+          <button
+            type="button"
+            onClick={handleBackToList}
+            className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full px-2 text-xs font-medium text-ink-soft transition-colors hover:bg-mist/50 hover:text-ink sm:text-sm"
+          >
+            <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+            <span>Chọn bài tập khác</span>
+          </button>
 
-      <section className="zen-card p-6 sm:p-10">
-        {status === 'intro' && (
-          <div className="space-y-6">
-            <div>
-              <p className="font-mono-tabular text-xs text-sage-deep">
-                {selected.durationMinutes} phút · Thực hành ngoại tuyến
-              </p>
-              <h1 className="mt-2 font-serif-zen text-4xl font-medium text-ink">
-                {selected.title}
-              </h1>
-              <p className="mt-4 text-base leading-relaxed text-ink-soft">
-                {selected.introduction}
-              </p>
-            </div>
+          <button
+            type="button"
+            onClick={handleBackToList}
+            aria-label="Đóng bài tập thực hành"
+            className="inline-flex min-h-[40px] min-w-[40px] cursor-pointer items-center justify-center rounded-full text-ink-faint transition-colors hover:bg-mist/60 hover:text-ink"
+          >
+            <X className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
+          </button>
+        </div>
 
-            <div className="border-t border-hairline pt-5">
-              <button type="button" onClick={handleStart} className="zen-btn-primary text-sm">
-                <Play className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-                <span>Bắt đầu bài tập</span>
-              </button>
-            </div>
-          </div>
-        )}
+        {/* Scrollable inner body constrained safely within viewport */}
+        <div className="zen-scrollbar min-h-0 flex-1 overflow-y-auto p-4 sm:p-8">
+          {status === 'intro' && (
+            <div className="space-y-5 sm:space-y-6">
+              <div>
+                <p className="font-mono-tabular text-xs text-sage-deep">
+                  {selected.durationMinutes} phút · Thực hành ngoại tuyến
+                </p>
+                <h1 className="mt-1.5 font-serif-zen text-3xl font-medium text-ink sm:mt-2 sm:text-4xl">
+                  {selected.title}
+                </h1>
+                <p className="mt-3 text-sm leading-relaxed text-ink-soft sm:mt-4 sm:text-base">
+                  {selected.introduction}
+                </p>
+              </div>
 
-        {(status === 'running' || status === 'paused') && (
-          <div className="flex flex-col items-center space-y-8 py-4 text-center">
-            <div>
-              <h1 className="font-serif-zen text-3xl font-medium text-ink">{selected.title}</h1>
-              <p className="mt-1 font-mono-tabular text-3xl font-normal tracking-wider text-sage-deep">
-                {formatPracticeTime(remainingSeconds)}
-              </p>
-            </div>
-
-            {/* Enso Breathing Frame (GPU transform: scale & opacity only) */}
-            <div className="relative flex h-56 w-56 items-center justify-center">
-              <Enso
-                tone="sage"
-                draw={status === 'running'}
-                breathing
-                breathingPhase={status === 'paused' ? 'paused' : phaseState.phase}
-                cycleDurationSeconds={timings.totalSeconds}
-                reducedMotion={prefersReduced}
-                className="h-52 w-52"
-              />
-              <div className="absolute flex flex-col items-center px-4">
-                <span className="font-serif-zen text-xl font-medium text-ink">
-                  {status === 'paused' ? 'Đang tạm dừng' : phaseState.label}
-                </span>
-                {status === 'running' && (
-                  <span className="mt-1 font-mono-tabular text-xs text-sage-deep">
-                    {phaseState.phaseRemainingSeconds}s
-                  </span>
-                )}
+              <div className="border-t border-hairline pt-4 sm:pt-5">
+                <button type="button" onClick={handleStart} className="zen-btn-primary text-sm">
+                  <Play className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                  <span>Bắt đầu bài tập</span>
+                </button>
               </div>
             </div>
+          )}
 
-            {/* Calm Kit Progress Bar */}
-            <div className="h-2 w-full max-w-xs overflow-hidden rounded-full bg-sand/40">
-              <div
-                className="h-full rounded-full bg-[var(--btn-primary-bg)] transition-all duration-700"
-                style={{ width: `${Math.min(100, Math.round(progressRatio * 100))}%` }}
-              />
-            </div>
+          {(status === 'running' || status === 'paused') && (
+            <div className="flex flex-col items-center space-y-3.5 py-1 text-center sm:space-y-6 sm:py-2">
+              <div>
+                <h1 className="font-serif-zen text-2xl font-medium text-ink sm:text-3xl">
+                  {selected.title}
+                </h1>
+                <p className="mt-0.5 font-mono-tabular text-2xl font-normal tracking-wider text-sage-deep sm:mt-1 sm:text-3xl">
+                  {formatPracticeTime(remainingSeconds)}
+                </p>
+              </div>
 
-            {/* Guided Cue */}
-            <div className="max-w-md space-y-1.5" aria-live="polite">
-              <h2 className="font-serif-zen text-xl font-medium text-ink">{activeCue.title}</h2>
-              <p className="text-sm leading-relaxed text-ink-soft">{activeCue.guidance}</p>
-            </div>
+              {/* Enso Breathing Frame (GPU transform: scale & opacity only) */}
+              <div className="relative flex h-36 w-36 items-center justify-center sm:h-48 sm:w-48">
+                <Enso
+                  tone="sage"
+                  draw={status === 'running'}
+                  breathing
+                  breathingPhase={status === 'paused' ? 'paused' : phaseState.phase}
+                  cycleDurationSeconds={timings.totalSeconds}
+                  reducedMotion={prefersReduced}
+                  className="h-34 w-34 sm:h-44 sm:w-44"
+                />
+                <div className="absolute flex flex-col items-center px-3">
+                  <span className="font-serif-zen text-lg font-medium text-ink sm:text-xl">
+                    {status === 'paused' ? 'Đang tạm dừng' : phaseState.label}
+                  </span>
+                  {status === 'running' && (
+                    <span className="mt-0.5 font-mono-tabular text-xs text-sage-deep sm:mt-1">
+                      {phaseState.phaseRemainingSeconds}s
+                    </span>
+                  )}
+                </div>
+              </div>
 
-            {/* Playback Controls */}
-            <div className="flex items-center gap-3">
-              {status === 'running' ? (
+              {/* Calm Kit Progress Bar */}
+              <div className="h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-sand/40 sm:h-2">
+                <div
+                  className="h-full rounded-full bg-[var(--btn-primary-bg)] transition-all duration-700"
+                  style={{ width: `${Math.min(100, Math.round(progressRatio * 100))}%` }}
+                />
+              </div>
+
+              {/* Guided Cue */}
+              <div className="max-w-md space-y-1 px-1" aria-live="polite">
+                <h2 className="font-serif-zen text-lg font-medium text-ink sm:text-xl">
+                  {activeCue.title}
+                </h2>
+                <p className="text-xs leading-relaxed text-ink-soft sm:text-sm">
+                  {activeCue.guidance}
+                </p>
+              </div>
+
+              {/* Playback Controls */}
+              <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1 sm:gap-3">
+                {status === 'running' ? (
+                  <button
+                    type="button"
+                    onClick={() => setStatus('paused')}
+                    className="zen-btn-secondary !min-h-[42px] px-4 text-xs sm:text-sm"
+                  >
+                    <Pause className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                    <span>Tạm dừng</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setStatus('running')}
+                    className="zen-btn-primary !min-h-[42px] px-4 text-xs sm:text-sm"
+                  >
+                    <Play className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                    <span>Tiếp tục</span>
+                  </button>
+                )}
+
                 <button
                   type="button"
-                  onClick={() => setStatus('paused')}
+                  onClick={handleStop}
+                  className="zen-btn-secondary !min-h-[42px] px-4 text-xs text-ink-soft sm:text-sm"
+                >
+                  <Square className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
+                  <span>Dừng lại</span>
+                </button>
+              </div>
+            </div>
+          )}
+
+          {status === 'completed' && (
+            <div className="space-y-5 py-2 text-center sm:space-y-6 sm:py-4">
+              <div className="flex flex-col items-center gap-2.5 sm:gap-3">
+                <Seal size="md" animate />
+                <p className="font-serif-zen text-base italic text-ink-soft sm:text-lg">
+                  Một lần có mặt.
+                </p>
+              </div>
+
+              <h1 className="font-serif-zen text-2xl font-medium text-ink sm:text-3xl">
+                Đã khép lại bài thực tập
+              </h1>
+              <p className="mx-auto max-w-md text-sm leading-relaxed text-ink-soft sm:text-base">
+                {selected.completionMessage}
+              </p>
+
+              <PostSessionJournalPrompt
+                exerciseId={selected.id}
+                exerciseTitle={selected.title}
+                durationLabel={`${selected.durationMinutes} phút`}
+              />
+
+              <div className="flex flex-wrap justify-center gap-3 pt-1 sm:pt-2">
+                <button
+                  type="button"
+                  onClick={handleStart}
                   className="zen-btn-secondary text-sm"
                 >
-                  <Pause className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-                  <span>Tạm dừng</span>
+                  Thực tập lại
                 </button>
-              ) : (
                 <button
                   type="button"
-                  onClick={() => setStatus('running')}
+                  onClick={handleBackToList}
                   className="zen-btn-primary text-sm"
                 >
-                  <Play className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-                  <span>Tiếp tục</span>
+                  Quay lại danh sách
                 </button>
-              )}
-
-              <button
-                type="button"
-                onClick={handleStop}
-                className="zen-btn-secondary text-sm text-ink-soft"
-              >
-                <Square className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
-                <span>Dừng lại</span>
-              </button>
+              </div>
             </div>
-          </div>
-        )}
-
-        {status === 'completed' && (
-          <div className="space-y-6 py-6 text-center">
-            <div className="flex flex-col items-center gap-3">
-              <Seal size="md" animate />
-              <p className="font-serif-zen text-lg italic text-ink-soft">
-                Một lần có mặt.
-              </p>
-            </div>
-
-            <h1 className="font-serif-zen text-3xl font-medium text-ink">
-              Đã khép lại bài thực tập
-            </h1>
-            <p className="mx-auto max-w-md text-base leading-relaxed text-ink-soft">
-              {selected.completionMessage}
-            </p>
-
-            <PostSessionJournalPrompt
-              exerciseId={selected.id}
-              exerciseTitle={selected.title}
-              durationLabel={`${selected.durationMinutes} phút`}
-            />
-
-            <div className="flex flex-wrap justify-center gap-3 pt-2">
-              <button
-                type="button"
-                onClick={handleStart}
-                className="zen-btn-secondary text-sm"
-              >
-                Thực tập lại
-              </button>
-              <button
-                type="button"
-                onClick={handleBackToList}
-                className="zen-btn-primary text-sm"
-              >
-                Quay lại danh sách
-              </button>
-            </div>
-          </div>
-        )}
+          )}
+        </div>
       </section>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(modalBody, document.body) : modalBody;
 };

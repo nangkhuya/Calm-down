@@ -969,7 +969,7 @@ export const MindGardenSection: React.FC = () => {
             role="dialog"
             aria-modal="false"
             aria-labelledby="sow-dialog-title"
-            className="fixed inset-x-3 top-20 z-50 max-h-[76dvh] overflow-y-auto rounded-[20px] border border-hairline bg-surface p-4 shadow-[0_14px_34px_-10px_rgba(43,42,38,0.22)] zen-scrollbar sm:sticky sm:top-20 sm:inset-x-auto sm:z-20 sm:max-h-[calc(100dvh-6.5rem)] dark:shadow-[0_14px_34px_-10px_rgba(0,0,0,0.55)]"
+            className="fixed inset-x-3 top-[4.5rem] z-50 max-h-[calc(100dvh-13rem)] overflow-y-auto rounded-[20px] border border-hairline bg-surface p-3.5 shadow-[0_14px_34px_-10px_rgba(43,42,38,0.22)] zen-scrollbar sm:sticky sm:top-20 sm:inset-x-auto sm:z-20 sm:max-h-[calc(100dvh-6.5rem)] sm:p-4 dark:shadow-[0_14px_34px_-10px_rgba(0,0,0,0.55)]"
           >
             <form onSubmit={handleSowSubmit} className="space-y-3">
               <div className="flex items-start justify-between gap-2">
@@ -1162,7 +1162,7 @@ export const MindGardenSection: React.FC = () => {
             role="dialog"
             aria-modal="false"
             aria-labelledby="care-dialog-title"
-            className="fixed inset-x-3 top-20 z-50 max-h-[76dvh] space-y-3 overflow-y-auto rounded-[20px] border border-hairline bg-surface p-4 shadow-[0_14px_34px_-10px_rgba(43,42,38,0.22)] zen-scrollbar sm:sticky sm:top-20 sm:inset-x-auto sm:z-20 sm:max-h-[calc(100dvh-6.5rem)] dark:shadow-[0_14px_34px_-10px_rgba(0,0,0,0.55)]"
+            className="fixed inset-x-3 top-[4.5rem] z-50 max-h-[calc(100dvh-13rem)] space-y-3 overflow-y-auto rounded-[20px] border border-hairline bg-surface p-3.5 shadow-[0_14px_34px_-10px_rgba(43,42,38,0.22)] zen-scrollbar sm:sticky sm:top-20 sm:inset-x-auto sm:z-20 sm:max-h-[calc(100dvh-6.5rem)] sm:p-4 dark:shadow-[0_14px_34px_-10px_rgba(0,0,0,0.55)]"
           >
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
@@ -1558,11 +1558,11 @@ export const MindGardenSection: React.FC = () => {
               setMindDiagramOpen(false);
               setMindDiagramExpanded(false);
             }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4"
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-[var(--backdrop-scrim)] p-3 backdrop-blur-xs sm:p-5"
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-xl overflow-hidden rounded-2xl border border-hairline bg-surface shadow-[0_20px_50px_-12px_rgba(24,24,20,0.45)]"
+              className="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-hairline bg-surface shadow-[0_20px_50px_-12px_rgba(24,24,20,0.45)] sm:max-h-[calc(100dvh-2.5rem)]"
             >
               <div className="flex items-start justify-between gap-3 border-b border-hairline px-4 py-3 sm:px-5">
                 <div>

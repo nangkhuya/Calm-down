@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { RefreshCw } from 'lucide-react';
 import { useAppUpdate } from '../../hooks/useAppUpdate.tsx';
 import { useMindfulnessBellDeferral } from '../../hooks/useMindfulnessBell.tsx';
@@ -26,19 +27,19 @@ export const PWAUpdatePrompt: React.FC = () => {
     return () => window.removeEventListener('keydown', handleKey);
   }, [dismissRestartPrompt, isApplyingRestart, restartPromptOpen, restartRequiredReason]);
 
-  if (!restartPromptOpen) return null;
+  if (!restartPromptOpen || typeof document === 'undefined') return null;
 
   const isErrorRecovery = restartRequiredReason === 'error-recovery';
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--backdrop-scrim)] p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-[110] flex items-center justify-center bg-[var(--backdrop-scrim)] p-3 backdrop-blur-xs sm:p-5"
       role="alertdialog"
       aria-modal="true"
       aria-labelledby="app-restart-update-title"
       aria-describedby="app-restart-update-desc"
     >
-      <div className="zen-card w-full max-w-md p-6 sm:p-7">
+      <div className="zen-card max-h-[calc(100dvh-1.5rem)] w-full max-w-md overflow-y-auto p-5 zen-scrollbar sm:max-h-[calc(100dvh-2.5rem)] sm:p-7">
         <div className="flex items-start gap-3">
           <span
             aria-hidden="true"
@@ -52,7 +53,7 @@ export const PWAUpdatePrompt: React.FC = () => {
           <div className="min-w-0">
             <h2
               id="app-restart-update-title"
-              className="font-serif-zen text-2xl font-medium leading-snug text-ink"
+              className="font-serif-zen text-xl font-medium leading-snug text-ink sm:text-2xl"
             >
               Cần khởi động lại ứng dụng để cập nhật phiên bản
             </h2>
@@ -69,7 +70,7 @@ export const PWAUpdatePrompt: React.FC = () => {
           </div>
         </div>
 
-        <div className="mt-6 flex items-center justify-end gap-3">
+        <div className="mt-5 flex items-center justify-end gap-3 sm:mt-6">
           {!isErrorRecovery && (
             <button
               type="button"
@@ -91,6 +92,7 @@ export const PWAUpdatePrompt: React.FC = () => {
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

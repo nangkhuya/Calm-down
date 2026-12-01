@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { useMindfulnessBellDeferral } from '../../hooks/useMindfulnessBell.tsx';
 import { usePreferences } from '../../hooks/usePreferences.tsx';
@@ -95,10 +96,10 @@ export const DailyWellbeingModal: React.FC<DailyWellbeingModalProps> = ({ open, 
 
   const blessingText = selectedOption ? getWellbeingBlessing(selectedOption.percent) : '';
 
-  return (
+  const modalNode = (
     <div
       onClick={requestClose}
-      className={`fixed inset-0 z-50 flex items-center justify-center bg-[var(--backdrop-scrim)] p-4 backdrop-blur-xs sm:p-6 ${
+      className={`fixed inset-0 z-[95] flex items-center justify-center bg-[var(--backdrop-scrim)] p-3 backdrop-blur-xs sm:p-6 ${
         prefersReduced ? '' : 'transition-opacity duration-300 ease-out'
       } ${visible ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
     >
@@ -107,7 +108,7 @@ export const DailyWellbeingModal: React.FC<DailyWellbeingModalProps> = ({ open, 
         aria-modal="true"
         aria-labelledby="daily-wellbeing-title"
         onClick={(e) => e.stopPropagation()}
-        className={`zen-card relative w-full max-w-md px-5 py-7 sm:max-w-xl sm:px-8 sm:py-9 ${
+        className={`zen-card zen-scrollbar relative max-h-[calc(100dvh-1.5rem)] w-full max-w-md overflow-y-auto px-4 py-6 sm:max-h-[calc(100dvh-2.5rem)] sm:max-w-xl sm:px-8 sm:py-9 ${
           prefersReduced ? '' : 'transition-all duration-300 ease-out'
         } ${visible ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'}`}
       >
@@ -199,4 +200,6 @@ export const DailyWellbeingModal: React.FC<DailyWellbeingModalProps> = ({ open, 
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(modalNode, document.body) : modalNode;
 };

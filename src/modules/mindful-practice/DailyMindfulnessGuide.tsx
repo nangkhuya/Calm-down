@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ArrowLeft,
   ArrowRight,
@@ -11,6 +12,7 @@ import {
   Square,
   Volume2,
   VolumeX,
+  X,
 } from 'lucide-react';
 import { Seal } from '../../components/artwork/index.ts';
 import { NarrationControls } from '../../components/audio/NarrationControls.tsx';
@@ -179,21 +181,55 @@ export const DailyMindfulnessGuide: React.FC<DailyMindfulnessGuideProps> = ({
       ? Math.round(((stepIndex + 1) / exercise.steps.length) * 100)
       : 0;
 
-  return (
-    <div className="mx-auto max-w-2xl space-y-6">
-      <button
-        type="button"
-        onClick={() => {
-          stopSpeech();
-          onBack();
-        }}
-        className="zen-btn-link px-1 text-sm text-ink-soft"
-      >
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        <span>Chọn bài tập khác</span>
-      </button>
+  const handleCloseGuide = useCallback(() => {
+    stopSpeech();
+    onBack();
+  }, [onBack, stopSpeech]);
 
-      <section className="space-y-6 rounded-3xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 sm:p-10">
+  useEffect(() => {
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        handleCloseGuide();
+      }
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [handleCloseGuide]);
+
+  const modalContent = (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={exercise.title}
+      onClick={(e) => {
+        if (e.target === e.currentTarget && stage !== 'steps') {
+          handleCloseGuide();
+        }
+      }}
+      className="fixed inset-0 z-[95] flex items-center justify-center bg-[var(--backdrop-scrim)] p-3 backdrop-blur-xs sm:p-5"
+    >
+      <section className="zen-card animate-view-enter flex max-h-[calc(100dvh-1.5rem)] w-full max-w-2xl flex-col overflow-hidden sm:max-h-[calc(100dvh-2.5rem)]">
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-hairline/80 px-4 py-2.5 sm:px-6 sm:py-3">
+          <button
+            type="button"
+            onClick={handleCloseGuide}
+            className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full px-2 text-xs font-medium text-ink-soft transition-colors hover:bg-mist/50 hover:text-ink sm:text-sm"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <span>Chọn bài tập khác</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleCloseGuide}
+            aria-label="Đóng hướng dẫn thực hành"
+            className="inline-flex min-h-[40px] min-w-[40px] cursor-pointer items-center justify-center rounded-full text-ink-faint transition-colors hover:bg-mist/60 hover:text-ink"
+          >
+            <X className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className="zen-scrollbar min-h-0 flex-1 space-y-5 overflow-y-auto p-4 sm:space-y-6 sm:p-8">
         {/* Top Exercise Header: title, duration, prominent "Biết" */}
         <header className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -474,7 +510,10 @@ export const DailyMindfulnessGuide: React.FC<DailyMindfulnessGuideProps> = ({
             )}
           </div>
         )}
+        </div>
       </section>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(modalContent, document.body) : modalContent;
 };

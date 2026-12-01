@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import {
   ArrowUpRight,
@@ -1071,68 +1072,77 @@ export const PrivacyPage: React.FC = () => {
       />
 
       {/* Wipe Step 2 (2-layer confirmation) */}
-      {confirmClearStep2Open && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--backdrop-scrim)] p-4 backdrop-blur-xs"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="wipe-step2-title"
-        >
-          <div className="zen-card w-full max-w-md space-y-4 p-6">
-            <h2
-              id="wipe-step2-title"
-              className="font-serif-zen text-2xl font-medium text-ink"
-            >
-              Xác nhận lớp 2: Không thể hoàn tác
-            </h2>
-            <p className="text-sm leading-relaxed text-ink-soft">
-              Dữ liệu chỉ nằm trên thiết bị này nên sau khi xóa sẽ không thể khôi phục nếu bạn chưa xuất bản sao lưu JSON.
-            </p>
+      {confirmClearStep2Open &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-[var(--backdrop-scrim)] p-3 backdrop-blur-xs sm:p-5"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="wipe-step2-title"
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') setConfirmClearStep2Open(false);
+            }}
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setConfirmClearStep2Open(false);
+            }}
+          >
+            <div className="zen-card max-h-[calc(100dvh-1.5rem)] w-full max-w-md space-y-4 overflow-y-auto p-5 zen-scrollbar sm:max-h-[calc(100dvh-2.5rem)] sm:p-6">
+              <h2
+                id="wipe-step2-title"
+                className="font-serif-zen text-xl font-medium text-ink sm:text-2xl"
+              >
+                Xác nhận lớp 2: Không thể hoàn tác
+              </h2>
+              <p className="text-sm leading-relaxed text-ink-soft">
+                Dữ liệu chỉ nằm trên thiết bị này nên sau khi xóa sẽ không thể khôi phục nếu bạn chưa xuất bản sao lưu JSON.
+              </p>
 
-            <label className="flex items-start gap-2.5 text-xs text-ink">
-              <input
-                type="checkbox"
-                checked={wipeConfirmChecked}
-                onChange={(e) => setWipeConfirmChecked(e.target.checked)}
-                className="mt-0.5 h-4 w-4 accent-[var(--seal-fill)]"
-              />
-              <span>Tôi hiểu rằng toàn bộ dữ liệu trên thiết bị này sẽ bị xóa vĩnh viễn.</span>
-            </label>
-
-            <div>
-              <label htmlFor="wipe-confirm-word" className="block text-xs text-ink-soft">
-                Gõ <strong className="font-mono-tabular text-ink">XOA</strong> để xác nhận:
+              <label className="flex items-start gap-2.5 text-xs text-ink">
+                <input
+                  type="checkbox"
+                  checked={wipeConfirmChecked}
+                  onChange={(e) => setWipeConfirmChecked(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 accent-[var(--seal-fill)]"
+                />
+                <span>Tôi hiểu rằng toàn bộ dữ liệu trên thiết bị này sẽ bị xóa vĩnh viễn.</span>
               </label>
-              <input
-                id="wipe-confirm-word"
-                type="text"
-                value={wipeConfirmText}
-                onChange={(e) => setWipeConfirmText(e.target.value)}
-                placeholder="XOA"
-                className="zen-input mt-1.5 w-full bg-paper font-mono-tabular text-sm"
-              />
-            </div>
 
-            <div className="flex items-center justify-end gap-3 pt-2">
-              <button
-                type="button"
-                onClick={() => setConfirmClearStep2Open(false)}
-                className="zen-btn-secondary px-4 text-sm"
-              >
-                Hủy
-              </button>
-              <button
-                type="button"
-                disabled={!wipeConfirmChecked || wipeConfirmText.trim().toUpperCase() !== 'XOA'}
-                onClick={() => void handleConfirmClearAllFinal()}
-                className="zen-btn-seal px-5 text-sm disabled:opacity-40"
-              >
-                Xóa vĩnh viễn toàn bộ
-              </button>
+              <div>
+                <label htmlFor="wipe-confirm-word" className="block text-xs text-ink-soft">
+                  Gõ <strong className="font-mono-tabular text-ink">XOA</strong> để xác nhận:
+                </label>
+                <input
+                  id="wipe-confirm-word"
+                  type="text"
+                  value={wipeConfirmText}
+                  onChange={(e) => setWipeConfirmText(e.target.value)}
+                  placeholder="XOA"
+                  className="zen-input mt-1.5 w-full bg-paper font-mono-tabular text-sm"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setConfirmClearStep2Open(false)}
+                  className="zen-btn-secondary px-4 text-sm"
+                >
+                  Hủy
+                </button>
+                <button
+                  type="button"
+                  disabled={!wipeConfirmChecked || wipeConfirmText.trim().toUpperCase() !== 'XOA'}
+                  onClick={() => void handleConfirmClearAllFinal()}
+                  className="zen-btn-seal px-5 text-sm disabled:opacity-40"
+                >
+                  Xóa vĩnh viễn toàn bộ
+                </button>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 };
