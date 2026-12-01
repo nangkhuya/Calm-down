@@ -47,6 +47,7 @@ export function HorizontalCardCarousel<T extends HorizontalCarouselItem>({
   const [activeIndex, setActiveIndex] = useState(() =>
     Math.max(0, Math.min(items.length - 1, initialIndex))
   );
+  const safeActiveIndex = Math.max(0, Math.min(items.length - 1, activeIndex));
 
   const scrollToIndex = (index: number) => {
     const clamped = Math.max(0, Math.min(items.length - 1, index));
@@ -190,10 +191,10 @@ export function HorizontalCardCarousel<T extends HorizontalCarouselItem>({
         onKeyDown={(event) => {
           if (event.key === 'ArrowRight') {
             event.preventDefault();
-            scrollToIndex(activeIndex + 1);
+            scrollToIndex(safeActiveIndex + 1);
           } else if (event.key === 'ArrowLeft') {
             event.preventDefault();
-            scrollToIndex(activeIndex - 1);
+            scrollToIndex(safeActiveIndex - 1);
           }
         }}
         tabIndex={0}
@@ -204,7 +205,7 @@ export function HorizontalCardCarousel<T extends HorizontalCarouselItem>({
         }`}
       >
         {items.map((item, idx) => {
-          const isActiveSlide = activeIndex === idx;
+          const isActiveSlide = safeActiveIndex === idx;
           return (
             <div
               key={item.id}
@@ -241,8 +242,8 @@ export function HorizontalCardCarousel<T extends HorizontalCarouselItem>({
         <div className="flex items-center justify-center gap-3">
           <button
             type="button"
-            onClick={() => scrollToIndex(activeIndex - 1)}
-            disabled={activeIndex <= 0}
+            onClick={() => scrollToIndex(safeActiveIndex - 1)}
+            disabled={safeActiveIndex <= 0}
             aria-label={prevAriaLabel}
             className="zen-btn-glass hidden !min-h-[36px] !min-w-[36px] !p-0 text-ink-soft hover:text-ink disabled:pointer-events-none disabled:opacity-30 sm:inline-flex"
           >
@@ -251,7 +252,7 @@ export function HorizontalCardCarousel<T extends HorizontalCarouselItem>({
 
           <div role="tablist" aria-label={dotsAriaLabel} className="flex items-center gap-1">
             {items.map((item, idx) => {
-              const selected = activeIndex === idx;
+              const selected = safeActiveIndex === idx;
               return (
                 <button
                   key={item.id}
@@ -277,8 +278,8 @@ export function HorizontalCardCarousel<T extends HorizontalCarouselItem>({
 
           <button
             type="button"
-            onClick={() => scrollToIndex(activeIndex + 1)}
-            disabled={activeIndex >= items.length - 1}
+            onClick={() => scrollToIndex(safeActiveIndex + 1)}
+            disabled={safeActiveIndex >= items.length - 1}
             aria-label={nextAriaLabel}
             className="zen-btn-glass hidden !min-h-[36px] !min-w-[36px] !p-0 text-ink-soft hover:text-ink disabled:pointer-events-none disabled:opacity-30 sm:inline-flex"
           >

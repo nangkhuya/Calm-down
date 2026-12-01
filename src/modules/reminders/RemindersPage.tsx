@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { ConfirmDialog } from '../../components/common/ConfirmDialog.tsx';
+import { HorizontalCardCarousel } from '../../components/layout/HorizontalCardCarousel.tsx';
 import { useReminders } from '../../hooks/useReminders.tsx';
 import type { ReminderActivity } from '../../types/index.ts';
 import { isValidTimeSlot, normalizeTimes } from './reminderEngine.ts';
@@ -123,7 +124,7 @@ export const RemindersPage: React.FC = () => {
   };
 
   return (
-    <div className="animate-view-enter space-y-7 sm:space-y-8">
+    <div className="animate-view-enter space-y-7 overflow-x-clip sm:space-y-8">
       {/* Header */}
       <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div className="max-w-2xl">
@@ -352,22 +353,28 @@ export const RemindersPage: React.FC = () => {
         </section>
       )}
 
-      {/* Mindful Activities List */}
-      <section aria-labelledby="activities-heading" className="space-y-4">
-        <div className="flex items-baseline justify-between gap-4">
+      {/* Mindful Activities Carousel */}
+      <section aria-labelledby="activities-heading" className="space-y-3 sm:space-y-4">
+        <div className="flex items-baseline justify-between gap-3">
           <h2
             id="activities-heading"
-            className="font-serif-zen text-2xl font-medium text-ink"
+            className="min-w-0 whitespace-nowrap font-serif-zen text-[clamp(1.125rem,4.8vw,1.5rem)] font-medium text-ink"
           >
-            Các nhịp thực hành trong ngày
+            Thói quen trong ngày
           </h2>
-          <span className="font-mono-tabular text-xs text-ink-faint">
+          <span className="shrink-0 whitespace-nowrap font-mono-tabular text-xs text-ink-faint">
             {state.activities.length} hoạt động
           </span>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {state.activities.map((activity) => {
+        <HorizontalCardCarousel
+          items={state.activities.map((activity) => ({
+            ...activity,
+            label: activity.title,
+          }))}
+          ariaLabel="Danh sách thói quen trong ngày — vuốt ngang để chuyển"
+          dotsAriaLabel="Chọn thói quen trong ngày"
+          renderItem={(activity) => {
             const isCompleted = completedSet.has(activity.id);
             const isEditing = editingId === activity.id;
             const snoozeTarget = state.daily.snoozedUntil[activity.id];
@@ -375,8 +382,7 @@ export const RemindersPage: React.FC = () => {
 
             return (
               <article
-                key={activity.id}
-                className={`zen-card flex flex-col justify-between p-5 transition-colors sm:p-6 ${
+                className={`zen-card flex h-full flex-col justify-between p-4 transition-colors sm:p-6 ${
                   isCompleted
                     ? 'border-sage/45 bg-surface'
                     : activity.enabled
@@ -459,9 +465,9 @@ export const RemindersPage: React.FC = () => {
                     <div>
                       {/* Card Top: Title + Toggle Switch */}
                       <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
+                        <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <h3 className="font-serif-zen text-2xl font-medium text-ink">
+                            <h3 className="font-serif-zen text-xl font-medium text-ink sm:text-2xl">
                               {activity.title}
                             </h3>
                             {isCompleted && (
@@ -482,14 +488,14 @@ export const RemindersPage: React.FC = () => {
                           aria-checked={activity.enabled}
                           aria-label={`Bật hoặc tắt nhắc lịch cho ${activity.title}`}
                           onClick={() => toggleActivityEnabled(activity.id)}
-                          className="zen-switch"
+                          className="zen-switch shrink-0"
                         >
                           <span className="zen-switch-thumb" aria-hidden="true" />
                         </button>
                       </div>
 
                       {/* Scheduled Times */}
-                      <div className="mt-4 flex flex-wrap items-center gap-2">
+                      <div className="mt-3 flex flex-wrap items-center gap-1.5 sm:mt-4 sm:gap-2">
                         {activity.times.length === 0 ? (
                           <span className="text-xs text-ink-faint">
                             Chưa đặt mốc giờ
@@ -498,7 +504,7 @@ export const RemindersPage: React.FC = () => {
                           activity.times.map((slot) => (
                             <span
                               key={slot}
-                              className="inline-flex min-h-[36px] items-center gap-1 rounded-full border border-hairline bg-paper px-3 py-1 font-mono-tabular text-xs font-medium text-ink"
+                              className="inline-flex min-h-[34px] items-center gap-1 rounded-full border border-hairline bg-paper px-2.5 py-0.5 font-mono-tabular text-xs font-medium text-ink sm:min-h-[36px] sm:px-3 sm:py-1"
                             >
                               <span>{slot}</span>
                               <button
@@ -514,7 +520,7 @@ export const RemindersPage: React.FC = () => {
                         )}
 
                         {addingTimeForId === activity.id ? (
-                          <div className="inline-flex items-center gap-1.5">
+                          <div className="inline-flex flex-wrap items-center gap-1.5">
                             <label htmlFor={`add-time-${activity.id}`} className="sr-only">
                               Chọn giờ nhắc thêm cho {activity.title}
                             </label>
@@ -523,12 +529,12 @@ export const RemindersPage: React.FC = () => {
                               type="time"
                               value={pendingTimeValue}
                               onChange={(e) => setPendingTimeValue(e.target.value)}
-                              className="zen-input min-h-[36px] bg-paper px-2.5 font-mono-tabular text-xs"
+                              className="zen-input min-h-[34px] bg-paper px-2.5 font-mono-tabular text-xs sm:min-h-[36px]"
                             />
                             <button
                               type="button"
                               onClick={() => handleAddSlotToActivity(activity)}
-                              className="zen-btn-primary min-h-[36px] px-3 py-1 text-xs"
+                              className="zen-btn-primary min-h-[34px] px-3 py-1 text-xs sm:min-h-[36px]"
                             >
                               Lưu
                             </button>
@@ -536,7 +542,7 @@ export const RemindersPage: React.FC = () => {
                               type="button"
                               onClick={() => setAddingTimeForId(null)}
                               aria-label="Hủy thêm giờ"
-                              className="zen-btn-glass min-h-[36px] min-w-[36px] text-ink-faint hover:text-ink"
+                              className="zen-btn-glass min-h-[34px] min-w-[34px] text-ink-faint hover:text-ink sm:min-h-[36px] sm:min-w-[36px]"
                             >
                               <X className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
                             </button>
@@ -548,7 +554,7 @@ export const RemindersPage: React.FC = () => {
                               setAddingTimeForId(activity.id);
                               setPendingTimeValue('12:00');
                             }}
-                            className="zen-btn-glass min-h-[36px] px-3 py-1 text-xs text-ink-soft hover:text-ink"
+                            className="zen-btn-glass min-h-[34px] px-2.5 py-0.5 text-xs text-ink-soft hover:text-ink sm:min-h-[36px] sm:px-3 sm:py-1"
                           >
                             <Plus className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" />
                             <span>Thêm giờ</span>
@@ -558,7 +564,7 @@ export const RemindersPage: React.FC = () => {
 
                       {/* Custom Reminder Message */}
                       {activity.customMessage && (
-                        <p className="mt-3 border-t border-hairline pt-3 text-xs italic leading-relaxed text-ink-soft">
+                        <p className="mt-2.5 border-t border-hairline pt-2.5 text-xs italic leading-relaxed text-ink-soft sm:mt-3 sm:pt-3">
                           “{activity.customMessage}”
                         </p>
                       )}
@@ -571,12 +577,12 @@ export const RemindersPage: React.FC = () => {
                     </div>
 
                     {/* Action Row */}
-                    <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-hairline pt-4">
-                      <div className="flex flex-wrap items-center gap-2">
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-hairline pt-3.5 sm:mt-5 sm:pt-4">
+                      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                         <button
                           type="button"
                           onClick={() => toggleCompletedToday(activity.id)}
-                          className={`min-h-[40px] whitespace-nowrap px-3.5 py-1.5 text-xs font-medium ${
+                          className={`min-h-[38px] whitespace-nowrap px-3 py-1.5 text-xs font-medium sm:min-h-[40px] sm:px-3.5 ${
                             isCompleted
                               ? 'zen-btn-glass-active'
                               : 'zen-btn-glass'
@@ -593,7 +599,7 @@ export const RemindersPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => openPracticeModal(activity)}
-                          className="zen-btn-secondary min-h-[40px] whitespace-nowrap px-3.5 py-1.5 text-xs"
+                          className="zen-btn-secondary min-h-[38px] whitespace-nowrap px-3 py-1.5 text-xs sm:min-h-[40px] sm:px-3.5"
                         >
                           <Play className="h-3.5 w-3.5 text-sage-deep" strokeWidth={1.5} aria-hidden="true" />
                           <span>Thực hành ngay</span>
@@ -608,7 +614,7 @@ export const RemindersPage: React.FC = () => {
                                 `Đã hẹn nhắc lại "${activity.title}" sau 10 phút.`
                               );
                             }}
-                            className="zen-btn-glass min-h-[40px] whitespace-nowrap px-3 py-1.5 text-xs text-ink-soft hover:text-ink"
+                            className="zen-btn-glass min-h-[38px] whitespace-nowrap px-2.5 py-1.5 text-xs text-ink-soft hover:text-ink sm:min-h-[40px] sm:px-3"
                           >
                             <Clock className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
                             <span>+10 phút</span>
@@ -621,7 +627,7 @@ export const RemindersPage: React.FC = () => {
                           type="button"
                           onClick={() => startEditing(activity)}
                           aria-label={`Chỉnh sửa ${activity.title}`}
-                          className="zen-btn-glass min-h-[40px] min-w-[40px] text-ink-soft hover:text-ink"
+                          className="zen-btn-glass min-h-[38px] min-w-[38px] text-ink-soft hover:text-ink sm:min-h-[40px] sm:min-w-[40px]"
                         >
                           <Edit3 className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
                         </button>
@@ -631,7 +637,7 @@ export const RemindersPage: React.FC = () => {
                             type="button"
                             onClick={() => setActivityToDelete(activity)}
                             aria-label={`Xóa ${activity.title}`}
-                            className="zen-btn-glass min-h-[40px] min-w-[40px] text-seal-text"
+                            className="zen-btn-glass min-h-[38px] min-w-[38px] text-seal-text sm:min-h-[40px] sm:min-w-[40px]"
                           >
                             <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
                           </button>
@@ -642,8 +648,8 @@ export const RemindersPage: React.FC = () => {
                 )}
               </article>
             );
-          })}
-        </div>
+          }}
+        />
       </section>
 
       <ConfirmDialog

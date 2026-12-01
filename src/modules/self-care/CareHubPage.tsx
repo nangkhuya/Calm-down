@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ChevronDown,
+  ChevronUp,
   Download,
   HeartHandshake,
   ShieldCheck,
@@ -19,6 +21,7 @@ import { MindGardenSection } from './mind-garden/MindGardenSection.tsx';
 
 export const CareHubPage: React.FC = () => {
   const [checkInCount, setCheckInCount] = useState(0);
+  const [backupSectionOpen, setBackupSectionOpen] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -88,10 +91,10 @@ export const CareHubPage: React.FC = () => {
       <MindGardenSection />
 
       <section aria-labelledby="care-tools-heading" className="space-y-4 border-t border-hairline pt-7 sm:pt-8">
-        <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-          <div className="inline-flex items-center gap-1.5 text-xs font-medium text-sage-deep">
+        <div className="flex flex-col items-center gap-1 text-center">
+          <div className="inline-flex items-center justify-center gap-1.5 text-sage-deep">
             <HeartHandshake className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
-            <h2 id="care-tools-heading" className="font-sans text-xs font-medium uppercase tracking-[0.14em] text-ink-faint">
+            <h2 id="care-tools-heading" className="font-sans text-xs font-medium text-ink-faint">
               Thực hành tự chăm sóc · Lưu hoàn toàn trên thiết bị
             </h2>
           </div>
@@ -105,18 +108,39 @@ export const CareHubPage: React.FC = () => {
         />
       </section>
 
-      <section className="zen-card p-5 sm:p-8">
-        <div className="flex items-start gap-3">
-          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-sage-deep" strokeWidth={1.5} aria-hidden="true" />
-          <div className="flex-1 space-y-3">
-            <div>
-              <h2 className="font-serif-zen text-2xl font-medium text-ink">
-                Sao lưu & Khôi phục dữ liệu riêng
-              </h2>
-              <p className="mt-1 text-xs leading-relaxed text-ink-soft">
-                Toàn bộ dữ liệu Vườn Tâm nằm hoàn toàn trên thiết bị (phiên bản lưu trữ v{THERAPY_STORAGE_SCHEMA_VERSION}). Bạn có thể xuất tệp JSON để sao lưu hoặc nhập lại khi đổi thiết bị.
-              </p>
-            </div>
+      <section aria-labelledby="care-backup-heading" className="zen-card p-4 sm:p-6">
+        <button
+          type="button"
+          onClick={() => setBackupSectionOpen((prev) => !prev)}
+          aria-expanded={backupSectionOpen}
+          aria-controls="care-backup-panel"
+          className="flex w-full cursor-pointer items-center justify-between gap-3 text-left"
+        >
+          <div className="flex items-center gap-2.5 text-sage-deep">
+            <ShieldCheck className="h-5 w-5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+            <h2
+              id="care-backup-heading"
+              className="font-serif-zen text-xl font-medium text-ink sm:text-[1.375rem]"
+            >
+              Sao lưu &amp; Khôi phục dữ liệu riêng
+            </h2>
+          </div>
+          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-hairline bg-paper text-ink-soft transition-colors hover:border-sage/45 hover:text-ink">
+            <ChevronDown
+              className={`h-4 w-4 transition-transform duration-200 ${
+                backupSectionOpen ? 'rotate-180' : ''
+              }`}
+              strokeWidth={1.7}
+              aria-hidden="true"
+            />
+          </span>
+        </button>
+
+        {backupSectionOpen && (
+          <div id="care-backup-panel" className="mt-4 space-y-3 border-t border-hairline pt-4">
+            <p className="text-xs leading-relaxed text-ink-soft">
+              Toàn bộ dữ liệu Vườn Tâm nằm hoàn toàn trên thiết bị (phiên bản lưu trữ v{THERAPY_STORAGE_SCHEMA_VERSION}). Bạn có thể xuất tệp JSON để sao lưu hoặc nhập lại khi đổi thiết bị.
+            </p>
 
             <div className="flex flex-wrap gap-3">
               <button
@@ -156,8 +180,20 @@ export const CareHubPage: React.FC = () => {
                 {errorMessage}
               </p>
             )}
+
+            <div className="flex justify-end border-t border-hairline/70 pt-3">
+              <button
+                type="button"
+                onClick={() => setBackupSectionOpen(false)}
+                aria-label="Thu gọn Sao lưu & Khôi phục dữ liệu riêng"
+                title="Thu gọn"
+                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-hairline bg-paper text-ink-soft transition-colors hover:border-sage/45 hover:text-ink"
+              >
+                <ChevronUp className="h-4 w-4" strokeWidth={1.7} aria-hidden="true" />
+              </button>
+            </div>
           </div>
-        </div>
+        )}
       </section>
 
       <TherapyDisclaimer />

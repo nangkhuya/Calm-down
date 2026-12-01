@@ -141,16 +141,13 @@ export const CompanionPage: React.FC = () => {
 
       {/* On-Device Companion Tools (Horizontal Swipe Carousel) */}
       <section aria-labelledby="companion-tools-heading" className="space-y-3.5">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <div className="flex flex-col items-center text-center">
           <h2
             id="companion-tools-heading"
             className="font-serif-zen text-2xl font-medium text-ink"
           >
-            Hỗ trợ tức thì & Chăm sóc nền tảng
+            Hỗ trợ tức thì &amp; Chăm sóc nền tảng
           </h2>
-          <span className="text-xs text-ink-faint">
-            Lưu hoàn toàn trên thiết bị · Không gửi AI
-          </span>
         </div>
 
         <HorizontalCardCarousel
