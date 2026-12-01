@@ -18,13 +18,20 @@ export interface JournalEmotionOption {
   tone: JournalEmotionTone;
 }
 
+export interface JournalLink {
+  url: string;
+  label?: string;
+}
+
 export interface MindfulnessJournalEntry {
   id: string;
   createdAt: string; // ISO timestamp
+  updatedAt?: string; // ISO timestamp
   emotionId: JournalEmotionId;
   emotionLabel: string;
   emotionTone: JournalEmotionTone;
   note: string;
+  links?: JournalLink[];
   exerciseId?: string;
   exerciseTitle?: string;
   durationLabel?: string;
@@ -33,16 +40,24 @@ export interface MindfulnessJournalEntry {
 export interface CreateJournalEntryInput {
   emotionId: JournalEmotionId;
   note?: string;
+  links?: JournalLink[];
   exerciseId?: string;
   exerciseTitle?: string;
   durationLabel?: string;
   createdAt?: string;
 }
 
+export interface UpdateJournalEntryInput {
+  emotionId?: JournalEmotionId;
+  note?: string;
+  links?: JournalLink[];
+}
+
 export const MINDFULNESS_JOURNAL_STORAGE_KEY = 'an_tam_mindfulness_journal_v1';
 export const MINDFULNESS_JOURNAL_UPDATED_EVENT = 'antam:mindfulness-journal-updated';
 
 const MAX_JOURNAL_ENTRIES = 500;
+const MAX_LINKS_PER_ENTRY = 8;
 
 export const JOURNAL_EMOTION_OPTIONS: readonly JournalEmotionOption[] = [
   { id: 'binh_yen', label: 'Bình yên', tone: 'positive' },
@@ -79,6 +94,71 @@ export function getJournalEmotionOption(id: JournalEmotionId): JournalEmotionOpt
   );
 }
 
+const BARE_DOMAIN_REGEX = /^[a-z0-9-]+(\.[a-z0-9-]+)+([/?#:]|$)/i;
+
+export function sanitizeSafeHttpUrl(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+
+  const hasScheme = /^[a-z][a-z0-9+.-]*:/i.test(trimmed);
+  const candidate = !hasScheme && BARE_DOMAIN_REGEX.test(trimmed) ? `https://${trimmed}` : trimmed;
+
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      return null;
+    }
+    if (!parsed.hostname) {
+      return null;
+    }
+    return parsed.toString();
+  } catch {
+    return null;
+  }
+}
+
+export function normalizeJournalLinks(links?: readonly JournalLink[]): JournalLink[] {
+  if (!links || links.length === 0) return [];
+  const seen = new Set<string>();
+  const normalized: JournalLink[] = [];
+
+  for (const item of links) {
+    if (!item || typeof item.url !== 'string') continue;
+    const safeUrl = sanitizeSafeHttpUrl(item.url);
+    if (!safeUrl || seen.has(safeUrl)) continue;
+    seen.add(safeUrl);
+    const cleanLabel = typeof item.label === 'string' ? item.label.trim().slice(0, 80) : '';
+    normalized.push(cleanLabel ? { url: safeUrl, label: cleanLabel } : { url: safeUrl });
+    if (normalized.length >= MAX_LINKS_PER_ENTRY) break;
+  }
+
+  return normalized;
+}
+
+export function formatJournalLinkDisplay(link: JournalLink): string {
+  const cleanLabel = link.label?.trim();
+  if (cleanLabel) return cleanLabel;
+  try {
+    const parsed = new URL(link.url);
+    const host = parsed.hostname.replace(/^www\./i, '');
+    const path = parsed.pathname && parsed.pathname !== '/' ? parsed.pathname : '';
+    const combined = `${host}${path}`;
+    return combined.length > 44 ? `${combined.slice(0, 41)}…` : combined;
+  } catch {
+    return link.url.length > 44 ? `${link.url.slice(0, 41)}…` : link.url;
+  }
+}
+
+function isValidLinkItem(raw: unknown): raw is JournalLink {
+  if (!raw || typeof raw !== 'object') return false;
+  const obj = raw as Record<string, unknown>;
+  return (
+    typeof obj.url === 'string' &&
+    sanitizeSafeHttpUrl(obj.url) !== null &&
+    (obj.label === undefined || typeof obj.label === 'string')
+  );
+}
+
 function isValidEntry(raw: unknown): raw is MindfulnessJournalEntry {
   if (!raw || typeof raw !== 'object') return false;
   const obj = raw as Record<string, unknown>;
@@ -91,7 +171,9 @@ function isValidEntry(raw: unknown): raw is MindfulnessJournalEntry {
     (obj.emotionTone === 'positive' ||
       obj.emotionTone === 'challenging' ||
       obj.emotionTone === 'neutral') &&
-    typeof obj.note === 'string'
+    typeof obj.note === 'string' &&
+    (obj.links === undefined ||
+      (Array.isArray(obj.links) && obj.links.every(isValidLinkItem)))
   );
 }
 
@@ -132,6 +214,7 @@ export function addJournalEntry(
   storage?: Storage
 ): MindfulnessJournalEntry {
   const option = getJournalEmotionOption(input.emotionId);
+  const normalizedLinks = normalizeJournalLinks(input.links);
   const entry: MindfulnessJournalEntry = {
     id: generateId(),
     createdAt: input.createdAt ?? new Date().toISOString(),
@@ -139,6 +222,7 @@ export function addJournalEntry(
     emotionLabel: option.label,
     emotionTone: option.tone,
     note: (input.note ?? '').trim().slice(0, 800),
+    ...(normalizedLinks.length > 0 ? { links: normalizedLinks } : {}),
     exerciseId: input.exerciseId,
     exerciseTitle: input.exerciseTitle,
     durationLabel: input.durationLabel,
@@ -148,6 +232,53 @@ export function addJournalEntry(
   const next = [entry, ...current].slice(0, MAX_JOURNAL_ENTRIES);
   writeJournalEntries(next, storage);
   return entry;
+}
+
+export function updateJournalEntry(
+  id: string,
+  updates: UpdateJournalEntryInput,
+  storage?: Storage
+): MindfulnessJournalEntry | null {
+  const current = listJournalEntries(storage);
+  const index = current.findIndex((item) => item.id === id);
+  if (index === -1) return null;
+
+  const existing = current[index];
+  const option = updates.emotionId
+    ? getJournalEmotionOption(updates.emotionId)
+    : {
+        id: existing.emotionId,
+        label: existing.emotionLabel,
+        tone: existing.emotionTone,
+      };
+
+  const nextLinks =
+    updates.links !== undefined
+      ? normalizeJournalLinks(updates.links)
+      : normalizeJournalLinks(existing.links);
+
+  const updated: MindfulnessJournalEntry = {
+    ...existing,
+    emotionId: option.id,
+    emotionLabel: option.label,
+    emotionTone: option.tone,
+    note:
+      updates.note !== undefined
+        ? updates.note.trim().slice(0, 800)
+        : existing.note,
+    updatedAt: new Date().toISOString(),
+  };
+
+  if (nextLinks.length > 0) {
+    updated.links = nextLinks;
+  } else {
+    delete updated.links;
+  }
+
+  const next = [...current];
+  next[index] = updated;
+  writeJournalEntries(next, storage);
+  return updated;
 }
 
 export function deleteJournalEntry(

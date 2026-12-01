@@ -12,7 +12,10 @@ export const DistressFloatingButton: React.FC = () => {
     return window.localStorage.getItem(COLLAPSE_STORAGE_KEY) === '1';
   });
 
-  if (location.pathname.startsWith('/care/stabilize')) {
+  if (
+    location.pathname.startsWith('/companion/stabilize') ||
+    location.pathname.startsWith('/care/stabilize')
+  ) {
     return null;
   }
 
@@ -45,7 +48,7 @@ export const DistressFloatingButton: React.FC = () => {
           </button>
           <button
             type="button"
-            onClick={() => navigate('/care/stabilize')}
+            onClick={() => navigate('/companion/stabilize')}
             aria-label="đang khó chịu? — mở Ổn định ngay"
             className="zen-btn-seal !min-h-[44px] !min-w-[44px] !p-0"
           >
@@ -59,16 +62,17 @@ export const DistressFloatingButton: React.FC = () => {
         >
           <button
             type="button"
-            onClick={() => navigate('/care/stabilize')}
+            onClick={() => navigate('/companion/stabilize')}
             className="zen-btn-seal !px-4 !py-2 text-xs"
           >
             <LifeBuoy className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
             <span className="whitespace-nowrap">đang khó chịu?</span>
           </button>
-          {!location.pathname.startsWith('/care/safety-plan') && (
+          {!location.pathname.startsWith('/companion/safety-plan') &&
+            !location.pathname.startsWith('/care/safety-plan') && (
             <button
               type="button"
-              onClick={() => navigate('/care/safety-plan')}
+              onClick={() => navigate('/companion/safety-plan')}
               aria-label="Mở nhanh Hộp đồ cứu hộ cá nhân"
               title="Hộp đồ cứu hộ cá nhân"
               className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-hairline bg-paper px-3.5 py-2 text-xs font-medium text-ink transition-colors hover:border-sage/40 hover:bg-mist"

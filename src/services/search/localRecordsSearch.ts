@@ -147,7 +147,7 @@ export async function loadLocalSearchDocuments(
         title: `Lá trôi trên suối: ${truncateSnippet(def.storyName || def.thought, 46)}`,
         subtitle: truncateSnippet(def.thought, 72),
         keywords: [def.thought, def.storyName, 'la troi tren suoi', 'act'],
-        action: { kind: 'route', to: '/care/act?tab=defusion' },
+        action: { kind: 'route', to: '/companion/act?tab=defusion' },
       });
     }
 

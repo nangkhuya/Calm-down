@@ -531,7 +531,7 @@ export const SafetyPlanPage: React.FC = () => {
                   {linkedExercises.map((ex) => (
                     <Link
                       key={ex.id}
-                      to={`/care/stabilize?exercise=${ex.id}`}
+                      to={`/companion/stabilize?exercise=${ex.id}`}
                       className="zen-btn-glass min-h-[44px] gap-1.5 px-3.5 py-2 text-xs font-medium text-[var(--accent-primary)]"
                     >
                       <span>{ex.shortTitle}</span>

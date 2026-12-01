@@ -4,9 +4,12 @@ import {
   addJournalEntry,
   deleteJournalEntry,
   filterJournalEntriesByTime,
+  formatJournalLinkDisplay,
   groupJournalEntriesByDay,
   listJournalEntries,
   MINDFULNESS_JOURNAL_STORAGE_KEY,
+  sanitizeSafeHttpUrl,
+  updateJournalEntry,
 } from './mindfulnessJournalStorage.ts';
 
 function createMemoryStorage(): Storage {
@@ -60,6 +63,57 @@ test('addJournalEntry persists to localStorage and listJournalEntries sorts newe
   assert.equal(items.length, 2);
   assert.equal(items[0].emotionId, 'nhe_nhom');
   assert.equal(items[1].exerciseTitle, 'Khoảng thở');
+});
+
+test('sanitizeSafeHttpUrl allows http/https and bare domains while blocking unsafe schemes', () => {
+  assert.equal(sanitizeSafeHttpUrl('https://suttacentral.net/mn10'), 'https://suttacentral.net/mn10');
+  assert.equal(sanitizeSafeHttpUrl('suttacentral.net/mn10'), 'https://suttacentral.net/mn10');
+  assert.equal(sanitizeSafeHttpUrl('http://localhost:3000/test'), 'http://localhost:3000/test');
+  assert.equal(sanitizeSafeHttpUrl('javascript:alert(1)'), null);
+  assert.equal(sanitizeSafeHttpUrl('data:text/html,<script>'), null);
+  assert.equal(sanitizeSafeHttpUrl('   '), null);
+});
+
+test('addJournalEntry and updateJournalEntry persist and edit notes and links', () => {
+  const storage = createMemoryStorage();
+  const created = addJournalEntry(
+    {
+      emotionId: 'binh_yen',
+      note: 'Đọc lại bài kinh',
+      links: [
+        { url: 'suttacentral.net/mn10', label: 'Kinh Tứ Niệm Xứ' },
+        { url: 'javascript:alert(1)' },
+      ],
+      createdAt: '2026-11-30T08:00:00.000Z',
+    },
+    storage
+  );
+
+  assert.equal(created.links?.length, 1);
+  assert.equal(created.links?.[0].url, 'https://suttacentral.net/mn10');
+  assert.equal(formatJournalLinkDisplay(created.links![0]), 'Kinh Tứ Niệm Xứ');
+
+  const updated = updateJournalEntry(
+    created.id,
+    {
+      emotionId: 'biet_on',
+      note: 'Đọc lại bài kinh và thấy lòng lắng dịu',
+      links: [{ url: 'https://an-tam.example.org/notes' }],
+    },
+    storage
+  );
+
+  assert.ok(updated);
+  assert.equal(updated.emotionId, 'biet_on');
+  assert.equal(updated.emotionLabel, 'Biết ơn');
+  assert.equal(updated.createdAt, '2026-11-30T08:00:00.000Z');
+  assert.ok(updated.updatedAt);
+  assert.equal(updated.links?.length, 1);
+  assert.equal(updated.links?.[0].url, 'https://an-tam.example.org/notes');
+
+  const items = listJournalEntries(storage);
+  assert.equal(items[0].note, 'Đọc lại bài kinh và thấy lòng lắng dịu');
+  assert.equal(updateJournalEntry('missing-id', { note: 'x' }, storage), null);
 });
 
 test('deleteJournalEntry removes the specified entry', () => {

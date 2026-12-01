@@ -32,6 +32,11 @@ import { WorryTimePage } from './modules/self-care/worry-time/WorryTimePage.tsx'
 import { readStoredPinConfig } from './services/privacy/pinLockService.ts';
 import { isStandaloneHtml } from './utils/standaloneAssets.ts';
 
+function RedirectWithQuery({ to }: { to: string }) {
+  const location = useLocation();
+  return <Navigate to={`${to}${location.search}${location.hash}`} replace />;
+}
+
 function AppRoutes() {
   const location = useLocation();
   const { isWelcomeVisible, enterApp } = useWelcome();
@@ -83,21 +88,31 @@ function AppRoutes() {
             <Route path="/" element={<HomePage />} />
             <Route path="/worry-box" element={<Navigate to="/care/worry-time" replace />} />
             <Route path="/companion" element={<CompanionPage />} />
+            <Route path="/companion/stabilize" element={<StabilizeNowPage />} />
+            <Route path="/companion/act" element={<ActPage />} />
+            <Route path="/companion/safety-plan" element={<SafetyPlanPage />} />
+            <Route path="/companion/sleep" element={<SleepPage />} />
             <Route path="/practice" element={<PracticePage />} />
             <Route path="/sanctuary" element={<SanctuaryPage />} />
             <Route path="/mood" element={<Navigate to="/care/check-in" replace />} />
             <Route path="/reminders" element={<RemindersPage />} />
             <Route path="/care" element={<CareHubPage />} />
             <Route path="/care/check-in" element={<QuickCheckInPage />} />
-            <Route path="/care/stabilize" element={<StabilizeNowPage />} />
+            <Route
+              path="/care/stabilize"
+              element={<RedirectWithQuery to="/companion/stabilize" />}
+            />
             <Route path="/care/cbt" element={<ThoughtRecordPage />} />
             <Route path="/care/cognitive-traps" element={<CognitiveTrapsPage />} />
             <Route path="/care/worry-time" element={<WorryTimePage />} />
             <Route path="/care/behavioral-activation" element={<BehavioralActivationPage />} />
-            <Route path="/care/act" element={<ActPage />} />
+            <Route path="/care/act" element={<RedirectWithQuery to="/companion/act" />} />
             <Route path="/care/self-compassion" element={<SelfCompassionPage />} />
-            <Route path="/care/safety-plan" element={<SafetyPlanPage />} />
-            <Route path="/care/sleep" element={<SleepPage />} />
+            <Route
+              path="/care/safety-plan"
+              element={<RedirectWithQuery to="/companion/safety-plan" />}
+            />
+            <Route path="/care/sleep" element={<RedirectWithQuery to="/companion/sleep" />} />
             <Route path="/privacy" element={<PrivacyPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

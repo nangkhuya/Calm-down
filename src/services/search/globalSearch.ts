@@ -434,7 +434,7 @@ function buildStaticDocuments(): SearchDocument[] {
       title: `${ex.title} (${ex.approach})`,
       subtitle: `${ex.durationHint} · ${ex.description}`,
       keywords: ['on dinh ngay', 'xoa diu', 'cap cuu tinh than', ex.shortTitle, ex.shortDescription],
-      action: { kind: 'route', to: '/care/stabilize' },
+      action: { kind: 'route', to: '/companion/stabilize' },
       popularity: 75,
     });
   }
@@ -446,7 +446,7 @@ function buildStaticDocuments(): SearchDocument[] {
       title: `TIPP · ${card.title}`,
       subtitle: card.guidance,
       keywords: ['tipp', 'dbt', 'on dinh ngay', card.badge],
-      action: { kind: 'route', to: '/care/stabilize' },
+      action: { kind: 'route', to: '/companion/stabilize' },
     });
   }
 
@@ -457,7 +457,7 @@ function buildStaticDocuments(): SearchDocument[] {
       title: `STOP · ${card.title}`,
       subtitle: card.guidance,
       keywords: ['stop', 'dbt', 'on dinh ngay', 'dung lai'],
-      action: { kind: 'route', to: '/care/stabilize' },
+      action: { kind: 'route', to: '/companion/stabilize' },
     });
   }
 
@@ -468,7 +468,7 @@ function buildStaticDocuments(): SearchDocument[] {
       title: `Giá trị sống (ACT): ${area.name}`,
       subtitle: `${area.description} Gợi ý: ${area.suggestedAction}`,
       keywords: ['act', 'gia tri song', 'la troi tren suoi', 'tach khoi suy nghi', area.sampleIntention],
-      action: { kind: 'route', to: '/care/act' },
+      action: { kind: 'route', to: '/companion/act' },
     });
   }
 
@@ -478,7 +478,7 @@ function buildStaticDocuments(): SearchDocument[] {
     title: 'Lá trôi trên suối & Đặt tên câu chuyện (ACT)',
     subtitle: 'Quan sát ý nghĩ đang đi qua mà không bị cuốn trôi theo câu chuyện của tâm trí.',
     keywords: ['la troi tren suoi', 'tach khoi suy nghi', 'act', ...DEFUSION_STORY_EXAMPLES],
-    action: { kind: 'route', to: '/care/act?tab=defusion' },
+    action: { kind: 'route', to: '/companion/act?tab=defusion' },
     popularity: 76,
   });
 
@@ -489,7 +489,7 @@ function buildStaticDocuments(): SearchDocument[] {
       title: `Thư giãn trước ngủ: ${step.title}`,
       subtitle: step.description,
       keywords: ['giac ngu', 'thien ngu', 'kho ngu', 'mat ngu', 'truoc ngu', 'sleep'],
-      action: { kind: 'route', to: step.linkTo ?? '/care/sleep' },
+      action: { kind: 'route', to: step.linkTo ?? '/companion/sleep' },
     });
   }
 
@@ -499,7 +499,7 @@ function buildStaticDocuments(): SearchDocument[] {
     title: 'Nhật ký giấc ngủ & Yếu tố ảnh hưởng',
     subtitle: SLEEP_FACTOR_OPTIONS.map((f) => f.label).join(' · '),
     keywords: ['nhat ky giac ngu', 'ca phe', 'man hinh', 'lo nghi', 'tam am', 'ngu ngon'],
-    action: { kind: 'route', to: '/care/sleep' },
+    action: { kind: 'route', to: '/companion/sleep' },
   });
 
   for (const suggestion of SMALL_ACTIVITY_SUGGESTIONS) {

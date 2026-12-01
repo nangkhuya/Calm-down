@@ -595,7 +595,7 @@ export const WorryTimePage: React.FC = () => {
                           : `Đã thở thả lỏng ${releaseBreathCount} nhịp`}
                       </button>
                       <Link
-                        to="/care/stabilize"
+                        to="/companion/stabilize"
                         className="zen-btn-glass min-h-[44px] px-3.5 py-2 text-xs font-medium text-[var(--accent-primary)]"
                       >
                         Mở bài thở ổn định

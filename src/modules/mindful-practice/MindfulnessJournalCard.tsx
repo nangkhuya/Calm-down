@@ -1,25 +1,47 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpenText, Plus, Trash2, X } from 'lucide-react';
+import {
+  BookOpenText,
+  ChevronDown,
+  Download,
+  ExternalLink,
+  FileText,
+  Pencil,
+  Plus,
+  Printer,
+  Trash2,
+  X,
+} from 'lucide-react';
 import {
   addJournalEntry,
   deleteJournalEntry,
   filterJournalEntriesByTime,
+  formatJournalLinkDisplay,
   formatJournalTime,
   groupJournalEntriesByDay,
   JOURNAL_EMOTION_OPTIONS,
   listJournalEntries,
   MINDFULNESS_JOURNAL_UPDATED_EVENT,
+  sanitizeSafeHttpUrl,
+  updateJournalEntry,
   type JournalEmotionId,
   type JournalEmotionTone,
   type JournalTimeFilter,
   type MindfulnessJournalEntry,
 } from '../../services/storage/mindfulnessJournalStorage.ts';
+import {
+  exportJournalAsDoc,
+  exportJournalAsPdf,
+  printJournalDocument,
+} from '../../services/privacy/journalExportService.ts';
+import { JournalLinksEditor, useJournalLinkDraft } from './JournalLinksEditor.tsx';
 
 const TIME_FILTER_OPTIONS: ReadonlyArray<{ id: JournalTimeFilter; label: string }> = [
   { id: 'day', label: 'Ngày' },
   { id: 'week', label: 'Tuần' },
   { id: 'month', label: 'Tháng' },
 ];
+
+const INLINE_URL_REGEX = /(https?:\/\/[^\s<>"']+)/gi;
 
 function getEmotionTextToneClass(tone: JournalEmotionTone): string {
   if (tone === 'positive') {
@@ -44,15 +66,63 @@ function getChipToneClasses(tone: JournalEmotionTone, selected: boolean): string
   return 'border-ink/35 bg-mist/60 text-ink';
 }
 
+function renderNoteWithInlineLinks(noteText: string): React.ReactNode {
+  const parts = noteText.split(INLINE_URL_REGEX);
+  if (parts.length <= 1) return noteText;
+
+  return parts.map((part, index) => {
+    if (index % 2 === 1) {
+      const trailingPunctMatch = part.match(/[.,;:!?)]+$/);
+      const trailing = trailingPunctMatch ? trailingPunctMatch[0] : '';
+      const rawUrl = trailing ? part.slice(0, -trailing.length) : part;
+      const safeUrl = sanitizeSafeHttpUrl(rawUrl);
+      if (safeUrl) {
+        return (
+          <React.Fragment key={`${index}-${safeUrl}`}>
+            <a
+              href={safeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(event) => event.stopPropagation()}
+              className="break-all font-medium text-sage-deep underline decoration-sage/50 underline-offset-2 hover:text-ink"
+            >
+              {rawUrl}
+            </a>
+            {trailing}
+          </React.Fragment>
+        );
+      }
+    }
+    return <React.Fragment key={index}>{part}</React.Fragment>;
+  });
+}
+
 export const MindfulnessJournalCard: React.FC = () => {
   const [entries, setEntries] = useState<MindfulnessJournalEntry[]>(() => listJournalEntries());
   const [timeFilter, setTimeFilter] = useState<JournalTimeFilter>('week');
   const [selectedEntryId, setSelectedEntryId] = useState<string | null>(null);
+
+  // Quick-add compose state
   const [composeOpen, setComposeOpen] = useState(false);
   const [emotionId, setEmotionId] = useState<JournalEmotionId>('binh_yen');
   const [note, setNote] = useState('');
+  const composeLinkDraft = useJournalLinkDraft();
+
+  // Inline edit state
+  const [editingEntryId, setEditingEntryId] = useState<string | null>(null);
+  const [editEmotionId, setEditEmotionId] = useState<JournalEmotionId>('binh_yen');
+  const [editNote, setEditNote] = useState('');
+  const editLinkDraft = useJournalLinkDraft();
+
+  // Export dropdown state
+  const [exportMenuOpen, setExportMenuOpen] = useState(false);
+  const [exportBusy, setExportBusy] = useState<'pdf' | 'doc' | 'print' | null>(null);
+  const [exportFeedback, setExportFeedback] = useState<string | null>(null);
 
   const noteInputRef = useRef<HTMLTextAreaElement | null>(null);
+  const editInputRef = useRef<HTMLTextAreaElement | null>(null);
+  const exportMenuRef = useRef<HTMLDivElement | null>(null);
+  const feedbackTimerRef = useRef<number | null>(null);
 
   const refreshEntries = useCallback(() => {
     setEntries(listJournalEntries());
@@ -76,6 +146,59 @@ export const MindfulnessJournalCard: React.FC = () => {
     return () => window.clearTimeout(focusTimer);
   }, [composeOpen]);
 
+  useEffect(() => {
+    if (!editingEntryId) return;
+    const focusTimer = window.setTimeout(() => {
+      editInputRef.current?.focus();
+      editInputRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }, 40);
+    return () => window.clearTimeout(focusTimer);
+  }, [editingEntryId]);
+
+  useEffect(() => {
+    if (!exportMenuOpen) return;
+
+    const handlePointerDown = (event: MouseEvent) => {
+      if (
+        exportMenuRef.current &&
+        !exportMenuRef.current.contains(event.target as Node)
+      ) {
+        setExportMenuOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setExportMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [exportMenuOpen]);
+
+  useEffect(() => {
+    return () => {
+      if (feedbackTimerRef.current) {
+        window.clearTimeout(feedbackTimerRef.current);
+      }
+    };
+  }, []);
+
+  const showTransientFeedback = useCallback((message: string) => {
+    setExportFeedback(message);
+    if (feedbackTimerRef.current) {
+      window.clearTimeout(feedbackTimerRef.current);
+    }
+    feedbackTimerRef.current = window.setTimeout(() => {
+      setExportFeedback(null);
+    }, 3200);
+  }, []);
+
   const filteredEntries = useMemo(
     () => filterJournalEntriesByTime(entries, timeFilter),
     [entries, timeFilter]
@@ -86,6 +209,11 @@ export const MindfulnessJournalCard: React.FC = () => {
     [filteredEntries]
   );
 
+  const shouldUseScrollFrame = filteredEntries.length > 3;
+
+  const exportEntries = filteredEntries.length > 0 ? filteredEntries : entries;
+  const isUsingAllFallback = filteredEntries.length === 0 && entries.length > 0;
+
   const todayHeaderDate = useMemo(() => {
     const now = new Date();
     return `${now.getDate()} thg ${now.getMonth() + 1}`;
@@ -93,13 +221,51 @@ export const MindfulnessJournalCard: React.FC = () => {
 
   const handleQuickAdd = (event: React.FormEvent) => {
     event.preventDefault();
+    const resolvedLinks = composeLinkDraft.resolveForSave();
+    if (resolvedLinks === null) return;
+
     const created = addJournalEntry({
       emotionId,
       note,
+      links: resolvedLinks,
     });
     setNote('');
+    composeLinkDraft.reset();
     setComposeOpen(false);
     setSelectedEntryId(created.id);
+    refreshEntries();
+  };
+
+  const startEditingEntry = (entry: MindfulnessJournalEntry) => {
+    setEditingEntryId(entry.id);
+    setSelectedEntryId(entry.id);
+    setEditEmotionId(entry.emotionId);
+    setEditNote(entry.note);
+    editLinkDraft.reset(entry.links ?? []);
+    if (entry.links && entry.links.length > 0) {
+      editLinkDraft.setIsExpanded(false);
+    }
+  };
+
+  const cancelEditing = () => {
+    setEditingEntryId(null);
+    setEditNote('');
+    editLinkDraft.reset();
+  };
+
+  const handleSaveEdit = (event: React.FormEvent, entryId: string) => {
+    event.preventDefault();
+    const resolvedLinks = editLinkDraft.resolveForSave();
+    if (resolvedLinks === null) return;
+
+    updateJournalEntry(entryId, {
+      emotionId: editEmotionId,
+      note: editNote,
+      links: resolvedLinks,
+    });
+
+    setEditingEntryId(null);
+    editLinkDraft.reset();
     refreshEntries();
   };
 
@@ -109,15 +275,286 @@ export const MindfulnessJournalCard: React.FC = () => {
     if (selectedEntryId === id) {
       setSelectedEntryId(null);
     }
+    if (editingEntryId === id) {
+      cancelEditing();
+    }
   };
+
+  const handleExportPrint = () => {
+    if (exportEntries.length === 0) return;
+    setExportMenuOpen(false);
+    setExportBusy('print');
+    try {
+      printJournalDocument(exportEntries, { filter: timeFilter });
+      showTransientFeedback('Đang mở hộp thoại in nhật ký…');
+    } finally {
+      setExportBusy(null);
+    }
+  };
+
+  const handleExportPdf = async () => {
+    if (exportEntries.length === 0) return;
+    setExportMenuOpen(false);
+    setExportBusy('pdf');
+    try {
+      await exportJournalAsPdf(exportEntries, { filter: timeFilter });
+      showTransientFeedback('Đã tải xuống bản PDF nhật ký.');
+    } catch {
+      printJournalDocument(exportEntries, { filter: timeFilter });
+      showTransientFeedback('Đã mở hộp thoại in — bạn có thể chọn Lưu thành PDF.');
+    } finally {
+      setExportBusy(null);
+    }
+  };
+
+  const handleExportDoc = () => {
+    if (exportEntries.length === 0) return;
+    setExportMenuOpen(false);
+    setExportBusy('doc');
+    try {
+      exportJournalAsDoc(exportEntries, { filter: timeFilter });
+      showTransientFeedback('Đã tải xuống tệp Word (.doc).');
+    } finally {
+      setExportBusy(null);
+    }
+  };
+
+  const timelineContent = (
+    <div className="space-y-6">
+      {dayGroups.map((group) => (
+        <div key={group.dayKey} className="relative pl-6 sm:pl-7">
+          {/* Đường trục thời gian dọc */}
+          <div
+            aria-hidden="true"
+            className="absolute bottom-2 left-[7px] top-2 w-px border-l border-dashed border-hairline"
+          />
+
+          {/* Tiêu đề nhóm ngày */}
+          <div className="relative mb-2 flex items-center gap-2.5">
+            <span
+              aria-hidden="true"
+              className="absolute -left-6 flex h-4 w-4 items-center justify-center sm:-left-7"
+            >
+              <span className="h-2 w-2 rounded-full bg-ink-faint/60" />
+            </span>
+            <h3 className="text-sm font-medium text-ink">{group.label}</h3>
+            <span className="text-xs text-ink-faint">
+              · {group.entries.length} ghi chép
+            </span>
+          </div>
+
+          {/* Danh sách ghi chép trong ngày */}
+          <ul className="space-y-1.5">
+            {group.entries.map((entry) => {
+              const isSelected = selectedEntryId === entry.id;
+              const isEditing = editingEntryId === entry.id;
+
+              return (
+                <li key={entry.id} className="group relative">
+                  {/* Điểm mốc trên trục timeline */}
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -left-6 top-3.5 flex h-4 w-4 items-center justify-center sm:-left-7"
+                  >
+                    <span
+                      className={`rounded-full transition-all duration-200 ${
+                        isSelected || isEditing
+                          ? 'h-2.5 w-2.5 bg-[var(--seal)] ring-4 ring-[var(--seal)]/18'
+                          : 'h-2 w-2 bg-ink-faint/45 group-hover:h-2.5 group-hover:w-2.5 group-hover:bg-[var(--seal)] group-hover:ring-4 group-hover:ring-[var(--seal)]/15'
+                      }`}
+                    />
+                  </span>
+
+                  {isEditing ? (
+                    <form
+                      onSubmit={(event) => handleSaveEdit(event, entry.id)}
+                      onClick={(event) => event.stopPropagation()}
+                      className="rounded-xl border border-sage/40 bg-paper/90 p-3.5 dark:bg-[#2F2C26]"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-medium text-ink-soft">
+                          Chỉnh sửa ghi chép · {formatJournalTime(entry.createdAt)}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={cancelEditing}
+                          aria-label="Hủy chỉnh sửa"
+                          className="flex h-7 w-7 items-center justify-center rounded-full text-ink-faint hover:bg-black/5 hover:text-ink dark:hover:bg-white/10"
+                        >
+                          <X className="h-3.5 w-3.5" strokeWidth={1.7} aria-hidden="true" />
+                        </button>
+                      </div>
+
+                      <div
+                        role="radiogroup"
+                        aria-label="Chọn cảm xúc cho ghi chép"
+                        className="mt-2.5 flex flex-wrap gap-1.5"
+                      >
+                        {JOURNAL_EMOTION_OPTIONS.map((option) => {
+                          const selected = editEmotionId === option.id;
+                          return (
+                            <button
+                              key={option.id}
+                              type="button"
+                              role="radio"
+                              aria-checked={selected}
+                              onClick={() => setEditEmotionId(option.id)}
+                              className={`min-h-[32px] cursor-pointer rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors ${getChipToneClasses(
+                                option.tone,
+                                selected
+                              )}`}
+                            >
+                              {option.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <textarea
+                        ref={editInputRef}
+                        rows={2}
+                        value={editNote}
+                        onChange={(event) => setEditNote(event.target.value)}
+                        placeholder="Nội dung ghi chú..."
+                        className="mt-2.5 w-full resize-none rounded-xl border border-hairline bg-surface px-3 py-2 text-sm leading-relaxed text-ink placeholder:text-ink-faint focus:border-sage focus:outline-none"
+                      />
+
+                      <JournalLinksEditor draft={editLinkDraft} compact />
+
+                      <div className="mt-3 flex items-center justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={cancelEditing}
+                          className="zen-btn-secondary min-h-[34px] px-3 py-1 text-xs"
+                        >
+                          Hủy
+                        </button>
+                        <button
+                          type="submit"
+                          className="zen-btn-primary min-h-[34px] px-3.5 py-1 text-xs"
+                        >
+                          Lưu thay đổi
+                        </button>
+                      </div>
+                    </form>
+                  ) : (
+                    <div
+                      onClick={() =>
+                        setSelectedEntryId((prev) =>
+                          prev === entry.id ? null : entry.id
+                        )
+                      }
+                      className={`cursor-pointer rounded-xl px-3.5 py-2.5 transition-colors duration-150 ${
+                        isSelected
+                          ? 'bg-[#EAE4D7]/80 dark:bg-white/[0.08]'
+                          : 'hover:bg-[#EFEAE0]/70 dark:hover:bg-white/[0.05]'
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                          <span className="rounded-full border border-dashed border-hairline px-2 py-0.5 font-mono-tabular text-[11px] text-ink-faint">
+                            {formatJournalTime(entry.createdAt)}
+                          </span>
+                          <span
+                            className={`text-xs font-medium ${getEmotionTextToneClass(
+                              entry.emotionTone
+                            )}`}
+                          >
+                            {entry.emotionLabel}
+                          </span>
+                          {entry.exerciseTitle && (
+                            <span className="text-xs text-ink-faint">
+                              · {entry.exerciseTitle}
+                              {entry.durationLabel ? ` (${entry.durationLabel})` : ''}
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="flex shrink-0 items-center gap-0.5">
+                          <button
+                            type="button"
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              startEditingEntry(entry);
+                            }}
+                            aria-label="Chỉnh sửa ghi chép này"
+                            title="Chỉnh sửa"
+                            className={`flex h-7 w-7 items-center justify-center rounded-full text-ink-faint transition-all hover:bg-black/5 hover:text-ink dark:hover:bg-white/10 ${
+                              isSelected
+                                ? 'opacity-100'
+                                : 'opacity-70 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100'
+                            }`}
+                          >
+                            <Pencil className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              handleDelete(entry.id);
+                            }}
+                            aria-label="Xóa ghi chép này"
+                            title="Xóa"
+                            className={`flex h-7 w-7 items-center justify-center rounded-full text-ink-faint transition-all hover:bg-black/5 hover:text-seal-text dark:hover:bg-white/10 ${
+                              isSelected
+                                ? 'opacity-100'
+                                : 'opacity-70 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100'
+                            }`}
+                          >
+                            <Trash2 className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
+                          </button>
+                        </div>
+                      </div>
+
+                      {entry.note && (
+                        <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-ink">
+                          {renderNoteWithInlineLinks(entry.note)}
+                        </p>
+                      )}
+
+                      {entry.links && entry.links.length > 0 && (
+                        <div className="mt-2 flex flex-wrap gap-1.5">
+                          {entry.links.map((link) => (
+                            <a
+                              key={link.url}
+                              href={link.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={(event) => event.stopPropagation()}
+                              title={link.url}
+                              className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-sage/30 bg-mist/40 px-2.5 py-0.5 text-xs font-medium text-sage-deep transition-colors hover:border-sage/55 hover:bg-mist/70"
+                            >
+                              <ExternalLink
+                                className="h-3 w-3 shrink-0"
+                                strokeWidth={1.7}
+                                aria-hidden="true"
+                              />
+                              <span className="truncate">
+                                {formatJournalLinkDisplay(link)}
+                              </span>
+                            </a>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
 
   return (
     <section
       id="mindfulness-journal"
       aria-labelledby="mindfulness-journal-heading"
-      className="zen-card relative overflow-hidden p-5 sm:p-8"
+      className="zen-card relative p-5 sm:p-8"
     >
-      {/* Header kiểu trang nhật ký tối giản + bộ lọc Ngày / Tuần / Tháng */}
+      {/* Header kiểu trang nhật ký tối giản + bộ lọc Ngày / Tuần / Tháng + menu Xuất */}
       <header className="flex flex-wrap items-start justify-between gap-4 border-b border-hairline pb-5">
         <div>
           <p className="text-xs font-medium tracking-wide text-ink-faint">
@@ -135,34 +572,117 @@ export const MindfulnessJournalCard: React.FC = () => {
           </h2>
         </div>
 
-        <div
-          role="tablist"
-          aria-label="Lọc nhật ký theo khoảng thời gian"
-          className="inline-flex items-center gap-0.5 rounded-xl border border-hairline bg-[#EFE9DD]/70 p-1 dark:bg-white/[0.05]"
-        >
-          {TIME_FILTER_OPTIONS.map((tab) => {
-            const active = timeFilter === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setTimeFilter(tab.id)}
-                className={`min-h-[34px] whitespace-nowrap rounded-lg px-3 py-1 text-xs font-medium transition-all ${
-                  active
-                    ? 'bg-white text-ink shadow-xs dark:bg-[#38352E] dark:text-[#EDE6D8]'
-                    : 'text-ink-soft hover:text-ink'
+        <div className="flex flex-wrap items-center gap-2">
+          <div
+            role="tablist"
+            aria-label="Lọc nhật ký theo khoảng thời gian"
+            className="inline-flex items-center gap-0.5 rounded-xl border border-hairline bg-[#EFE9DD]/70 p-1 dark:bg-white/[0.05]"
+          >
+            {TIME_FILTER_OPTIONS.map((tab) => {
+              const active = timeFilter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setTimeFilter(tab.id)}
+                  className={`min-h-[34px] whitespace-nowrap rounded-lg px-3 py-1 text-xs font-medium transition-all ${
+                    active
+                      ? 'bg-white text-ink shadow-xs dark:bg-[#38352E] dark:text-[#EDE6D8]'
+                      : 'text-ink-soft hover:text-ink'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Nút menu Xuất (In / PDF / DOC) nằm ngay sau bộ lọc thời gian */}
+          <div ref={exportMenuRef} className="relative">
+            <button
+              type="button"
+              aria-haspopup="menu"
+              aria-expanded={exportMenuOpen}
+              aria-label="Mở menu xuất nhật ký"
+              onClick={() => setExportMenuOpen((prev) => !prev)}
+              disabled={exportBusy !== null}
+              className="inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-xl border border-hairline bg-[#EFE9DD]/70 px-3 py-1.5 text-xs font-medium text-ink-soft transition-colors hover:border-sage/45 hover:text-ink disabled:opacity-60 dark:bg-white/[0.05]"
+            >
+              <Download className="h-3.5 w-3.5" strokeWidth={1.7} aria-hidden="true" />
+              <span>{exportBusy ? 'Đang xuất…' : 'Xuất'}</span>
+              <ChevronDown
+                className={`h-3.5 w-3.5 opacity-70 transition-transform duration-150 ${
+                  exportMenuOpen ? 'rotate-180' : ''
                 }`}
+                strokeWidth={1.7}
+                aria-hidden="true"
+              />
+            </button>
+
+            {exportMenuOpen && (
+              <div
+                role="menu"
+                aria-label="Tùy chọn xuất nhật ký chánh niệm"
+                className="animate-view-enter absolute right-0 z-30 mt-2 w-56 rounded-2xl border border-hairline bg-surface p-1.5 shadow-[0_14px_34px_-10px_rgba(43,42,38,0.22)] dark:shadow-[0_14px_34px_-10px_rgba(0,0,0,0.6)]"
               >
-                {tab.label}
-              </button>
-            );
-          })}
+                <div className="border-b border-hairline/70 px-3 py-1.5 text-[11px] text-ink-faint">
+                  {exportEntries.length === 0
+                    ? 'Chưa có ghi chép để xuất'
+                    : isUsingAllFallback
+                    ? `Xuất tất cả (${exportEntries.length} ghi chép)`
+                    : `Xuất ${exportEntries.length} ghi chép đang xem`}
+                </div>
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  disabled={exportEntries.length === 0}
+                  onClick={handleExportPrint}
+                  className="mt-1 flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-ink transition-colors hover:bg-mist/55 disabled:cursor-not-allowed disabled:opacity-45"
+                >
+                  <Printer className="h-4 w-4 text-sage-deep" strokeWidth={1.6} aria-hidden="true" />
+                  <span>In nhật ký</span>
+                </button>
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  disabled={exportEntries.length === 0}
+                  onClick={() => void handleExportPdf()}
+                  className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-ink transition-colors hover:bg-mist/55 disabled:cursor-not-allowed disabled:opacity-45"
+                >
+                  <FileText className="h-4 w-4 text-sage-deep" strokeWidth={1.6} aria-hidden="true" />
+                  <span>Xuất PDF (.pdf)</span>
+                </button>
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  disabled={exportEntries.length === 0}
+                  onClick={handleExportDoc}
+                  className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-ink transition-colors hover:bg-mist/55 disabled:cursor-not-allowed disabled:opacity-45"
+                >
+                  <FileText className="h-4 w-4 text-sage-deep" strokeWidth={1.6} aria-hidden="true" />
+                  <span>Xuất Word (.doc)</span>
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </header>
 
-      {/* Dòng thời gian nhật ký */}
+      {exportFeedback && (
+        <p
+          role="status"
+          className="mt-3 rounded-xl border border-sage/30 bg-mist/40 px-3.5 py-2 text-xs text-sage-deep"
+        >
+          {exportFeedback}
+        </p>
+      )}
+
+      {/* Dòng thời gian nhật ký (chuyển sang khung tự cuộn nếu > 3 ghi chép) */}
       <div className="mt-5">
         {dayGroups.length === 0 ? (
           <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-hairline bg-paper/45 px-5 py-8 text-center">
@@ -175,116 +695,20 @@ export const MindfulnessJournalCard: React.FC = () => {
               Chưa có ghi chép nào trong khoảng thời gian này. Sau mỗi phiên thực tập, hoặc ngay lúc này, bạn có thể ghi lại một dòng cảm xúc nhẹ nhàng.
             </p>
           </div>
-        ) : (
-          <div className="space-y-6">
-            {dayGroups.map((group) => (
-              <div key={group.dayKey} className="relative pl-6 sm:pl-7">
-                {/* Đường trục thời gian dọc */}
-                <div
-                  aria-hidden="true"
-                  className="absolute bottom-2 left-[7px] top-2 w-px border-l border-dashed border-hairline"
-                />
-
-                {/* Tiêu đề nhóm ngày */}
-                <div className="relative mb-2 flex items-center gap-2.5">
-                  <span
-                    aria-hidden="true"
-                    className="absolute -left-6 flex h-4 w-4 items-center justify-center sm:-left-7"
-                  >
-                    <span className="h-2 w-2 rounded-full bg-ink-faint/60" />
-                  </span>
-                  <h3 className="text-sm font-medium text-ink">{group.label}</h3>
-                  <span className="text-xs text-ink-faint">
-                    · {group.entries.length} ghi chép
-                  </span>
-                </div>
-
-                {/* Danh sách ghi chép trong ngày */}
-                <ul className="space-y-1.5">
-                  {group.entries.map((entry) => {
-                    const isSelected = selectedEntryId === entry.id;
-                    return (
-                      <li key={entry.id} className="group relative">
-                        {/* Điểm mốc trên trục timeline (sáng rõ khi chọn/rê chuột) */}
-                        <span
-                          aria-hidden="true"
-                          className="pointer-events-none absolute -left-6 top-3.5 flex h-4 w-4 items-center justify-center sm:-left-7"
-                        >
-                          <span
-                            className={`rounded-full transition-all duration-200 ${
-                              isSelected
-                                ? 'h-2.5 w-2.5 bg-[var(--seal)] ring-4 ring-[var(--seal)]/18'
-                                : 'h-2 w-2 bg-ink-faint/45 group-hover:h-2.5 group-hover:w-2.5 group-hover:bg-[var(--seal)] group-hover:ring-4 group-hover:ring-[var(--seal)]/15'
-                            }`}
-                          />
-                        </span>
-
-                        <div
-                          onClick={() =>
-                            setSelectedEntryId((prev) =>
-                              prev === entry.id ? null : entry.id
-                            )
-                          }
-                          className={`cursor-pointer rounded-xl px-3.5 py-2.5 transition-colors duration-150 ${
-                            isSelected
-                              ? 'bg-[#EAE4D7]/80 dark:bg-white/[0.08]'
-                              : 'hover:bg-[#EFEAE0]/70 dark:hover:bg-white/[0.05]'
-                          }`}
-                        >
-                          <div className="flex items-start justify-between gap-3">
-                            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                              <span className="rounded-full border border-dashed border-hairline px-2 py-0.5 font-mono-tabular text-[11px] text-ink-faint">
-                                {formatJournalTime(entry.createdAt)}
-                              </span>
-                              <span
-                                className={`text-xs font-medium ${getEmotionTextToneClass(
-                                  entry.emotionTone
-                                )}`}
-                              >
-                                {entry.emotionLabel}
-                              </span>
-                              {entry.exerciseTitle && (
-                                <span className="text-xs text-ink-faint">
-                                  · {entry.exerciseTitle}
-                                  {entry.durationLabel ? ` (${entry.durationLabel})` : ''}
-                                </span>
-                              )}
-                            </div>
-
-                            <button
-                              type="button"
-                              onClick={(event) => {
-                                event.stopPropagation();
-                                handleDelete(entry.id);
-                              }}
-                              aria-label="Xóa ghi chép này"
-                              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-ink-faint transition-all hover:bg-black/5 hover:text-seal-text dark:hover:bg-white/10 ${
-                                isSelected
-                                  ? 'opacity-100'
-                                  : 'opacity-70 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100'
-                              }`}
-                            >
-                              <Trash2 className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
-                            </button>
-                          </div>
-
-                          {entry.note && (
-                            <p className="mt-1.5 text-sm leading-relaxed text-ink">
-                              {entry.note}
-                            </p>
-                          )}
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            ))}
+        ) : shouldUseScrollFrame ? (
+          <div
+            data-testid="journal-scroll-frame"
+            aria-label="Khung danh sách nhật ký có thể cuộn"
+            className="zen-scrollbar max-h-[304px] overflow-y-auto overscroll-contain rounded-2xl border border-hairline bg-paper/55 p-3.5 pr-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.4)] sm:max-h-[344px] sm:p-4 sm:pr-3 dark:bg-white/[0.02] dark:shadow-none"
+          >
+            {timelineContent}
           </div>
+        ) : (
+          timelineContent
         )}
       </div>
 
-      {/* Thanh ghi nhanh nổi ở cuối thẻ nhật ký (tham chiếu hình 1) */}
+      {/* Thanh ghi nhanh nổi ở cuối thẻ nhật ký */}
       <div className="mt-6 pt-2">
         {!composeOpen ? (
           <div className="flex justify-center">
@@ -308,7 +732,10 @@ export const MindfulnessJournalCard: React.FC = () => {
               </span>
               <button
                 type="button"
-                onClick={() => setComposeOpen(false)}
+                onClick={() => {
+                  setComposeOpen(false);
+                  composeLinkDraft.reset();
+                }}
                 aria-label="Đóng khung ghi nhanh"
                 className="flex h-7 w-7 items-center justify-center rounded-full text-ink-faint hover:bg-black/5 hover:text-ink dark:hover:bg-white/10"
               >
@@ -350,10 +777,15 @@ export const MindfulnessJournalCard: React.FC = () => {
               className="mt-3 w-full resize-none rounded-xl border border-hairline bg-surface px-3.5 py-2.5 text-sm leading-relaxed text-ink placeholder:text-ink-faint focus:border-sage focus:outline-none"
             />
 
+            <JournalLinksEditor draft={composeLinkDraft} />
+
             <div className="mt-3 flex items-center justify-end gap-2">
               <button
                 type="button"
-                onClick={() => setComposeOpen(false)}
+                onClick={() => {
+                  setComposeOpen(false);
+                  composeLinkDraft.reset();
+                }}
                 className="zen-btn-secondary min-h-[38px] px-3.5 py-1.5 text-xs"
               >
                 Đóng

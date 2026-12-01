@@ -168,7 +168,7 @@ export const StabilizeNowPage: React.FC = () => {
 
         <div className="flex flex-wrap items-center gap-2">
           <Link
-            to="/care/safety-plan"
+            to="/companion/safety-plan"
             className="zen-btn-glass min-h-[44px] px-3.5 py-2 text-xs font-medium"
           >
             <ShieldCheck className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
@@ -255,7 +255,7 @@ export const StabilizeNowPage: React.FC = () => {
           </span>
           <div className="flex items-center gap-2">
             <Link
-              to="/care/safety-plan"
+              to="/companion/safety-plan"
               className="zen-btn-glass min-h-[40px] px-3 py-1.5 text-xs font-medium text-[var(--accent-primary)]"
             >
               Xem hộp cứu hộ

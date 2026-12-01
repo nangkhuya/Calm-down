@@ -6,6 +6,7 @@ import {
   type JournalEmotionId,
   type JournalEmotionTone,
 } from '../../services/storage/mindfulnessJournalStorage.ts';
+import { JournalLinksEditor, useJournalLinkDraft } from './JournalLinksEditor.tsx';
 
 interface PostSessionJournalPromptProps {
   exerciseId?: string;
@@ -36,14 +37,19 @@ export const PostSessionJournalPrompt: React.FC<PostSessionJournalPromptProps> =
   const [selectedEmotion, setSelectedEmotion] = useState<JournalEmotionId | null>(null);
   const [note, setNote] = useState('');
   const [saved, setSaved] = useState(false);
+  const linkDraft = useJournalLinkDraft();
 
   const handleSave = (event: React.FormEvent) => {
     event.preventDefault();
     if (!selectedEmotion) return;
 
+    const resolvedLinks = linkDraft.resolveForSave();
+    if (resolvedLinks === null) return;
+
     addJournalEntry({
       emotionId: selectedEmotion,
       note,
+      links: resolvedLinks,
       exerciseId,
       exerciseTitle,
       durationLabel,
@@ -51,6 +57,7 @@ export const PostSessionJournalPrompt: React.FC<PostSessionJournalPromptProps> =
 
     setSaved(true);
     setNote('');
+    linkDraft.reset();
     onSaved?.();
   };
 
@@ -58,6 +65,7 @@ export const PostSessionJournalPrompt: React.FC<PostSessionJournalPromptProps> =
     setSaved(false);
     setSelectedEmotion(null);
     setNote('');
+    linkDraft.reset();
   };
 
   if (saved) {
@@ -144,6 +152,7 @@ export const PostSessionJournalPrompt: React.FC<PostSessionJournalPromptProps> =
             placeholder="Một dòng ngắn về điều bạn cảm nhận lúc này (tùy chọn)..."
             className="w-full resize-none rounded-xl border border-hairline bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-faint focus:border-sage focus:outline-none"
           />
+          <JournalLinksEditor draft={linkDraft} compact />
           <div className="flex items-center justify-end">
             <button type="submit" className="zen-btn-primary min-h-[38px] px-4 py-1.5 text-xs">
               Lưu vào nhật ký

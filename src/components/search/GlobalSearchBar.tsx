@@ -29,6 +29,10 @@ export const GlobalSearchBar: React.FC = () => {
   const { preferences } = usePreferences();
   const { state: reminderState } = useReminders();
 
+  const isKoiPondScreen =
+    location.pathname === '/sanctuary' &&
+    new URLSearchParams(location.search).get('tab') === 'koi';
+
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
@@ -93,8 +97,10 @@ export const GlobalSearchBar: React.FC = () => {
     return () => document.removeEventListener('pointerdown', handlePointerDown);
   }, [isOpen]);
 
-  // Phím tắt Ctrl+K / Cmd+K hoặc "/" để mở nhanh
+  // Phím tắt Ctrl+K / Cmd+K hoặc "/" để mở nhanh (vô hiệu hóa khi ở Hồ Koi)
   useEffect(() => {
+    if (isKoiPondScreen) return;
+
     const handleGlobalKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
       const isEditable =
@@ -123,7 +129,7 @@ export const GlobalSearchBar: React.FC = () => {
 
     window.addEventListener('keydown', handleGlobalKey);
     return () => window.removeEventListener('keydown', handleGlobalKey);
-  }, [isOpen]);
+  }, [isOpen, isKoiPondScreen]);
 
   const results = useMemo<SearchResultItem[]>(() => {
     if (!isOpen) return [];
@@ -177,6 +183,10 @@ export const GlobalSearchBar: React.FC = () => {
   }, []);
 
   const hasQuery = query.trim().length > 0;
+
+  if (isKoiPondScreen) {
+    return null;
+  }
 
   return (
     <>

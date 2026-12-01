@@ -387,6 +387,28 @@
   display: none;
 }
 
+.zen-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--ink-faint) 40%, transparent) transparent;
+}
+
+.zen-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.zen-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.zen-scrollbar::-webkit-scrollbar-thumb {
+  background-color: color-mix(in srgb, var(--ink-faint) 35%, transparent);
+  border-radius: 9999px;
+}
+
+.zen-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in srgb, var(--ink-faint) 60%, transparent);
+}
+
 /* Paper grain texture overlay (SVG feTurbulence) */
 .paper-grain-overlay {
   position: fixed;
@@ -724,4 +746,112 @@
 
 .book-page-content-reveal {
   animation: bookPageSoftReveal 640ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+#antam-journal-print-root {
+  display: none;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #1f1e1b !important;
+  }
+
+  body > *:not(#antam-journal-print-root) {
+    display: none !important;
+  }
+
+  #antam-journal-print-root {
+    display: block !important;
+    width: 100%;
+    padding: 8mm 10mm;
+    color: #1f1e1b;
+    font-family: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+  }
+
+  #antam-journal-print-root .antam-print-header {
+    border-bottom: 1px solid #d8d1c2;
+    padding-bottom: 10px;
+    margin-bottom: 16px;
+  }
+
+  #antam-journal-print-root .antam-print-kicker {
+    font-size: 9pt;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #6b675e;
+    margin: 0 0 4px 0;
+  }
+
+  #antam-journal-print-root .antam-print-title {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 22pt;
+    font-weight: 600;
+    margin: 0 0 4px 0;
+  }
+
+  #antam-journal-print-root .antam-print-sub {
+    font-size: 9.5pt;
+    color: #5f5b52;
+    margin: 0;
+  }
+
+  #antam-journal-print-root .day-group {
+    margin-bottom: 16px;
+    break-inside: avoid-page;
+  }
+
+  #antam-journal-print-root .day-title {
+    font-size: 11.5pt;
+    font-weight: 600;
+    color: #2f6e49;
+    border-bottom: 1px dashed #dcd4c4;
+    padding-bottom: 3px;
+    margin: 0 0 8px 0;
+  }
+
+  #antam-journal-print-root .day-title span {
+    font-weight: 400;
+    font-size: 9.5pt;
+    color: #6b675e;
+  }
+
+  #antam-journal-print-root .entry {
+    margin-bottom: 10px;
+    padding: 6px 10px;
+    border-left: 2.5px solid #7c9482;
+    background: #faf7f0;
+    break-inside: avoid;
+  }
+
+  #antam-journal-print-root .entry-meta {
+    font-size: 9.5pt;
+    font-weight: 600;
+    color: #3d3a33;
+  }
+
+  #antam-journal-print-root .entry-note {
+    margin: 4px 0 0 0;
+    font-size: 10pt;
+    line-height: 1.55;
+  }
+
+  #antam-journal-print-root .entry-links {
+    margin: 5px 0 0 14px;
+    padding: 0;
+    font-size: 9pt;
+    color: #2f6e49;
+  }
+
+  #antam-journal-print-root .entry-links a {
+    color: #2f6e49;
+    text-decoration: underline;
+  }
+
+  #antam-journal-print-root .link-url {
+    color: #6b675e;
+    font-size: 8.5pt;
+  }
 }

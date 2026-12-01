@@ -35,6 +35,21 @@ const MOBILE_TABS = [
   { to: '/reminders', label: VI_COPY.nav.reminders, icon: Bell },
 ];
 
+const COMPANION_SUB_PATHS = [
+  '/companion',
+  '/care/stabilize',
+  '/care/act',
+  '/care/sleep',
+  '/care/safety-plan',
+] as const;
+
+export function resolvePrimaryNavRoute(pathname: string): string | null {
+  if (COMPANION_SUB_PATHS.some((prefix) => pathname.startsWith(prefix))) {
+    return '/companion';
+  }
+  return PRIMARY_NAV_LINKS.find((item) => pathname.startsWith(item.to))?.to ?? null;
+}
+
 export const TopNavigation: React.FC = () => {
   const location = useLocation();
   const { resolvedTheme, updatePreferences } = usePreferences();
@@ -49,8 +64,10 @@ export const TopNavigation: React.FC = () => {
     visible: boolean;
   }>({ left: 0, width: 0, visible: false });
 
-  const activePrimaryRoute =
-    PRIMARY_NAV_LINKS.find((item) => location.pathname.startsWith(item.to))?.to ?? null;
+  const activePrimaryRoute = resolvePrimaryNavRoute(location.pathname);
+  const isKoiPondScreen =
+    location.pathname === '/sanctuary' &&
+    new URLSearchParams(location.search).get('tab') === 'koi';
 
   const updateIndicator = useCallback(() => {
     const activeEl = activePrimaryRoute ? linkRefs.current[activePrimaryRoute] : null;
@@ -125,24 +142,28 @@ export const TopNavigation: React.FC = () => {
               <span className="absolute bottom-0 left-1 right-1 h-[3px] rounded-full bg-[var(--seal)]" />
             </span>
 
-            {PRIMARY_NAV_LINKS.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                ref={(el) => {
-                  linkRefs.current[item.to] = el;
-                }}
-                className={({ isActive }) =>
-                  `relative z-10 inline-flex min-h-[38px] shrink-0 items-center justify-center whitespace-nowrap rounded-xl px-2.5 py-1.5 transition-colors duration-200 lg:px-3.5 ${
-                    isActive
-                      ? 'font-medium text-seal-text'
-                      : 'font-normal text-ink-soft hover:text-ink'
-                  }`
-                }
-              >
-                <span>{item.label}</span>
-              </NavLink>
-            ))}
+            {PRIMARY_NAV_LINKS.map((item) => {
+              const isItemActive = activePrimaryRoute === item.to;
+              return (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  ref={(el) => {
+                    linkRefs.current[item.to] = el;
+                  }}
+                  aria-current={isItemActive ? 'page' : undefined}
+                  className={() =>
+                    `relative z-10 inline-flex min-h-[38px] shrink-0 items-center justify-center whitespace-nowrap rounded-xl px-2.5 py-1.5 transition-colors duration-200 lg:px-3.5 ${
+                      isItemActive
+                        ? 'font-medium text-seal-text'
+                        : 'font-normal text-ink-soft hover:text-ink'
+                    }`
+                  }
+                >
+                  <span>{item.label}</span>
+                </NavLink>
+              );
+            })}
           </nav>
 
           {/* Utility Controls */}
@@ -199,39 +220,41 @@ export const TopNavigation: React.FC = () => {
         aria-label="Điều hướng chính trên di động"
         className="no-scrollbar flex items-center gap-1.5 overflow-x-auto border-b border-hairline bg-surface/85 px-4 py-1.5 text-sm md:hidden"
       >
-        {PRIMARY_NAV_LINKS.map((item) => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            className={({ isActive }) =>
-              `relative inline-flex min-h-[40px] shrink-0 items-center justify-center whitespace-nowrap rounded-xl px-3 py-1.5 transition-all duration-200 ${
-                isActive
-                  ? 'bg-white font-medium text-seal-text shadow-[0_3px_10px_-3px_rgba(43,42,38,0.14)] dark:bg-[#35322B] dark:shadow-[0_3px_10px_-3px_rgba(0,0,0,0.4)]'
-                  : 'font-normal text-ink-soft hover:text-ink'
-              }`
-            }
-          >
-            {({ isActive }) => (
-              <>
-                <span>{item.label}</span>
-                <span
-                  aria-hidden="true"
-                  className={`pointer-events-none absolute bottom-0 left-1.5 right-1.5 h-[3px] rounded-full bg-[var(--seal)] transition-all duration-200 ${
-                    isActive ? 'scale-x-100 opacity-100' : 'scale-x-50 opacity-0'
-                  }`}
-                />
-              </>
-            )}
-          </NavLink>
-        ))}
+        {PRIMARY_NAV_LINKS.map((item) => {
+          const isItemActive = activePrimaryRoute === item.to;
+          return (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              aria-current={isItemActive ? 'page' : undefined}
+              className={() =>
+                `relative inline-flex min-h-[40px] shrink-0 items-center justify-center whitespace-nowrap rounded-xl px-3 py-1.5 transition-all duration-200 ${
+                  isItemActive
+                    ? 'bg-white font-medium text-seal-text shadow-[0_3px_10px_-3px_rgba(43,42,38,0.14)] dark:bg-[#35322B] dark:shadow-[0_3px_10px_-3px_rgba(0,0,0,0.4)]'
+                    : 'font-normal text-ink-soft hover:text-ink'
+                }`
+              }
+            >
+              <span>{item.label}</span>
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none absolute bottom-0 left-1.5 right-1.5 h-[3px] rounded-full bg-[var(--seal)] transition-all duration-200 ${
+                  isItemActive ? 'scale-x-100 opacity-100' : 'scale-x-50 opacity-0'
+                }`}
+              />
+            </NavLink>
+          );
+        })}
       </nav>
 
-      {/* Thanh tìm kiếm toàn ứng dụng: mặc định nằm ngay dưới nút Riêng tư, mở rộng sang trái */}
-      <div className="pointer-events-none sticky top-16 z-40 h-0 overflow-visible">
-        <div className="mx-auto flex max-w-[960px] justify-end px-4 pt-2.5 sm:px-5 md:px-12">
-          <GlobalSearchBar />
+      {/* Thanh tìm kiếm toàn ứng dụng: mặc định nằm ngay dưới nút Riêng tư, mở rộng sang trái (ẩn ở trang Hồ Koi) */}
+      {!isKoiPondScreen && (
+        <div className="pointer-events-none sticky top-16 z-40 h-0 overflow-visible">
+          <div className="mx-auto flex max-w-[960px] justify-end px-4 pt-2.5 sm:px-5 md:px-12">
+            <GlobalSearchBar />
+          </div>
         </div>
-      </div>
+      )}
     </>
   );
 };
@@ -247,10 +270,11 @@ export const MobileBottomNavigation: React.FC = () => {
       <div className="no-scrollbar flex h-16 items-center gap-0.5 overflow-x-auto px-1.5">
         {MOBILE_TABS.map((tab) => {
           const Icon = tab.icon;
+          const activePrimary = resolvePrimaryNavRoute(location.pathname);
           const active =
             tab.to === '/'
               ? location.pathname === '/'
-              : location.pathname.startsWith(tab.to);
+              : activePrimary === tab.to;
           return (
             <Link
               key={tab.to}
