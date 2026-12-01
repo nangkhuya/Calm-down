@@ -479,10 +479,10 @@ export const MindfulnessJournalCard: React.FC = () => {
                             }}
                             aria-label="Chỉnh sửa ghi chép này"
                             title="Chỉnh sửa"
-                            className={`flex h-7 w-7 items-center justify-center rounded-full text-ink-faint transition-all hover:bg-black/5 hover:text-ink dark:hover:bg-white/10 ${
+                            className={`flex h-8 w-8 items-center justify-center rounded-full text-ink-faint transition-all hover:bg-black/5 hover:text-ink dark:hover:bg-white/10 ${
                               isSelected
                                 ? 'opacity-100'
-                                : 'opacity-70 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100'
+                                : 'opacity-75 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100'
                             }`}
                           >
                             <Pencil className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
@@ -496,10 +496,10 @@ export const MindfulnessJournalCard: React.FC = () => {
                             }}
                             aria-label="Xóa ghi chép này"
                             title="Xóa"
-                            className={`flex h-7 w-7 items-center justify-center rounded-full text-ink-faint transition-all hover:bg-black/5 hover:text-seal-text dark:hover:bg-white/10 ${
+                            className={`flex h-8 w-8 items-center justify-center rounded-full text-ink-faint transition-all hover:bg-black/5 hover:text-seal-text dark:hover:bg-white/10 ${
                               isSelected
                                 ? 'opacity-100'
-                                : 'opacity-70 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100'
+                                : 'opacity-75 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100'
                             }`}
                           >
                             <Trash2 className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
@@ -555,7 +555,7 @@ export const MindfulnessJournalCard: React.FC = () => {
       className="zen-card relative p-5 sm:p-8"
     >
       {/* Header kiểu trang nhật ký tối giản + bộ lọc Ngày / Tuần / Tháng + menu Xuất */}
-      <header className="flex flex-wrap items-start justify-between gap-4 border-b border-hairline pb-5">
+      <header className="flex flex-wrap items-start justify-between gap-3.5 border-b border-hairline pb-4 sm:gap-4 sm:pb-5">
         <div>
           <p className="text-xs font-medium tracking-wide text-ink-faint">
             <span>{todayHeaderDate}</span>
@@ -572,7 +572,7 @@ export const MindfulnessJournalCard: React.FC = () => {
           </h2>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:justify-end">
           <div
             role="tablist"
             aria-label="Lọc nhật ký theo khoảng thời gian"
@@ -587,7 +587,7 @@ export const MindfulnessJournalCard: React.FC = () => {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setTimeFilter(tab.id)}
-                  className={`min-h-[34px] whitespace-nowrap rounded-lg px-3 py-1 text-xs font-medium transition-all ${
+                  className={`min-h-[36px] whitespace-nowrap rounded-lg px-3 py-1 text-xs font-medium transition-all ${
                     active
                       ? 'bg-white text-ink shadow-xs dark:bg-[#38352E] dark:text-[#EDE6D8]'
                       : 'text-ink-soft hover:text-ink'
@@ -608,7 +608,7 @@ export const MindfulnessJournalCard: React.FC = () => {
               aria-label="Mở menu xuất nhật ký"
               onClick={() => setExportMenuOpen((prev) => !prev)}
               disabled={exportBusy !== null}
-              className="inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-xl border border-hairline bg-[#EFE9DD]/70 px-3 py-1.5 text-xs font-medium text-ink-soft transition-colors hover:border-sage/45 hover:text-ink disabled:opacity-60 dark:bg-white/[0.05]"
+              className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl border border-hairline bg-[#EFE9DD]/70 px-3 py-1.5 text-xs font-medium text-ink-soft transition-colors hover:border-sage/45 hover:text-ink disabled:opacity-60 dark:bg-white/[0.05]"
             >
               <Download className="h-3.5 w-3.5" strokeWidth={1.7} aria-hidden="true" />
               <span>{exportBusy ? 'Đang xuất…' : 'Xuất'}</span>

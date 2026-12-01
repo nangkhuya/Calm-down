@@ -455,193 +455,201 @@ export const MindGardenSection: React.FC = () => {
   const show3D = webglAvailable && !prefer2DView;
   const suggestions = sowType === 'flower' ? FLOWER_SUGGESTIONS : WEED_SUGGESTIONS;
 
-  return (
-    <section aria-labelledby="mind-garden-title" className="space-y-5">
-      {/* Header ngay đầu trang Vườn Tâm */}
-      <div className="flex items-start justify-between gap-3 sm:items-end">
-        <div className="min-w-0">
-          <p className="zen-label flex items-center gap-1.5">
-            <Sprout className="h-3.5 w-3.5 text-sage-deep" strokeWidth={1.6} aria-hidden="true" />
-            <span>Đất tâm · Quan sát vô thường</span>
-          </p>
-          <h1
-            id="mind-garden-title"
-            className="mt-1.5 font-serif-zen text-4xl font-medium text-ink sm:text-[2.65rem]"
-          >
-            Vườn Tâm
-          </h1>
-          <p className="mt-1.5 font-serif-zen text-xl italic text-ink-soft sm:text-[1.35rem]">
-            “Trong tâm lúc này, có điều gì đang nhen nhóm?”
-          </p>
-        </div>
-
-        {/* Nút menu Xuất / Nhập góc phải trên khu vườn */}
-        <div ref={gardenMenuRef} className="relative shrink-0">
-          <input
-            ref={backupInputRef}
-            type="file"
-            accept="application/json,.json"
-            onChange={(e) => void handleImportGarden(e)}
-            className="sr-only"
-            aria-label="Chọn tệp JSON để khôi phục Vườn Tâm"
+  const gardenOptionsMenu = (inCanvasOverlay: boolean) => (
+    <div
+      ref={gardenMenuRef}
+      onPointerDown={(e) => e.stopPropagation()}
+      onPointerUp={(e) => e.stopPropagation()}
+      className={inCanvasOverlay ? 'absolute top-2.5 right-3 z-20' : 'relative shrink-0'}
+    >
+      <button
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={gardenMenuOpen}
+        aria-label="Mở menu xuất nhập và tùy chọn Vườn Tâm"
+        onClick={() => setGardenMenuOpen((prev) => !prev)}
+        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-hairline text-xs font-medium text-ink transition-colors hover:border-sage/45 ${
+          inCanvasOverlay
+            ? 'bg-surface/95 px-2.5 py-1.5 shadow-sm'
+            : 'min-h-[38px] bg-paper px-2.5 py-1.5 shadow-sm hover:bg-mist/35'
+        }`}
+      >
+        <SlidersHorizontal
+          className="h-3.5 w-3.5 text-sage-deep"
+          strokeWidth={1.6}
+          aria-hidden="true"
+        />
+        <span>Xuất / Nhập</span>
+        {gardenReminder?.enabled && (
+          <span
+            aria-hidden="true"
+            className="h-1.5 w-1.5 rounded-full bg-sage-deep"
+            title="Đang nhắc nhẹ"
           />
+        )}
+        <ChevronDown
+          className={`h-3.5 w-3.5 text-ink-faint transition-transform duration-150 ${
+            gardenMenuOpen ? 'rotate-180' : ''
+          }`}
+          strokeWidth={1.7}
+          aria-hidden="true"
+        />
+      </button>
+
+      {gardenMenuOpen && (
+        <div
+          role="menu"
+          aria-label="Tùy chọn hiển thị, nhắc lịch và sao lưu Vườn Tâm"
+          className="animate-view-enter absolute right-0 z-30 mt-2 w-64 max-w-[calc(100vw-2.5rem)] rounded-2xl border border-hairline bg-surface p-1.5 shadow-[0_14px_34px_-10px_rgba(43,42,38,0.22)] dark:shadow-[0_14px_34px_-10px_rgba(0,0,0,0.6)]"
+        >
+          {webglAvailable && (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setPrefer2DView((v) => !v);
+                setGardenMenuOpen(false);
+              }}
+              className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-ink transition-colors hover:bg-mist/55"
+            >
+              {prefer2DView ? (
+                <Box
+                  className="h-4 w-4 shrink-0 text-sage-deep"
+                  strokeWidth={1.6}
+                  aria-hidden="true"
+                />
+              ) : (
+                <LayoutGrid
+                  className="h-4 w-4 shrink-0 text-sage-deep"
+                  strokeWidth={1.6}
+                  aria-hidden="true"
+                />
+              )}
+              <span>{prefer2DView ? 'Mở vườn 3D' : 'Xem dạng thẻ'}</span>
+            </button>
+          )}
 
           <button
             type="button"
-            aria-haspopup="menu"
-            aria-expanded={gardenMenuOpen}
-            aria-label="Mở menu xuất nhập và tùy chọn Vườn Tâm"
-            onClick={() => setGardenMenuOpen((prev) => !prev)}
-            className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-xl border border-hairline bg-surface px-3 py-1.5 text-xs font-medium text-ink shadow-xs transition-colors hover:border-sage/45 hover:bg-mist/35"
+            role="menuitemcheckbox"
+            aria-checked={Boolean(gardenReminder?.enabled)}
+            onClick={() => {
+              handleToggleGardenReminder();
+            }}
+            className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium text-ink transition-colors hover:bg-mist/55"
           >
-            <SlidersHorizontal
-              className="h-3.5 w-3.5 text-sage-deep"
+            <span className="flex items-center gap-2.5">
+              <Bell
+                className={`h-4 w-4 shrink-0 ${
+                  gardenReminder?.enabled ? 'text-sage-deep' : 'text-ink-faint'
+                }`}
+                strokeWidth={1.6}
+                aria-hidden="true"
+              />
+              <span>{gardenReminder?.enabled ? 'Đang nhắc nhẹ' : 'Nhắc nhẹ'}</span>
+            </span>
+            <span
+              className={`rounded-full px-2 py-0.5 font-mono-tabular text-[10.5px] font-medium ${
+                gardenReminder?.enabled
+                  ? 'bg-mist text-sage-deep'
+                  : 'bg-paper text-ink-faint'
+              }`}
+            >
+              {gardenReminder?.enabled ? `Bật · ${gardenReminderTime}` : 'Tắt'}
+            </span>
+          </button>
+
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="mx-1 mt-1 flex items-center justify-between gap-2 rounded-xl border border-hairline/80 bg-paper/65 px-2.5 py-1.5"
+          >
+            <label
+              htmlFor="garden-reminder-time-input"
+              className="flex items-center gap-1.5 text-[11px] font-medium text-ink-soft"
+            >
+              <Clock
+                className="h-3.5 w-3.5 shrink-0 text-sage-deep"
+                strokeWidth={1.6}
+                aria-hidden="true"
+              />
+              <span>Giờ nhắc</span>
+            </label>
+            <input
+              id="garden-reminder-time-input"
+              type="time"
+              value={gardenReminderTime}
+              onChange={(e) => handleChangeGardenReminderTime(e.target.value)}
+              aria-label="Chọn giờ nhắc nhẹ Vườn Tâm"
+              className="min-h-[30px] rounded-lg border border-hairline bg-surface px-2 py-0.5 font-mono-tabular text-xs font-medium text-ink focus:border-sage focus:outline-none"
+            />
+          </div>
+
+          <div className="my-1.5 border-t border-hairline/70" />
+
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setGardenMenuOpen(false);
+              handleExportGarden();
+            }}
+            className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-ink transition-colors hover:bg-mist/55"
+          >
+            <Download
+              className="h-4 w-4 shrink-0 text-sage-deep"
               strokeWidth={1.6}
               aria-hidden="true"
             />
-            <span>Xuất / Nhập</span>
-            {gardenReminder?.enabled && (
-              <span
-                aria-hidden="true"
-                className="h-1.5 w-1.5 rounded-full bg-sage-deep"
-                title="Đang nhắc nhẹ"
-              />
-            )}
-            <ChevronDown
-              className={`h-3.5 w-3.5 text-ink-faint transition-transform duration-150 ${
-                gardenMenuOpen ? 'rotate-180' : ''
-              }`}
-              strokeWidth={1.7}
-              aria-hidden="true"
-            />
+            <span>Sao lưu vườn</span>
           </button>
 
-          {gardenMenuOpen && (
-            <div
-              role="menu"
-              aria-label="Tùy chọn hiển thị, nhắc lịch và sao lưu Vườn Tâm"
-              className="animate-view-enter absolute right-0 z-30 mt-2 w-64 rounded-2xl border border-hairline bg-surface p-1.5 shadow-[0_14px_34px_-10px_rgba(43,42,38,0.22)] dark:shadow-[0_14px_34px_-10px_rgba(0,0,0,0.6)]"
-            >
-              {webglAvailable && (
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setPrefer2DView((v) => !v);
-                    setGardenMenuOpen(false);
-                  }}
-                  className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-ink transition-colors hover:bg-mist/55"
-                >
-                  {prefer2DView ? (
-                    <Box
-                      className="h-4 w-4 shrink-0 text-sage-deep"
-                      strokeWidth={1.6}
-                      aria-hidden="true"
-                    />
-                  ) : (
-                    <LayoutGrid
-                      className="h-4 w-4 shrink-0 text-sage-deep"
-                      strokeWidth={1.6}
-                      aria-hidden="true"
-                    />
-                  )}
-                  <span>{prefer2DView ? 'Mở vườn 3D' : 'Xem dạng thẻ'}</span>
-                </button>
-              )}
-
-              <button
-                type="button"
-                role="menuitemcheckbox"
-                aria-checked={Boolean(gardenReminder?.enabled)}
-                onClick={() => {
-                  handleToggleGardenReminder();
-                }}
-                className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium text-ink transition-colors hover:bg-mist/55"
-              >
-                <span className="flex items-center gap-2.5">
-                  <Bell
-                    className={`h-4 w-4 shrink-0 ${
-                      gardenReminder?.enabled ? 'text-sage-deep' : 'text-ink-faint'
-                    }`}
-                    strokeWidth={1.6}
-                    aria-hidden="true"
-                  />
-                  <span>{gardenReminder?.enabled ? 'Đang nhắc nhẹ' : 'Nhắc nhẹ'}</span>
-                </span>
-                <span
-                  className={`rounded-full px-2 py-0.5 font-mono-tabular text-[10.5px] font-medium ${
-                    gardenReminder?.enabled
-                      ? 'bg-mist text-sage-deep'
-                      : 'bg-paper text-ink-faint'
-                  }`}
-                >
-                  {gardenReminder?.enabled ? `Bật · ${gardenReminderTime}` : 'Tắt'}
-                </span>
-              </button>
-
-              <div
-                onClick={(e) => e.stopPropagation()}
-                className="mx-1 mt-1 flex items-center justify-between gap-2 rounded-xl border border-hairline/80 bg-paper/65 px-2.5 py-1.5"
-              >
-                <label
-                  htmlFor="garden-reminder-time-input"
-                  className="flex items-center gap-1.5 text-[11px] font-medium text-ink-soft"
-                >
-                  <Clock
-                    className="h-3.5 w-3.5 shrink-0 text-sage-deep"
-                    strokeWidth={1.6}
-                    aria-hidden="true"
-                  />
-                  <span>Giờ nhắc</span>
-                </label>
-                <input
-                  id="garden-reminder-time-input"
-                  type="time"
-                  value={gardenReminderTime}
-                  onChange={(e) => handleChangeGardenReminderTime(e.target.value)}
-                  aria-label="Chọn giờ nhắc nhẹ Vườn Tâm"
-                  className="min-h-[30px] rounded-lg border border-hairline bg-surface px-2 py-0.5 font-mono-tabular text-xs font-medium text-ink focus:border-sage focus:outline-none"
-                />
-              </div>
-
-              <div className="my-1.5 border-t border-hairline/70" />
-
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  setGardenMenuOpen(false);
-                  handleExportGarden();
-                }}
-                className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-ink transition-colors hover:bg-mist/55"
-              >
-                <Download
-                  className="h-4 w-4 shrink-0 text-sage-deep"
-                  strokeWidth={1.6}
-                  aria-hidden="true"
-                />
-                <span>Sao lưu vườn</span>
-              </button>
-
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  setGardenMenuOpen(false);
-                  backupInputRef.current?.click();
-                }}
-                className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-ink transition-colors hover:bg-mist/55"
-              >
-                <Upload
-                  className="h-4 w-4 shrink-0 text-sage-deep"
-                  strokeWidth={1.6}
-                  aria-hidden="true"
-                />
-                <span>Khôi phục vườn</span>
-              </button>
-            </div>
-          )}
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setGardenMenuOpen(false);
+              backupInputRef.current?.click();
+            }}
+            className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-ink transition-colors hover:bg-mist/55"
+          >
+            <Upload
+              className="h-4 w-4 shrink-0 text-sage-deep"
+              strokeWidth={1.6}
+              aria-hidden="true"
+            />
+            <span>Khôi phục vườn</span>
+          </button>
         </div>
+      )}
+    </div>
+  );
+
+  return (
+    <section aria-labelledby="mind-garden-title" className="space-y-4 sm:space-y-5">
+      <input
+        ref={backupInputRef}
+        type="file"
+        accept="application/json,.json"
+        onChange={(e) => void handleImportGarden(e)}
+        className="sr-only"
+        aria-label="Chọn tệp JSON để khôi phục Vườn Tâm"
+      />
+
+      {/* Header ngay đầu trang Vườn Tâm */}
+      <div className="min-w-0">
+        <p className="zen-label flex items-center gap-1.5 whitespace-nowrap">
+          <Sprout className="h-3.5 w-3.5 shrink-0 text-sage-deep" strokeWidth={1.6} aria-hidden="true" />
+          <span>Đất tâm · Quan sát vô thường</span>
+        </p>
+        <h1
+          id="mind-garden-title"
+          className="mt-1.5 font-serif-zen text-[2rem] font-medium text-ink sm:text-[2.65rem]"
+        >
+          Vườn Tâm
+        </h1>
+        <p className="mt-1 font-serif-zen text-[clamp(0.96rem,4.05vw,1.35rem)] leading-snug italic text-ink-soft sm:mt-1.5">
+          “Trong tâm lúc này, có điều gì đang nhen nhóm?”
+        </p>
       </div>
 
       {/* Lời nhắc nhẹ không áp lực */}
@@ -696,19 +704,22 @@ export const MindGardenSection: React.FC = () => {
       >
         <div className="relative min-w-0">
           {show3D ? (
-            <GardenCanvas3D
-              plots={garden.plots}
-              selectedPlotIndex={selectedPlot}
-              isDark={isDark}
-              reducedMotion={prefersReduced}
-              lastFx={lastFx}
-              onSelectPlot={(idx) => openPlot(idx, false)}
-              onOpenMindDiagram={() => {
-                setMindDiagramExpanded(false);
-                setMindDiagramOpen((open) => !open);
-              }}
-              onWebGLUnavailable={() => setWebglAvailable(false)}
-            />
+            <>
+              <GardenCanvas3D
+                plots={garden.plots}
+                selectedPlotIndex={selectedPlot}
+                isDark={isDark}
+                reducedMotion={prefersReduced}
+                lastFx={lastFx}
+                onSelectPlot={(idx) => openPlot(idx, false)}
+                onOpenMindDiagram={() => {
+                  setMindDiagramExpanded(false);
+                  setMindDiagramOpen((open) => !open);
+                }}
+                onWebGLUnavailable={() => setWebglAvailable(false)}
+              />
+              {gardenOptionsMenu(true)}
+            </>
           ) : (
             <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-[22px] border border-hairline bg-surface px-4 py-3 text-xs text-ink-soft">
               <button
@@ -723,11 +734,12 @@ export const MindGardenSection: React.FC = () => {
                 <Layers className="h-3.5 w-3.5 text-sage-deep" strokeWidth={1.6} aria-hidden="true" />
                 <span>Tâm thức</span>
               </button>
-              <span className="flex-1">
+              <span className="min-w-0 flex-1">
                 {!webglAvailable
                   ? 'Trình duyệt hiện chưa bật WebGL, đang hiển thị Vườn Tâm ở chế độ 2D nhẹ nhàng với đầy đủ tính năng.'
                   : 'Đang hiển thị danh sách 8 ô đất dạng thẻ 2D dễ đọc.'}
               </span>
+              {gardenOptionsMenu(false)}
             </div>
           )}
 

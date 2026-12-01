@@ -32,17 +32,17 @@ export const DistressFloatingButton: React.FC = () => {
   };
 
   return (
-    <div className="fixed bottom-20 right-4 z-40 flex items-center gap-1 md:bottom-6 md:right-6">
+    <div className="fixed bottom-[76px] right-3 z-40 flex items-center gap-1 sm:right-4 md:bottom-6 md:right-6">
       {collapsed ? (
         <div
-          className="flex items-center rounded-full border border-[var(--seal-border)] bg-surface/95 p-1 backdrop-blur-sm"
+          className="flex items-center rounded-full border border-[var(--seal-border)] bg-surface/92 p-1 backdrop-blur-md"
           style={{ boxShadow: 'var(--card-shadow)' }}
         >
           <button
             type="button"
             onClick={toggleCollapse}
             aria-label="Mở rộng nút đang khó chịu?"
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-ink-soft transition-colors hover:text-ink"
+            className="inline-flex min-h-[42px] min-w-[40px] items-center justify-center rounded-full text-ink-soft transition-colors hover:text-ink sm:min-h-[44px] sm:min-w-[44px]"
           >
             <ChevronLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
           </button>
@@ -50,20 +50,20 @@ export const DistressFloatingButton: React.FC = () => {
             type="button"
             onClick={() => navigate('/companion/stabilize')}
             aria-label="đang khó chịu? — mở Ổn định ngay"
-            className="zen-btn-seal !min-h-[44px] !min-w-[44px] !p-0"
+            className="zen-btn-seal !min-h-[42px] !min-w-[42px] !p-0 sm:!min-h-[44px] sm:!min-w-[44px]"
           >
             <LifeBuoy className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
           </button>
         </div>
       ) : (
         <div
-          className="flex items-center gap-1 rounded-full border border-[var(--seal-border)] bg-surface/95 p-1 backdrop-blur-sm"
+          className="flex items-center gap-1 rounded-full border border-[var(--seal-border)] bg-surface/92 p-1 backdrop-blur-md"
           style={{ boxShadow: 'var(--card-shadow)' }}
         >
           <button
             type="button"
             onClick={() => navigate('/companion/stabilize')}
-            className="zen-btn-seal !px-4 !py-2 text-xs"
+            className="zen-btn-seal !min-h-[42px] !px-3.5 !py-1.5 text-xs sm:!min-h-[44px] sm:!px-4 sm:!py-2"
           >
             <LifeBuoy className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
             <span className="whitespace-nowrap">đang khó chịu?</span>
@@ -75,7 +75,7 @@ export const DistressFloatingButton: React.FC = () => {
               onClick={() => navigate('/companion/safety-plan')}
               aria-label="Mở nhanh Hộp đồ cứu hộ cá nhân"
               title="Hộp đồ cứu hộ cá nhân"
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-hairline bg-paper px-3.5 py-2 text-xs font-medium text-ink transition-colors hover:border-sage/40 hover:bg-mist"
+              className="inline-flex min-h-[42px] min-w-[42px] items-center justify-center gap-1.5 rounded-full border border-hairline bg-paper px-2.5 py-1.5 text-xs font-medium text-ink transition-colors hover:border-sage/40 hover:bg-mist sm:min-h-[44px] sm:px-3.5 sm:py-2"
             >
               <ShieldCheck className="h-3.5 w-3.5 text-seal-text" strokeWidth={1.5} aria-hidden="true" />
               <span className="hidden whitespace-nowrap sm:inline">Cứu hộ</span>
@@ -86,7 +86,7 @@ export const DistressFloatingButton: React.FC = () => {
             onClick={toggleCollapse}
             aria-label="Thu nhỏ nút đang khó chịu?"
             title="Thu nhỏ"
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-ink-faint transition-colors hover:text-ink"
+            className="inline-flex min-h-[42px] min-w-[38px] items-center justify-center rounded-full text-ink-faint transition-colors hover:text-ink sm:min-h-[44px] sm:min-w-[44px]"
           >
             <ChevronRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
           </button>

@@ -1,5 +1,9 @@
 import React from 'react';
-import { TopNavigation, MobileBottomNavigation } from '../navigation/Navigation.tsx';
+import {
+  TopNavigation,
+  TabletSidebarNavigation,
+  MobileBottomNavigation,
+} from '../navigation/Navigation.tsx';
 import { OfflineIndicator } from '../feedback/OfflineIndicator.tsx';
 import { PWAUpdatePrompt } from '../feedback/PWAUpdatePrompt.tsx';
 import { ReminderBanner } from '../../modules/reminders/ReminderBanner.tsx';
@@ -19,15 +23,20 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       <ReminderBanner />
       <WorryTimeReminderBanner />
       <SelfKindnessReminderBanner />
-      <main className="relative z-10 mx-auto w-full max-w-[960px] flex-1 px-5 pb-32 pt-7 sm:pt-10 md:px-12 md:pb-16">
-        <BookPageTransition>{children}</BookPageTransition>
-      </main>
-      <footer className="relative z-10 hidden border-t border-hairline py-7 md:block">
-        <div className="mx-auto flex max-w-[960px] items-center justify-between px-5 text-xs text-ink-faint md:px-12">
-          <span>AN TÂM · Một khoảng lặng dành cho tâm trí</span>
-          <span>Dữ liệu cá nhân được lưu giữ riêng tư trên thiết bị của bạn</span>
+      <div className="relative z-10 flex w-full flex-1 md:items-stretch">
+        <TabletSidebarNavigation />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <main className="mx-auto w-full max-w-[980px] flex-1 px-4 pb-28 pt-5 sm:px-6 sm:pt-8 md:px-7 md:pb-16 lg:px-12">
+            <BookPageTransition>{children}</BookPageTransition>
+          </main>
+          <footer className="hidden border-t border-hairline py-7 md:block">
+            <div className="mx-auto flex max-w-[980px] flex-wrap items-center justify-between gap-3 px-6 text-xs text-ink-faint md:px-7 lg:px-12">
+              <span>AN TÂM · Một khoảng lặng dành cho tâm trí</span>
+              <span>Dữ liệu cá nhân được lưu giữ riêng tư trên thiết bị của bạn</span>
+            </div>
+          </footer>
         </div>
-      </footer>
+      </div>
       <MobileBottomNavigation />
       <DistressFloatingButton />
       <PWAUpdatePrompt />

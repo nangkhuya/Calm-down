@@ -128,9 +128,9 @@ export const CompanionPage: React.FC = () => {
   const lastAssistant = [...messages].reverse().find((m) => m.role === 'assistant');
 
   return (
-    <div className="animate-view-enter mx-auto flex max-w-4xl flex-col gap-8">
+    <div className="animate-view-enter mx-auto flex max-w-4xl flex-col gap-6 sm:gap-8">
       <header>
-        <h1 className="font-serif-zen text-4xl font-medium text-ink">
+        <h1 className="font-serif-zen text-[2rem] font-medium text-ink sm:text-4xl">
           {VI_COPY.companion.title}
         </h1>
         <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">
@@ -224,7 +224,7 @@ export const CompanionPage: React.FC = () => {
         ) : (
           <>
             {/* Mode Switcher */}
-            <section aria-label="Chọn chế độ đồng hành" className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            <section aria-label="Chọn chế độ đồng hành" className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-2.5">
               {VI_COPY.companion.modes.map((m) => {
                 const active = selectedMode === m.id;
                 return (
@@ -233,7 +233,7 @@ export const CompanionPage: React.FC = () => {
                     type="button"
                     aria-pressed={active}
                     onClick={() => setSelectedMode(m.id)}
-                    className={`zen-card-sm min-h-[56px] border p-3.5 text-left transition-colors ${
+                    className={`zen-card-sm min-h-[56px] border p-3 text-left transition-colors sm:p-3.5 ${
                       active
                         ? 'border-sage/50 bg-mist text-ink'
                         : 'border-hairline bg-surface text-ink hover:bg-mist/50'
@@ -300,9 +300,9 @@ export const CompanionPage: React.FC = () => {
             )}
 
             {/* Conversation Area */}
-            <section className="zen-card flex min-h-[340px] flex-col justify-between p-5 sm:p-6">
+            <section className="zen-card flex min-h-[300px] flex-col justify-between p-4 sm:min-h-[340px] sm:p-6">
               {messages.length === 0 ? (
-                <div className="my-auto py-8 text-center">
+                <div className="my-auto py-6 text-center sm:py-8">
                   <p className="font-serif-zen text-2xl font-medium text-ink">
                     Bạn muốn chia sẻ điều gì lúc này?
                   </p>
@@ -319,7 +319,7 @@ export const CompanionPage: React.FC = () => {
                         key={starter}
                         type="button"
                         onClick={() => setInput(starter)}
-                        className="zen-btn-glass min-h-[44px] px-4 py-2 text-xs text-ink-soft hover:text-ink"
+                        className="zen-btn-glass min-h-[44px] w-full justify-start px-4 py-2 text-left text-xs text-ink-soft hover:text-ink sm:w-auto sm:justify-center sm:text-center"
                       >
                         {starter}
                       </button>

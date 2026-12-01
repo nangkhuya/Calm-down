@@ -124,15 +124,15 @@ export const HomePage: React.FC = () => {
   }, []);
 
   return (
-    <div className="relative overflow-x-clip pb-10 sm:pb-14">
-      {/* Left-aligned main column within max-w-[960px] container */}
-      <div className="relative z-10 max-w-[740px] space-y-10 sm:space-y-14">
+    <div className="relative overflow-x-clip pb-8 sm:pb-14">
+      {/* Left-aligned main column within max-w-[980px] container */}
+      <div className="relative z-10 max-w-[740px] space-y-8 sm:space-y-14">
         {/* 1. Lời chào theo giờ + Chú tiểu đồng hành */}
         <header
           style={staggerStyle(0)}
-          className="animate-stagger-enter flex items-center gap-4 pt-1 sm:gap-7"
+          className="animate-stagger-enter flex items-center gap-3.5 pt-1 sm:gap-7"
         >
-          <div className="flex h-28 w-24 shrink-0 select-none items-center justify-center sm:h-36 sm:w-32 md:h-40 md:w-36">
+          <div className="flex h-24 w-20 shrink-0 select-none items-center justify-center sm:h-36 sm:w-32 md:h-40 md:w-36">
             <AnimatePresence mode="wait">
               <motion.img
                 key={monkVisual.src}
@@ -163,7 +163,7 @@ export const HomePage: React.FC = () => {
                 {dateMeta.buddhistEvent}
               </p>
             )}
-            <h1 className="mt-2 font-serif-zen text-3xl font-medium tracking-tight text-ink sm:mt-2.5 sm:text-[3.1rem]">
+            <h1 className="mt-1.5 font-serif-zen text-[1.95rem] font-medium leading-[1.18] tracking-tight text-ink sm:mt-2.5 sm:text-[3.1rem]">
               {greeting}
             </h1>
             <button
@@ -213,14 +213,14 @@ export const HomePage: React.FC = () => {
         <section
           aria-labelledby="hero-focus-heading"
           style={staggerStyle(1)}
-          className="animate-stagger-enter relative rounded-[24px] border border-sage/20 bg-[color-mix(in_srgb,var(--mist)_56%,var(--surface))] px-6 py-7 sm:px-9 sm:py-9"
+          className="animate-stagger-enter relative rounded-[20px] border border-sage/20 bg-[color-mix(in_srgb,var(--mist)_56%,var(--surface))] px-5 py-6 sm:rounded-[24px] sm:px-9 sm:py-9"
         >
           {/* Kinh Pháp Cú (hôm nay) đặt trên viền góc phải trên của thẻ */}
           <button
             type="button"
             onClick={() => setDhammapadaOpen(true)}
             aria-label="Kinh Pháp Cú (hôm nay) — mở bài kệ hôm nay"
-            className="group absolute -top-[27px] right-4 z-20 flex cursor-pointer flex-col items-center rounded-xl px-2 py-0.5 text-center transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-0 sm:-top-[31px] sm:right-6"
+            className="group absolute -top-[25px] right-3.5 z-20 flex cursor-pointer flex-col items-center rounded-xl px-2 py-0.5 text-center transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-0 sm:-top-[31px] sm:right-6"
           >
             <span className="font-script-zen whitespace-nowrap text-xl font-semibold leading-none text-[#DF5146] transition-colors group-hover:text-[#C83D32] dark:text-[#EE786E] dark:group-hover:text-[#F59289] sm:text-[1.45rem]">
               Kinh Pháp Cú
@@ -230,19 +230,19 @@ export const HomePage: React.FC = () => {
             </span>
           </button>
 
-          <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
             <div className="relative z-10 max-w-md">
               <p className="zen-label">Điều nhỏ cho lúc này</p>
               <h2
                 id="hero-focus-heading"
-                className="mt-2 font-serif-zen text-3xl font-medium text-ink sm:text-[2.25rem]"
+                className="mt-1.5 font-serif-zen text-[1.85rem] font-medium text-ink sm:mt-2 sm:text-[2.25rem]"
               >
                 Trở về hơi thở
               </h2>
-              <p className="mt-2 text-sm leading-relaxed text-ink-soft sm:text-base">
+              <p className="mt-1.5 text-sm leading-relaxed text-ink-soft sm:mt-2 sm:text-base">
                 Một phút dừng lại giữa guồng quay.
               </p>
-              <div className="mt-6">
+              <div className="mt-5 sm:mt-6">
                 <Link
                   to={`/practice?exercise=${heroExercise.id}`}
                   className="zen-btn-primary text-sm"
@@ -254,7 +254,7 @@ export const HomePage: React.FC = () => {
 
             {/* Right artwork slot: Real-time hand-drawn "Now" clock */}
             <div className="relative flex shrink-0 items-center justify-center self-center">
-              <NowClock className="h-48 w-48 sm:h-56 sm:w-56 md:h-60 md:w-60" />
+              <NowClock className="h-44 w-44 sm:h-56 sm:w-56 md:h-60 md:w-60" />
             </div>
           </div>
         </section>

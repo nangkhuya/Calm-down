@@ -310,8 +310,8 @@ export const FeedbackWidget: React.FC<FeedbackWidgetProps> = ({
 
   const basePositionClass =
     positionMode === 'above-bottom-bar'
-      ? 'bottom-24 left-4 md:bottom-20'
-      : 'bottom-4 left-4';
+      ? 'bottom-24 left-3 sm:left-4 md:bottom-20'
+      : 'bottom-4 left-3 sm:left-4';
 
   return (
     <>
@@ -326,7 +326,7 @@ export const FeedbackWidget: React.FC<FeedbackWidgetProps> = ({
             ? { bottom: `${collisionBottomPx}px` }
             : undefined
         }
-        className={`fixed z-40 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#2B2A26]/12 bg-[#FDFBF7] px-2.5 py-1.5 text-xs font-medium text-[#2B2A26] shadow-[0_10px_24px_-8px_rgba(43,42,38,0.24),0_2px_6px_-1px_rgba(43,42,38,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#FAF6ED] active:translate-y-0 dark:border-white/15 dark:bg-[#2A2823] dark:text-[#EDE6D8] dark:hover:bg-[#33302A] ${basePositionClass}`}
+        className={`fixed z-40 inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-full border border-[#2B2A26]/12 bg-[#FDFBF7]/94 px-3 py-1.5 text-xs font-medium text-[#2B2A26] shadow-[0_10px_24px_-8px_rgba(43,42,38,0.22),0_2px_6px_-1px_rgba(43,42,38,0.08)] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#FAF6ED] active:translate-y-0 dark:border-white/15 dark:bg-[#2A2823]/94 dark:text-[#EDE6D8] dark:hover:bg-[#33302A] sm:min-h-[40px] ${basePositionClass}`}
       >
         {!imgFailed ? (
           <img

@@ -7,6 +7,8 @@ import {
   Home,
   MessageCircleHeart,
   MoonStar,
+  PanelLeftClose,
+  PanelLeftOpen,
   Settings2,
   Sun,
   Moon,
@@ -20,11 +22,11 @@ import { GlobalSearchBar } from '../search/GlobalSearchBar.tsx';
 import { RemindersQuickBell } from './RemindersQuickBell.tsx';
 
 const PRIMARY_NAV_LINKS = [
-  { to: '/care', label: VI_COPY.nav.care },
-  { to: '/companion', label: VI_COPY.nav.companion },
-  { to: '/practice', label: VI_COPY.nav.practice },
-  { to: '/sanctuary', label: VI_COPY.nav.sanctuary },
-  { to: '/reminders', label: VI_COPY.nav.reminders },
+  { to: '/care', label: VI_COPY.nav.care, icon: HeartHandshake },
+  { to: '/companion', label: VI_COPY.nav.companion, icon: MessageCircleHeart },
+  { to: '/practice', label: VI_COPY.nav.practice, icon: Compass },
+  { to: '/sanctuary', label: VI_COPY.nav.sanctuary, icon: MoonStar },
+  { to: '/reminders', label: VI_COPY.nav.reminders, icon: Bell },
 ];
 
 const MOBILE_TABS = [
@@ -35,6 +37,8 @@ const MOBILE_TABS = [
   { to: '/sanctuary', label: VI_COPY.nav.sanctuary, icon: MoonStar },
   { to: '/reminders', label: VI_COPY.nav.reminders, icon: Bell },
 ];
+
+const TABLET_SIDEBAR_STORAGE_KEY = 'an_tam_tablet_sidebar_collapsed_v1';
 
 const COMPANION_SUB_PATHS = [
   '/companion',
@@ -112,161 +116,314 @@ export const TopNavigation: React.FC = () => {
   };
 
   return (
-    <>
-      <header className="sticky top-0 z-30 border-b border-hairline bg-surface/92 backdrop-blur-md pt-safe">
-        <div className="mx-auto flex h-14 max-w-[1140px] items-center justify-between gap-2 px-3 sm:h-16 sm:gap-3 sm:px-5 lg:gap-5 lg:px-8">
-          {/* Brand Wordmark */}
-          <Link
-            to="/"
-            className="font-serif-zen inline-flex shrink-0 items-center whitespace-nowrap text-lg font-medium tracking-wider text-ink sm:text-2xl"
+    <header className="sticky top-0 z-30 border-b border-hairline bg-surface/92 backdrop-blur-md pt-safe">
+      <div className="mx-auto flex h-14 max-w-[1140px] items-center justify-between gap-2 px-3 sm:h-16 sm:gap-3 sm:px-5 md:max-w-none md:px-6 lg:max-w-[1140px] lg:gap-4 lg:px-8">
+        {/* Brand Wordmark */}
+        <Link
+          to="/"
+          className="font-serif-zen inline-flex shrink-0 items-center whitespace-nowrap text-lg font-medium tracking-wider text-ink sm:text-2xl"
+        >
+          <span>{VI_COPY.brand.name}</span>
+        </Link>
+
+        {/* Desktop Floating Pill Navigation + Quick Reminder Bell right next to Nhắc lịch */}
+        <div className="hidden shrink-0 items-center gap-2 lg:flex">
+          <nav
+            ref={navRef}
+            aria-label="Điều hướng chính"
+            className="relative flex shrink-0 items-center gap-0.5 rounded-full border border-[#2B2A26]/8 bg-[#FDFBF7]/95 px-1.5 py-1 text-[13.5px] shadow-[0_10px_26px_-10px_rgba(43,42,38,0.18),0_2px_6px_-2px_rgba(43,42,38,0.06)] dark:border-white/10 dark:bg-[#2B2923]/95 dark:shadow-[0_10px_26px_-10px_rgba(0,0,0,0.48)] xl:gap-1 xl:px-2 xl:text-sm"
           >
-            <span>{VI_COPY.brand.name}</span>
-          </Link>
-
-          {/* Desktop Floating Pill Navigation + Quick Reminder Bell right next to Nhắc lịch */}
-          <div className="hidden shrink-0 items-center gap-2 lg:flex">
-            <nav
-              ref={navRef}
-              aria-label="Điều hướng chính"
-              className="relative flex shrink-0 items-center gap-0.5 rounded-full border border-[#2B2A26]/8 bg-[#FDFBF7]/95 px-1.5 py-1 text-[13.5px] shadow-[0_10px_26px_-10px_rgba(43,42,38,0.18),0_2px_6px_-2px_rgba(43,42,38,0.06)] dark:border-white/10 dark:bg-[#2B2923]/95 dark:shadow-[0_10px_26px_-10px_rgba(0,0,0,0.48)] xl:gap-1 xl:px-2 xl:text-sm"
-            >
-              {/* Sliding elevated active tab highlight + bottom crimson underline */}
-              <span
-                aria-hidden="true"
-                style={{
-                  width: `${indicator.width}px`,
-                  transform: `translate3d(${indicator.left}px, 0, 0)`,
-                }}
-                className={`pointer-events-none absolute inset-y-1 left-0 z-0 rounded-xl bg-white shadow-[0_3px_10px_-3px_rgba(43,42,38,0.12),0_1px_2px_rgba(43,42,38,0.05)] transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] dark:bg-[#38352E] dark:shadow-[0_3px_10px_-3px_rgba(0,0,0,0.38)] ${
-                  indicator.visible ? 'opacity-100' : 'opacity-0'
-                }`}
-              >
-                <span className="absolute bottom-0 left-1 right-1 h-[3px] rounded-full bg-[var(--seal)]" />
-              </span>
-
-              {PRIMARY_NAV_LINKS.map((item) => {
-                const isItemActive = activePrimaryRoute === item.to;
-                return (
-                  <NavLink
-                    key={item.to}
-                    to={item.to}
-                    ref={(el) => {
-                      linkRefs.current[item.to] = el;
-                    }}
-                    aria-current={isItemActive ? 'page' : undefined}
-                    className={() =>
-                      `relative z-10 inline-flex min-h-[38px] shrink-0 items-center justify-center whitespace-nowrap rounded-xl px-3 py-1.5 transition-colors duration-200 xl:px-3.5 ${
-                        isItemActive
-                          ? 'font-medium text-seal-text'
-                          : 'font-normal text-ink-soft hover:text-ink'
-                      }`
-                    }
-                  >
-                    <span>{item.label}</span>
-                  </NavLink>
-                );
-              })}
-            </nav>
-
-            <RemindersQuickBell />
-          </div>
-
-          {/* Utility Controls */}
-          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-            <div className="lg:hidden">
-              <RemindersQuickBell compact />
-            </div>
-
-            <button
-              type="button"
-              onClick={toggleMute}
-              aria-pressed={narrationSettings.muted}
-              aria-label={
-                narrationSettings.muted ? 'Bật tiếng đọc và âm thanh' : 'Tắt tiếng đọc và âm thanh'
-              }
-              title={narrationSettings.muted ? 'Bật tiếng' : 'Tắt tiếng'}
-              className={`min-h-[38px] min-w-[38px] sm:min-h-[44px] sm:min-w-[44px] ${
-                narrationSettings.muted
-                  ? 'zen-btn-glass text-ink-faint hover:text-ink'
-                  : 'zen-btn-glass-active'
+            {/* Sliding elevated active tab highlight + bottom crimson underline */}
+            <span
+              aria-hidden="true"
+              style={{
+                width: `${indicator.width}px`,
+                transform: `translate3d(${indicator.left}px, 0, 0)`,
+              }}
+              className={`pointer-events-none absolute inset-y-1 left-0 z-0 rounded-xl bg-white shadow-[0_3px_10px_-3px_rgba(43,42,38,0.12),0_1px_2px_rgba(43,42,38,0.05)] transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] dark:bg-[#38352E] dark:shadow-[0_3px_10px_-3px_rgba(0,0,0,0.38)] ${
+                indicator.visible ? 'opacity-100' : 'opacity-0'
               }`}
             >
-              {narrationSettings.muted ? (
-                <VolumeX className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-              ) : (
-                <Volume2 className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-              )}
-            </button>
+              <span className="absolute bottom-0 left-1 right-1 h-[3px] rounded-full bg-[var(--seal)]" />
+            </span>
 
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={isDark ? 'Chuyển sang giao diện Ngày' : 'Chuyển sang giao diện Đêm'}
-              title={isDark ? 'Chuyển sang Ngày' : 'Chuyển sang Đêm'}
-              className="zen-btn-glass min-h-[38px] min-w-[38px] text-ink-soft hover:text-ink sm:min-h-[44px] sm:min-w-[44px]"
-            >
-              {isDark ? (
-                <Sun className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-              ) : (
-                <Moon className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-              )}
-            </button>
-
-            <Link
-              to="/privacy"
-              aria-label="Riêng tư và Cài đặt"
-              className="zen-btn-glass min-h-[38px] shrink-0 whitespace-nowrap px-2.5 py-1.5 text-xs font-medium text-ink sm:min-h-[44px] sm:px-3.5 sm:py-2"
-            >
-              <Settings2 className="h-3.5 w-3.5 text-sage-deep" strokeWidth={1.5} aria-hidden="true" />
-              <span>{VI_COPY.nav.privacy}</span>
-            </Link>
-          </div>
-        </div>
-
-        {/* Tablet & Mobile Floating Nav Bar: all 5 items always visible without clipping or horizontal overflow */}
-        <div className="border-t border-hairline/70 bg-surface/80 px-2 py-1.5 sm:px-5 sm:py-2 lg:hidden">
-          <nav
-            aria-label="Điều hướng chính trên di động và máy tính bảng"
-            className="mx-auto grid w-full grid-cols-5 items-center gap-0.5 rounded-2xl border border-[#2B2A26]/8 bg-[#FDFBF7]/95 p-1 shadow-[0_8px_20px_-10px_rgba(43,42,38,0.15)] dark:border-white/10 dark:bg-[#2B2923]/95 dark:shadow-[0_8px_20px_-10px_rgba(0,0,0,0.45)] sm:flex sm:w-fit sm:max-w-full sm:gap-1 sm:rounded-full sm:px-2"
-          >
             {PRIMARY_NAV_LINKS.map((item) => {
               const isItemActive = activePrimaryRoute === item.to;
               return (
                 <NavLink
                   key={item.to}
                   to={item.to}
+                  ref={(el) => {
+                    linkRefs.current[item.to] = el;
+                  }}
                   aria-current={isItemActive ? 'page' : undefined}
                   className={() =>
-                    `relative inline-flex min-h-[36px] min-w-0 items-center justify-center whitespace-nowrap rounded-xl px-1 py-1 text-center text-[11px] leading-none transition-all duration-200 min-[375px]:text-[11.5px] sm:min-h-[38px] sm:shrink-0 sm:px-3.5 sm:py-1.5 sm:text-[13.5px] ${
+                    `relative z-10 inline-flex min-h-[38px] shrink-0 items-center justify-center whitespace-nowrap rounded-xl px-3 py-1.5 transition-colors duration-200 xl:px-3.5 ${
                       isItemActive
-                        ? 'bg-white font-medium text-seal-text shadow-[0_3px_10px_-3px_rgba(43,42,38,0.14)] dark:bg-[#35322B] dark:shadow-[0_3px_10px_-3px_rgba(0,0,0,0.4)]'
+                        ? 'font-medium text-seal-text'
                         : 'font-normal text-ink-soft hover:text-ink'
                     }`
                   }
                 >
                   <span>{item.label}</span>
-                  <span
-                    aria-hidden="true"
-                    className={`pointer-events-none absolute bottom-0 left-1.5 right-1.5 h-[3px] rounded-full bg-[var(--seal)] transition-all duration-200 ${
-                      isItemActive ? 'scale-x-100 opacity-100' : 'scale-x-50 opacity-0'
-                    }`}
-                  />
                 </NavLink>
               );
             })}
           </nav>
-        </div>
-      </header>
 
-      {/* Thanh tìm kiếm toàn ứng dụng: mặc định nằm ngay dưới thanh điều hướng, mở rộng sang trái (ẩn ở trang Hồ Koi) */}
-      {!isKoiPondScreen && (
-        <div className="pointer-events-none sticky top-[6.75rem] z-40 h-0 overflow-visible sm:top-[7.5rem] lg:top-16">
-          <div className="mx-auto flex max-w-[960px] justify-end px-4 pt-2.5 sm:px-5 md:px-12">
-            <GlobalSearchBar />
-          </div>
+          <RemindersQuickBell />
         </div>
-      )}
-    </>
+
+        {/* Utility Controls */}
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          {!isKoiPondScreen && <GlobalSearchBar />}
+
+          <div className="lg:hidden">
+            <RemindersQuickBell compact />
+          </div>
+
+          <button
+            type="button"
+            onClick={toggleMute}
+            aria-pressed={narrationSettings.muted}
+            aria-label={
+              narrationSettings.muted ? 'Bật tiếng đọc và âm thanh' : 'Tắt tiếng đọc và âm thanh'
+            }
+            title={narrationSettings.muted ? 'Bật tiếng' : 'Tắt tiếng'}
+            className={`min-h-[42px] min-w-[42px] sm:min-h-[44px] sm:min-w-[44px] ${
+              narrationSettings.muted
+                ? 'zen-btn-glass text-ink-faint hover:text-ink'
+                : 'zen-btn-glass-active'
+            }`}
+          >
+            {narrationSettings.muted ? (
+              <VolumeX className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+            ) : (
+              <Volume2 className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={isDark ? 'Chuyển sang giao diện Ngày' : 'Chuyển sang giao diện Đêm'}
+            title={isDark ? 'Chuyển sang Ngày' : 'Chuyển sang Đêm'}
+            className="zen-btn-glass min-h-[42px] min-w-[42px] text-ink-soft hover:text-ink sm:min-h-[44px] sm:min-w-[44px]"
+          >
+            {isDark ? (
+              <Sun className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+            ) : (
+              <Moon className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+            )}
+          </button>
+
+          <Link
+            to="/privacy"
+            aria-label="Riêng tư và Cài đặt"
+            title="Riêng tư & Cài đặt"
+            className="zen-btn-glass min-h-[42px] min-w-[42px] shrink-0 whitespace-nowrap px-2.5 py-1.5 text-xs font-medium text-ink sm:min-h-[44px] sm:px-3.5 sm:py-2"
+          >
+            <Settings2 className="h-4 w-4 text-sage-deep sm:h-3.5 sm:w-3.5" strokeWidth={1.6} aria-hidden="true" />
+            <span className="hidden min-[400px]:inline">{VI_COPY.nav.privacy}</span>
+          </Link>
+        </div>
+      </div>
+    </header>
+  );
+};
+
+export const TabletSidebarNavigation: React.FC = () => {
+  const location = useLocation();
+  const [collapsed, setCollapsed] = useState<boolean>(() => {
+    if (typeof window === 'undefined' || !window.localStorage) return false;
+    return window.localStorage.getItem(TABLET_SIDEBAR_STORAGE_KEY) === '1';
+  });
+
+  const navRef = useRef<HTMLElement | null>(null);
+  const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
+  const [indicator, setIndicator] = useState<{
+    top: number;
+    height: number;
+    visible: boolean;
+  }>({ top: 0, height: 0, visible: false });
+
+  const activeRoute =
+    location.pathname === '/' ? '/' : resolvePrimaryNavRoute(location.pathname);
+
+  const updateIndicator = useCallback(() => {
+    const activeEl = activeRoute ? linkRefs.current[activeRoute] : null;
+    if (!activeEl || activeEl.offsetHeight === 0) {
+      setIndicator((prev) => (prev.visible ? { ...prev, visible: false } : prev));
+      return;
+    }
+    const nextTop = activeEl.offsetTop;
+    const nextHeight = activeEl.offsetHeight;
+    setIndicator((prev) => {
+      if (prev.visible && prev.top === nextTop && prev.height === nextHeight) {
+        return prev;
+      }
+      return { top: nextTop, height: nextHeight, visible: true };
+    });
+  }, [activeRoute]);
+
+  useLayoutEffect(() => {
+    updateIndicator();
+  }, [updateIndicator, collapsed]);
+
+  useEffect(() => {
+    const navEl = navRef.current;
+    if (!navEl) return;
+
+    const resizeObserver = new ResizeObserver(() => {
+      updateIndicator();
+    });
+    resizeObserver.observe(navEl);
+    window.addEventListener('resize', updateIndicator);
+    document.fonts?.ready.then(updateIndicator).catch(() => {});
+
+    return () => {
+      resizeObserver.disconnect();
+      window.removeEventListener('resize', updateIndicator);
+    };
+  }, [updateIndicator]);
+
+  const toggleCollapsed = () => {
+    const next = !collapsed;
+    setCollapsed(next);
+    if (typeof window !== 'undefined' && window.localStorage) {
+      try {
+        window.localStorage.setItem(TABLET_SIDEBAR_STORAGE_KEY, next ? '1' : '0');
+      } catch {
+        // Ignore storage error
+      }
+    }
+  };
+
+  return (
+    <aside
+      aria-label="Thanh điều hướng bên máy tính bảng"
+      className={`sticky top-16 z-20 hidden h-[calc(100dvh-4rem)] shrink-0 flex-col border-r border-hairline bg-surface/82 backdrop-blur-md transition-[width] duration-200 md:flex lg:hidden ${
+        collapsed ? 'w-[74px]' : 'w-[216px]'
+      }`}
+    >
+      {/* Header nhỏ gọn với nút thu gọn / mở rộng */}
+      <div
+        className={`flex items-center border-b border-hairline/70 px-3 py-3 ${
+          collapsed ? 'justify-center' : 'justify-between gap-2'
+        }`}
+      >
+        {!collapsed && (
+          <span className="truncate pl-1.5 text-xs font-medium tracking-wide text-ink-faint">
+            Không gian
+          </span>
+        )}
+        <button
+          type="button"
+          onClick={toggleCollapsed}
+          aria-expanded={!collapsed}
+          aria-label={collapsed ? 'Mở rộng thanh điều hướng' : 'Thu gọn thanh điều hướng'}
+          title={collapsed ? 'Mở rộng thanh điều hướng' : 'Thu gọn thanh điều hướng'}
+          className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-hairline bg-paper/75 text-ink-soft transition-colors hover:border-sage/45 hover:text-ink"
+        >
+          {collapsed ? (
+            <PanelLeftOpen className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
+          ) : (
+            <PanelLeftClose className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
+          )}
+        </button>
+      </div>
+
+      {/* Danh sách điều hướng với hiệu ứng thẻ nổi & vạch đỏ son */}
+      <nav
+        ref={navRef}
+        aria-label="Điều hướng chính trên máy tính bảng"
+        className="zen-scrollbar relative flex flex-1 flex-col gap-1 overflow-y-auto px-2.5 pb-16 pt-3"
+      >
+        <span
+          aria-hidden="true"
+          style={{
+            height: `${indicator.height}px`,
+            transform: `translate3d(0, ${indicator.top}px, 0)`,
+          }}
+          className={`pointer-events-none absolute inset-x-2.5 top-0 z-0 rounded-2xl bg-white shadow-[0_6px_18px_-6px_rgba(43,42,38,0.14),0_1px_3px_rgba(43,42,38,0.06)] transition-[transform,height,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] dark:bg-[#38352E] dark:shadow-[0_6px_18px_-6px_rgba(0,0,0,0.44)] ${
+            indicator.visible ? 'opacity-100' : 'opacity-0'
+          }`}
+        >
+          <span
+            className={`absolute bottom-0 h-[3px] rounded-full bg-[var(--seal)] ${
+              collapsed ? 'left-2.5 right-2.5' : 'left-3.5 right-3.5'
+            }`}
+          />
+        </span>
+
+        {/* Trang chủ */}
+        <NavLink
+          to="/"
+          ref={(el) => {
+            linkRefs.current['/'] = el;
+          }}
+          aria-current={activeRoute === '/' ? 'page' : undefined}
+          title={collapsed ? VI_COPY.nav.home : undefined}
+          aria-label={VI_COPY.nav.home}
+          className={() =>
+            `relative z-10 flex min-h-[44px] items-center rounded-2xl transition-colors duration-200 ${
+              collapsed ? 'justify-center px-0 py-2.5' : 'gap-3 px-3.5 py-2.5'
+            } ${
+              activeRoute === '/'
+                ? 'font-medium text-seal-text'
+                : 'font-normal text-ink-soft hover:bg-paper/65 hover:text-ink'
+            }`
+          }
+        >
+          <Home
+            className="h-[18px] w-[18px] shrink-0"
+            strokeWidth={activeRoute === '/' ? 1.85 : 1.55}
+            aria-hidden="true"
+          />
+          {!collapsed && (
+            <span className="truncate text-[13.5px] leading-none">{VI_COPY.nav.home}</span>
+          )}
+        </NavLink>
+
+        <div aria-hidden="true" className="mx-2 my-1.5 border-t border-hairline/75" />
+
+        {/* 5 mục chính: Vườn Tâm, Đồng hành, Thực tập, Bình yên, Nhắc lịch */}
+        {PRIMARY_NAV_LINKS.map((item) => {
+          const Icon = item.icon;
+          const isItemActive = activeRoute === item.to;
+          return (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              ref={(el) => {
+                linkRefs.current[item.to] = el;
+              }}
+              aria-current={isItemActive ? 'page' : undefined}
+              title={collapsed ? item.label : undefined}
+              aria-label={item.label}
+              className={() =>
+                `relative z-10 flex min-h-[44px] items-center rounded-2xl transition-colors duration-200 ${
+                  collapsed ? 'justify-center px-0 py-2.5' : 'gap-3 px-3.5 py-2.5'
+                } ${
+                  isItemActive
+                    ? 'font-medium text-seal-text'
+                    : 'font-normal text-ink-soft hover:bg-paper/65 hover:text-ink'
+                }`
+              }
+            >
+              <Icon
+                className="h-[18px] w-[18px] shrink-0"
+                strokeWidth={isItemActive ? 1.85 : 1.55}
+                aria-hidden="true"
+              />
+              {!collapsed && (
+                <span className="truncate text-[13.5px] leading-none">{item.label}</span>
+              )}
+            </NavLink>
+          );
+        })}
+      </nav>
+    </aside>
   );
 };
 
@@ -276,9 +433,9 @@ export const MobileBottomNavigation: React.FC = () => {
   return (
     <nav
       aria-label="Thanh điều hướng di động"
-      className="fixed bottom-0 left-0 right-0 z-30 border-t border-hairline bg-surface/95 backdrop-blur-md pb-safe md:hidden"
+      className="fixed bottom-0 left-0 right-0 z-30 border-t border-hairline bg-surface/94 backdrop-blur-xl pb-safe md:hidden"
     >
-      <div className="grid h-16 grid-cols-6 items-center gap-0.5 px-1 sm:px-2">
+      <div className="mx-auto grid h-16 max-w-lg grid-cols-6 items-center gap-0.5 px-1.5">
         {MOBILE_TABS.map((tab) => {
           const Icon = tab.icon;
           const activePrimary = resolvePrimaryNavRoute(location.pathname);
@@ -291,19 +448,19 @@ export const MobileBottomNavigation: React.FC = () => {
               key={tab.to}
               to={tab.to}
               aria-current={active ? 'page' : undefined}
-              className={`relative flex min-h-[48px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 py-1 transition-all duration-200 ${
+              className={`relative flex min-h-[48px] min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-1 transition-all duration-200 ${
                 active
                   ? 'bg-white font-medium text-seal-text shadow-[0_3px_10px_-3px_rgba(43,42,38,0.14)] dark:bg-[#35322B] dark:shadow-[0_3px_10px_-3px_rgba(0,0,0,0.4)]'
                   : 'text-ink-faint hover:text-ink-soft'
               }`}
             >
-              <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={1.5} aria-hidden="true" />
-              <span className="max-w-full whitespace-nowrap text-center text-[9.5px] leading-tight tracking-tight min-[375px]:text-[10px]">
+              <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={active ? 1.85 : 1.5} aria-hidden="true" />
+              <span className="max-w-full truncate text-center text-[10px] leading-none tracking-tight">
                 {tab.label}
               </span>
               <span
                 aria-hidden="true"
-                className={`pointer-events-none absolute bottom-0 left-1.5 right-1.5 h-[3px] rounded-full bg-[var(--seal)] transition-all duration-200 ${
+                className={`pointer-events-none absolute bottom-0 left-2 right-2 h-[3px] rounded-full bg-[var(--seal)] transition-all duration-200 ${
                   active ? 'scale-x-100 opacity-100' : 'scale-x-50 opacity-0'
                 }`}
               />

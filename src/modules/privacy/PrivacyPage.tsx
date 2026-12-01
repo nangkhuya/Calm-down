@@ -329,13 +329,13 @@ export const PrivacyPage: React.FC = () => {
   };
 
   return (
-    <div className="mx-auto max-w-[740px] space-y-10">
+    <div className="mx-auto max-w-[740px] space-y-8 sm:space-y-10">
       <header>
         <p className="zen-label">Không gian riêng tư</p>
-        <h1 className="mt-2 font-serif-zen text-4xl font-medium text-ink sm:text-[2.65rem]">
+        <h1 className="mt-1.5 font-serif-zen text-[2rem] font-medium text-ink sm:mt-2 sm:text-[2.65rem]">
           Quyền riêng tư & Cài đặt
         </h1>
-        <p className="zen-prose mt-2.5 text-base text-ink-soft">
+        <p className="zen-prose mt-2 text-sm leading-relaxed text-ink-soft sm:mt-2.5 sm:text-base">
           Bạn luôn nắm toàn quyền đối với dữ liệu và trải nghiệm của mình trên AN TÂM.
         </p>
       </header>
@@ -356,7 +356,7 @@ export const PrivacyPage: React.FC = () => {
       )}
 
       {/* App Version & Refresh Update Control */}
-      <section aria-labelledby="app-update-heading" className="zen-card space-y-5 p-6 sm:p-8">
+      <section aria-labelledby="app-update-heading" className="zen-card space-y-5 p-5 sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0 space-y-1">
             <div className="flex flex-wrap items-center gap-2">
@@ -505,7 +505,7 @@ export const PrivacyPage: React.FC = () => {
       </section>
 
       {/* Privacy Architecture Disclosure */}
-      <section className="zen-card space-y-5 p-6 sm:p-8">
+      <section className="zen-card space-y-5 p-5 sm:p-8">
         <div className="flex items-center gap-2.5 text-sage-deep">
           <Shield className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
           <h2 className="font-serif-zen text-2xl font-medium text-ink">
@@ -513,7 +513,7 @@ export const PrivacyPage: React.FC = () => {
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
           <div className="rounded-2xl border border-hairline bg-paper p-4">
             <h3 className="text-sm font-medium text-ink">
               Ở lại hoàn toàn trên thiết bị của bạn
@@ -541,10 +541,10 @@ export const PrivacyPage: React.FC = () => {
       </section>
 
       {/* Appearance & Accessibility Preferences */}
-      <section className="zen-card space-y-6 p-6 sm:p-8">
+      <section className="zen-card space-y-6 p-5 sm:p-8">
         <h2 className="font-serif-zen text-2xl font-medium text-ink">Giao diện & Trợ năng</h2>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-hairline pb-5">
+        <div className="flex flex-col gap-3.5 border-b border-hairline pb-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="text-sm font-medium text-ink">Giao diện hiển thị</div>
             <div className="text-xs text-ink-soft">
@@ -554,7 +554,7 @@ export const PrivacyPage: React.FC = () => {
           <div
             role="group"
             aria-label="Chọn giao diện Ngày, Đêm hoặc Theo thiết bị"
-            className="zen-btn-glass inline-flex p-1"
+            className="zen-btn-glass grid w-full grid-cols-3 p-1 sm:inline-flex sm:w-auto"
           >
             {(
               [
@@ -570,7 +570,7 @@ export const PrivacyPage: React.FC = () => {
                   type="button"
                   aria-pressed={active}
                   onClick={() => void updatePreferences({ theme: option.value })}
-                  className={`min-h-[40px] whitespace-nowrap rounded-full px-4 text-xs font-medium transition-all ${
+                  className={`min-h-[40px] whitespace-nowrap rounded-full px-2.5 text-xs font-medium transition-all sm:px-4 ${
                     active
                       ? 'zen-btn-glass-active'
                       : 'text-ink-soft hover:bg-mist/40 hover:text-ink'
@@ -646,7 +646,7 @@ export const PrivacyPage: React.FC = () => {
       <MindfulnessBellCard />
 
       {/* Screen-Lock PIN (4-6 digits, WebCrypto salted PBKDF2 hash) */}
-      <section className="zen-card space-y-4 p-6 sm:p-8">
+      <section className="zen-card space-y-4 p-5 sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-sage-deep">
             <KeyRound className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
@@ -759,7 +759,7 @@ export const PrivacyPage: React.FC = () => {
       </section>
 
       {/* Data Ownership Controls */}
-      <section className="zen-card space-y-4 p-6 sm:p-8">
+      <section className="zen-card space-y-4 p-5 sm:p-8">
         <h2 className="font-serif-zen text-2xl font-medium text-ink">Quản lý dữ liệu cá nhân</h2>
         <p className="text-xs leading-relaxed text-ink-soft">
           Xuất toàn bộ dữ liệu (bao gồm Hộp lo lắng, Check-in, Thought Record, Hộp cứu hộ, Giấc ngủ và cài đặt) để lưu giữ hoặc khôi phục trên thiết bị khác.

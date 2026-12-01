@@ -210,13 +210,13 @@ export const SanctuaryPage: React.FC = () => {
   const activeBambooShade = getBambooShadeConfig(selectedBambooShade);
 
   return (
-    <div className="animate-view-enter space-y-8">
+    <div className="animate-view-enter space-y-7 sm:space-y-8">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="max-w-2xl">
-          <h1 className="font-serif-zen text-4xl font-medium text-ink">
+          <h1 className="font-serif-zen text-[2rem] font-medium text-ink sm:text-4xl">
             {VI_COPY.sanctuary.title}
           </h1>
-          <p className="mt-2 text-base text-ink-soft">
+          <p className="mt-1.5 text-sm leading-relaxed text-ink-soft sm:mt-2 sm:text-base">
             {VI_COPY.sanctuary.subtitle}
           </p>
         </div>
@@ -225,7 +225,7 @@ export const SanctuaryPage: React.FC = () => {
         <div
           role="tablist"
           aria-label="Không gian Bình yên"
-          className="zen-btn-glass inline-flex w-fit items-center gap-1 p-1"
+          className="zen-btn-glass grid w-full grid-cols-2 items-center gap-1 p-1 sm:inline-flex sm:w-fit"
         >
           <button
             type="button"
@@ -235,7 +235,7 @@ export const SanctuaryPage: React.FC = () => {
               setSanctuaryTab('sounds');
               setSearchParams({ tab: 'sounds' });
             }}
-            className={`min-h-[40px] whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-medium transition-all ${
+            className={`min-h-[42px] whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition-all sm:min-h-[40px] sm:px-4 ${
               sanctuaryTab === 'sounds'
                 ? 'zen-btn-glass-active'
                 : 'text-ink-soft hover:bg-mist/40 hover:text-ink'
@@ -251,7 +251,7 @@ export const SanctuaryPage: React.FC = () => {
               setSanctuaryTab('koi');
               setSearchParams({ tab: 'koi' });
             }}
-            className={`inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-medium transition-all ${
+            className={`inline-flex min-h-[42px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition-all sm:min-h-[40px] sm:px-4 ${
               sanctuaryTab === 'koi'
                 ? 'zen-btn-glass-active'
                 : 'text-ink-soft hover:bg-mist/40 hover:text-ink'
@@ -289,7 +289,7 @@ export const SanctuaryPage: React.FC = () => {
       {/* Master Volume & Sleep Timer Bar */}
       <section
         aria-label="Điều khiển chung và hẹn giờ tắt"
-        className="zen-card flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"
+        className="zen-card flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-5 sm:p-6"
       >
         <div className="flex flex-1 items-center gap-3">
           <Volume2 className="h-5 w-5 shrink-0 text-sage-deep" strokeWidth={1.5} aria-hidden="true" />
@@ -385,7 +385,7 @@ export const SanctuaryPage: React.FC = () => {
             <article
               key={track.id}
               id={`sanctuary-track-${track.id}`}
-              className={`relative flex flex-col rounded-[30px] border border-white/75 bg-[linear-gradient(155deg,rgba(255,253,248,0.74)_0%,rgba(232,222,207,0.50)_55%,rgba(218,207,190,0.46)_100%)] p-5 shadow-[inset_0_1.5px_2px_rgba(255,255,255,0.88),0_20px_44px_-16px_rgba(70,56,38,0.22)] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 dark:border-white/15 dark:bg-[linear-gradient(155deg,rgba(56,53,46,0.76)_0%,rgba(34,32,27,0.78)_100%)] dark:shadow-[inset_0_1px_1.5px_rgba(255,255,255,0.16),0_20px_44px_-16px_rgba(0,0,0,0.55)] sm:p-6 ${
+              className={`relative flex flex-col rounded-[24px] border border-white/75 bg-[linear-gradient(155deg,rgba(255,253,248,0.74)_0%,rgba(232,222,207,0.50)_55%,rgba(218,207,190,0.46)_100%)] p-4 shadow-[inset_0_1.5px_2px_rgba(255,255,255,0.88),0_20px_44px_-16px_rgba(70,56,38,0.22)] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 dark:border-white/15 dark:bg-[linear-gradient(155deg,rgba(56,53,46,0.76)_0%,rgba(34,32,27,0.78)_100%)] dark:shadow-[inset_0_1px_1.5px_rgba(255,255,255,0.16),0_20px_44px_-16px_rgba(0,0,0,0.55)] sm:rounded-[30px] sm:p-6 ${
                 isPlaying || trackParam === track.id ? 'ring-1 ring-sage/45 dark:ring-sage/40' : ''
               } ${isMenuOpen ? 'z-30' : 'z-0'}`}
             >
@@ -412,7 +412,7 @@ export const SanctuaryPage: React.FC = () => {
               />
 
               {/* Framed Cream Mat with Oval Artwork Cutout + Bottom-Right Play Button */}
-              <div className="relative z-10 mx-auto w-full max-w-[270px] rounded-[18px] bg-[#EFE3CF] px-5 py-4 shadow-[0_14px_30px_-10px_rgba(48,38,24,0.28)] dark:bg-[#2C2922] dark:shadow-[0_14px_30px_-10px_rgba(0,0,0,0.55)]">
+              <div className="relative z-10 mx-auto w-full max-w-[248px] rounded-[18px] bg-[#EFE3CF] px-4 py-3.5 shadow-[0_14px_30px_-10px_rgba(48,38,24,0.28)] dark:bg-[#2C2922] dark:shadow-[0_14px_30px_-10px_rgba(0,0,0,0.55)] sm:max-w-[270px] sm:px-5 sm:py-4">
                 <p className="text-center font-serif-zen text-[10px] uppercase tracking-[0.22em] text-[#4B4337]/80 dark:text-[#D9D0C1]/75">
                   An Tâm
                 </p>

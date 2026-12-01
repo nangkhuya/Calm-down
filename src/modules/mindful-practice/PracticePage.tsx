@@ -159,14 +159,14 @@ export const PracticePage: React.FC = () => {
 
   if (!selected) {
     return (
-      <div className="relative space-y-12 overflow-x-clip">
-        <header className="relative z-10 flex flex-wrap items-end justify-between gap-4">
+      <div className="relative space-y-9 overflow-x-clip sm:space-y-12">
+        <header className="relative z-10 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
           <div className="zen-prose">
             <p className="zen-label">Thực tập chánh niệm</p>
-            <h1 className="mt-2 font-serif-zen text-4xl font-medium text-ink sm:text-[2.65rem]">
+            <h1 className="mt-1.5 font-serif-zen text-[2rem] font-medium text-ink sm:mt-2 sm:text-[2.65rem]">
               Thực tập chánh niệm
             </h1>
-            <p className="mt-2.5 text-base text-ink-soft">
+            <p className="mt-2 text-sm leading-relaxed text-ink-soft sm:mt-2.5 sm:text-base">
               Những bài tập ngắn từ 1 đến 3 phút để quay về với nhịp thở và sự có mặt nhẹ nhàng. Không chấm điểm, không áp lực hoàn thành.
             </p>
           </div>
@@ -179,7 +179,7 @@ export const PracticePage: React.FC = () => {
                 block: 'start',
               });
             }}
-            className="zen-btn-glass min-h-[40px] shrink-0 px-3.5 py-2 text-xs font-medium text-ink-soft hover:text-ink"
+            className="zen-btn-glass min-h-[42px] shrink-0 px-3.5 py-2 text-xs font-medium text-ink-soft hover:text-ink sm:min-h-[40px]"
           >
             <BookOpenText className="h-3.5 w-3.5 text-sage-deep" strokeWidth={1.6} aria-hidden="true" />
             <span>Nhật ký chánh niệm</span>

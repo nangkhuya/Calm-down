@@ -83,13 +83,13 @@ export const CareHubPage: React.FC = () => {
   };
 
   return (
-    <div className="animate-view-enter space-y-10">
+    <div className="animate-view-enter space-y-8 sm:space-y-10">
       <MindGardenSection />
 
-      <section aria-labelledby="care-tools-heading" className="space-y-4 border-t border-hairline pt-8">
+      <section aria-labelledby="care-tools-heading" className="space-y-4 border-t border-hairline pt-7 sm:pt-8">
         <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
           <div className="inline-flex items-center gap-1.5 text-xs font-medium text-sage-deep">
-            <HeartHandshake className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+            <HeartHandshake className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
             <h2 id="care-tools-heading" className="font-sans text-xs font-medium uppercase tracking-[0.14em] text-ink-faint">
               Thực hành tự chăm sóc · Lưu hoàn toàn trên thiết bị
             </h2>
@@ -103,7 +103,7 @@ export const CareHubPage: React.FC = () => {
         </div>
       </section>
 
-      <section className="zen-card p-6 sm:p-8">
+      <section className="zen-card p-5 sm:p-8">
         <div className="flex items-start gap-3">
           <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-sage-deep" strokeWidth={1.5} aria-hidden="true" />
           <div className="flex-1 space-y-3">

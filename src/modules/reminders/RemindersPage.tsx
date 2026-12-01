@@ -142,14 +142,14 @@ export const RemindersPage: React.FC = () => {
           : 'Đang tắt · chỉ nhắc nhẹ khi mở ứng dụng';
 
   return (
-    <div className="animate-view-enter space-y-8">
+    <div className="animate-view-enter space-y-7 sm:space-y-8">
       {/* Header */}
       <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div className="max-w-2xl">
-          <h1 className="font-serif-zen text-4xl font-medium text-ink">
+          <h1 className="font-serif-zen text-[2rem] font-medium text-ink sm:text-4xl">
             Nhắc lịch chánh niệm
           </h1>
-          <p className="mt-2 text-base leading-relaxed text-ink-soft">
+          <p className="mt-1.5 text-sm leading-relaxed text-ink-soft sm:mt-2 sm:text-base">
             Sắp xếp những điểm dừng dịu dàng trong ngày để quay về với hơi thở, thiên nhiên và sự lắng dịu.
           </p>
           <p className="mt-2 text-xs text-ink-faint">
@@ -183,7 +183,7 @@ export const RemindersPage: React.FC = () => {
 
       {/* Daily Rhythm Summary & Browser Notification Setting */}
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <div className="zen-card p-6 lg:col-span-2">
+        <div className="zen-card p-5 sm:p-6 lg:col-span-2">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="font-serif-zen text-2xl font-medium text-ink">
               Nhịp thực hành hôm nay
@@ -430,7 +430,7 @@ export const RemindersPage: React.FC = () => {
             return (
               <article
                 key={activity.id}
-                className={`zen-card flex flex-col justify-between p-6 transition-colors ${
+                className={`zen-card flex flex-col justify-between p-5 transition-colors sm:p-6 ${
                   isCompleted
                     ? 'border-sage/45 bg-surface'
                     : activity.enabled

@@ -101,18 +101,18 @@ const PracticeDockCard: React.FC<PracticeDockCardProps> = ({
       >
         <Link
           to={`/practice?exercise=${exercise.id}`}
-          className={`group flex w-full flex-col justify-between rounded-[20px] border border-hairline p-4 transition-colors hover:border-sage/40 sm:p-5 ${visual.tileClass}`}
+          className={`group flex min-h-[126px] w-full flex-col justify-between rounded-[18px] border border-hairline p-3.5 transition-colors hover:border-sage/40 sm:min-h-[144px] sm:rounded-[20px] sm:p-5 ${visual.tileClass}`}
         >
           <Icon
             className="h-5 w-5 text-sage-deep"
             strokeWidth={1.5}
             aria-hidden="true"
           />
-          <div className="mt-5">
-            <span className="block font-serif-zen text-xl font-medium leading-snug text-ink">
+          <div className="mt-4 sm:mt-5">
+            <span className="block font-serif-zen text-lg font-medium leading-snug text-ink sm:text-xl">
               {exercise.title}
             </span>
-            <span className="mt-1.5 block font-mono-tabular text-xs text-ink-faint">
+            <span className="mt-1 block font-mono-tabular text-xs text-ink-faint sm:mt-1.5">
               {exercise.durationMinutes} phút
             </span>
           </div>
@@ -170,7 +170,7 @@ export const PracticeDockGrid: React.FC<PracticeDockGridProps> = ({
         mouseX.set(Infinity);
         mouseY.set(Infinity);
       }}
-      className="grid grid-cols-2 gap-3.5 md:grid-cols-4 md:gap-4"
+      className="grid grid-cols-2 gap-3 sm:gap-3.5 md:grid-cols-4 md:gap-4"
     >
       {exercises.map((exercise) => {
         const visual = visuals[exercise.id] ?? {

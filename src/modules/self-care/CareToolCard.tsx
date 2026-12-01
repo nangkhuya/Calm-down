@@ -10,7 +10,7 @@ interface CareToolCardProps {
 
 export const CareToolCard: React.FC<CareToolCardProps> = ({ tool, checkInCount }) => {
   return (
-    <div className="zen-card zen-card-interactive flex flex-col justify-between p-6">
+    <div className="zen-card zen-card-interactive flex flex-col justify-between p-5 sm:p-6">
       <div>
         <div className="flex items-center justify-between gap-2 text-xs">
           <span className="rounded-full bg-mist px-3 py-1 font-medium text-sage-deep">
@@ -18,7 +18,7 @@ export const CareToolCard: React.FC<CareToolCardProps> = ({ tool, checkInCount }
           </span>
           <span className="font-mono-tabular text-ink-faint">{tool.durationHint}</span>
         </div>
-        <h3 className="mt-4 font-serif-zen text-2xl font-medium text-ink">{tool.title}</h3>
+        <h3 className="mt-3.5 font-serif-zen text-2xl font-medium text-ink sm:mt-4">{tool.title}</h3>
         <p className="mt-2 text-sm leading-relaxed text-ink-soft">{tool.subtitle}</p>
         {tool.id === 'quick-checkin' && typeof checkInCount === 'number' && (
           <p className="mt-3 font-mono-tabular text-xs text-ink-faint">
