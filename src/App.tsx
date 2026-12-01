@@ -64,6 +64,7 @@ function AppRoutes() {
 
   const normalizedPathname =
     location.pathname.length > 1 ? location.pathname.replace(/\/+$/, '') : location.pathname;
+  const isHomePage = normalizedPathname === '/';
   const isKoiPondScreen =
     normalizedPathname === '/sanctuary' &&
     new URLSearchParams(location.search).get('tab') === 'koi';
@@ -212,7 +213,7 @@ function AppRoutes() {
         onClose={() => setDailyWellbeingOpen(false)}
       />
       <FeedbackWidget
-        visible={!isWelcomeVisible}
+        visible={!isWelcomeVisible && isHomePage}
         positionMode={isKoiPondScreen ? 'above-bottom-bar' : 'default'}
         routeKey={`${location.pathname}${location.search}`}
       />

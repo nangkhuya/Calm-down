@@ -12,10 +12,10 @@ export const DistressFloatingButton: React.FC = () => {
     return window.localStorage.getItem(COLLAPSE_STORAGE_KEY) === '1';
   });
 
-  if (
-    location.pathname.startsWith('/companion/stabilize') ||
-    location.pathname.startsWith('/care/stabilize')
-  ) {
+  const normalizedPathname =
+    location.pathname.length > 1 ? location.pathname.replace(/\/+$/, '') : location.pathname;
+
+  if (normalizedPathname !== '/') {
     return null;
   }
 
