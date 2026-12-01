@@ -171,7 +171,7 @@ export const HomePage: React.FC = () => {
         <section
           aria-labelledby="hero-focus-heading"
           style={staggerStyle(1)}
-          className="animate-stagger-enter relative rounded-[20px] border border-sage/20 bg-[color-mix(in_srgb,var(--mist)_56%,var(--surface))] px-5 py-6 sm:rounded-[24px] sm:px-9 sm:py-9"
+          className="hero-focus-card animate-stagger-enter relative rounded-[20px] border border-sage/20 bg-[color-mix(in_srgb,var(--mist)_56%,var(--surface))] sm:rounded-[24px]"
         >
           {/* Kinh Pháp Cú (hôm nay) đặt trên viền góc phải trên của thẻ */}
           <button
@@ -188,31 +188,33 @@ export const HomePage: React.FC = () => {
             </span>
           </button>
 
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-            <div className="relative z-10 max-w-md">
-              <p className="zen-label">Điều nhỏ cho lúc này</p>
+          <div className="hero-focus-grid">
+            <p className="hero-focus-eyebrow zen-label">Điều nhỏ cho lúc này</p>
+
+            <div className="hero-focus-copy">
               <h2
                 id="hero-focus-heading"
-                className="mt-1.5 font-serif-zen text-[1.85rem] font-medium text-ink sm:mt-2 sm:text-[2.25rem]"
+                className="hero-focus-title font-serif-zen font-medium text-ink"
               >
                 Trở về hơi thở
               </h2>
-              <p className="mt-1.5 text-sm leading-relaxed text-ink-soft sm:mt-2 sm:text-base">
+              <p className="hero-focus-desc text-ink-soft">
                 Một phút dừng lại giữa guồng quay.
               </p>
-              <div className="mt-5 sm:mt-6">
-                <Link
-                  to={`/practice?exercise=${heroExercise.id}`}
-                  className="zen-btn-primary text-sm"
-                >
-                  Thở cùng nhau
-                </Link>
-              </div>
             </div>
 
             {/* Right artwork slot: Real-time hand-drawn "Now" clock */}
-            <div className="relative flex shrink-0 items-center justify-center self-center">
-              <NowClock className="h-44 w-44 sm:h-56 sm:w-56 md:h-60 md:w-60" />
+            <div className="hero-focus-clock-slot">
+              <NowClock className="hero-focus-clock" />
+            </div>
+
+            <div className="hero-focus-cta">
+              <Link
+                to={`/practice?exercise=${heroExercise.id}`}
+                className="zen-btn-primary hero-focus-cta-btn text-sm"
+              >
+                Thở cùng nhau
+              </Link>
             </div>
           </div>
         </section>
