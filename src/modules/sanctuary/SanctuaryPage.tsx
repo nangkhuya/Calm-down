@@ -479,7 +479,7 @@ export const SanctuaryPage: React.FC = () => {
   );
   useMindfulnessBellDeferral('sanctuary-audio', anyAudioLoadingOrPlaying || sleepRemainingSec > 0);
 
-  const showUtilityCard = activeUtilityPanel !== null || activeCount > 0;
+  const showUtilityCard = activeUtilityPanel !== null;
 
   useLayoutEffect(() => {
     const el = utilityInnerRef.current;
@@ -498,19 +498,16 @@ export const SanctuaryPage: React.FC = () => {
     const observer = new ResizeObserver(updateHeight);
     observer.observe(el);
     return () => observer.disconnect();
-  }, [showUtilityCard, activeUtilityPanel, activeCount, sleepRemainingSec, sleepMinutes]);
+  }, [showUtilityCard, activeUtilityPanel, sleepRemainingSec, sleepMinutes]);
 
   return (
     <div className="animate-view-enter space-y-5 sm:space-y-6">
-      <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div className="max-w-2xl">
+      <header className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+        <div className="max-w-2xl lg:pt-1">
           <h1 className="font-serif-zen inline-flex items-center gap-2.5 text-[2rem] font-medium text-ink sm:text-4xl">
             <TeaIcon className="h-7 w-7 shrink-0 text-sage-deep sm:h-8 sm:w-8" />
             <span>{VI_COPY.sanctuary.title}</span>
           </h1>
-          <p className="mt-1.5 text-sm leading-relaxed text-ink-soft sm:mt-2 sm:text-base">
-            {VI_COPY.sanctuary.subtitle}
-          </p>
         </div>
 
         {/* Contemplation modals + sanctuary space switchers + inline volume/timer icons under Thanh âm đất trời */}
@@ -574,8 +571,8 @@ export const SanctuaryPage: React.FC = () => {
                   Thanh âm đất trời
                 </button>
 
-                {/* Backgroundless, titleless Volume & Timer icon+info controls aligned directly under "Thanh âm đất trời" */}
-                <div className="absolute left-1/2 top-full z-10 mt-2 flex -translate-x-1/2 items-center gap-3.5 whitespace-nowrap">
+                {/* Backgroundless, titleless Volume, Stop-all (when playing) & Timer controls aligned directly under "Thanh âm đất trời" */}
+                <div className="absolute left-1/2 top-full z-10 mt-2 flex -translate-x-1/2 items-center gap-3 whitespace-nowrap">
                   <button
                     type="button"
                     onClick={() => toggleUtilityPanel('volume')}
@@ -589,10 +586,23 @@ export const SanctuaryPage: React.FC = () => {
                     }`}
                   >
                     <Volume2 className="h-3.5 w-3.5 shrink-0 text-sage-deep" strokeWidth={1.7} aria-hidden="true" />
-                    <span className="font-mono-tabular text-[11px] leading-none">
-                      {Math.round(masterVolume * 100)}%
-                    </span>
+                    {activeCount === 0 && (
+                      <span className="font-mono-tabular text-[11px] leading-none">
+                        {Math.round(masterVolume * 100)}%
+                      </span>
+                    )}
                   </button>
+
+                  {activeCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={handleStopAll}
+                      aria-label={`Dừng tất cả (${activeCount} âm thanh đang phát)`}
+                      className="inline-flex cursor-pointer items-center bg-transparent px-1 py-1 text-seal-text transition-opacity hover:opacity-80"
+                    >
+                      <Square className="h-3.5 w-3.5 shrink-0" strokeWidth={1.7} aria-hidden="true" />
+                    </button>
+                  )}
 
                   <button
                     type="button"
@@ -686,22 +696,6 @@ export const SanctuaryPage: React.FC = () => {
       >
         <div ref={utilityInnerRef}>
           <div className="zen-card space-y-3.5 p-3.5 sm:px-5 sm:py-4 lg:px-6">
-            {activeCount > 0 && (
-              <div className="flex w-full items-center justify-between gap-2.5">
-                <span className="text-xs text-ink-soft">
-                  Đang phát {activeCount} âm thanh
-                </span>
-                <button
-                  type="button"
-                  onClick={handleStopAll}
-                  className="zen-btn-secondary !min-h-[38px] justify-center whitespace-nowrap px-3.5 py-1 text-xs"
-                >
-                  <Square className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" />
-                  <span>Dừng tất cả</span>
-                </button>
-              </div>
-            )}
-
             <AnimatePresence mode="popLayout" initial={false}>
               {activeUtilityPanel === 'volume' && (
                 <motion.div
@@ -713,7 +707,7 @@ export const SanctuaryPage: React.FC = () => {
                     duration: prefersReduced ? 0 : 0.24,
                     ease: [0.22, 1, 0.36, 1],
                   }}
-                  className={`w-full ${activeCount > 0 ? 'border-t border-hairline/80 pt-3.5' : ''}`}
+                  className="w-full"
                 >
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4 lg:max-w-2xl">
                     <div className="flex items-center justify-between gap-2 text-xs text-ink-soft sm:shrink-0">
@@ -751,9 +745,7 @@ export const SanctuaryPage: React.FC = () => {
                     duration: prefersReduced ? 0 : 0.24,
                     ease: [0.22, 1, 0.36, 1],
                   }}
-                  className={`flex w-full flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between ${
-                    activeCount > 0 ? 'border-t border-hairline/80 pt-3.5' : ''
-                  }`}
+                  className="flex w-full flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
                     <div className="flex items-center justify-between gap-2">
@@ -823,7 +815,7 @@ export const SanctuaryPage: React.FC = () => {
             tabIndex={0}
             aria-roledescription="carousel"
             aria-label="Bộ sưu tập thư pháp tĩnh tâm — vuốt ngang để chuyển"
-            className={`no-scrollbar -mx-4 flex items-start gap-3.5 overflow-x-auto overscroll-x-contain py-3 pb-6 pl-[9%] focus-visible:outline-none sm:-mx-6 sm:gap-5 sm:pl-[16%] md:mx-0 md:pl-[18%] lg:gap-6 lg:pl-[24%] ${
+            className={`no-scrollbar relative -mx-4 flex items-start gap-3.5 overflow-x-auto overscroll-x-contain py-3 pb-6 pl-[9%] focus-visible:outline-none sm:-mx-6 sm:gap-5 sm:pl-[16%] md:mx-0 md:pl-[18%] lg:gap-6 lg:pl-[24%] ${
               isDraggingCarousel ? 'cursor-grabbing select-none snap-none' : 'snap-x snap-mandatory cursor-grab'
             }`}
           >
@@ -949,7 +941,7 @@ export const SanctuaryPage: React.FC = () => {
             tabIndex={0}
             aria-roledescription="carousel"
             aria-label="Danh sách âm thanh tĩnh lặng — vuốt ngang để chuyển"
-            className={`no-scrollbar -mx-4 flex items-start gap-3.5 overflow-x-auto overscroll-x-contain py-3 pb-6 pl-[9%] focus-visible:outline-none sm:-mx-6 sm:gap-5 sm:pl-[16%] md:mx-0 md:pl-[18%] lg:gap-6 lg:pl-[24%] ${
+            className={`no-scrollbar relative -mx-4 flex items-start gap-3.5 overflow-x-auto overscroll-x-contain py-3 pb-6 pl-[9%] focus-visible:outline-none sm:-mx-6 sm:gap-5 sm:pl-[16%] md:mx-0 md:pl-[18%] lg:gap-6 lg:pl-[24%] ${
               isDraggingCarousel ? 'cursor-grabbing select-none snap-none' : 'snap-x snap-mandatory cursor-grab'
             }`}
           >

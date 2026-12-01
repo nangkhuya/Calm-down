@@ -208,7 +208,7 @@ export function HorizontalCardCarousel<T extends HorizontalCarouselItem>({
         tabIndex={0}
         aria-roledescription="carousel"
         aria-label={ariaLabel}
-        className={`no-scrollbar flex items-stretch gap-3.5 overflow-x-auto overscroll-x-contain py-3 pb-6 focus-visible:outline-none sm:gap-5 lg:gap-6 ${trackBleedClassName} ${
+        className={`no-scrollbar relative flex items-stretch gap-3.5 overflow-x-auto overscroll-x-contain py-3 pb-6 focus-visible:outline-none sm:gap-5 lg:gap-6 ${trackBleedClassName} ${
           isDragging ? 'cursor-grabbing select-none snap-none' : 'snap-x snap-mandatory cursor-grab'
         }`}
       >
