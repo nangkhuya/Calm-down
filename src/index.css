@@ -748,6 +748,51 @@
   animation: bookPageSoftReveal 640ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+@keyframes mn10SealProgressSweep {
+  0% {
+    stroke-dashoffset: var(--ring-circumference, 106.814);
+    opacity: 0.35;
+  }
+  4% {
+    opacity: 1;
+  }
+  96% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.72;
+  }
+}
+
+@keyframes mn10SealBeadOrbit {
+  0% {
+    transform: rotate(0deg);
+    opacity: 0.25;
+  }
+  4% {
+    opacity: 0.95;
+  }
+  96% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: rotate(360deg);
+    opacity: 0.35;
+  }
+}
+
+.animate-mn10-ring-sweep {
+  animation: mn10SealProgressSweep var(--ring-duration, 30000ms) linear forwards;
+  will-change: stroke-dashoffset, opacity;
+}
+
+.animate-mn10-bead-orbit {
+  transform-origin: 19px 19px;
+  animation: mn10SealBeadOrbit var(--ring-duration, 30000ms) linear forwards;
+  will-change: transform, opacity;
+}
+
 #antam-journal-print-root {
   display: none;
 }

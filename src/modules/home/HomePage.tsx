@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { Cloud, Feather, Heart, Wind } from 'lucide-react';
-import { NowClock, Seal } from '../../components/artwork/index.ts';
+import { NowClock, SealProgressRing } from '../../components/artwork/index.ts';
 import { DhammapadaModal } from '../../components/dhammapada/DhammapadaModal.tsx';
 import { getDailyDhammapadaVerse } from '../../data/dhammapada.ts';
 import {
@@ -133,8 +133,12 @@ export const HomePage: React.FC = () => {
               {greeting}
             </h1>
             <div className="mt-2 flex items-start gap-2.5 text-sm text-ink-soft sm:mt-2.5 sm:text-base">
-              <div className="mt-0.5 shrink-0">
-                <Seal size="sm" />
+              <div className="-mt-1.5 shrink-0">
+                <SealProgressRing
+                  cycleKey={mn10Index}
+                  durationMs={MN10_ROTATION_INTERVAL_MS}
+                  reducedMotion={prefersReduced}
+                />
               </div>
               <div className="min-w-0 flex-1" aria-live="polite">
                 <AnimatePresence mode="wait">
