@@ -93,7 +93,7 @@ export default defineConfig(() => {
       tailwindcss(),
       appVersionManifestPlugin(appBuildTime),
       VitePWA({
-        registerType: 'autoUpdate',
+        registerType: 'prompt',
         includeAssets: [
           'icon.svg',
           'apple-touch-icon.png',

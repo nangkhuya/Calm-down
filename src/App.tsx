@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { BrowserRouter, HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AppShell } from './components/layout/AppShell.tsx';
+import { AppErrorBoundary } from './components/feedback/AppErrorBoundary.tsx';
+import { PWAUpdatePrompt } from './components/feedback/PWAUpdatePrompt.tsx';
 import { FeedbackWidget } from './components/FeedbackWidget.tsx';
 import { PinLockScreen } from './components/safety/PinLockScreen.tsx';
 import { WelcomeScreen } from './components/welcome/WelcomeScreen.tsx';
@@ -149,9 +151,12 @@ export default function App() {
         <MindfulnessBellProvider>
           <RouterComponent>
             <AppUpdateProvider>
-              <WelcomeProvider>
-                <AppRoutes />
-              </WelcomeProvider>
+              <AppErrorBoundary>
+                <WelcomeProvider>
+                  <AppRoutes />
+                </WelcomeProvider>
+              </AppErrorBoundary>
+              <PWAUpdatePrompt />
             </AppUpdateProvider>
           </RouterComponent>
         </MindfulnessBellProvider>

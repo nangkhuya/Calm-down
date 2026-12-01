@@ -1,75 +1,95 @@
-import React, { useEffect, useState } from 'react';
-import { CheckCircle2, X } from 'lucide-react';
-import { registerSW } from 'virtual:pwa-register';
+import React, { useEffect } from 'react';
+import { RefreshCw } from 'lucide-react';
 import { useAppUpdate } from '../../hooks/useAppUpdate.tsx';
-import { isStandaloneHtml } from '../../utils/standaloneAssets.ts';
-
-export const SW_NEED_REFRESH_EVENT = 'antam:sw-need-refresh';
+import { useMindfulnessBellDeferral } from '../../hooks/useMindfulnessBell.tsx';
 
 export const PWAUpdatePrompt: React.FC = () => {
-  const { autoUpdateEnabled } = useAppUpdate();
-  const [needRefresh, setNeedRefresh] = useState(false);
-  const [updateFn, setUpdateFn] = useState<((reloadPage?: boolean) => Promise<void>) | null>(null);
+  const {
+    restartPromptOpen,
+    restartRequiredReason,
+    isApplyingRestart,
+    pendingVersion,
+    confirmRestartUpdate,
+    dismissRestartPrompt,
+  } = useAppUpdate();
+
+  useMindfulnessBellDeferral('app-update-prompt', restartPromptOpen);
 
   useEffect(() => {
-    if (isStandaloneHtml()) return;
-    const updateSW = registerSW({
-      onNeedRefresh() {
-        setNeedRefresh(true);
-        window.dispatchEvent(new CustomEvent(SW_NEED_REFRESH_EVENT));
-      },
-      onOfflineReady() {
-        // Silent offline readiness; no noisy popup on first visit
-      },
-    });
-    setUpdateFn(() => updateSW);
-  }, []);
+    if (!restartPromptOpen || restartRequiredReason === 'error-recovery') return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !isApplyingRestart) {
+        dismissRestartPrompt();
+      }
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [dismissRestartPrompt, isApplyingRestart, restartPromptOpen, restartRequiredReason]);
 
-  if (!needRefresh || !updateFn || autoUpdateEnabled) return null;
+  if (!restartPromptOpen) return null;
+
+  const isErrorRecovery = restartRequiredReason === 'error-recovery';
 
   return (
     <div
-      role="status"
-      className="zen-card fixed bottom-20 right-4 z-40 max-w-xs border-sage/35 bg-mist p-4 md:bottom-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--backdrop-scrim)] p-4 backdrop-blur-xs"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="app-restart-update-title"
+      aria-describedby="app-restart-update-desc"
     >
-      <div className="flex items-start justify-between gap-2">
-        <div className="flex items-start gap-2.5">
-          <CheckCircle2
-            className="mt-0.5 h-5 w-5 shrink-0 text-sage-deep"
-            strokeWidth={1.5}
+      <div className="zen-card w-full max-w-md p-6 sm:p-7">
+        <div className="flex items-start gap-3">
+          <span
             aria-hidden="true"
-          />
-          <div>
-            <p className="text-sm font-medium text-ink">Đã có phiên bản mới của AN TÂM</p>
-            <p className="mt-1 text-xs text-ink-soft">
-              Dữ liệu cá nhân trên máy bạn vẫn được giữ nguyên vẹn.
+            className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-sage/35 bg-mist text-sage-deep"
+          >
+            <RefreshCw
+              className={`h-4 w-4 ${isApplyingRestart ? 'animate-spin' : ''}`}
+              strokeWidth={1.7}
+            />
+          </span>
+          <div className="min-w-0">
+            <h2
+              id="app-restart-update-title"
+              className="font-serif-zen text-2xl font-medium leading-snug text-ink"
+            >
+              Cần khởi động lại ứng dụng để cập nhật phiên bản
+            </h2>
+            <p
+              id="app-restart-update-desc"
+              className="mt-2.5 text-sm leading-relaxed text-ink-soft"
+            >
+              {isErrorRecovery
+                ? 'Phiên bản đang mở cần được khởi động lại để đồng bộ với bản cập nhật mới và tránh lỗi hiển thị. Nhấn OK để cập nhật ngay — dữ liệu cá nhân trên thiết bị vẫn được giữ nguyên vẹn.'
+                : `${
+                    pendingVersion ? `Phiên bản mới v${pendingVersion} đã sẵn sàng. ` : ''
+                  }Nhấn OK để cập nhật ngay và khởi động lại ứng dụng. Dữ liệu cá nhân trên thiết bị vẫn được giữ nguyên vẹn.`}
             </p>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={() => setNeedRefresh(false)}
-          aria-label="Đóng thông báo cập nhật"
-          className="zen-btn-glass min-h-[36px] min-w-[36px] shrink-0 text-ink-faint hover:text-ink"
-        >
-          <X className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-        </button>
-      </div>
-      <div className="mt-3 flex items-center gap-2 pl-7">
-        <button
-          type="button"
-          onClick={() => void updateFn(true)}
-          className="zen-btn-primary !min-h-[40px] px-4 py-1.5 text-xs"
-        >
-          Cập nhật
-        </button>
-        <button
-          type="button"
-          onClick={() => setNeedRefresh(false)}
-          className="zen-btn-link !min-h-[40px] px-3 text-xs text-ink-soft"
-        >
-          Để sau
-        </button>
+
+        <div className="mt-6 flex items-center justify-end gap-3">
+          {!isErrorRecovery && (
+            <button
+              type="button"
+              disabled={isApplyingRestart}
+              onClick={dismissRestartPrompt}
+              className="zen-btn-secondary px-4 text-sm disabled:opacity-50"
+            >
+              Để sau
+            </button>
+          )}
+          <button
+            type="button"
+            disabled={isApplyingRestart}
+            onClick={() => void confirmRestartUpdate()}
+            aria-label="OK — Cập nhật ngay và khởi động lại ứng dụng"
+            className="zen-btn-primary min-w-[96px] px-5 text-sm disabled:opacity-70"
+          >
+            {isApplyingRestart ? 'Đang cập nhật…' : 'OK'}
+          </button>
+        </div>
       </div>
     </div>
   );

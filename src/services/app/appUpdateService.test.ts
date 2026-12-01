@@ -210,5 +210,42 @@ test('canAttemptAutoReload allows retries after cooldown and caps max attempts',
   }
 });
 
+test('pending restart update storage persists until explicitly cleared or applied', async () => {
+  const {
+    clearPendingRestartUpdate,
+    readPendingRestartUpdate,
+    savePendingRestartUpdate,
+  } = await import('./appUpdateService.ts');
+  const storage = createMemoryStorage();
 
+  assert.equal(readPendingRestartUpdate(storage), null);
 
+  savePendingRestartUpdate(
+    { version: '1.2.3', buildTime: '2026-12-01T11:00:00.000Z' },
+    storage,
+    new Date('2026-12-01T11:01:00.000Z')
+  );
+  const pending = readPendingRestartUpdate(storage);
+  assert.ok(pending);
+  assert.equal(pending.version, '1.2.3');
+  assert.equal(pending.buildTime, '2026-12-01T11:00:00.000Z');
+
+  clearPendingRestartUpdate(storage);
+  assert.equal(readPendingRestartUpdate(storage), null);
+});
+
+test('isChunkOrModuleLoadError recognizes stale bundle and CSS preload errors', async () => {
+  const { isChunkOrModuleLoadError } = await import('./appUpdateService.ts');
+
+  assert.equal(
+    isChunkOrModuleLoadError(new Error('Failed to fetch dynamically imported module: /assets/foo.js')),
+    true
+  );
+  assert.equal(
+    isChunkOrModuleLoadError({ name: 'ChunkLoadError', message: 'Loading chunk 12 failed' }),
+    true
+  );
+  assert.equal(isChunkOrModuleLoadError('Unable to preload CSS for /assets/style.css'), true);
+  assert.equal(isChunkOrModuleLoadError(new Error('Regular validation error')), false);
+  assert.equal(isChunkOrModuleLoadError(null), false);
+});

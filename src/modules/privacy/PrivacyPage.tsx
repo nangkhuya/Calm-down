@@ -497,9 +497,6 @@ export const PrivacyPage: React.FC = () => {
             <div className="mt-1 font-mono-tabular text-sm font-medium text-ink">
               v{activeVersion}
             </div>
-            <div className="mt-0.5 font-mono-tabular text-[11px] text-ink-soft">
-              Từ v{versionSummary.baseVersion} · {versionSummary.totalChanges} thay đổi
-            </div>
           </div>
 
           <div className="rounded-xl border border-hairline bg-paper/70 px-3.5 py-2.5">

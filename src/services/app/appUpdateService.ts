@@ -45,6 +45,15 @@ export const APP_UPDATE_CHECK_STORAGE_KEY = 'antam:app-update-check:v1';
 export const APP_JUST_UPDATED_SESSION_KEY = 'antam:app-just-updated:v1';
 export const APP_AUTO_UPDATE_STORAGE_KEY = 'antam:app-auto-update:v1';
 export const APP_AUTO_RELOAD_ATTEMPT_KEY = 'antam:auto-update-reloaded-target:v1';
+export const APP_PENDING_RESTART_KEY = 'antam:pending-restart-update:v1';
+export const APP_SESSION_ACTIVE_KEY = 'antam:session-active:v1';
+export const APP_BOOT_APPLIED_KEY = 'antam:boot-applied-once:v1';
+
+export interface PendingRestartUpdate {
+  version: string;
+  buildTime: string;
+  detectedAt: string;
+}
 
 const FALLBACK_BUILD_TIME = '2026-12-01T00:00:00.000Z';
 
@@ -77,6 +86,91 @@ export function getUpdateTargetSignature(target: Partial<AppBuildInfo> | null | 
   const version = typeof target.version === 'string' ? target.version.trim() : '';
   const buildTime = typeof target.buildTime === 'string' ? target.buildTime.trim() : '';
   return `${version}::${buildTime}`;
+}
+
+export function readPendingRestartUpdate(storage?: Storage): PendingRestartUpdate | null {
+  const store =
+    storage ?? (typeof window !== 'undefined' ? window.localStorage : null);
+  if (!store) return null;
+  try {
+    const raw = store.getItem(APP_PENDING_RESTART_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<PendingRestartUpdate>;
+    if (typeof parsed.version !== 'string' || !parsed.version.trim()) {
+      return null;
+    }
+    return {
+      version: parsed.version.trim(),
+      buildTime: typeof parsed.buildTime === 'string' ? parsed.buildTime.trim() : '',
+      detectedAt:
+        typeof parsed.detectedAt === 'string' ? parsed.detectedAt : new Date().toISOString(),
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function savePendingRestartUpdate(
+  target: Partial<AppBuildInfo> | null | undefined,
+  storage?: Storage,
+  now = new Date()
+): void {
+  const store =
+    storage ?? (typeof window !== 'undefined' ? window.localStorage : null);
+  if (!store) return;
+  const version = typeof target?.version === 'string' ? target.version.trim() : '';
+  if (!version) return;
+  try {
+    const record: PendingRestartUpdate = {
+      version,
+      buildTime: typeof target?.buildTime === 'string' ? target.buildTime.trim() : '',
+      detectedAt: now.toISOString(),
+    };
+    store.setItem(APP_PENDING_RESTART_KEY, JSON.stringify(record));
+  } catch {
+    // Ignore storage quota errors gracefully
+  }
+}
+
+export function clearPendingRestartUpdate(storage?: Storage): void {
+  const store =
+    storage ?? (typeof window !== 'undefined' ? window.localStorage : null);
+  if (!store) return;
+  try {
+    store.removeItem(APP_PENDING_RESTART_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+const CHUNK_LOAD_ERROR_PATTERNS = [
+  'chunkloaderror',
+  'loading chunk',
+  'failed to fetch dynamically imported module',
+  'error loading dynamically imported module',
+  'importing a module script failed',
+  'failed to load module script',
+  'unable to preload css',
+  'loading css chunk',
+];
+
+export function isChunkOrModuleLoadError(err: unknown): boolean {
+  if (!err) return false;
+  const name =
+    typeof err === 'object' && 'name' in err && typeof (err as { name?: unknown }).name === 'string'
+      ? (err as { name: string }).name
+      : '';
+  const message =
+    typeof err === 'string'
+      ? err
+      : typeof err === 'object' &&
+          'message' in err &&
+          typeof (err as { message?: unknown }).message === 'string'
+        ? (err as { message: string }).message
+        : '';
+  const combined = `${name} ${message}`.toLowerCase();
+  if (!combined.trim()) return false;
+  return CHUNK_LOAD_ERROR_PATTERNS.some((pattern) => combined.includes(pattern));
 }
 
 const AUTO_RELOAD_COOLDOWN_MS = 15_000;
@@ -302,7 +396,9 @@ async function waitForInstallingWorker(
   });
 }
 
-async function activateWaitingWorker(registration: ServiceWorkerRegistration): Promise<void> {
+export async function activateWaitingWorker(
+  registration: ServiceWorkerRegistration
+): Promise<void> {
   const waiting = registration.waiting;
   if (!waiting) return;
 
@@ -321,7 +417,7 @@ async function activateWaitingWorker(registration: ServiceWorkerRegistration): P
   });
 }
 
-async function clearCachedShellEntry(): Promise<void> {
+export async function clearCachedShellEntry(): Promise<void> {
   if (typeof window === 'undefined' || !('caches' in window)) return;
   try {
     const names = await window.caches.keys();
@@ -434,6 +530,7 @@ export async function checkForAppUpdate(
   if (hasPendingSwUpdate || hasNewerManifest) {
     const latest = remoteBuild ?? current;
     if (options.applyIfAvailable) {
+      clearPendingRestartUpdate(options.storage);
       saveStoredUpdateCheck(
         { checkedAt, version: latest.version, buildTime: latest.buildTime },
         options.storage

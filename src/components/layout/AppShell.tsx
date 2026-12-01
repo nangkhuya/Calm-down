@@ -5,7 +5,6 @@ import {
   MobileBottomNavigation,
 } from '../navigation/Navigation.tsx';
 import { OfflineIndicator } from '../feedback/OfflineIndicator.tsx';
-import { PWAUpdatePrompt } from '../feedback/PWAUpdatePrompt.tsx';
 import { ReminderBanner } from '../../modules/reminders/ReminderBanner.tsx';
 import { MindfulPauseModal } from '../../modules/reminders/MindfulPauseModal.tsx';
 import { WorryTimeReminderBanner } from '../../modules/self-care/worry-time/WorryTimeReminderBanner.tsx';
@@ -39,7 +38,6 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       </div>
       <MobileBottomNavigation />
       <DistressFloatingButton />
-      <PWAUpdatePrompt />
       <MindfulPauseModal />
       <MindfulnessBellPopup />
     </div>
