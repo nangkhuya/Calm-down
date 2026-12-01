@@ -47,10 +47,84 @@ export function getHomeGreetingByHour(hour: number): string {
   return 'Đêm yên';
 }
 
-export interface HomeMonkIllustration {
+export interface HomeMonkGalleryItem {
   src: string;
   alt: string;
+}
+
+export interface HomeMonkIllustration extends HomeMonkGalleryItem {
   period: 'morning' | 'noon' | 'afternoon' | 'evening' | 'night' | 'late-night';
+}
+
+export const HOME_MONK_ROTATION_INTERVAL_MS = 5 * 60 * 1000;
+
+export const HOME_MONK_SEQUENCE: readonly HomeMonkGalleryItem[] = [
+  {
+    src: '/assets/monks/monk-morning.png',
+    alt: 'Chú tiểu quét lá buổi sáng',
+  },
+  {
+    src: '/assets/monks/monk-sunrise.png',
+    alt: 'Chú tiểu đón ánh nắng bình an',
+  },
+  {
+    src: '/assets/monks/monk-namaste.png',
+    alt: 'Chú tiểu chắp tay chào an lạc',
+  },
+  {
+    src: '/assets/monks/monk-bench.png',
+    alt: 'Chú tiểu ngồi ghế đá ngắm mây',
+  },
+  {
+    src: '/assets/monks/monk-lotus-walk.png',
+    alt: 'Chú tiểu bước nhẹ nâng đóa sen',
+  },
+  {
+    src: '/assets/monks/monk-tea.png',
+    alt: 'Chú tiểu thảnh thơi rót trà',
+  },
+  {
+    src: '/assets/monks/monk-read.png',
+    alt: 'Chú tiểu lặng lẽ đọc sách',
+  },
+  {
+    src: '/assets/monks/monk-lotus-sit.png',
+    alt: 'Chú tiểu chắp tay tĩnh tọa',
+  },
+  {
+    src: '/assets/monks/monk-saffron.png',
+    alt: 'Chú tiểu ngồi thiền trên lá sen',
+  },
+  {
+    src: '/assets/monks/monk-meditate.png',
+    alt: 'Chú tiểu ngồi thiền bên hương trầm',
+  },
+  {
+    src: '/assets/monks/monk-night.png',
+    alt: 'Chú tiểu nghỉ ngơi an yên',
+  },
+];
+
+export function getInitialHomeMonkIndex(
+  now: Date = new Date(),
+  total: number = HOME_MONK_SEQUENCE.length
+): number {
+  if (total <= 0) return 0;
+  return Math.floor(now.getTime() / HOME_MONK_ROTATION_INTERVAL_MS) % total;
+}
+
+export function getNextHomeMonkIndex(
+  currentIndex: number,
+  total: number = HOME_MONK_SEQUENCE.length
+): number {
+  if (total <= 0) return 0;
+  return (((currentIndex + 1) % total) + total) % total;
+}
+
+export function getHomeMonkByIndex(index: number): HomeMonkGalleryItem {
+  const total = HOME_MONK_SEQUENCE.length;
+  const safeIndex = ((Math.floor(index) % total) + total) % total;
+  return HOME_MONK_SEQUENCE[safeIndex] ?? HOME_MONK_SEQUENCE[0];
 }
 
 export function getHomeMonkByHour(hour: number): HomeMonkIllustration {

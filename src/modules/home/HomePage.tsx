@@ -19,10 +19,13 @@ import {
   type PracticeVisualConfig,
 } from './PracticeDockGrid.tsx';
 import {
+  HOME_MONK_ROTATION_INTERVAL_MS,
   formatLatestCheckInLine,
   getHomeDateMeta,
   getHomeGreetingByHour,
-  getHomeMonkByHour,
+  getHomeMonkByIndex,
+  getInitialHomeMonkIndex,
+  getNextHomeMonkIndex,
 } from './homeHelpers.ts';
 
 const PRACTICE_VISUALS: Record<string, PracticeVisualConfig> = {
@@ -59,10 +62,14 @@ export const HomePage: React.FC = () => {
     (typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
-  const now = useMemo(() => new Date(), []);
+  const [now, setNow] = useState(() => new Date());
+  const [monkIndex, setMonkIndex] = useState(() =>
+    getInitialHomeMonkIndex(new Date())
+  );
+
   const dateMeta = useMemo(() => getHomeDateMeta(now), [now]);
   const greeting = useMemo(() => getHomeGreetingByHour(now.getHours()), [now]);
-  const monkVisual = useMemo(() => getHomeMonkByHour(now.getHours()), [now]);
+  const monkVisual = useMemo(() => getHomeMonkByIndex(monkIndex), [monkIndex]);
   const dailyVerse = useMemo(() => getDailyDhammapadaVerse(now), [now]);
   const activeContemplation =
     MN10_CONTEMPLATIONS[mn10Index] ?? MN10_CONTEMPLATIONS[0];
@@ -73,6 +80,20 @@ export const HomePage: React.FC = () => {
       PRACTICE_EXERCISES[0],
     []
   );
+
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      setNow(new Date());
+    }, 60_000);
+    return () => window.clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setMonkIndex((prev) => getNextHomeMonkIndex(prev));
+    }, HOME_MONK_ROTATION_INTERVAL_MS);
+    return () => window.clearTimeout(timer);
+  }, [monkIndex]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -111,14 +132,23 @@ export const HomePage: React.FC = () => {
           style={staggerStyle(0)}
           className="animate-stagger-enter flex items-center gap-4 pt-1 sm:gap-7"
         >
-          <div className="w-24 shrink-0 select-none sm:w-32 md:w-36">
-            <img
-              src={monkVisual.src}
-              alt={monkVisual.alt}
-              referrerPolicy="no-referrer"
-              draggable={false}
-              className="h-auto w-full object-contain transition-[filter] duration-300 dark:drop-shadow-[0_0_12px_rgba(237,230,216,0.14)]"
-            />
+          <div className="flex h-28 w-24 shrink-0 select-none items-center justify-center sm:h-36 sm:w-32 md:h-40 md:w-36">
+            <AnimatePresence mode="wait">
+              <motion.img
+                key={monkVisual.src}
+                src={monkVisual.src}
+                alt={monkVisual.alt}
+                referrerPolicy="no-referrer"
+                draggable={false}
+                initial={prefersReduced ? { opacity: 1 } : { opacity: 0, scale: 0.97 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
+                transition={
+                  prefersReduced ? { duration: 0.01 } : { duration: 0.45, ease: 'easeOut' }
+                }
+                className="max-h-full max-w-full object-contain transition-[filter] duration-300 dark:drop-shadow-[0_0_12px_rgba(237,230,216,0.14)]"
+              />
+            </AnimatePresence>
           </div>
 
           <div className="min-w-0 flex-1">

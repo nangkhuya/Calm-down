@@ -2,12 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import type { EmotionCheckInEntry } from '../../types/selfCare.ts';
 import {
+  HOME_MONK_ROTATION_INTERVAL_MS,
+  HOME_MONK_SEQUENCE,
   formatLatestCheckInLine,
   formatRelativeTimeVi,
   formatVietnameseDateLabel,
   getHomeDateMeta,
   getHomeGreetingByHour,
   getHomeMonkByHour,
+  getHomeMonkByIndex,
+  getInitialHomeMonkIndex,
+  getNextHomeMonkIndex,
 } from './homeHelpers.ts';
 
 test('formatVietnameseDateLabel formats weekday and DD.MM in uppercase Vietnamese', () => {
@@ -62,6 +67,23 @@ test('getHomeMonkByHour maps morning, noon, afternoon, evening, night, and late-
   assert.equal(getHomeMonkByHour(19).src, '/assets/monks/monk-meditate.png');
   assert.equal(getHomeMonkByHour(22).src, '/assets/monks/monk-night.png');
   assert.equal(getHomeMonkByHour(2).src, '/assets/monks/monk-meditate.png');
+});
+
+test('HOME_MONK_SEQUENCE rotates sequentially every 5 minutes across all 11 monks', () => {
+  assert.equal(HOME_MONK_ROTATION_INTERVAL_MS, 5 * 60 * 1000);
+  assert.equal(HOME_MONK_SEQUENCE.length, 11);
+
+  const uniqueSrcs = new Set(HOME_MONK_SEQUENCE.map((m) => m.src));
+  assert.equal(uniqueSrcs.size, 11);
+
+  assert.equal(getNextHomeMonkIndex(0), 1);
+  assert.equal(getNextHomeMonkIndex(HOME_MONK_SEQUENCE.length - 1), 0);
+  assert.equal(getHomeMonkByIndex(HOME_MONK_SEQUENCE.length).src, HOME_MONK_SEQUENCE[0].src);
+
+  const slot0 = new Date(0);
+  const slot1 = new Date(HOME_MONK_ROTATION_INTERVAL_MS);
+  assert.equal(getInitialHomeMonkIndex(slot0), 0);
+  assert.equal(getInitialHomeMonkIndex(slot1), 1);
 });
 
 test('formatRelativeTimeVi returns gentle relative time phrases in Vietnamese', () => {
