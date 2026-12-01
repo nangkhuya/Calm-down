@@ -16,6 +16,8 @@ interface HomeTodayWidgetCardProps {
   activeContemplation: Mn10ContemplationItem;
   mn10Index: number;
   onAdvanceContemplation: () => void;
+  onOpenDailySutra?: () => void;
+  showDailySutraHint?: boolean;
   prefersReduced: boolean;
   style?: React.CSSProperties;
 }
@@ -28,6 +30,8 @@ export const HomeTodayWidgetCard: React.FC<HomeTodayWidgetCardProps> = ({
   activeContemplation,
   mn10Index,
   onAdvanceContemplation,
+  onOpenDailySutra,
+  showDailySutraHint = false,
   prefersReduced,
   style,
 }) => {
@@ -211,24 +215,108 @@ export const HomeTodayWidgetCard: React.FC<HomeTodayWidgetCardProps> = ({
       aria-label={isHero ? undefined : 'Widget 1: Ngày giờ và câu quán niệm MN 10'}
       className={containerClass}
     >
-      <div className={monkBoxClass}>
-        <AnimatePresence mode="wait">
-          <motion.img
-            key={monkVisual.src}
-            src={monkVisual.src}
-            alt={monkVisual.alt}
-            referrerPolicy="no-referrer"
-            draggable={false}
-            initial={prefersReduced ? { opacity: 1 } : { opacity: 0, scale: 0.97 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
-            transition={
-              prefersReduced ? { duration: 0.01 } : { duration: 0.45, ease: 'easeOut' }
-            }
-            className={`max-h-full max-w-full object-contain transition-[filter] duration-300 dark:drop-shadow-[0_0_12px_rgba(237,230,216,0.14)] ${
-              monkVisual.darkInvert ? 'dark:invert-[0.88] dark:sepia-[0.1]' : ''
-            }`}
-          />
+      <div className={`${monkBoxClass} relative`}>
+        {onOpenDailySutra ? (
+          <button
+            type="button"
+            onClick={onOpenDailySutra}
+            aria-label="Mở Kinh Pháp Cú hôm nay"
+            title="Chạm vào chú tiểu để xem Kinh Pháp Cú hôm nay"
+            className="group relative flex h-full w-full cursor-pointer items-center justify-center rounded-2xl transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98]"
+          >
+            <AnimatePresence mode="wait">
+              <motion.img
+                key={monkVisual.src}
+                src={monkVisual.src}
+                alt={monkVisual.alt}
+                referrerPolicy="no-referrer"
+                draggable={false}
+                initial={prefersReduced ? { opacity: 1 } : { opacity: 0, scale: 0.97 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
+                transition={
+                  prefersReduced ? { duration: 0.01 } : { duration: 0.45, ease: 'easeOut' }
+                }
+                className={`max-h-full max-w-full object-contain transition-[filter] duration-300 dark:drop-shadow-[0_0_12px_rgba(237,230,216,0.14)] ${
+                  monkVisual.darkInvert ? 'dark:invert-[0.88] dark:sepia-[0.1]' : ''
+                }`}
+              />
+            </AnimatePresence>
+          </button>
+        ) : (
+          <AnimatePresence mode="wait">
+            <motion.img
+              key={monkVisual.src}
+              src={monkVisual.src}
+              alt={monkVisual.alt}
+              referrerPolicy="no-referrer"
+              draggable={false}
+              initial={prefersReduced ? { opacity: 1 } : { opacity: 0, scale: 0.97 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
+              transition={
+                prefersReduced ? { duration: 0.01 } : { duration: 0.45, ease: 'easeOut' }
+              }
+              className={`max-h-full max-w-full object-contain transition-[filter] duration-300 dark:drop-shadow-[0_0_12px_rgba(237,230,216,0.14)] ${
+                monkVisual.darkInvert ? 'dark:invert-[0.88] dark:sepia-[0.1]' : ''
+              }`}
+            />
+          </AnimatePresence>
+        )}
+
+        <AnimatePresence>
+          {onOpenDailySutra && showDailySutraHint && (
+            <motion.button
+              key="daily-sutra-hint"
+              type="button"
+              onClick={onOpenDailySutra}
+              aria-label="Lời kinh hôm nay — chạm để đọc bài kệ Kinh Pháp Cú"
+              initial={{ opacity: 0, y: 6, scale: 0.92 }}
+              animate={{
+                opacity: 1,
+                y: 0,
+                scale: [1, 1.03, 1, 1.02, 1, 1],
+                rotate: [0, -4.5, 4.5, -3.5, 3.5, -1.8, 0],
+              }}
+              exit={{
+                opacity: 0,
+                scale: 0.9,
+                y: -4,
+                transition: { duration: 0.2, ease: 'easeIn' },
+              }}
+              transition={{
+                opacity: { duration: 0.35, ease: 'easeOut' },
+                y: { duration: 0.35, ease: 'easeOut' },
+                scale: {
+                  duration: 1.15,
+                  times: [0, 0.2, 0.4, 0.6, 0.8, 1],
+                  delay: 0.35,
+                  repeat: Infinity,
+                  repeatDelay: 5.5,
+                  ease: 'easeInOut',
+                },
+                rotate: {
+                  duration: 1.15,
+                  times: [0, 0.18, 0.36, 0.54, 0.72, 0.88, 1],
+                  delay: 0.35,
+                  repeat: Infinity,
+                  repeatDelay: 5.5,
+                  ease: 'easeInOut',
+                },
+              }}
+              className="absolute -bottom-3 left-0 z-20 inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-sage/35 bg-surface px-3 py-1 text-[11.5px] font-medium tracking-[0.01em] text-ink shadow-[0_8px_20px_-6px_rgba(80,65,40,0.24)] transition-colors hover:border-sage-deep/50 hover:bg-mist/85 dark:shadow-[0_8px_20px_-6px_rgba(0,0,0,0.55)] sm:-bottom-2.5 sm:left-1/2 sm:-translate-x-1/2"
+            >
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-[5px] left-6 h-2 w-2 rotate-45 border-l border-t border-sage/35 bg-surface sm:left-1/2 sm:-translate-x-1/2"
+              />
+              <span
+                aria-hidden="true"
+                className="h-1.5 w-1.5 shrink-0 rounded-full bg-seal"
+              />
+              <span>lời kinh hôm nay</span>
+            </motion.button>
+          )}
         </AnimatePresence>
       </div>
 

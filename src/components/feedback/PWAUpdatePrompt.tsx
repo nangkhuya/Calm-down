@@ -69,21 +69,21 @@ export const PWAUpdatePrompt: React.FC = () => {
                   mass: 0.85,
                 }
           }
-          className="fixed right-3 top-[calc(4.15rem+env(safe-area-inset-top))] z-[110] w-[min(356px,calc(100vw-1.5rem))] sm:right-5 sm:top-[calc(4.75rem+env(safe-area-inset-top))]"
+          className="fixed right-3 top-[calc(4.15rem+env(safe-area-inset-top))] z-[110] w-[min(308px,calc(100vw-1.5rem))] sm:right-5 sm:top-[calc(4.75rem+env(safe-area-inset-top))]"
         >
-          <div className="overflow-hidden rounded-[22px] border border-hairline bg-surface/94 text-ink shadow-[0_22px_52px_-14px_rgba(43,42,38,0.24),0_4px_14px_-4px_rgba(43,42,38,0.08)] backdrop-blur-2xl dark:shadow-[0_24px_54px_-12px_rgba(0,0,0,0.68),0_4px_16px_-4px_rgba(0,0,0,0.4)]">
+          <div className="overflow-hidden rounded-[18px] border border-hairline bg-surface/94 text-ink shadow-[0_18px_42px_-14px_rgba(43,42,38,0.22),0_4px_12px_-4px_rgba(43,42,38,0.08)] backdrop-blur-2xl dark:shadow-[0_20px_44px_-12px_rgba(0,0,0,0.65),0_4px_14px_-4px_rgba(0,0,0,0.38)]">
             {/* Compact notification header aligned with ReminderBanner */}
-            <div className="flex items-center gap-2 px-4 pt-3">
+            <div className="flex items-center gap-2 px-3.5 pt-2.5">
               <span
                 aria-hidden="true"
-                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[10px] border border-hairline bg-mist text-sage-deep"
+                className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[8px] border border-hairline bg-mist text-sage-deep"
               >
                 <RefreshCw
-                  className={`h-3.5 w-3.5 ${isApplyingRestart ? 'animate-spin' : ''}`}
+                  className={`h-3 w-3 ${isApplyingRestart ? 'animate-spin' : ''}`}
                   strokeWidth={1.75}
                 />
               </span>
-              <div className="flex min-w-0 items-center gap-1.5 text-[11px] text-ink-faint">
+              <div className="flex min-w-0 items-center gap-1.5 text-[10.5px] text-ink-faint">
                 <span className="shrink-0 whitespace-nowrap font-semibold uppercase tracking-[0.14em] text-ink-soft">
                   AN TÂM
                 </span>
@@ -95,29 +95,29 @@ export const PWAUpdatePrompt: React.FC = () => {
             </div>
 
             {/* Compact body */}
-            <div className="px-4 pb-3.5 pt-2">
+            <div className="px-3.5 pb-3 pt-1.5">
               <h2
                 id="app-restart-update-title"
-                className="font-serif-zen text-[1.1875rem] font-medium leading-snug text-ink"
+                className="font-serif-zen text-[1.0625rem] font-medium leading-snug text-ink"
               >
                 {isErrorRecovery ? 'Cần đồng bộ lại phiên bản' : 'Đã có phiên bản mới'}
               </h2>
               <p
                 id="app-restart-update-desc"
-                className="mt-1 text-[13px] leading-relaxed text-ink-soft"
+                className="mt-0.5 text-[12px] leading-relaxed text-ink-soft"
               >
                 {isErrorRecovery
-                  ? 'Khởi động lại để đồng bộ bản mới và tránh lỗi hiển thị. Dữ liệu vẫn được giữ nguyên.'
-                  : 'Cập nhật ngay để dùng bản mới nhất. Dữ liệu trên thiết bị vẫn được giữ nguyên.'}
+                  ? 'Khởi động lại để đồng bộ bản mới. Dữ liệu vẫn được giữ nguyên.'
+                  : 'Dữ liệu trên thiết bị vẫn được giữ nguyên.'}
               </p>
 
-              <div className="mt-3 flex items-center justify-end gap-2">
+              <div className="mt-2.5 flex items-center justify-end gap-1.5">
                 {!isErrorRecovery && (
                   <button
                     type="button"
                     disabled={isApplyingRestart}
                     onClick={dismissRestartPrompt}
-                    className="zen-btn-secondary !min-h-[36px] whitespace-nowrap px-3.5 py-1 text-xs disabled:opacity-50"
+                    className="zen-btn-secondary !min-h-[32px] whitespace-nowrap px-3 py-1 text-[11.5px] disabled:opacity-50"
                   >
                     Để sau
                   </button>
@@ -127,7 +127,7 @@ export const PWAUpdatePrompt: React.FC = () => {
                   disabled={isApplyingRestart}
                   onClick={() => void confirmRestartUpdate()}
                   aria-label="OK — Cập nhật ngay và khởi động lại ứng dụng"
-                  className="zen-btn-primary !min-h-[36px] min-w-[76px] whitespace-nowrap px-4 py-1 text-xs disabled:opacity-70"
+                  className="zen-btn-primary !min-h-[32px] min-w-[64px] whitespace-nowrap px-3.5 py-1 text-[11.5px] disabled:opacity-70"
                 >
                   {isApplyingRestart ? 'Đang cập nhật…' : 'OK'}
                 </button>

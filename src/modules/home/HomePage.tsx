@@ -22,10 +22,13 @@ import {
   HOME_MONK_ROTATION_INTERVAL_MS,
   formatLatestCheckInLine,
   getHomeDateMeta,
+  getHomeLocalDateKey,
   getHomeMonkByIndex,
   getInitialHomeMonkIndex,
   getNextHomeMonkIndex,
   getTimeSlot,
+  hasOpenedDailyDhammapadaToday,
+  markDailyDhammapadaOpenedToday,
   pickGreeting,
   resolveGreetingDate,
 } from './homeHelpers.ts';
@@ -58,6 +61,9 @@ export const HomePage: React.FC = () => {
   const location = useLocation();
   const [latestCheckInLine, setLatestCheckInLine] = useState<string | null>(null);
   const [dhammapadaOpen, setDhammapadaOpen] = useState(false);
+  const [showDailySutraHint, setShowDailySutraHint] = useState<boolean>(
+    () => !hasOpenedDailyDhammapadaToday()
+  );
   const [mn10Index, setMn10Index] = useState(0);
 
   const prefersReduced =
@@ -125,6 +131,18 @@ export const HomePage: React.FC = () => {
     return () => window.clearTimeout(timer);
   }, [mn10Index]);
 
+  const currentDateKey = getHomeLocalDateKey(now);
+  useEffect(() => {
+    setShowDailySutraHint(!hasOpenedDailyDhammapadaToday(now));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentDateKey]);
+
+  const handleOpenDailySutra = () => {
+    markDailyDhammapadaOpenedToday(now);
+    setShowDailySutraHint(false);
+    setDhammapadaOpen(true);
+  };
+
   const handleAdvanceContemplation = () => {
     setMn10Index((prev) => {
       const next = getNextMn10Index(prev);
@@ -164,6 +182,8 @@ export const HomePage: React.FC = () => {
           activeContemplation={activeContemplation}
           mn10Index={mn10Index}
           onAdvanceContemplation={handleAdvanceContemplation}
+          onOpenDailySutra={handleOpenDailySutra}
+          showDailySutraHint={showDailySutraHint}
           prefersReduced={prefersReduced}
         />
 
@@ -173,20 +193,6 @@ export const HomePage: React.FC = () => {
           style={staggerStyle(1)}
           className="hero-focus-card animate-stagger-enter relative rounded-[20px] border border-sage/20 bg-[color-mix(in_srgb,var(--mist)_56%,var(--surface))] sm:rounded-[24px]"
         >
-          {/* Kinh Pháp Cú (hôm nay) đặt trên viền góc phải trên của thẻ */}
-          <button
-            type="button"
-            onClick={() => setDhammapadaOpen(true)}
-            aria-label="Kinh Pháp Cú (hôm nay) — mở bài kệ hôm nay"
-            className="group absolute -top-[25px] right-3.5 z-20 flex cursor-pointer flex-col items-center rounded-xl px-2 py-0.5 text-center transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-0 sm:-top-[31px] sm:right-6"
-          >
-            <span className="font-script-zen whitespace-nowrap text-xl font-semibold leading-none text-[#DF5146] transition-colors group-hover:text-[#C83D32] dark:text-[#EE786E] dark:group-hover:text-[#F59289] sm:text-[1.45rem]">
-              Kinh Pháp Cú
-            </span>
-            <span className="mt-[9px] whitespace-nowrap font-mono-tabular text-[10px] font-medium leading-none tracking-[0.06em] text-ink/85 underline-offset-2 transition-colors group-hover:text-ink group-hover:underline dark:text-ink-soft dark:group-hover:text-ink sm:mt-[10px] sm:text-[10.5px]">
-              (hôm nay)
-            </span>
-          </button>
 
           <div className="hero-focus-grid">
             <p className="hero-focus-eyebrow zen-label">Điều nhỏ cho lúc này</p>

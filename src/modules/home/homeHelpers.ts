@@ -235,3 +235,42 @@ export function formatLatestCheckInLine(
   }
   return `Lần gần nhất: ${rel} · ${labels.join(', ')}`;
 }
+
+export const DAILY_DHAMMAPADA_OPENED_KEY = 'antam:daily-dhammapada-opened:v1';
+
+export function getHomeLocalDateKey(date: Date = new Date()): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+export function hasOpenedDailyDhammapadaToday(
+  now: Date = new Date(),
+  storage?: Storage
+): boolean {
+  const targetStorage =
+    storage ??
+    (typeof window !== 'undefined' && window.localStorage ? window.localStorage : null);
+  if (!targetStorage) return false;
+  try {
+    return targetStorage.getItem(DAILY_DHAMMAPADA_OPENED_KEY) === getHomeLocalDateKey(now);
+  } catch {
+    return false;
+  }
+}
+
+export function markDailyDhammapadaOpenedToday(
+  now: Date = new Date(),
+  storage?: Storage
+): void {
+  const targetStorage =
+    storage ??
+    (typeof window !== 'undefined' && window.localStorage ? window.localStorage : null);
+  if (!targetStorage) return;
+  try {
+    targetStorage.setItem(DAILY_DHAMMAPADA_OPENED_KEY, getHomeLocalDateKey(now));
+  } catch {
+    // Ignore storage quota errors gracefully
+  }
+}
