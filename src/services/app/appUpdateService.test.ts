@@ -143,10 +143,9 @@ test('formatAppDateTime formats valid ISO timestamps and ignores invalid ones', 
   assert.equal(formatAppDateTime(null), '');
 });
 
-test('calculateVersionSummary computes version from release entries and numeric counts', async () => {
+test('calculateVersionSummary increments patch strictly per 5 cumulative changes with carry-over', async () => {
   const {
     calculateVersionSummary,
-    compareSemverVersions,
     getAllReleaseChanges,
     getGroupedReleaseHistory,
     RELEASE_CHANGES,
@@ -162,36 +161,27 @@ test('calculateVersionSummary computes version from release entries and numeric 
   assert.equal(atFive.pendingChanges, 0);
   assert.equal(atFive.nextVersion, '1.2.2');
 
-  const atSeven = calculateVersionSummary(7, '1.2.0', 5);
-  assert.equal(atSeven.version, '1.2.1');
-  assert.equal(atSeven.pendingChanges, 2);
-  assert.equal(atSeven.remainingForNextBump, 3);
+  // Exact user scenario: 13 changes (v1.2.2, 2 left to bump) + 4 more = 17 -> v1.2.3 with 2 carried over for v1.2.4
+  const beforeBatch = calculateVersionSummary(13, '1.2.0', 5);
+  assert.equal(beforeBatch.version, '1.2.2');
+  assert.equal(beforeBatch.pendingChanges, 3);
+  assert.equal(beforeBatch.remainingForNextBump, 2);
 
-  const atTen = calculateVersionSummary(10, '1.2.0', 5);
-  assert.equal(atTen.version, '1.2.2');
+  const afterBatch = calculateVersionSummary(13 + 4, '1.2.0', 5);
+  assert.equal(afterBatch.version, '1.2.3');
+  assert.equal(afterBatch.pendingChanges, 2);
+  assert.equal(afterBatch.remainingForNextBump, 3);
+  assert.equal(afterBatch.nextVersion, '1.2.4');
 
   const allChanges = getAllReleaseChanges();
   const currentSummary = calculateVersionSummary(allChanges);
   assert.ok(RELEASE_CHANGES.length >= 15);
-  assert.ok(compareSemverVersions(currentSummary.version, '1.2.4') >= 0);
-
-  const withAutoBump = calculateVersionSummary([
-    ...allChanges,
-    {
-      id: 'auto-test-bump',
-      area: 'Hệ thống',
-      summary: 'Thử nghiệm tự động tăng phiên bản.',
-      date: '01/12/2026',
-      version: currentSummary.nextVersion,
-    },
-  ]);
-  assert.equal(withAutoBump.version, currentSummary.nextVersion);
+  assert.equal(currentSummary.version, `1.2.${Math.floor(allChanges.length / 5)}`);
 
   const groups = getGroupedReleaseHistory(allChanges);
   assert.ok(groups.some((g) => g.version === '1.2.1' && g.status === 'released' && g.changes.length === 5));
   assert.ok(groups.some((g) => g.version === '1.2.2' && g.status === 'released' && g.changes.length === 5));
-  assert.ok(groups.some((g) => g.version === '1.2.4' && g.status === 'released'));
-  assert.equal(groups[0]?.version, currentSummary.version);
+  assert.ok(groups.some((g) => g.version === '1.2.3' && g.status === 'released' && g.changes.length === 5));
 
   assert.equal(resolveNewestBuildVersion('1.2.0', '1.2.1', '1.2.0'), '1.2.1');
 });

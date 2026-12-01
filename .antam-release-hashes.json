@@ -1,6 +1,25 @@
 {
-  "lastUpdatedAt": "2026-12-01T03:25:00.000Z",
-  "autoChanges": [],
+  "lastUpdatedAt": "2026-12-01T11:38:29.669Z",
+  "autoChanges": [
+    {
+      "id": "auto-1796125049664-0-e73942",
+      "area": "Vườn Tâm",
+      "summary": "Cập nhật MindGardenSection.",
+      "date": "01/12/2026"
+    },
+    {
+      "id": "auto-1796125098791-0-995e2b",
+      "area": "Cập nhật & PWA",
+      "summary": "Cập nhật appReleaseNotes.",
+      "date": "01/12/2026"
+    },
+    {
+      "id": "auto-1796125109669-0-5b2a3d",
+      "area": "Riêng tư",
+      "summary": "Cập nhật PrivacyPage.",
+      "date": "01/12/2026"
+    }
+  ],
   "fileHashes": {
     "index.html": "b9ca0e3019ad",
     "server.ts": "893c7268f77b",
@@ -70,7 +89,7 @@
     "src/modules/mindful-practice/breathingCadence.ts": "56589969886d",
     "src/modules/mindful-practice/practiceEngine.ts": "1b2e45390346",
     "src/modules/mood-checkin/moodGauge.ts": "324a34e337bd",
-    "src/modules/privacy/PrivacyPage.tsx": "dad5d5358556",
+    "src/modules/privacy/PrivacyPage.tsx": "0b9bf0fe7cc7",
     "src/modules/reminders/MindfulPauseModal.tsx": "d6fd9ba319f6",
     "src/modules/reminders/NotificationSettingsCard.tsx": "649c1dbc1ea8",
     "src/modules/reminders/ReminderBanner.tsx": "c3f9f9e1d29c",
@@ -112,7 +131,7 @@
     "src/modules/self-care/cbt/thoughtRecordData.ts": "2e7787c449c4",
     "src/modules/self-care/emotionCatalog.ts": "8f1202e4077e",
     "src/modules/self-care/mind-garden/GardenCanvas3D.tsx": "a461fdbed98a",
-    "src/modules/self-care/mind-garden/MindGardenSection.tsx": "8ae42b220cf7",
+    "src/modules/self-care/mind-garden/MindGardenSection.tsx": "f3df7bdc50ab",
     "src/modules/self-care/mind-garden/gardenAudio.ts": "246abbac0fae",
     "src/modules/self-care/mind-garden/gardenEngine.ts": "e18302940cb8",
     "src/modules/self-care/mind-garden/gardenParticles.ts": "26d2c29477a2",
@@ -143,7 +162,7 @@
     "src/modules/worry-box/PaperFoldAnimation.tsx": "8b5a2af1a4dc",
     "src/modules/worry-box/WorryBoxPage.tsx": "c0759f7a4b2e",
     "src/services/ai/companionClient.ts": "185d9744e645",
-    "src/services/app/appReleaseNotes.ts": "310344cae58f",
+    "src/services/app/appReleaseNotes.ts": "022753b29ec3",
     "src/services/app/appShareService.ts": "acb8d7dc78df",
     "src/services/app/appUpdateService.ts": "93f461bff117",
     "src/services/app/pwaWidgetService.ts": "d4a655f85ae4",

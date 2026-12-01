@@ -7,7 +7,6 @@ export interface SnapshotChangeEntry {
   area: string;
   summary: string;
   date: string;
-  version: string;
 }
 
 interface ReleaseHashState {
@@ -16,6 +15,8 @@ interface ReleaseHashState {
   fileHashes: Record<string, string>;
 }
 
+const BASE_VERSION = '1.2.0';
+const CHANGES_PER_BUMP = 5;
 const HASH_STATE_FILENAME = '.antam-release-hashes.json';
 const SNAPSHOT_TS_REL_PATH = 'src/services/app/releaseSnapshots.ts';
 const TRACKED_DIRS = ['src', 'server'];
@@ -148,34 +149,20 @@ function parseSemver(version: string): [number, number, number] {
   ];
 }
 
-function compareSemver(a: string, b: string): number {
-  const [a1, a2, a3] = parseSemver(a);
-  const [b1, b2, b3] = parseSemver(b);
-  if (a1 !== b1) return a1 > b1 ? 1 : -1;
-  if (a2 !== b2) return a2 > b2 ? 1 : -1;
-  if (a3 !== b3) return a3 > b3 ? 1 : -1;
-  return 0;
+function computeVersionFromTotalChanges(totalChanges: number): string {
+  const [maj, min, basePatch] = parseSemver(BASE_VERSION);
+  const completedBumps = Math.floor(Math.max(0, totalChanges) / CHANGES_PER_BUMP);
+  return `${maj}.${min}.${basePatch + completedBumps}`;
 }
 
-function incrementPatchVersion(version: string): string {
-  const [maj, min, patch] = parseSemver(version);
-  return `${maj}.${min}.${patch + 1}`;
-}
-
-function readLatestManualVersion(rootDir: string): string {
+function readManualChangesCount(rootDir: string): number {
   try {
     const notesPath = path.resolve(rootDir, 'src/services/app/appReleaseNotes.ts');
     const content = fs.readFileSync(notesPath, 'utf-8');
-    const matches = Array.from(content.matchAll(/version:\s*'(\d+\.\d+\.\d+)'/g));
-    let best = '1.2.4';
-    for (const m of matches) {
-      if (m[1] && compareSemver(m[1], best) > 0) {
-        best = m[1];
-      }
-    }
-    return best;
+    const matches = content.match(/id:\s*'chg-[^']+'/g);
+    return matches ? matches.length : 15;
   } catch {
-    return '1.2.4';
+    return 15;
   }
 }
 
@@ -185,12 +172,20 @@ export function readReleaseHashState(rootDir: string): ReleaseHashState {
     if (fs.existsSync(statePath)) {
       const raw = fs.readFileSync(statePath, 'utf-8');
       const parsed = JSON.parse(raw) as Partial<ReleaseHashState>;
+      const autoChanges = Array.isArray(parsed.autoChanges)
+        ? parsed.autoChanges.map((entry) => ({
+            id: entry.id,
+            area: entry.area,
+            summary: entry.summary,
+            date: entry.date,
+          }))
+        : [];
       return {
         lastUpdatedAt:
           typeof parsed.lastUpdatedAt === 'string'
             ? parsed.lastUpdatedAt
             : new Date().toISOString(),
-        autoChanges: Array.isArray(parsed.autoChanges) ? parsed.autoChanges : [],
+        autoChanges,
         fileHashes:
           parsed.fileHashes && typeof parsed.fileHashes === 'object' ? parsed.fileHashes : {},
       };
@@ -223,10 +218,27 @@ function writeSnapshotTsModule(rootDir: string, state: ReleaseHashState): void {
   fs.writeFileSync(targetPath, content, 'utf-8');
 }
 
+function syncPackageJsonVersion(rootDir: string, version: string): void {
+  try {
+    const pkgPath = path.resolve(rootDir, 'package.json');
+    if (fs.existsSync(pkgPath)) {
+      const pkgRaw = fs.readFileSync(pkgPath, 'utf-8');
+      const pkg = JSON.parse(pkgRaw) as { version?: string };
+      if (pkg.version !== version) {
+        pkg.version = version;
+        fs.writeFileSync(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`, 'utf-8');
+      }
+    }
+  } catch {
+    // Non-critical if package.json cannot be updated
+  }
+}
+
 export interface SyncReleaseResult {
   changed: boolean;
   latestVersion: string;
   lastUpdatedAt: string;
+  totalChanges: number;
   addedEntries: SnapshotChangeEntry[];
 }
 
@@ -234,16 +246,11 @@ export function syncReleaseSnapshots(rootDir: string): SyncReleaseResult {
   const statePath = path.resolve(rootDir, HASH_STATE_FILENAME);
   const state = readReleaseHashState(rootDir);
   const currentHashes = computeFileHashes(rootDir);
+  const manualCount = readManualChangesCount(rootDir);
 
-  let highestVersion = readLatestManualVersion(rootDir);
-  for (const entry of state.autoChanges) {
-    if (entry.version && compareSemver(entry.version, highestVersion) > 0) {
-      highestVersion = entry.version;
-    }
-  }
-
-  // First baseline initialization: record hashes without generating noisy initial entries
   if (Object.keys(state.fileHashes).length === 0) {
+    const totalChanges = manualCount + state.autoChanges.length;
+    const latestVersion = computeVersionFromTotalChanges(totalChanges);
     const initialized: ReleaseHashState = {
       lastUpdatedAt: state.lastUpdatedAt || new Date().toISOString(),
       autoChanges: state.autoChanges,
@@ -251,10 +258,12 @@ export function syncReleaseSnapshots(rootDir: string): SyncReleaseResult {
     };
     fs.writeFileSync(statePath, `${JSON.stringify(initialized, null, 2)}\n`, 'utf-8');
     writeSnapshotTsModule(rootDir, initialized);
+    syncPackageJsonVersion(rootDir, latestVersion);
     return {
       changed: false,
-      latestVersion: highestVersion,
+      latestVersion,
       lastUpdatedAt: initialized.lastUpdatedAt,
+      totalChanges,
       addedEntries: [],
     };
   }
@@ -289,16 +298,19 @@ export function syncReleaseSnapshots(rootDir: string): SyncReleaseResult {
   }
 
   if (changedByArea.size === 0) {
+    const totalChanges = manualCount + state.autoChanges.length;
+    const latestVersion = computeVersionFromTotalChanges(totalChanges);
+    syncPackageJsonVersion(rootDir, latestVersion);
     return {
       changed: false,
-      latestVersion: highestVersion,
+      latestVersion,
       lastUpdatedAt: state.lastUpdatedAt,
+      totalChanges,
       addedEntries: [],
     };
   }
 
   const now = new Date();
-  const nextVersion = incrementPatchVersion(highestVersion);
   const dateLabel = formatShortDate(now);
   const stamp = now.getTime();
   const addedEntries: SnapshotChangeEntry[] = [];
@@ -329,37 +341,28 @@ export function syncReleaseSnapshots(rootDir: string): SyncReleaseResult {
       area,
       summary,
       date: dateLabel,
-      version: nextVersion,
     });
   }
 
+  const updatedAutoChanges = [...state.autoChanges, ...addedEntries];
+  const totalChanges = manualCount + updatedAutoChanges.length;
+  const latestVersion = computeVersionFromTotalChanges(totalChanges);
+
   const updatedState: ReleaseHashState = {
     lastUpdatedAt: now.toISOString(),
-    autoChanges: [...state.autoChanges, ...addedEntries],
+    autoChanges: updatedAutoChanges,
     fileHashes: currentHashes,
   };
 
   fs.writeFileSync(statePath, `${JSON.stringify(updatedState, null, 2)}\n`, 'utf-8');
   writeSnapshotTsModule(rootDir, updatedState);
-
-  try {
-    const pkgPath = path.resolve(rootDir, 'package.json');
-    if (fs.existsSync(pkgPath)) {
-      const pkgRaw = fs.readFileSync(pkgPath, 'utf-8');
-      const pkg = JSON.parse(pkgRaw) as { version?: string };
-      if (pkg.version !== nextVersion) {
-        pkg.version = nextVersion;
-        fs.writeFileSync(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`, 'utf-8');
-      }
-    }
-  } catch {
-    // Non-critical if package.json cannot be updated
-  }
+  syncPackageJsonVersion(rootDir, latestVersion);
 
   return {
     changed: true,
-    latestVersion: nextVersion,
+    latestVersion,
     lastUpdatedAt: updatedState.lastUpdatedAt,
+    totalChanges,
     addedEntries,
   };
 }
