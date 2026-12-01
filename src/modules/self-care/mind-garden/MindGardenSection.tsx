@@ -4,6 +4,7 @@ import {
   Bell,
   Box,
   ChevronDown,
+  Clock,
   Download,
   Droplets,
   Eye,
@@ -25,6 +26,7 @@ import { useReminders } from '../../../hooks/useReminders.tsx';
 import {
   GARDEN_REMINDER_ID,
   GARDEN_REMINDER_TITLE,
+  isValidTimeSlot,
 } from '../../reminders/reminderEngine.ts';
 import {
   FLOWER_SUGGESTIONS,
@@ -82,7 +84,12 @@ function formatHistoryActionLabel(action: string): string {
 
 export const MindGardenSection: React.FC = () => {
   const { preferences, resolvedTheme } = usePreferences();
-  const { state: reminderState, addCustomActivity, toggleActivityEnabled } = useReminders();
+  const {
+    state: reminderState,
+    addCustomActivity,
+    toggleActivityEnabled,
+    updateActivity,
+  } = useReminders();
   const isDark = resolvedTheme === 'dark';
 
   const prefersReduced =
@@ -240,24 +247,45 @@ export const MindGardenSection: React.FC = () => {
     [reminderState.activities]
   );
 
+  const gardenReminderTime = gardenReminder?.times[0] ?? '20:00';
+
   const handleToggleGardenReminder = () => {
     setErrorMessage(null);
     if (!gardenReminder) {
       addCustomActivity({
         title: GARDEN_REMINDER_TITLE,
         description: 'Ghé thăm mảnh đất tâm nhẹ nhàng một phút mỗi ngày',
-        times: ['20:00'],
+        times: [gardenReminderTime],
         customMessage: 'Vườn có một cây đang cần được nhìn lại.',
       });
-      setStatusMessage('Đã thêm lời nhắc nhẹ lúc 20:00 trong mục Nhắc lịch.');
+      setStatusMessage(`Đã thêm lời nhắc nhẹ lúc ${gardenReminderTime} trong mục Nhắc lịch.`);
       return;
     }
     toggleActivityEnabled(gardenReminder.id);
     setStatusMessage(
       gardenReminder.enabled
         ? 'Đã tạm tắt lời nhắc Vườn Tâm.'
-        : 'Đã bật lại lời nhắc nhẹ Vườn Tâm lúc 20:00.'
+        : `Đã bật lại lời nhắc nhẹ Vườn Tâm lúc ${gardenReminderTime}.`
     );
+  };
+
+  const handleChangeGardenReminderTime = (nextTime: string) => {
+    setErrorMessage(null);
+    if (!isValidTimeSlot(nextTime)) return;
+    if (!gardenReminder) {
+      addCustomActivity({
+        title: GARDEN_REMINDER_TITLE,
+        description: 'Ghé thăm mảnh đất tâm nhẹ nhàng một phút mỗi ngày',
+        times: [nextTime],
+        customMessage: 'Vườn có một cây đang cần được nhìn lại.',
+      });
+    } else {
+      updateActivity(gardenReminder.id, {
+        times: [nextTime],
+        enabled: true,
+      });
+    }
+    setStatusMessage(`Đã đặt giờ nhắc nhẹ Vườn Tâm lúc ${nextTime}.`);
   };
 
   const handleSowSubmit = (e: React.FormEvent) => {
@@ -492,7 +520,7 @@ export const MindGardenSection: React.FC = () => {
             <div
               role="menu"
               aria-label="Tùy chọn hiển thị, nhắc lịch và sao lưu Vườn Tâm"
-              className="animate-view-enter absolute right-0 z-30 mt-2 w-60 rounded-2xl border border-hairline bg-surface p-1.5 shadow-[0_14px_34px_-10px_rgba(43,42,38,0.22)] dark:shadow-[0_14px_34px_-10px_rgba(0,0,0,0.6)]"
+              className="animate-view-enter absolute right-0 z-30 mt-2 w-64 rounded-2xl border border-hairline bg-surface p-1.5 shadow-[0_14px_34px_-10px_rgba(43,42,38,0.22)] dark:shadow-[0_14px_34px_-10px_rgba(0,0,0,0.6)]"
             >
               {webglAvailable && (
                 <button
@@ -527,7 +555,6 @@ export const MindGardenSection: React.FC = () => {
                 aria-checked={Boolean(gardenReminder?.enabled)}
                 onClick={() => {
                   handleToggleGardenReminder();
-                  setGardenMenuOpen(false);
                 }}
                 className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium text-ink transition-colors hover:bg-mist/55"
               >
@@ -542,17 +569,42 @@ export const MindGardenSection: React.FC = () => {
                   <span>{gardenReminder?.enabled ? 'Đang nhắc nhẹ' : 'Nhắc nhẹ'}</span>
                 </span>
                 <span
-                  className={`rounded-full px-2 py-0.5 text-[10.5px] font-medium ${
+                  className={`rounded-full px-2 py-0.5 font-mono-tabular text-[10.5px] font-medium ${
                     gardenReminder?.enabled
                       ? 'bg-mist text-sage-deep'
                       : 'bg-paper text-ink-faint'
                   }`}
                 >
-                  {gardenReminder?.enabled ? 'Bật · 20:00' : 'Tắt'}
+                  {gardenReminder?.enabled ? `Bật · ${gardenReminderTime}` : 'Tắt'}
                 </span>
               </button>
 
-              <div className="my-1 border-t border-hairline/70" />
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="mx-1 mt-1 flex items-center justify-between gap-2 rounded-xl border border-hairline/80 bg-paper/65 px-2.5 py-1.5"
+              >
+                <label
+                  htmlFor="garden-reminder-time-input"
+                  className="flex items-center gap-1.5 text-[11px] font-medium text-ink-soft"
+                >
+                  <Clock
+                    className="h-3.5 w-3.5 shrink-0 text-sage-deep"
+                    strokeWidth={1.6}
+                    aria-hidden="true"
+                  />
+                  <span>Giờ nhắc</span>
+                </label>
+                <input
+                  id="garden-reminder-time-input"
+                  type="time"
+                  value={gardenReminderTime}
+                  onChange={(e) => handleChangeGardenReminderTime(e.target.value)}
+                  aria-label="Chọn giờ nhắc nhẹ Vườn Tâm"
+                  className="min-h-[30px] rounded-lg border border-hairline bg-surface px-2 py-0.5 font-mono-tabular text-xs font-medium text-ink focus:border-sage focus:outline-none"
+                />
+              </div>
+
+              <div className="my-1.5 border-t border-hairline/70" />
 
               <button
                 type="button"
