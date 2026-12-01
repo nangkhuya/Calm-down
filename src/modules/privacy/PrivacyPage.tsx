@@ -76,6 +76,7 @@ import {
   getHomeMonkByIndex,
   getInitialHomeMonkIndex,
 } from '../home/homeHelpers.ts';
+import { NotificationSettingsCard } from '../reminders/NotificationSettingsCard.tsx';
 
 export const PrivacyPage: React.FC = () => {
   const { preferences, updatePreferences, resetAllPreferences, refreshPreferences } =
@@ -695,6 +696,9 @@ export const PrivacyPage: React.FC = () => {
           </div>
         </div>
       </section>
+
+      {/* Notification & Sound Settings Card */}
+      <NotificationSettingsCard onStatusMessage={setStatusMessage} />
 
       {/* Appearance & Accessibility Preferences */}
       <section className="zen-card space-y-6 p-5 sm:p-8">

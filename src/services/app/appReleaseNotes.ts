@@ -107,6 +107,13 @@ export const RELEASE_CHANGES: readonly AppChangeEntry[] = [
       'Hỗ trợ Widget 1 (Ngày giờ, lời chào và câu quán niệm MN 10) khi cài đặt ứng dụng lên thiết bị.',
     date: '01/12/2026',
   },
+  {
+    id: 'chg-12-notification-card-to-privacy',
+    area: 'Riêng tư',
+    summary:
+      'Di chuyển khung Thông báo & Âm thanh vào trang Riêng tư, đặt ngay bên dưới mục Dữ liệu của bạn đi đâu.',
+    date: '01/12/2026',
+  },
 ];
 
 export function parseSemverTuple(version: string): [number, number, number] {
