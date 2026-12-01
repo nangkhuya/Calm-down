@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BrowserRouter, HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AppShell } from './components/layout/AppShell.tsx';
 import { AppErrorBoundary } from './components/feedback/AppErrorBoundary.tsx';
+import { DailyWellbeingModal } from './components/feedback/DailyWellbeingModal.tsx';
 import { PWAUpdatePrompt } from './components/feedback/PWAUpdatePrompt.tsx';
 import { FeedbackWidget } from './components/FeedbackWidget.tsx';
 import { PinLockScreen } from './components/safety/PinLockScreen.tsx';
@@ -33,6 +34,10 @@ import { SelfCompassionPage } from './modules/self-care/self-compassion/SelfComp
 import { SleepPage } from './modules/self-care/sleep/SleepPage.tsx';
 import { StabilizeNowPage } from './modules/self-care/stabilize/StabilizeNowPage.tsx';
 import { WorryTimePage } from './modules/self-care/worry-time/WorryTimePage.tsx';
+import {
+  recordDailyWellbeingShown,
+  shouldShowDailyWellbeingPrompt,
+} from './services/app/dailyWellbeingService.ts';
 import { readStoredPinConfig } from './services/privacy/pinLockService.ts';
 import { isStandaloneHtml } from './utils/standaloneAssets.ts';
 
@@ -44,9 +49,17 @@ function RedirectWithQuery({ to }: { to: string }) {
 function AppRoutes() {
   const location = useLocation();
   const { isWelcomeVisible, enterApp } = useWelcome();
-  const { unlockAudio, triggerEntryBell } = useMindfulnessBell();
+  const {
+    settings: bellSettings,
+    popupOpen: bellPopupOpen,
+    unlockAudio,
+    triggerEntryBell,
+  } = useMindfulnessBell();
   const [pinConfig, setPinConfig] = useState(() => readStoredPinConfig());
   const [isUnlocked, setIsUnlocked] = useState(() => !readStoredPinConfig());
+  const [awaitingBellCloseForWellbeing, setAwaitingBellCloseForWellbeing] = useState(false);
+  const [dailyWellbeingOpen, setDailyWellbeingOpen] = useState(false);
+  const prevBellPopupOpenRef = useRef(bellPopupOpen);
 
   const normalizedPathname =
     location.pathname.length > 1 ? location.pathname.replace(/\/+$/, '') : location.pathname;
@@ -70,6 +83,35 @@ function AppRoutes() {
     window.addEventListener('antam:lock-screen', handleLockRequest);
     return () => window.removeEventListener('antam:lock-screen', handleLockRequest);
   }, []);
+
+  useEffect(() => {
+    const wasBellOpen = prevBellPopupOpenRef.current;
+    prevBellPopupOpenRef.current = bellPopupOpen;
+
+    if (!awaitingBellCloseForWellbeing) return;
+
+    if (wasBellOpen && !bellPopupOpen) {
+      setAwaitingBellCloseForWellbeing(false);
+      const timer = window.setTimeout(() => {
+        if (shouldShowDailyWellbeingPrompt()) {
+          recordDailyWellbeingShown();
+          setDailyWellbeingOpen(true);
+        }
+      }, 300);
+      return () => window.clearTimeout(timer);
+    }
+
+    if (!bellPopupOpen) {
+      const safetyTimer = window.setTimeout(() => {
+        setAwaitingBellCloseForWellbeing(false);
+        if (shouldShowDailyWellbeingPrompt()) {
+          recordDailyWellbeingShown();
+          setDailyWellbeingOpen(true);
+        }
+      }, 600);
+      return () => window.clearTimeout(safetyTimer);
+    }
+  }, [awaitingBellCloseForWellbeing, bellPopupOpen]);
 
   if (isLocked) {
     return (
@@ -96,6 +138,14 @@ function AppRoutes() {
           onPrepareEnter={() => void unlockAudio()}
           onEnter={() => {
             enterApp();
+            if (shouldShowDailyWellbeingPrompt()) {
+              if (bellSettings.enabled) {
+                setAwaitingBellCloseForWellbeing(true);
+              } else {
+                recordDailyWellbeingShown();
+                setDailyWellbeingOpen(true);
+              }
+            }
             void triggerEntryBell();
           }}
         />
@@ -135,6 +185,10 @@ function AppRoutes() {
           </Routes>
         </AppShell>
       )}
+      <DailyWellbeingModal
+        open={dailyWellbeingOpen}
+        onClose={() => setDailyWellbeingOpen(false)}
+      />
       <FeedbackWidget
         visible={!isWelcomeVisible}
         positionMode={isKoiPondScreen ? 'above-bottom-bar' : 'default'}
