@@ -1,9 +1,15 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { RefreshCw } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useAppUpdate } from '../../hooks/useAppUpdate.tsx';
 import { useMindfulnessBellDeferral } from '../../hooks/useMindfulnessBell.tsx';
+import { useNarrationSettings } from '../../hooks/useNarrationSettings.ts';
+import { usePreferences } from '../../hooks/usePreferences.tsx';
+import {
+  playAppUpdateMeowSound,
+  registerAppUpdateSoundUnlock,
+} from '../../services/app/appUpdateSoundService.ts';
 
 export const PWAUpdatePrompt: React.FC = () => {
   const {
@@ -14,8 +20,27 @@ export const PWAUpdatePrompt: React.FC = () => {
     confirmRestartUpdate,
     dismissRestartPrompt,
   } = useAppUpdate();
+  const { settings: narrationSettings } = useNarrationSettings();
+  const { preferences } = usePreferences();
+  const wasPromptOpenRef = useRef(false);
 
   useMindfulnessBellDeferral('app-update-prompt', restartPromptOpen);
+
+  useEffect(() => {
+    return registerAppUpdateSoundUnlock();
+  }, []);
+
+  useEffect(() => {
+    const wasOpen = wasPromptOpenRef.current;
+    wasPromptOpenRef.current = restartPromptOpen;
+
+    if (!wasOpen && restartPromptOpen) {
+      void playAppUpdateMeowSound({
+        muted: narrationSettings.muted,
+        volume: preferences.masterVolume,
+      });
+    }
+  }, [narrationSettings.muted, preferences.masterVolume, restartPromptOpen]);
 
   useEffect(() => {
     if (!restartPromptOpen || restartRequiredReason === 'error-recovery') return;
