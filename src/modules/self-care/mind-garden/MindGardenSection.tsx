@@ -29,6 +29,11 @@ import {
 import { usePreferences } from '../../../hooks/usePreferences.tsx';
 import { useReminders } from '../../../hooks/useReminders.tsx';
 import {
+  consumeContinuitySection,
+  useSaveContinuitySnapshot,
+  writeContinuitySection,
+} from '../../../services/app/activityContinuityService.ts';
+import {
   GARDEN_REMINDER_ID,
   GARDEN_REMINDER_TITLE,
   isValidTimeSlot,
@@ -122,31 +127,56 @@ export const MindGardenSection: React.FC = () => {
     (typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
+  const restoredGardenRef = useRef(consumeContinuitySection('garden'));
+  const restoredGarden = restoredGardenRef.current;
+
   const [garden, setGarden] = useState<MindGardenState>(() => loadMindGardenState());
-  const [selectedPlot, setSelectedPlot] = useState<number | null>(null);
+  const [selectedPlot, setSelectedPlot] = useState<number | null>(
+    () => restoredGarden?.selectedPlot ?? null
+  );
   const [webglAvailable, setWebglAvailable] = useState<boolean>(() => isWebGLSupported());
-  const [prefer2DView, setPrefer2DView] = useState(false);
+  const [prefer2DView, setPrefer2DView] = useState(() => restoredGarden?.prefer2DView ?? false);
   const [lastFx, setLastFx] = useState<GardenVisualFxEvent | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [childSuggestion, setChildSuggestion] = useState<ChildFlowerSuggestion | null>(null);
   const [historyExpanded, setHistoryExpanded] = useState(false);
-  const [mindDiagramOpen, setMindDiagramOpen] = useState(false);
+  const [mindDiagramOpen, setMindDiagramOpen] = useState(
+    () => restoredGarden?.mindDiagramOpen ?? false
+  );
   const [mindDiagramExpanded, setMindDiagramExpanded] = useState(false);
   const [gardenMenuOpen, setGardenMenuOpen] = useState(false);
   const [legendOpen, setLegendOpen] = useState(false);
 
   // Sow form state
-  const [sowType, setSowType] = useState<PlantType>('flower');
-  const [sowCategory, setSowCategory] = useState<DharmaLandscapeCategory>('mountain');
-  const [sowName, setSowName] = useState('');
-  const [sowNote, setSowNote] = useState('');
+  const [sowType, setSowType] = useState<PlantType>(
+    () => (restoredGarden?.sowType as PlantType | undefined) ?? 'flower'
+  );
+  const [sowCategory, setSowCategory] = useState<DharmaLandscapeCategory>(
+    () => (restoredGarden?.sowCategory as DharmaLandscapeCategory | undefined) ?? 'mountain'
+  );
+  const [sowName, setSowName] = useState(() => restoredGarden?.sowName ?? '');
+  const [sowNote, setSowNote] = useState(() => restoredGarden?.sowNote ?? '');
 
   // Care form state
   const [stillPresent, setStillPresent] = useState<'Còn' | 'Chưa rõ'>('Còn');
   const [bringsJoy, setBringsJoy] = useState<'Có' | 'Chưa'>('Có');
   const [weedPushing, setWeedPushing] = useState<'Vẫn còn' | 'Đã lắng dịu'>('Vẫn còn');
-  const [careNote, setCareNote] = useState('');
+  const [careNote, setCareNote] = useState(() => restoredGarden?.careNote ?? '');
+
+  useSaveContinuitySnapshot(() => {
+    saveMindGardenState(garden);
+    writeContinuitySection('garden', {
+      selectedPlot,
+      prefer2DView,
+      mindDiagramOpen,
+      sowType,
+      sowCategory,
+      sowName,
+      sowNote,
+      careNote,
+    });
+  });
 
   const backupInputRef = useRef<HTMLInputElement | null>(null);
   const gardenStageRef = useRef<HTMLDivElement | null>(null);

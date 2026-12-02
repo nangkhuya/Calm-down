@@ -20,6 +20,11 @@ import {
   type OneSutraSource,
   type OneSutraSourceCapability,
 } from '../config/oneSutraPageConfig.ts';
+import {
+  consumeContinuitySection,
+  useSaveContinuitySnapshot,
+  writeContinuitySection,
+} from '../services/app/activityContinuityService.ts';
 import { useMindfulnessBellDeferral } from './useMindfulnessBell.tsx';
 
 export type EmbedCheckState = 'idle' | 'checking' | 'ready' | 'blocked';
@@ -148,13 +153,26 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
     [customSources]
   );
 
-  const [isActive, setIsActive] = useState(false);
-  const [isMinimized, setIsMinimized] = useState(false);
-  const [isMiniPlayerTucked, setIsMiniPlayerTucked] = useState(false);
-  const [selectedSourceId, setSelectedSourceId] = useState<string>(() =>
-    readStoredSourceId([...ONE_SUTRA_SOURCES, ...readStoredCustomSources()])
+  const restoredOneSutraRef = useRef(consumeContinuitySection('oneSutra'));
+  const restoredOneSutra = restoredOneSutraRef.current;
+
+  const [isActive, setIsActive] = useState(() => restoredOneSutra?.isActive ?? false);
+  const [isMinimized, setIsMinimized] = useState(() => restoredOneSutra?.isMinimized ?? false);
+  const [isMiniPlayerTucked, setIsMiniPlayerTucked] = useState(
+    () => restoredOneSutra?.isMiniPlayerTucked ?? false
   );
-  const [selectedMode, setSelectedMode] = useState<OneSutraMode>('read');
+  const [selectedSourceId, setSelectedSourceId] = useState<string>(() => {
+    if (restoredOneSutra?.selectedSourceId) {
+      return getOneSutraSourceById(restoredOneSutra.selectedSourceId, [
+        ...ONE_SUTRA_SOURCES,
+        ...readStoredCustomSources(),
+      ]).id;
+    }
+    return readStoredSourceId([...ONE_SUTRA_SOURCES, ...readStoredCustomSources()]);
+  });
+  const [selectedMode, setSelectedMode] = useState<OneSutraMode>(
+    () => restoredOneSutra?.selectedMode ?? 'read'
+  );
   const [rememberedMode, setRememberedMode] = useState<OneSutraMode | null>(() => readStoredMode());
   const [embedCheckState, setEmbedCheckState] = useState<EmbedCheckState>('idle');
   const [iframeLoaded, setIframeLoaded] = useState(false);
@@ -162,6 +180,17 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const [retryNonce, setRetryNonce] = useState(0);
   const [inlineSlotEl, setInlineSlotEl] = useState<HTMLElement | null>(null);
   const [isSourceManagerOpen, setIsSourceManagerOpen] = useState(false);
+
+  useSaveContinuitySnapshot(() => {
+    if (!isActive) return;
+    writeContinuitySection('oneSutra', {
+      isActive,
+      isMinimized,
+      isMiniPlayerTucked,
+      selectedSourceId,
+      selectedMode,
+    });
+  });
 
   const audioBridgeRef = useRef<OneSutraAudioBridge | null>(null);
 

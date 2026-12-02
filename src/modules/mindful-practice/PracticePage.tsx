@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { BookOpenText, ArrowLeft, Pause, Play, Square, X } from 'lucide-react';
 import { useLocation, useSearchParams } from 'react-router-dom';
@@ -6,6 +6,12 @@ import { Enso, MeditationIcon, Seal } from '../../components/artwork/index.ts';
 import { HorizontalCardCarousel } from '../../components/layout/HorizontalCardCarousel.tsx';
 import { useMindfulnessBellDeferral } from '../../hooks/useMindfulnessBell.tsx';
 import { usePreferences } from '../../hooks/usePreferences.tsx';
+import {
+  consumeContinuitySection,
+  useSaveContinuitySnapshot,
+  useSystemRefreshPause,
+  writeContinuitySection,
+} from '../../services/app/activityContinuityService.ts';
 import { recordPracticeSession } from '../../services/storage/db.ts';
 import {
   DAILY_MINDFULNESS_EXERCISES,
@@ -35,22 +41,55 @@ export const PracticePage: React.FC = () => {
   const exerciseParam = searchParams.get('exercise');
   const dailyParam = searchParams.get('daily');
 
+  const initialSnapshotRef = useRef(consumeContinuitySection('practice'));
+  const restoredPractice = initialSnapshotRef.current;
+
   const [selected, setSelected] = useState<PracticeExercise | null>(() => {
-    if (!exerciseParam) return null;
-    return PRACTICE_EXERCISES.find((ex) => ex.id === exerciseParam) ?? null;
+    const id = restoredPractice?.exerciseId ?? exerciseParam;
+    if (!id) return null;
+    return PRACTICE_EXERCISES.find((ex) => ex.id === id) ?? null;
   });
   const [selectedDaily, setSelectedDaily] = useState<DailyMindfulnessExercise | null>(() => {
-    if (!dailyParam) return null;
-    return DAILY_MINDFULNESS_EXERCISES.find((ex) => ex.id === dailyParam) ?? null;
+    const id = restoredPractice?.dailyId ?? dailyParam;
+    if (!id) return null;
+    return DAILY_MINDFULNESS_EXERCISES.find((ex) => ex.id === id) ?? null;
   });
-  const [status, setStatus] = useState<SessionStatus>('intro');
+  const [status, setStatus] = useState<SessionStatus>(() => {
+    if (restoredPractice?.exerciseId && restoredPractice.status) {
+      return restoredPractice.status === 'running' ? 'paused' : restoredPractice.status;
+    }
+    return 'intro';
+  });
   const [remainingSeconds, setRemainingSeconds] = useState(() => {
+    if (restoredPractice?.exerciseId && typeof restoredPractice.remainingSeconds === 'number') {
+      return restoredPractice.remainingSeconds;
+    }
     if (!exerciseParam) return 0;
     const matched = PRACTICE_EXERCISES.find((ex) => ex.id === exerciseParam);
     return matched ? matched.durationSeconds : 0;
   });
+  const skipFirstParamResetRef = useRef(
+    Boolean(restoredPractice?.exerciseId || restoredPractice?.dailyId)
+  );
 
   useMindfulnessBellDeferral('practice-guide', selected !== null || selectedDaily !== null);
+
+  useSystemRefreshPause({
+    isActive: () => selected !== null && status === 'running',
+    onPause: () => setStatus('paused'),
+    onResume: () => setStatus('running'),
+  });
+
+  useSaveContinuitySnapshot(() => {
+    if (!selected && !selectedDaily) return;
+    writeContinuitySection('practice', {
+      exerciseId: selected?.id ?? null,
+      status,
+      remainingSeconds,
+      dailyId: selectedDaily?.id ?? null,
+      ...(restoredPractice?.dailyStage ? { dailyStage: restoredPractice.dailyStage } : {}),
+    });
+  });
 
   const prefersReduced =
     preferences.reducedMotion ||
@@ -59,6 +98,14 @@ export const PracticePage: React.FC = () => {
 
   // Sync deep-link ?exercise=<id> and ?daily=<id> with selected state (single source of truth)
   useEffect(() => {
+    if (skipFirstParamResetRef.current) {
+      skipFirstParamResetRef.current = false;
+      if (restoredPractice?.dailyStage) {
+        // Re-seed daily guide snapshot so DailyMindfulnessGuide picks it up on mount
+        writeContinuitySection('practice', restoredPractice);
+      }
+      return;
+    }
     if (dailyParam) {
       const matchedDaily = DAILY_MINDFULNESS_EXERCISES.find((ex) => ex.id === dailyParam) ?? null;
       setSelected(null);
@@ -81,7 +128,7 @@ export const PracticePage: React.FC = () => {
       setRemainingSeconds(matched.durationSeconds);
       setStatus('intro');
     }
-  }, [exerciseParam, dailyParam]);
+  }, [exerciseParam, dailyParam, restoredPractice]);
 
   useEffect(() => {
     if (location.hash !== '#mindfulness-journal' || selected || selectedDaily) return;

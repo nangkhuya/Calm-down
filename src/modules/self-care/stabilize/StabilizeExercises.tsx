@@ -11,6 +11,7 @@ import {
   Vibrate,
 } from 'lucide-react';
 import { Enso } from '../../../components/artwork/index.ts';
+import { useSystemRefreshPause } from '../../../services/app/activityContinuityService.ts';
 import type { StabilizeExerciseId } from '../../../types/selfCare.ts';
 import { playGentleChime, triggerGentleVibrate } from './sensoryCue.ts';
 import {
@@ -285,6 +286,12 @@ const LongExhaleBreathingRunner: React.FC<ExerciseRunnerProps> = ({
   const [elapsed, setElapsed] = useState(0);
   const elapsedRef = useRef(0);
 
+  useSystemRefreshPause({
+    isActive: () => running,
+    onPause: () => setRunning(false),
+    onResume: () => setRunning(true),
+  });
+
   const inhaleSecs = 4;
   const exhaleSecs = ratio === '4-6' ? 6 : 8;
   const cycleSecs = inhaleSecs + exhaleSecs;
@@ -486,6 +493,12 @@ const PMRRunner: React.FC<ExerciseRunnerProps> = ({
   const [phase, setPhase] = useState<'tense' | 'release' | 'rest'>('tense');
   const [phaseSeconds, setPhaseSeconds] = useState(5);
   const [totalElapsed, setTotalElapsed] = useState(0);
+
+  useSystemRefreshPause({
+    isActive: () => running,
+    onPause: () => setRunning(false),
+    onResume: () => setRunning(true),
+  });
 
   const pmrStateRef = useRef<{
     groupIdx: number;

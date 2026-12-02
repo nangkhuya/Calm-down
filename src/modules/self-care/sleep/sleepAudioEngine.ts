@@ -126,6 +126,25 @@ export class SleepAudioEngine {
     }, fadeStartMs);
   }
 
+  public pause(): void {
+    if (this.fadeTimerId !== null) {
+      window.clearTimeout(this.fadeTimerId);
+      this.fadeTimerId = null;
+    }
+    if (this.ctx && this.ctx.state === 'running') {
+      void this.ctx.suspend().catch(() => {});
+    }
+  }
+
+  public async resume(remainingSeconds?: number, onDone?: () => void): Promise<void> {
+    if (this.ctx && this.ctx.state === 'suspended') {
+      await this.ctx.resume().catch(() => {});
+    }
+    if (typeof remainingSeconds === 'number' && remainingSeconds > 0) {
+      this.scheduleFadeOut(remainingSeconds, onDone);
+    }
+  }
+
   public stopImmediate(): void {
     if (this.fadeTimerId !== null) {
       window.clearTimeout(this.fadeTimerId);

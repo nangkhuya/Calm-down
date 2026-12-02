@@ -113,7 +113,6 @@ export const PrivacyPage: React.FC = () => {
   const [pinError, setPinError] = useState<string | null>(null);
 
   const standaloneMode = isStandaloneHtml();
-  const buildInfo = getCurrentAppBuildInfo();
   const versionSummary = getComputedAppVersionSummary();
   const releaseHistoryGroups = getGroupedReleaseHistory();
 
@@ -121,12 +120,14 @@ export const PrivacyPage: React.FC = () => {
   const {
     autoUpdateEnabled,
     toggleAutoUpdate,
+    currentBuild,
     updateResult,
     lastCheckRecord,
     justUpdated,
     updateChecking,
     refreshAndApplyUpdate,
   } = useAppUpdate();
+  const buildInfo = currentBuild ?? getCurrentAppBuildInfo();
   const [appUpdateOpen, setAppUpdateOpen] = useState(false);
   const [changelogOpen, setChangelogOpen] = useState(false);
   const [dataDisclosureOpen, setDataDisclosureOpen] = useState(false);
@@ -581,15 +582,15 @@ export const PrivacyPage: React.FC = () => {
                   </span>
                 ) : updateResult?.status === 'update-applied' ? (
                   <span>
-                    <strong className="font-medium text-sage-deep">Đang cập nhật phiên bản mới: </strong>
-                    Phát hiện bản{' '}
+                    <strong className="font-medium text-sage-deep">Đã làm mới phiên bản: </strong>
+                    Hệ thống đã cập nhật lên bản{' '}
                     <span className="font-mono-tabular font-medium">
                       v{updateResult.latest?.version ?? activeVersion}
                     </span>
                     {updateResult.latest?.buildTime
                       ? ` (${formatAppDateTime(updateResult.latest.buildTime)})`
                       : ''}
-                    . Ứng dụng đang tải lại để áp dụng các tính năng mới…
+                    . Hoạt động của bạn vẫn được giữ nguyên.
                   </span>
                 ) : updateResult?.status === 'update-available' ? (
                   <span>

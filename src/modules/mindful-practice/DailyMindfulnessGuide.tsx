@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useId, useState } from 'react';
+import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   ArrowLeft,
@@ -25,6 +25,12 @@ import {
 import { useMindfulnessBellDeferral } from '../../hooks/useMindfulnessBell.tsx';
 import { useNarrationSettings } from '../../hooks/useNarrationSettings.ts';
 import { usePreferences } from '../../hooks/usePreferences.tsx';
+import {
+  consumeContinuitySection,
+  useSaveContinuitySnapshot,
+  useSystemRefreshPause,
+  writeContinuitySection,
+} from '../../services/app/activityContinuityService.ts';
 import { narrationService } from '../../services/audio/narrationService.ts';
 import { playGentleChime } from '../self-care/stabilize/sensoryCue.ts';
 import { PostSessionJournalPrompt } from './PostSessionJournalPrompt.tsx';
@@ -48,16 +54,33 @@ export const DailyMindfulnessGuide: React.FC<DailyMindfulnessGuideProps> = ({
       window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   const totalSeconds = parseDurationSeconds(exercise.duration);
+  const restoredDailyRef = useRef(consumeContinuitySection('practice'));
+  const restoredForExercise =
+    restoredDailyRef.current?.dailyId === exercise.id ? restoredDailyRef.current : null;
 
-  const [stage, setStage] = useState<GuideStage>('intro');
-  const [stepIndex, setStepIndex] = useState(0);
-  const [timerEnabled, setTimerEnabled] = useState(true);
-  const [remainingSeconds, setRemainingSeconds] = useState(totalSeconds);
-  const [timerExpired, setTimerExpired] = useState(false);
+  const [stage, setStage] = useState<GuideStage>(
+    () => restoredForExercise?.dailyStage ?? 'intro'
+  );
+  const [stepIndex, setStepIndex] = useState(
+    () => restoredForExercise?.dailyStepIndex ?? 0
+  );
+  const [timerEnabled, setTimerEnabled] = useState(
+    () => restoredForExercise?.dailyTimerEnabled ?? true
+  );
+  const [remainingSeconds, setRemainingSeconds] = useState(() =>
+    typeof restoredForExercise?.dailyRemainingSeconds === 'number'
+      ? restoredForExercise.dailyRemainingSeconds
+      : totalSeconds
+  );
+  const [timerExpired, setTimerExpired] = useState(
+    () => restoredForExercise?.dailyTimerExpired ?? false
+  );
+  const [systemPaused, setSystemPaused] = useState(false);
   const [chimeEnabled, setChimeEnabled] = useState(true);
   const [sensesExpanded, setSensesExpanded] = useState(false);
   const [optionsOpen, setOptionsOpen] = useState(false);
   const optionsPanelId = useId();
+  const skipFirstResetRef = useRef(Boolean(restoredForExercise));
 
   // Unified narration settings (localStorage-backed) & playback state
   const {
@@ -66,12 +89,17 @@ export const DailyMindfulnessGuide: React.FC<DailyMindfulnessGuideProps> = ({
     isSpeechSupported,
   } = useNarrationSettings();
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const pausedSpeechBySystemRef = useRef(false);
 
   const canReadAloud =
     Boolean(narrationService.getExternalAdapter()) ||
     (isSpeechSupported && (hasVietnameseVoice || Boolean(narrationSettings.voiceURI)));
 
   useEffect(() => {
+    if (skipFirstResetRef.current) {
+      skipFirstResetRef.current = false;
+      return;
+    }
     setStage('intro');
     setStepIndex(0);
     setRemainingSeconds(totalSeconds);
@@ -84,6 +112,37 @@ export const DailyMindfulnessGuide: React.FC<DailyMindfulnessGuideProps> = ({
     narrationService.stop();
     setIsSpeaking(false);
   }, []);
+
+  useSystemRefreshPause({
+    isActive: () => stage === 'steps' || isSpeaking,
+    onPause: () => {
+      setSystemPaused(true);
+      if (isSpeaking && narrationService.pauseActive()) {
+        pausedSpeechBySystemRef.current = true;
+        setIsSpeaking(false);
+      }
+    },
+    onResume: () => {
+      setSystemPaused(false);
+      if (pausedSpeechBySystemRef.current) {
+        pausedSpeechBySystemRef.current = false;
+        void narrationService.resumePaused().then((resumed) => {
+          if (resumed) setIsSpeaking(true);
+        });
+      }
+    },
+  });
+
+  useSaveContinuitySnapshot(() => {
+    writeContinuitySection('practice', {
+      dailyId: exercise.id,
+      dailyStage: stage,
+      dailyStepIndex: stepIndex,
+      dailyRemainingSeconds: remainingSeconds,
+      dailyTimerEnabled: timerEnabled,
+      dailyTimerExpired: timerExpired,
+    });
+  });
 
   useEffect(() => {
     if (narrationSettings.muted) {
@@ -99,7 +158,7 @@ export const DailyMindfulnessGuide: React.FC<DailyMindfulnessGuideProps> = ({
 
   // Countdown timer (does not auto-close screen when expired)
   useEffect(() => {
-    if (stage !== 'steps' || !timerEnabled || timerExpired) return;
+    if (stage !== 'steps' || !timerEnabled || timerExpired || systemPaused) return;
 
     const intervalId = window.setInterval(() => {
       setRemainingSeconds((prev) => {
@@ -114,7 +173,7 @@ export const DailyMindfulnessGuide: React.FC<DailyMindfulnessGuideProps> = ({
     }, 1000);
 
     return () => window.clearInterval(intervalId);
-  }, [stage, timerEnabled, timerExpired, chimeEnabled, narrationSettings.muted]);
+  }, [stage, timerEnabled, timerExpired, systemPaused, chimeEnabled, narrationSettings.muted]);
 
   const speakText = (text: string) => {
     if (!canReadAloud || narrationSettings.muted) {

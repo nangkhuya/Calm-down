@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ChevronRight, Cloud, Feather, Flower2, Heart, Wind } from 'lucide-react';
 import { MeditationIcon, NowClock } from '../../components/artwork/index.ts';
@@ -10,6 +10,11 @@ import {
   getNextMn10Index,
 } from '../../data/mn10Contemplations.ts';
 import { usePreferences } from '../../hooks/usePreferences.tsx';
+import {
+  consumeContinuitySection,
+  useSaveContinuitySnapshot,
+  writeContinuitySection,
+} from '../../services/app/activityContinuityService.ts';
 import { notifyServiceWorkerWidgetRefresh } from '../../services/app/pwaWidgetService.ts';
 import { listEmotionCheckIns } from '../../services/storage/therapyStorage.ts';
 import { PRACTICE_EXERCISES } from '../mindful-practice/practiceEngine.ts';
@@ -59,12 +64,24 @@ function staggerStyle(step: number): React.CSSProperties {
 export const HomePage: React.FC = () => {
   const { preferences } = usePreferences();
   const location = useLocation();
+  const restoredHomeRef = useRef(consumeContinuitySection('home'));
+  const restoredHome = restoredHomeRef.current;
+
   const [latestCheckInLine, setLatestCheckInLine] = useState<string | null>(null);
-  const [dhammapadaOpen, setDhammapadaOpen] = useState(false);
+  const [dhammapadaOpen, setDhammapadaOpen] = useState(
+    () => restoredHome?.dhammapadaOpen ?? false
+  );
   const [showDailySutraHint, setShowDailySutraHint] = useState<boolean>(
     () => !hasOpenedDailyDhammapadaToday()
   );
-  const [mn10Index, setMn10Index] = useState(0);
+  const [mn10Index, setMn10Index] = useState(() => restoredHome?.mn10Index ?? 0);
+
+  useSaveContinuitySnapshot(() => {
+    writeContinuitySection('home', {
+      dhammapadaOpen,
+      mn10Index,
+    });
+  });
 
   const prefersReduced =
     preferences.reducedMotion ||

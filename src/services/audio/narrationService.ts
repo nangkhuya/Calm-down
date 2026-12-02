@@ -296,6 +296,50 @@ class AudioNarrationService {
     }
   }
 
+  public pauseActive(): boolean {
+    if (this.activeAudio && !this.activeAudio.paused) {
+      try {
+        this.activeAudio.pause();
+        return true;
+      } catch {
+        return false;
+      }
+    }
+    if (this.isSpeechSupported()) {
+      try {
+        if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+          window.speechSynthesis.pause();
+          return true;
+        }
+      } catch {
+        // Ignore
+      }
+    }
+    return false;
+  }
+
+  public async resumePaused(): Promise<boolean> {
+    if (this.activeAudio && this.activeAudio.paused) {
+      try {
+        await this.activeAudio.play();
+        return true;
+      } catch {
+        return false;
+      }
+    }
+    if (this.isSpeechSupported()) {
+      try {
+        if (window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
+          return true;
+        }
+      } catch {
+        // Ignore
+      }
+    }
+    return false;
+  }
+
   public setActivePlaybackRate(rate: number): void {
     if (this.activeAudio) {
       this.activeAudio.playbackRate = clampSpeechRate(rate);

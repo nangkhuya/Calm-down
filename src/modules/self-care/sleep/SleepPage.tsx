@@ -20,6 +20,12 @@ import { SafetyNotice, TherapyDisclaimer } from '../../../components/safety/Safe
 import { useMindfulnessBellDeferral } from '../../../hooks/useMindfulnessBell.tsx';
 import { useNarrationSettings } from '../../../hooks/useNarrationSettings.ts';
 import { usePreferences } from '../../../hooks/usePreferences.tsx';
+import {
+  consumeContinuitySection,
+  useSaveContinuitySnapshot,
+  useSystemRefreshPause,
+  writeContinuitySection,
+} from '../../../services/app/activityContinuityService.ts';
 import { narrationService } from '../../../services/audio/narrationService.ts';
 import {
   DEFAULT_SLEEP_ROUTINE,
@@ -66,7 +72,12 @@ export const SleepPage: React.FC = () => {
   const initialTab: ActiveTab =
     tabParam === 'routine' ? 'routine' : tabParam === 'meditation' ? 'meditation' : 'diary';
 
-  const [activeTab, setActiveTab] = useState<ActiveTab>(initialTab);
+  const restoredSleepRef = useRef(consumeContinuitySection('sleep'));
+  const restoredSleep = restoredSleepRef.current;
+
+  const [activeTab, setActiveTab] = useState<ActiveTab>(
+    () => restoredSleep?.activeTab ?? initialTab
+  );
   const [loading, setLoading] = useState(true);
   const [sleepLogs, setSleepLogs] = useState<SleepLogEntry[]>([]);
   const [checkIns, setCheckIns] = useState<EmotionCheckInEntry[]>([]);
@@ -93,26 +104,43 @@ export const SleepPage: React.FC = () => {
   const [rangeDays, setRangeDays] = useState<14 | 30>(14);
 
   // Wind-down routine runner state
-  const [routineRunning, setRoutineRunning] = useState(false);
-  const [routineStepIndex, setRoutineStepIndex] = useState(0);
-  const [routineCompletedIds, setRoutineCompletedIds] = useState<string[]>([]);
-  const [routineSecondsLeft, setRoutineSecondsLeft] = useState(0);
-  const [routinePaused, setRoutinePaused] = useState(false);
+  const [routineRunning, setRoutineRunning] = useState(
+    () => restoredSleep?.routineRunning ?? false
+  );
+  const [routineStepIndex, setRoutineStepIndex] = useState(
+    () => restoredSleep?.routineStepIndex ?? 0
+  );
+  const [routineCompletedIds, setRoutineCompletedIds] = useState<string[]>(
+    () => restoredSleep?.routineCompletedIds ?? []
+  );
+  const [routineSecondsLeft, setRoutineSecondsLeft] = useState(
+    () => restoredSleep?.routineSecondsLeft ?? 0
+  );
+  const [routinePaused, setRoutinePaused] = useState(
+    () => Boolean(restoredSleep?.routineRunning)
+  );
   const [routineMessage, setRoutineMessage] = useState<string | null>(null);
-  const routineSecondsRef = useRef(0);
+  const routineSecondsRef = useRef(restoredSleep?.routineSecondsLeft ?? 0);
 
   // Sleep meditation state (text scroll + conditional Vietnamese speech + Web Audio)
-  const [soundType, setSoundType] = useState<SleepSoundType>('brown');
+  const [soundType, setSoundType] = useState<SleepSoundType>(
+    () => restoredSleep?.soundType ?? 'brown'
+  );
   const [soundPlaying, setSoundPlaying] = useState(false);
+  const [soundPausedBySystem, setSoundPausedBySystem] = useState(false);
   const [soundVolume, setSoundVolume] = useState(0.24);
   const [fadeMinutes, setFadeMinutes] = useState<10 | 20 | 30 | 45>(20);
-  const [audioSecondsLeft, setAudioSecondsLeft] = useState(0);
+  const [audioSecondsLeft, setAudioSecondsLeft] = useState(
+    () => restoredSleep?.audioSecondsLeft ?? 0
+  );
   const [audioError, setAudioError] = useState<string | null>(null);
   const audioEngineRef = useRef<SleepAudioEngine | null>(null);
-  const audioSecondsRef = useRef(0);
+  const audioSecondsRef = useRef(restoredSleep?.audioSecondsLeft ?? 0);
 
   const [textScrolling, setTextScrolling] = useState(false);
-  const [activeScriptIndex, setActiveScriptIndex] = useState(0);
+  const [activeScriptIndex, setActiveScriptIndex] = useState(
+    () => restoredSleep?.activeScriptIndex ?? 0
+  );
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 
   const {
@@ -121,6 +149,12 @@ export const SleepPage: React.FC = () => {
   const [speechEnabled, setSpeechEnabled] = useState(false);
   const [speechPlaying, setSpeechPlaying] = useState(false);
   const [speechError, setSpeechError] = useState<string | null>(null);
+  const pausedSleepBySystemRef = useRef<{
+    routine: boolean;
+    sound: boolean;
+    scroll: boolean;
+    speech: boolean;
+  }>({ routine: false, sound: false, scroll: false, speech: false });
 
   useMindfulnessBellDeferral(
     'sleep-session',
@@ -368,7 +402,7 @@ export const SleepPage: React.FC = () => {
   }, [soundPlaying, soundVolume]);
 
   useEffect(() => {
-    if (!soundPlaying) return;
+    if (!soundPlaying || soundPausedBySystem) return;
     const id = window.setInterval(() => {
       if (audioSecondsRef.current <= 1) {
         audioSecondsRef.current = 0;
@@ -379,7 +413,76 @@ export const SleepPage: React.FC = () => {
       setAudioSecondsLeft(audioSecondsRef.current);
     }, 1000);
     return () => window.clearInterval(id);
-  }, [soundPlaying]);
+  }, [soundPlaying, soundPausedBySystem]);
+
+  useSystemRefreshPause({
+    isActive: () =>
+      (routineRunning && !routinePaused) || soundPlaying || textScrolling || speechPlaying,
+    onPause: () => {
+      pausedSleepBySystemRef.current = {
+        routine: routineRunning && !routinePaused,
+        sound: soundPlaying,
+        scroll: textScrolling,
+        speech: speechPlaying && narrationService.pauseActive(),
+      };
+      if (pausedSleepBySystemRef.current.routine) {
+        setRoutinePaused(true);
+      }
+      if (pausedSleepBySystemRef.current.sound) {
+        setSoundPausedBySystem(true);
+        audioEngineRef.current?.pause();
+      }
+      if (pausedSleepBySystemRef.current.scroll) {
+        setTextScrolling(false);
+      }
+      if (pausedSleepBySystemRef.current.speech) {
+        setSpeechPlaying(false);
+      }
+    },
+    onResume: () => {
+      const snapshot = pausedSleepBySystemRef.current;
+      pausedSleepBySystemRef.current = {
+        routine: false,
+        sound: false,
+        scroll: false,
+        speech: false,
+      };
+      if (snapshot.routine) {
+        setRoutinePaused(false);
+      }
+      if (snapshot.sound) {
+        setSoundPausedBySystem(false);
+        void audioEngineRef.current?.resume(audioSecondsRef.current, () => {
+          setSoundPlaying(false);
+          setAudioSecondsLeft(0);
+          audioSecondsRef.current = 0;
+        });
+      }
+      if (snapshot.scroll) {
+        setTextScrolling(true);
+      }
+      if (snapshot.speech) {
+        void narrationService.resumePaused().then((resumed) => {
+          if (resumed) setSpeechPlaying(true);
+        });
+      }
+    },
+  });
+
+  useSaveContinuitySnapshot(() => {
+    writeContinuitySection('sleep', {
+      activeTab,
+      routineRunning,
+      routineStepIndex,
+      routineCompletedIds,
+      routineSecondsLeft,
+      soundType,
+      soundWasPlaying: soundPlaying,
+      audioSecondsLeft,
+      textScrolling,
+      activeScriptIndex,
+    });
+  });
 
   // Slow auto-scroll when textScrolling is active and reduced-motion is OFF
   useEffect(() => {

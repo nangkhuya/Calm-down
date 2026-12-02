@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -15,6 +15,11 @@ import { TherapyDisclaimer } from '../../../components/safety/SafetyNotice.tsx';
 import { HOTLINES, SAFETY_NOTICE_COPY } from '../../../config/safetyConfig.ts';
 import { useMindfulnessBellDeferral } from '../../../hooks/useMindfulnessBell.tsx';
 import { usePreferences } from '../../../hooks/usePreferences.tsx';
+import {
+  consumeContinuitySection,
+  useSaveContinuitySnapshot,
+  writeContinuitySection,
+} from '../../../services/app/activityContinuityService.ts';
 import {
   getSafetyPlan,
   hasSafetyPlanReminderBeenShown,
@@ -43,19 +48,44 @@ export const StabilizeNowPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialTab: ActiveTab = searchParams.get('tab') === 'efficacy' ? 'efficacy' : 'exercises';
 
-  const [activeTab, setActiveTab] = useState<ActiveTab>(initialTab);
+  const restoredStabilizeRef = useRef(consumeContinuitySection('stabilize'));
+  const restoredStabilize = restoredStabilizeRef.current;
+
+  const [activeTab, setActiveTab] = useState<ActiveTab>(
+    () => restoredStabilize?.activeTab ?? initialTab
+  );
   const [minimalText, setMinimalText] = useState(false);
   const [distressNow, setDistressNow] = useState<number>(6);
   const [chimeEnabled, setChimeEnabled] = useState(false);
   const [vibrateEnabled, setVibrateEnabled] = useState(false);
 
   // Exercise runner state
-  const [stage, setStage] = useState<RunnerStage>('list');
-  const [activeExercise, setActiveExercise] = useState<StabilizeExerciseMeta | null>(null);
-  const [beforeScore, setBeforeScore] = useState<number>(6);
-  const [afterScore, setAfterScore] = useState<number>(4);
-  const [elapsedDuration, setElapsedDuration] = useState<number>(0);
+  const [stage, setStage] = useState<RunnerStage>(() => restoredStabilize?.stage ?? 'list');
+  const [activeExercise, setActiveExercise] = useState<StabilizeExerciseMeta | null>(() => {
+    const id = restoredStabilize?.activeExerciseId;
+    return id ? (STABILIZE_EXERCISES.find((ex) => ex.id === id) ?? null) : null;
+  });
+  const [beforeScore, setBeforeScore] = useState<number>(
+    () => restoredStabilize?.beforeScore ?? 6
+  );
+  const [afterScore, setAfterScore] = useState<number>(
+    () => restoredStabilize?.afterScore ?? 4
+  );
+  const [elapsedDuration, setElapsedDuration] = useState<number>(
+    () => restoredStabilize?.elapsedDuration ?? 0
+  );
   const [savingSession, setSavingSession] = useState(false);
+
+  useSaveContinuitySnapshot(() => {
+    writeContinuitySection('stabilize', {
+      activeTab,
+      stage,
+      activeExerciseId: activeExercise?.id ?? null,
+      beforeScore,
+      afterScore,
+      elapsedDuration,
+    });
+  });
 
   // Stored sessions & once-only safety plan gentle reminder
   const [sessions, setSessions] = useState<StabilizeSessionEntry[]>([]);

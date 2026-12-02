@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -12,6 +12,11 @@ import {
 } from 'lucide-react';
 import { SafetyNotice, TherapyDisclaimer } from '../../components/safety/SafetyNotice.tsx';
 import { usePreferences } from '../../hooks/usePreferences.tsx';
+import {
+  consumeContinuitySection,
+  useSaveContinuitySnapshot,
+  writeContinuitySection,
+} from '../../services/app/activityContinuityService.ts';
 import {
   addCustomContextTag,
   listCustomContextTags,
@@ -78,12 +83,23 @@ export const QuickCheckInPage: React.FC = () => {
     (typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
-  const [activeTab, setActiveTab] = useState<ActiveTab>(initialTab);
+  const restoredCheckInRef = useRef(consumeContinuitySection('checkIn'));
+  const restoredCheckIn = restoredCheckInRef.current;
+
+  const [activeTab, setActiveTab] = useState<ActiveTab>(
+    () => restoredCheckIn?.activeTab ?? initialTab
+  );
   const [mode, setMode] = useState<CheckInMode>(() => loadCheckInMode());
   const hasPrefilledPrimary =
     (Array.isArray(locationState?.prefillEmotions) && locationState.prefillEmotions.length > 0) ||
     (Array.isArray(locationState?.prefillPracticeIds) && locationState.prefillPracticeIds.length > 0);
-  const [step, setStep] = useState<number>(() => (hasPrefilledPrimary ? 3 : 1));
+  const [step, setStep] = useState<number>(() =>
+    typeof restoredCheckIn?.step === 'number'
+      ? restoredCheckIn.step
+      : hasPrefilledPrimary
+        ? 3
+        : 1
+  );
   const [completedEntry, setCompletedEntry] = useState<EmotionCheckInEntry | null>(null);
   const [resetSignal, setResetSignal] = useState(0);
 
@@ -104,27 +120,51 @@ export const QuickCheckInPage: React.FC = () => {
     return loadStep1Draft() ?? createInitialStep1Draft();
   });
 
-  const [vedana, setVedana] = useState<VedanaId | undefined>(locationState?.prefillVedana);
+  const [vedana, setVedana] = useState<VedanaId | undefined>(
+    () => (restoredCheckIn?.vedana as VedanaId | undefined) ?? locationState?.prefillVedana
+  );
 
   const [underneathFamilyId, setUnderneathFamilyId] = useState<string | undefined>(
-    locationState?.prefillUnderneathFamilyId
+    () => restoredCheckIn?.underneathFamilyId ?? locationState?.prefillUnderneathFamilyId
   );
 
   // Step 2-5 fields
   const [intensity, setIntensity] = useState<number>(() =>
-    typeof locationState?.prefillIntensity === 'number'
-      ? Math.max(0, Math.min(10, Math.round(locationState.prefillIntensity)))
-      : 5
+    typeof restoredCheckIn?.intensity === 'number'
+      ? restoredCheckIn.intensity
+      : typeof locationState?.prefillIntensity === 'number'
+        ? Math.max(0, Math.min(10, Math.round(locationState.prefillIntensity)))
+        : 5
   );
-  const [contexts, setContexts] = useState<string[]>([]);
+  const [contexts, setContexts] = useState<string[]>(() => restoredCheckIn?.contexts ?? []);
   const [customContextInput, setCustomContextInput] = useState('');
   const [customContexts, setCustomContexts] = useState<string[]>([]);
-  const [sleepHours, setSleepHours] = useState<number>(7);
-  const [sleepQuality, setSleepQuality] = useState<number>(3);
+  const [sleepHours, setSleepHours] = useState<number>(() => restoredCheckIn?.sleepHours ?? 7);
+  const [sleepQuality, setSleepQuality] = useState<number>(() => restoredCheckIn?.sleepQuality ?? 3);
   const [note, setNote] = useState(() =>
-    typeof locationState?.prefillNote === 'string' ? locationState.prefillNote : ''
+    typeof restoredCheckIn?.note === 'string'
+      ? restoredCheckIn.note
+      : typeof locationState?.prefillNote === 'string'
+        ? locationState.prefillNote
+        : ''
   );
   const [saving, setSaving] = useState(false);
+
+  useSaveContinuitySnapshot(() => {
+    if (completedEntry) return;
+    saveStep1Draft(step1Draft);
+    writeContinuitySection('checkIn', {
+      activeTab,
+      step,
+      vedana,
+      underneathFamilyId,
+      intensity,
+      contexts,
+      sleepHours,
+      sleepQuality,
+      note,
+    });
+  });
 
   // Stored list
   const [entries, setEntries] = useState<EmotionCheckInEntry[]>([]);

@@ -384,6 +384,21 @@ export class SanctuaryAudioEngine {
     }
   }
 
+  public pauseAllActive(): string[] {
+    const activeIds: string[] = [];
+    for (const [id, ch] of this.channels.entries()) {
+      if (ch.status === 'playing' || ch.status === 'loading') {
+        activeIds.push(id);
+        this.pauseTrack(id, 150);
+      }
+    }
+    return activeIds;
+  }
+
+  public async resumeTracks(ids: readonly string[]): Promise<void> {
+    await Promise.all(ids.map((id) => this.playTrack(id, 250)));
+  }
+
   public getTrackStates(): Record<string, TrackRuntimeState> {
     const out: Record<string, TrackRuntimeState> = {};
     for (const [id, ch] of this.channels.entries()) {

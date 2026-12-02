@@ -26,6 +26,11 @@ import {
   type JustUpdatedNotice,
   type StoredUpdateCheckRecord,
 } from '../services/app/appUpdateService.ts';
+import {
+  emitSaveContinuitySnapshot,
+  emitSystemRefreshPause,
+  emitSystemRefreshResume,
+} from '../services/app/activityContinuityService.ts';
 import { isStandaloneHtml } from '../utils/standaloneAssets.ts';
 
 export type RestartRequiredReason = 'update' | 'error-recovery';
@@ -34,6 +39,7 @@ interface AppUpdateContextValue {
   autoUpdateEnabled: boolean;
   setAutoUpdateEnabled: (enabled: boolean) => void;
   toggleAutoUpdate: () => void;
+  currentBuild: AppBuildInfo;
   updateResult: AppUpdateCheckResult | null;
   lastCheckRecord: StoredUpdateCheckRecord | null;
   justUpdated: JustUpdatedNotice | null;
@@ -53,6 +59,7 @@ const AppUpdateContext = createContext<AppUpdateContextValue>({
   autoUpdateEnabled: true,
   setAutoUpdateEnabled: () => {},
   toggleAutoUpdate: () => {},
+  currentBuild: getCurrentAppBuildInfo(),
   updateResult: null,
   lastCheckRecord: null,
   justUpdated: null,
@@ -94,6 +101,9 @@ export const AppUpdateProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const [autoUpdateEnabled, setAutoUpdateState] = useState<boolean>(() =>
     readAutoUpdateEnabled()
   );
+  const [currentBuild, setCurrentBuild] = useState<AppBuildInfo>(() =>
+    getCurrentAppBuildInfo()
+  );
   const [justUpdated, setJustUpdated] = useState<JustUpdatedNotice | null>(() =>
     consumeJustUpdatedNotice()
   );
@@ -111,6 +121,8 @@ export const AppUpdateProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
   const autoUpdateRef = useRef(autoUpdateEnabled);
   autoUpdateRef.current = autoUpdateEnabled;
+  const currentBuildRef = useRef(currentBuild);
+  currentBuildRef.current = currentBuild;
   const lastBgCheckAtRef = useRef(0);
   const inFlightRef = useRef(false);
   const swUpdateFnRef = useRef<((reloadPage?: boolean) => Promise<void>) | null>(null);
@@ -120,7 +132,7 @@ export const AppUpdateProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
   const notifyPendingRestart = useCallback(
     (target: AppBuildInfo | null | undefined, reason: RestartRequiredReason = 'update') => {
-      const resolvedTarget = target ?? pendingTargetRef.current ?? getCurrentAppBuildInfo();
+      const resolvedTarget = target ?? pendingTargetRef.current ?? currentBuildRef.current;
       setPendingTarget(resolvedTarget);
       pendingTargetRef.current = resolvedTarget;
       savePendingRestartUpdate(resolvedTarget);
@@ -130,7 +142,7 @@ export const AppUpdateProvider: React.FC<{ children: React.ReactNode }> = ({ chi
           ? { ...prev, latest: resolvedTarget }
           : {
               status: 'update-available',
-              current: getCurrentAppBuildInfo(),
+              current: currentBuildRef.current,
               latest: resolvedTarget,
               checkedAt: new Date().toISOString(),
             }
@@ -151,6 +163,63 @@ export const AppUpdateProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     []
   );
 
+  const applyBuildInSystem = useCallback(
+    async (
+      fallbackTarget: AppBuildInfo,
+      preAppliedResult?: AppUpdateCheckResult
+    ): Promise<AppUpdateCheckResult | null> => {
+      emitSystemRefreshPause();
+      let appliedRes: AppUpdateCheckResult | null = preAppliedResult ?? null;
+      try {
+        if (!appliedRes || appliedRes.status !== 'update-applied') {
+          appliedRes = await checkForAppUpdate({
+            applyIfAvailable: true,
+            currentBuild: currentBuildRef.current,
+          });
+        }
+        if (swUpdateFnRef.current) {
+          await swUpdateFnRef.current(false).catch(() => {});
+        }
+        if (isEmbeddedInAppBrowser()) {
+          await clearAllAppCachesAndWorkers({ unregisterWorkers: false }).catch(() => {});
+        }
+
+        const resolvedLatest = appliedRes?.latest ?? fallbackTarget;
+        const appliedAt = appliedRes?.checkedAt ?? new Date().toISOString();
+        const notice: JustUpdatedNotice = {
+          version: resolvedLatest.version,
+          buildTime: resolvedLatest.buildTime,
+          updatedAt: appliedAt,
+        };
+
+        clearPendingRestartUpdate();
+        saveJustUpdatedNotice(notice);
+        // Consume immediately into in-memory state so UI updates without reloading
+        consumeJustUpdatedNotice();
+        setJustUpdated(notice);
+        setCurrentBuild(resolvedLatest);
+        currentBuildRef.current = resolvedLatest;
+        setPendingTarget(null);
+        pendingTargetRef.current = null;
+        setSwUpdatePending(false);
+        setLastCheckRecord(readStoredUpdateCheck());
+        setUpdateResult({
+          status: 'up-to-date',
+          current: resolvedLatest,
+          latest: resolvedLatest,
+          checkedAt: appliedAt,
+        });
+        setRestartPromptOpen(false);
+        return appliedRes;
+      } finally {
+        window.setTimeout(() => {
+          emitSystemRefreshResume();
+        }, 220);
+      }
+    },
+    []
+  );
+
   const runCheck = useCallback(
     async (forceManualApply: boolean) => {
       if (inFlightRef.current) return null;
@@ -161,7 +230,10 @@ export const AppUpdateProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       }
 
       try {
-        const checkRes = await checkForAppUpdate({ applyIfAvailable: false });
+        const checkRes = await checkForAppUpdate({
+          applyIfAvailable: false,
+          currentBuild: currentBuildRef.current,
+        });
         setUpdateResult(checkRes);
         setLastCheckRecord(readStoredUpdateCheck());
 
@@ -169,17 +241,16 @@ export const AppUpdateProvider: React.FC<{ children: React.ReactNode }> = ({ chi
           const target = checkRes.latest ?? checkRes.current;
 
           if (forceManualApply) {
-            const appliedRes = await checkForAppUpdate({ applyIfAvailable: true });
+            const appliedRes = await checkForAppUpdate({
+              applyIfAvailable: true,
+              currentBuild: currentBuildRef.current,
+            });
+            if (appliedRes.status === 'update-applied') {
+              await applyBuildInSystem(target, appliedRes);
+              return appliedRes;
+            }
             setUpdateResult(appliedRes);
             setLastCheckRecord(readStoredUpdateCheck());
-            if (appliedRes.status === 'update-applied') {
-              if (swUpdateFnRef.current) {
-                void swUpdateFnRef.current(false).catch(() => {});
-              }
-              window.setTimeout(() => {
-                void performHardAppReload({ unregisterWorkers: isEmbeddedInAppBrowser() });
-              }, 350);
-            }
             return appliedRes;
           }
 
@@ -200,41 +271,57 @@ export const AppUpdateProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         }
       }
     },
-    [notifyPendingRestart]
+    [applyBuildInSystem, notifyPendingRestart]
   );
 
   const confirmRestartUpdate = useCallback(async () => {
     if (isApplyingRestart) return;
     setIsApplyingRestart(true);
 
-    const target = pendingTargetRef.current ?? updateResult?.latest ?? getCurrentAppBuildInfo();
-    clearPendingRestartUpdate();
-    saveJustUpdatedNotice({
-      version: target.version,
-      buildTime: target.buildTime,
-      updatedAt: new Date().toISOString(),
-    });
+    const target = pendingTargetRef.current ?? updateResult?.latest ?? currentBuildRef.current;
 
-    const fallbackReloadTimer = window.setTimeout(() => {
-      void performHardAppReload({ unregisterWorkers: isEmbeddedInAppBrowser() });
-    }, 1500);
+    if (restartRequiredReason === 'error-recovery') {
+      clearPendingRestartUpdate();
+      saveJustUpdatedNotice({
+        version: target.version,
+        buildTime: target.buildTime,
+        updatedAt: new Date().toISOString(),
+      });
+      emitSaveContinuitySnapshot();
+
+      const fallbackReloadTimer = window.setTimeout(() => {
+        void performHardAppReload({ unregisterWorkers: isEmbeddedInAppBrowser() });
+      }, 1500);
+
+      try {
+        await checkForAppUpdate({
+          applyIfAvailable: true,
+          currentBuild: currentBuildRef.current,
+        });
+        if (swUpdateFnRef.current) {
+          await swUpdateFnRef.current(false);
+        }
+      } catch {
+        // Fallback reload below will still apply cleanly
+      } finally {
+        window.clearTimeout(fallbackReloadTimer);
+        await performHardAppReload({ unregisterWorkers: isEmbeddedInAppBrowser() });
+      }
+      return;
+    }
 
     try {
-      await checkForAppUpdate({ applyIfAvailable: true });
-      if (swUpdateFnRef.current) {
-        await swUpdateFnRef.current(false);
-      }
+      await applyBuildInSystem(target);
     } catch {
-      // Fallback reload below will still apply cleanly
+      setRestartPromptOpen(false);
     } finally {
-      window.clearTimeout(fallbackReloadTimer);
-      await performHardAppReload({ unregisterWorkers: isEmbeddedInAppBrowser() });
+      setIsApplyingRestart(false);
     }
-  }, [isApplyingRestart, updateResult]);
+  }, [applyBuildInSystem, isApplyingRestart, restartRequiredReason, updateResult]);
 
   const dismissRestartPrompt = useCallback(() => {
     if (restartRequiredReason === 'error-recovery') return;
-    const sig = getUpdateTargetSignature(pendingTargetRef.current ?? getCurrentAppBuildInfo());
+    const sig = getUpdateTargetSignature(pendingTargetRef.current ?? currentBuildRef.current);
     dismissedSignatureRef.current = sig;
     setRestartPromptOpen(false);
   }, [restartRequiredReason]);
@@ -344,7 +431,7 @@ export const AppUpdateProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     };
 
     const handleSwNeedRefresh = () => {
-      notifyPendingRestart(pendingTargetRef.current ?? getCurrentAppBuildInfo(), 'update');
+      notifyPendingRestart(pendingTargetRef.current ?? currentBuildRef.current, 'update');
       lastBgCheckAtRef.current = 0;
       void runCheck(false);
     };
@@ -457,6 +544,7 @@ export const AppUpdateProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         autoUpdateEnabled,
         setAutoUpdateEnabled,
         toggleAutoUpdate,
+        currentBuild,
         updateResult,
         lastCheckRecord,
         justUpdated,

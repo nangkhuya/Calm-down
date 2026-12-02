@@ -44,6 +44,12 @@ import {
 } from '../../services/audio/bambooLayers.ts';
 import { ZEN_CALLIGRAPHY_ITEMS, type ZenCalligraphyItem } from '../../data/zenCalligraphy.ts';
 import { formatPracticeTime } from '../mindful-practice/practiceEngine.ts';
+import {
+  consumeContinuitySection,
+  useSaveContinuitySnapshot,
+  useSystemRefreshPause,
+  writeContinuitySection,
+} from '../../services/app/activityContinuityService.ts';
 import { resolveAssetSrc } from '../../utils/standaloneAssets.ts';
 
 const KoiPondView = lazy(() => import('./koi-pond/KoiPondView.tsx'));
@@ -61,33 +67,47 @@ export const SanctuaryPage: React.FC = () => {
   const rainShadeParam = searchParams.get('rainShade') as RainShadeId | null;
   const bambooShadeParam = searchParams.get('bambooShade') as BambooShadeId | null;
 
+  const restoredSanctuaryRef = useRef(consumeContinuitySection('sanctuary'));
+  const restoredSanctuary = restoredSanctuaryRef.current;
+
   const [sanctuaryTab, setSanctuaryTab] = useState<'sutra' | 'calligraphy' | 'sounds' | 'koi'>(() =>
-    tabParam === 'sutra'
-      ? 'sutra'
-      : tabParam === 'koi'
-        ? 'koi'
-        : tabParam === 'calligraphy'
-          ? 'calligraphy'
-          : 'sounds'
+    restoredSanctuary?.tab
+      ? restoredSanctuary.tab
+      : tabParam === 'sutra'
+        ? 'sutra'
+        : tabParam === 'koi'
+          ? 'koi'
+          : tabParam === 'calligraphy'
+            ? 'calligraphy'
+            : 'sounds'
   );
   const [trackStates, setTrackStates] = useState<Record<string, TrackRuntimeState>>({});
   const [masterVolume, setMasterVolume] = useState(preferences.masterVolume);
-  const [sleepMinutes, setSleepMinutes] = useState(0);
-  const [sleepRemainingSec, setSleepRemainingSec] = useState(0);
+  const [sleepMinutes, setSleepMinutes] = useState(() => restoredSanctuary?.sleepMinutes ?? 0);
+  const [sleepRemainingSec, setSleepRemainingSec] = useState(
+    () => restoredSanctuary?.sleepRemainingSec ?? 0
+  );
+  const [sleepTimerPaused, setSleepTimerPaused] = useState(false);
+  const pausedBySystemTracksRef = useRef<string[]>([]);
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
   const [activeUtilityPanel, setActiveUtilityPanel] = useState<'volume' | 'timer' | null>(null);
   const utilityInnerRef = useRef<HTMLDivElement | null>(null);
   const [utilityDrawerHeight, setUtilityDrawerHeight] = useState(0);
-  const [selectedRainShade, setSelectedRainShade] = useState<RainShadeId>(() =>
-    rainShadeParam && RAIN_SHADES.some((s) => s.id === rainShadeParam) ? rainShadeParam : 'mix'
-  );
-  const [selectedBambooShade, setSelectedBambooShade] = useState<BambooShadeId>(() =>
-    bambooShadeParam && BAMBOO_SHADES.some((s) => s.id === bambooShadeParam)
-      ? bambooShadeParam
-      : 'default'
-  );
+  const [selectedRainShade, setSelectedRainShade] = useState<RainShadeId>(() => {
+    const shade = (restoredSanctuary?.rainShade as RainShadeId | undefined) ?? rainShadeParam;
+    return shade && RAIN_SHADES.some((s) => s.id === shade) ? shade : 'mix';
+  });
+  const [selectedBambooShade, setSelectedBambooShade] = useState<BambooShadeId>(() => {
+    const shade =
+      (restoredSanctuary?.bambooShade as BambooShadeId | undefined) ?? bambooShadeParam;
+    return shade && BAMBOO_SHADES.some((s) => s.id === shade) ? shade : 'default';
+  });
   const pausedTracksBySutraRef = useRef<string[]>([]);
-  const [restoreAudioToastTracks, setRestoreAudioToastTracks] = useState<string[] | null>(null);
+  const [restoreAudioToastTracks, setRestoreAudioToastTracks] = useState<string[] | null>(() =>
+    restoredSanctuary?.playingTrackIds && restoredSanctuary.playingTrackIds.length > 0
+      ? restoredSanctuary.playingTrackIds
+      : null
+  );
   const restoreToastTimerRef = useRef<number | null>(null);
 
   const carouselRef = useRef<HTMLDivElement | null>(null);
@@ -109,6 +129,9 @@ export const SanctuaryPage: React.FC = () => {
   };
 
   const [activeCardIndex, setActiveCardIndex] = useState<number>(() => {
+    if (typeof restoredSanctuary?.activeCardIndex === 'number') {
+      return restoredSanctuary.activeCardIndex;
+    }
     if (trackParam) {
       const idx = VI_COPY.sanctuary.tracks.findIndex((t) => t.id === trackParam);
       if (idx >= 0) return idx;
@@ -116,7 +139,9 @@ export const SanctuaryPage: React.FC = () => {
     return getDefaultDesktopCardIndex(VI_COPY.sanctuary.tracks.length);
   });
   const [activeCalligraphyIndex, setActiveCalligraphyIndex] = useState<number>(() =>
-    getDefaultDesktopCardIndex(ZEN_CALLIGRAPHY_ITEMS.length)
+    typeof restoredSanctuary?.activeCalligraphyIndex === 'number'
+      ? restoredSanctuary.activeCalligraphyIndex
+      : getDefaultDesktopCardIndex(ZEN_CALLIGRAPHY_ITEMS.length)
   );
 
   useEffect(() => {
@@ -186,7 +211,7 @@ export const SanctuaryPage: React.FC = () => {
   }, [narrationSettings.muted]);
 
   useEffect(() => {
-    if (sleepRemainingSec <= 0) return;
+    if (sleepRemainingSec <= 0 || sleepTimerPaused) return;
 
     const timer = window.setInterval(() => {
       setSleepRemainingSec((prev) => {
@@ -201,7 +226,46 @@ export const SanctuaryPage: React.FC = () => {
     }, 1000);
 
     return () => window.clearInterval(timer);
-  }, [sleepRemainingSec]);
+  }, [sleepRemainingSec, sleepTimerPaused]);
+
+  useSystemRefreshPause({
+    isActive: () => {
+      const states = engineRef.current?.getTrackStates() ?? trackStates;
+      const anyPlaying = Object.values(states).some(
+        (s) => s.status === 'playing' || s.status === 'loading'
+      );
+      return anyPlaying || sleepRemainingSec > 0;
+    },
+    onPause: () => {
+      pausedBySystemTracksRef.current = engineRef.current?.pauseAllActive() ?? [];
+      setSleepTimerPaused(true);
+    },
+    onResume: () => {
+      setSleepTimerPaused(false);
+      const tracks = pausedBySystemTracksRef.current;
+      pausedBySystemTracksRef.current = [];
+      if (tracks.length > 0) {
+        void engineRef.current?.resumeTracks(tracks);
+      }
+    },
+  });
+
+  useSaveContinuitySnapshot(() => {
+    const states = engineRef.current?.getTrackStates() ?? trackStates;
+    const playingTrackIds = Object.entries(states)
+      .filter(([, s]) => s.status === 'playing' || s.status === 'loading')
+      .map(([id]) => id);
+    writeContinuitySection('sanctuary', {
+      tab: sanctuaryTab,
+      activeCardIndex,
+      activeCalligraphyIndex,
+      playingTrackIds,
+      sleepMinutes,
+      sleepRemainingSec,
+      rainShade: selectedRainShade,
+      bambooShade: selectedBambooShade,
+    });
+  });
 
   const clearRestoreToastTimer = () => {
     if (restoreToastTimerRef.current !== null) {
