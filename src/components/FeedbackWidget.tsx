@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { CheckCircle2, Loader2, MessageSquareHeart, Send, X } from 'lucide-react';
+import { CheckCircle2, ChevronLeft, ChevronRight, Loader2, MessageSquareHeart, Send, X } from 'lucide-react';
+import { useFloatingEdgeDock } from '../hooks/useFloatingEdgeDock.tsx';
 import { useMindfulnessBellDeferral } from '../hooks/useMindfulnessBell.tsx';
 import { resolveAssetSrc } from '../utils/standaloneAssets.ts';
 
@@ -53,6 +54,15 @@ export const FeedbackWidget: React.FC<FeedbackWidgetProps> = ({
   positionMode = 'default',
   routeKey = '',
 }) => {
+  const {
+    showFloatingCorners,
+    feedbackTucked,
+    setFeedbackTucked,
+    setFeedbackModalOpen,
+    baseBottomPx: dockBaseBottomPx,
+    isDesktop,
+  } = useFloatingEdgeDock();
+
   const [open, setOpen] = useState(false);
   const [group, setGroup] = useState<FeedbackGroup>('Giao diện');
   const [message, setMessage] = useState('');
@@ -66,7 +76,13 @@ export const FeedbackWidget: React.FC<FeedbackWidgetProps> = ({
   const closeTimerRef = useRef<number | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
+  const effectiveVisible = visible && showFloatingCorners;
+
   useMindfulnessBellDeferral('feedback-modal', open);
+
+  useEffect(() => {
+    setFeedbackModalOpen(open);
+  }, [open, setFeedbackModalOpen]);
 
   useEffect(() => {
     return () => {
@@ -77,10 +93,10 @@ export const FeedbackWidget: React.FC<FeedbackWidgetProps> = ({
   }, []);
 
   useEffect(() => {
-    if (!visible && open) {
+    if (!effectiveVisible && open) {
       setOpen(false);
     }
-  }, [visible, open]);
+  }, [effectiveVisible, open]);
 
   const checkCollision = useCallback(() => {
     const buttonEl = buttonRef.current;
@@ -90,7 +106,7 @@ export const FeedbackWidget: React.FC<FeedbackWidgetProps> = ({
     if (btnRect.width <= 0 || btnRect.height <= 0) return;
 
     const viewportHeight = window.innerHeight;
-    const baseBottomPx = getBaseBottomPx(positionMode);
+    const baseBottomPx = Math.max(dockBaseBottomPx, getBaseBottomPx(positionMode));
     const maxBottomPx = Math.max(
       baseBottomPx,
       viewportHeight - btnRect.height - TOP_SAFE_MARGIN_PX
@@ -103,6 +119,7 @@ export const FeedbackWidget: React.FC<FeedbackWidgetProps> = ({
     const candidates = document.querySelectorAll<HTMLElement>(OBSTACLE_SELECTOR);
     for (const el of candidates) {
       if (el === buttonEl || buttonEl.contains(el)) continue;
+      if (el.closest('[data-feedback-widget-root="true"]')) continue;
       if (el.closest('[role="dialog"], [aria-modal="true"]')) continue;
       if (!isPinnedElement(el)) continue;
       const rect = el.getBoundingClientRect();
@@ -148,10 +165,10 @@ export const FeedbackWidget: React.FC<FeedbackWidgetProps> = ({
 
     const nextOverride = targetBottomPx > baseBottomPx ? targetBottomPx : null;
     setCollisionBottomPx((prev) => (prev === nextOverride ? prev : nextOverride));
-  }, [positionMode]);
+  }, [dockBaseBottomPx, positionMode]);
 
   useEffect(() => {
-    if (!visible) {
+    if (!effectiveVisible) {
       setCollisionBottomPx(null);
       return;
     }
@@ -202,7 +219,7 @@ export const FeedbackWidget: React.FC<FeedbackWidgetProps> = ({
       window.visualViewport?.removeEventListener('resize', scheduleCheck);
       observer.disconnect();
     };
-  }, [visible, positionMode, routeKey, checkCollision]);
+  }, [effectiveVisible, feedbackTucked, positionMode, routeKey, checkCollision]);
 
   useEffect(() => {
     if (!open) return;
@@ -223,7 +240,7 @@ export const FeedbackWidget: React.FC<FeedbackWidgetProps> = ({
     };
   }, [open, status]);
 
-  if (!visible) {
+  if (!effectiveVisible) {
     return null;
   }
 
@@ -308,44 +325,85 @@ export const FeedbackWidget: React.FC<FeedbackWidgetProps> = ({
     }
   };
 
-  const basePositionClass =
-    positionMode === 'above-bottom-bar'
-      ? 'bottom-24 left-3 sm:left-4 md:bottom-20'
-      : 'bottom-4 left-3 sm:left-4';
+  const resolvedBottomPx =
+    collisionBottomPx !== null ? Math.max(dockBaseBottomPx, collisionBottomPx) : dockBaseBottomPx;
+  const bottomCss = isDesktop
+    ? `${resolvedBottomPx}px`
+    : `calc(${resolvedBottomPx}px + env(safe-area-inset-bottom, 0px))`;
 
   return (
     <>
-      {/* Nút mở form góp ý cố định góc trái dưới, tự tránh các thanh điều khiển */}
-      <button
-        ref={buttonRef}
-        type="button"
-        onClick={handleOpen}
-        aria-label="Mở hộp góp ý cho An Tâm"
-        style={
-          collisionBottomPx !== null
-            ? { bottom: `${collisionBottomPx}px` }
-            : undefined
-        }
-        className={`fixed z-40 inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-full border border-[#2B2A26]/12 bg-[#FDFBF7]/94 px-3 py-1.5 text-xs font-medium text-[#2B2A26] shadow-[0_10px_24px_-8px_rgba(43,42,38,0.22),0_2px_6px_-1px_rgba(43,42,38,0.08)] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#FAF6ED] active:translate-y-0 fresh:border-[#0F1C2E]/10 fresh:bg-[#F7FAFC]/94 fresh:text-[#111927] fresh:shadow-[0_10px_24px_-8px_rgba(15,28,46,0.16),0_2px_6px_-1px_rgba(15,28,46,0.06)] fresh:hover:bg-white dark:border-white/15 dark:bg-[#2A2823]/94 dark:text-[#EDE6D8] dark:hover:bg-[#33302A] sm:min-h-[40px] ${basePositionClass}`}
-      >
-        {!imgFailed ? (
-          <img
-            src={resolveAssetSrc('/customer.png')}
-            alt=""
-            aria-hidden="true"
-            referrerPolicy="no-referrer"
-            onError={() => setImgFailed(true)}
-            className="h-4 w-4 shrink-0 rounded-full object-cover"
-          />
-        ) : (
-          <MessageSquareHeart
-            className="h-4 w-4 shrink-0 text-sage-deep"
-            strokeWidth={1.6}
-            aria-hidden="true"
-          />
-        )}
-        <span className="whitespace-nowrap">Góp ý</span>
-      </button>
+      {feedbackTucked ? (
+        <button
+          ref={buttonRef}
+          type="button"
+          data-feedback-widget-root="true"
+          onClick={() => setFeedbackTucked(false)}
+          style={{ bottom: bottomCss }}
+          aria-label="Mở rộng nút góp ý cho An Tâm"
+          title="Góp ý"
+          className="fixed left-0 z-40 inline-flex h-11 cursor-pointer items-center gap-1 rounded-r-full border border-l-0 border-[#2B2A26]/12 bg-[#FDFBF7]/94 pl-2 pr-2.5 text-[#2B2A26] shadow-[0_10px_26px_-8px_rgba(43,42,38,0.22)] backdrop-blur-xl transition-transform duration-200 hover:translate-x-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sage-deep)] fresh:border-[#0F1C2E]/10 fresh:bg-[#F7FAFC]/94 fresh:text-[#111927] dark:border-white/15 dark:bg-[#2A2823]/94 dark:text-[#EDE6D8] dark:shadow-[0_12px_28px_-8px_rgba(0,0,0,0.65)]"
+        >
+          {!imgFailed ? (
+            <img
+              src={resolveAssetSrc('/customer.png')}
+              alt=""
+              aria-hidden="true"
+              referrerPolicy="no-referrer"
+              onError={() => setImgFailed(true)}
+              className="h-5 w-5 shrink-0 rounded-full object-cover"
+            />
+          ) : (
+            <MessageSquareHeart
+              className="h-4 w-4 shrink-0 text-sage-deep"
+              strokeWidth={1.6}
+              aria-hidden="true"
+            />
+          )}
+          <ChevronRight className="h-3.5 w-3.5 text-ink-soft" strokeWidth={1.8} aria-hidden="true" />
+        </button>
+      ) : (
+        <div
+          data-feedback-widget-root="true"
+          style={{ bottom: bottomCss }}
+          className="fixed left-3 z-40 inline-flex max-w-[calc(100vw-1.5rem)] items-center gap-1 rounded-full border border-[#2B2A26]/12 bg-[#FDFBF7]/94 p-1 text-xs font-medium text-[#2B2A26] shadow-[0_10px_24px_-8px_rgba(43,42,38,0.22),0_2px_6px_-1px_rgba(43,42,38,0.08)] backdrop-blur-md fresh:border-[#0F1C2E]/10 fresh:bg-[#F7FAFC]/94 fresh:text-[#111927] fresh:shadow-[0_10px_24px_-8px_rgba(15,28,46,0.16),0_2px_6px_-1px_rgba(15,28,46,0.06)] dark:border-white/15 dark:bg-[#2A2823]/94 dark:text-[#EDE6D8] sm:left-4"
+        >
+          <button
+            ref={buttonRef}
+            type="button"
+            onClick={handleOpen}
+            aria-label="Mở hộp góp ý cho An Tâm"
+            className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 transition-colors hover:bg-black/5 dark:hover:bg-white/10"
+          >
+            {!imgFailed ? (
+              <img
+                src={resolveAssetSrc('/customer.png')}
+                alt=""
+                aria-hidden="true"
+                referrerPolicy="no-referrer"
+                onError={() => setImgFailed(true)}
+                className="h-4 w-4 shrink-0 rounded-full object-cover"
+              />
+            ) : (
+              <MessageSquareHeart
+                className="h-4 w-4 shrink-0 text-sage-deep"
+                strokeWidth={1.6}
+                aria-hidden="true"
+              />
+            )}
+            <span className="whitespace-nowrap">Góp ý</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setFeedbackTucked(true)}
+            aria-label="Thu gọn nút góp ý vào mép trái"
+            title="Thu gọn vào mép"
+            className="inline-flex min-h-[38px] min-w-[32px] cursor-pointer items-center justify-center rounded-full text-ink-faint transition-colors hover:bg-black/5 hover:text-ink dark:hover:bg-white/10"
+          >
+            <ChevronLeft className="h-3.5 w-3.5" strokeWidth={1.7} aria-hidden="true" />
+          </button>
+        </div>
+      )}
 
       {/* Modal góp ý */}
       {open &&

@@ -1,5 +1,4 @@
-import React, { useLayoutEffect, useRef, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   BookOpen,
@@ -19,6 +18,7 @@ import {
   ONE_SUTRA_PAGE_CONFIG,
   type OneSutraMode,
 } from '../../config/oneSutraPageConfig.ts';
+import { useFloatingEdgeDock } from '../../hooks/useFloatingEdgeDock.tsx';
 import { useOneSutraPage } from '../../hooks/useOneSutraPage.tsx';
 import { VI_COPY } from '../../i18n/vi-VN.ts';
 import { OneSutraAddSourceModal } from './OneSutraAddSourceModal.tsx';
@@ -47,7 +47,7 @@ interface SlotRect {
 
 export const OneSutraSessionHost: React.FC = () => {
   const copy = VI_COPY.sanctuary.oneSutraPage;
-  const location = useLocation();
+  const { sutraBottomPx, isDesktop, registerSutraState } = useFloatingEdgeDock();
   const {
     isActive,
     isMinimized,
@@ -80,11 +80,12 @@ export const OneSutraSessionHost: React.FC = () => {
   const listenRadioRef = useRef<HTMLButtonElement | null>(null);
   const [slotRect, setSlotRect] = useState<SlotRect | null>(null);
 
-  const normalizedPathname =
-    location.pathname.length > 1 ? location.pathname.replace(/\/+$/, '') : location.pathname;
-  const isHomePage = normalizedPathname === '/';
-
   const showInlineMode = isActive && !isMinimized && inlineSlotEl !== null;
+
+  useEffect(() => {
+    registerSutraState(isActive && !showInlineMode, isMiniPlayerTucked);
+    return () => registerSutraState(false, false);
+  }, [isActive, showInlineMode, isMiniPlayerTucked, registerSutraState]);
 
   // Synchronously measure inlineSlotEl and track scroll/resize without remounting or scroll jitter
   useLayoutEffect(() => {
@@ -176,15 +177,14 @@ export const OneSutraSessionHost: React.FC = () => {
   const showFallbackCard = embedCheckState === 'blocked' || iframeError;
   const shouldMountIframe = embedCheckState === 'ready' && !iframeError;
 
-  const miniPositionClass = isHomePage
-    ? 'bottom-[calc(8.35rem+max(0.5rem,env(safe-area-inset-bottom)))] left-3 right-3 z-[45] md:bottom-20 md:left-auto md:right-6 md:w-[min(420px,calc(100vw-3rem))]'
-    : 'bottom-[calc(4.75rem+max(0.5rem,env(safe-area-inset-bottom)))] left-3 right-3 z-[45] md:bottom-6 md:left-auto md:right-6 md:w-[min(420px,calc(100vw-3rem))]';
+  const miniBottomCss = isDesktop
+    ? `${sutraBottomPx}px`
+    : `calc(${sutraBottomPx}px + env(safe-area-inset-bottom, 0px))`;
 
-  const peekBottomClass = isHomePage
-    ? 'bottom-[calc(8.75rem+max(0.5rem,env(safe-area-inset-bottom)))] right-0 z-[45] md:bottom-22'
-    : 'bottom-[calc(5.15rem+max(0.5rem,env(safe-area-inset-bottom)))] right-0 z-[45] md:bottom-8';
+  const miniPositionClass =
+    'left-3 right-3 z-[45] md:left-auto md:right-6 md:w-[min(420px,calc(100vw-3rem))]';
 
-  const hostStyle: React.CSSProperties | undefined = showInlineMode
+  const hostStyle: React.CSSProperties = showInlineMode
     ? {
         top: slotRect?.top ?? 0,
         left: slotRect?.left ?? 0,
@@ -192,7 +192,9 @@ export const OneSutraSessionHost: React.FC = () => {
         height: slotRect?.height ?? 0,
         visibility: slotRect ? 'visible' : 'hidden',
       }
-    : undefined;
+    : {
+        bottom: miniBottomCss,
+      };
 
   return (
     <>
@@ -488,9 +490,10 @@ export const OneSutraSessionHost: React.FC = () => {
         <button
           type="button"
           onClick={untuckMiniPlayer}
+          style={{ bottom: miniBottomCss }}
           aria-label={copy.controls.peekExpandAria}
           title={copy.controls.peekExpandAria}
-          className={`fixed inline-flex h-11 w-10 cursor-pointer items-center justify-center rounded-l-full border border-r-0 border-hairline bg-surface/92 text-ink shadow-[0_10px_26px_-8px_rgba(43,42,38,0.28)] backdrop-blur-xl transition-transform hover:-translate-x-0.5 hover:text-sage-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sage-deep)] dark:border-white/15 dark:shadow-[0_12px_28px_-8px_rgba(0,0,0,0.65)] ${peekBottomClass}`}
+          className="fixed right-0 z-[45] inline-flex h-11 w-10 cursor-pointer items-center justify-center rounded-l-full border border-r-0 border-hairline bg-surface/92 text-ink shadow-[0_10px_26px_-8px_rgba(43,42,38,0.28)] backdrop-blur-xl transition-transform hover:-translate-x-0.5 hover:text-sage-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sage-deep)] dark:border-white/15 dark:shadow-[0_12px_28px_-8px_rgba(0,0,0,0.65)]"
         >
           <ChevronLeft className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
         </button>
