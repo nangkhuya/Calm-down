@@ -8,6 +8,7 @@ import {
 import { useOneSutraPage } from '../../hooks/useOneSutraPage.tsx';
 import { VI_COPY } from '../../i18n/vi-VN.ts';
 import { SourceMenuDropdown } from './OneSutraSourceMenu.tsx';
+import { MindfulBookshelfSection } from './bookshelf/MindfulBookshelfSection.tsx';
 
 export interface OneSutraInlineViewProps {
   prefersReduced: boolean;
@@ -143,6 +144,8 @@ export const OneSutraInlineView: React.FC<OneSutraInlineViewProps> = ({
               <Plus className="h-3.5 w-3.5" strokeWidth={1.85} aria-hidden="true" />
             </button>
           </div>
+
+          <MindfulBookshelfSection prefersReduced={prefersReduced} />
         </motion.div>
       )}
     </section>

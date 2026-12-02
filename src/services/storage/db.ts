@@ -7,6 +7,11 @@ import type {
   PracticeSession,
   WorryNote,
 } from '../../types/index.ts';
+import type {
+  BookshelfDraftRecord,
+  BookshelfLayoutRecord,
+  BookshelfNote,
+} from '../../modules/sanctuary/bookshelf/bookshelfTypes.ts';
 import { DEFAULT_THEME, normalizeThemePreference } from '../../config/themeConfig.ts';
 import {
   clampIntensity,
@@ -31,6 +36,8 @@ class AnTamDatabase extends Dexie {
   moodEntries!: Table<MoodEntry, string>;
   practiceHistory!: Table<PracticeSession, string>;
   preferences!: Table<AppPreferences, string>;
+  bookshelfNotes!: Table<BookshelfNote, string>;
+  bookshelfMeta!: Table<BookshelfLayoutRecord | BookshelfDraftRecord, string>;
 
   constructor() {
     super('anTamLocalDB');
@@ -39,6 +46,14 @@ class AnTamDatabase extends Dexie {
       moodEntries: 'id, mood, createdAt',
       practiceHistory: 'id, exerciseId, completedAt',
       preferences: 'id',
+    });
+    this.version(2).stores({
+      worryNotes: 'id, createdAt, updatedAt, storageMode',
+      moodEntries: 'id, mood, createdAt',
+      practiceHistory: 'id, exerciseId, completedAt',
+      preferences: 'id',
+      bookshelfNotes: 'id, createdAt, updatedAt',
+      bookshelfMeta: 'id',
     });
   }
 }
@@ -224,11 +239,20 @@ export async function resetPreferences(): Promise<AppPreferences> {
 export async function clearAllPersonalData(): Promise<void> {
   await db.transaction(
     'rw',
-    [db.worryNotes, db.moodEntries, db.practiceHistory, db.preferences],
+    [
+      db.worryNotes,
+      db.moodEntries,
+      db.practiceHistory,
+      db.preferences,
+      db.bookshelfNotes,
+      db.bookshelfMeta,
+    ],
     async () => {
       await db.worryNotes.clear();
       await db.moodEntries.clear();
       await db.practiceHistory.clear();
+      await db.bookshelfNotes.clear();
+      await db.bookshelfMeta.clear();
       await db.preferences.put({
         ...DEFAULT_PREFERENCES,
         updatedAt: Date.now(),

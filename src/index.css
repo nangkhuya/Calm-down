@@ -1123,7 +1123,8 @@
   will-change: transform, opacity;
 }
 
-#antam-journal-print-root {
+#antam-journal-print-root,
+#antam-bookshelf-print-root {
   display: none;
 }
 
@@ -1131,11 +1132,20 @@
   body {
     background: #ffffff !important;
     background-image: none !important;
-    color: #1f1e1b !important;
+    color: #111111 !important;
   }
 
-  body > *:not(#antam-journal-print-root) {
+  body > *:not(#antam-journal-print-root):not(#antam-bookshelf-print-root) {
     display: none !important;
+  }
+
+  #antam-bookshelf-print-root {
+    display: block !important;
+    width: 100%;
+    padding: 8mm 10mm;
+    background: #ffffff;
+    color: #111111;
+    font-family: Georgia, "Times New Roman", serif;
   }
 
   #antam-journal-print-root {
