@@ -25,6 +25,7 @@ import {
 import { VI_COPY } from '../../i18n/vi-VN.ts';
 import { useMindfulnessBellDeferral } from '../../hooks/useMindfulnessBell.tsx';
 import { useNarrationSettings } from '../../hooks/useNarrationSettings.ts';
+import { useOneSutraPage } from '../../hooks/useOneSutraPage.tsx';
 import { usePreferences } from '../../hooks/usePreferences.tsx';
 import { OneSutraInlineView } from './OneSutraInlineView.tsx';
 import {
@@ -241,6 +242,8 @@ export const SanctuaryPage: React.FC = () => {
     setSleepRemainingSec(0);
   };
 
+  const { registerAudioBridge } = useOneSutraPage();
+
   const handleSutraModeSelected = (mode: OneSutraMode) => {
     clearRestoreToastTimer();
     setRestoreAudioToastTracks(null);
@@ -272,10 +275,24 @@ export const SanctuaryPage: React.FC = () => {
     }
   };
 
+  const sutraBridgeRef = useRef({
+    onModeSelected: handleSutraModeSelected,
+    onCloseAfterSession: handleSutraCloseAfterSession,
+  });
+  sutraBridgeRef.current = {
+    onModeSelected: handleSutraModeSelected,
+    onCloseAfterSession: handleSutraCloseAfterSession,
+  };
+
+  useEffect(() => {
+    registerAudioBridge({
+      onModeSelected: (mode) => sutraBridgeRef.current.onModeSelected(mode),
+      onCloseAfterSession: () => sutraBridgeRef.current.onCloseAfterSession(),
+    });
+    return () => registerAudioBridge(null);
+  }, [registerAudioBridge]);
+
   const handleSelectSanctuaryTab = (nextTab: 'sutra' | 'calligraphy' | 'sounds' | 'koi') => {
-    if (sanctuaryTab === 'sutra' && nextTab !== 'sutra') {
-      handleSutraCloseAfterSession();
-    }
     setSanctuaryTab(nextTab);
     setSearchParams({ tab: nextTab });
   };
@@ -520,8 +537,8 @@ export const SanctuaryPage: React.FC = () => {
   }, [showUtilityCard, activeUtilityPanel, sleepRemainingSec, sleepMinutes]);
 
   return (
-    <div className="animate-view-enter space-y-5 sm:space-y-6">
-      <header className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+    <div className="animate-view-enter space-y-4 sm:space-y-5">
+      <header className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div className="max-w-2xl lg:pt-1">
           <h1 className="font-serif-zen inline-flex items-center gap-2.5 text-[2rem] font-medium text-ink sm:text-4xl">
             <TeaIcon className="h-7 w-7 shrink-0 text-sage-deep sm:h-8 sm:w-8" />
@@ -530,7 +547,7 @@ export const SanctuaryPage: React.FC = () => {
         </div>
 
         {/* Sanctuary space switchers + inline volume/timer icons under Thanh âm đất trời */}
-        <div className="pb-9 sm:pb-8">
+        <div className="pb-5 sm:pb-4">
           <div
             role="tablist"
             aria-label="Không gian Bình yên"
@@ -690,6 +707,7 @@ export const SanctuaryPage: React.FC = () => {
           height: showUtilityCard ? utilityDrawerHeight : 0,
           opacity: showUtilityCard ? 1 : 0,
           marginTop: showUtilityCard ? undefined : 0,
+          marginBottom: showUtilityCard ? undefined : 0,
         }}
         transition={{
           duration: prefersReduced ? 0 : 0.28,
@@ -697,7 +715,7 @@ export const SanctuaryPage: React.FC = () => {
         }}
         aria-hidden={!showUtilityCard}
         className={`overflow-hidden ${
-          showUtilityCard ? 'pointer-events-auto' : 'pointer-events-none !mt-0'
+          showUtilityCard ? 'pointer-events-auto' : 'pointer-events-none !m-0'
         }`}
       >
         <div ref={utilityInnerRef}>
@@ -803,11 +821,7 @@ export const SanctuaryPage: React.FC = () => {
 
       {/* Inline "1 trang kinh" OR Calligraphy Cards OR Four Soundscape Cards */}
       {sanctuaryTab === 'sutra' ? (
-        <OneSutraInlineView
-          prefersReduced={prefersReduced}
-          onModeSelected={handleSutraModeSelected}
-          onCloseAfterSession={handleSutraCloseAfterSession}
-        />
+        <OneSutraInlineView prefersReduced={prefersReduced} />
       ) : sanctuaryTab === 'calligraphy' ? (
         <section aria-label="Thư pháp" className="space-y-3 sm:space-y-4">
           <div

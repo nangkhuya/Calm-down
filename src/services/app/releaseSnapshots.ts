@@ -1,7 +1,7 @@
 // Auto-maintained by scripts/releaseSnapshotSync.ts during Vite dev/build.
 import type { AppChangeEntry } from './appReleaseNotes.ts';
 
-export const RELEASE_SNAPSHOT_LAST_UPDATED_AT = "2026-12-02T10:40:27.050Z";
+export const RELEASE_SNAPSHOT_LAST_UPDATED_AT = "2026-12-02T10:47:47.515Z";
 
 export const AUTO_RELEASE_CHANGES: readonly AppChangeEntry[] = [
   {
@@ -512,6 +512,41 @@ export const AUTO_RELEASE_CHANGES: readonly AppChangeEntry[] = [
     "id": "auto-1796208027050-0-1ac850",
     "area": "Ứng dụng",
     "summary": "Tinh gọn useOneSutraPage.",
+    "date": "02/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796208398450-0-b57992",
+    "area": "Ứng dụng",
+    "summary": "Cập nhật oneSutraPageConfig.",
+    "date": "02/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796208423451-0-f38606",
+    "area": "Ứng dụng",
+    "summary": "Bổ sung useOneSutraPage.",
+    "date": "02/12/2026",
+    "level": "minor"
+  },
+  {
+    "id": "auto-1796208448445-0-e37cd9",
+    "area": "Bình yên",
+    "summary": "Bổ sung OneSutraSessionHost, OneSutraSourceMenu.",
+    "date": "02/12/2026",
+    "level": "minor"
+  },
+  {
+    "id": "auto-1796208467515-0-e629be",
+    "area": "Ứng dụng",
+    "summary": "Cập nhật App.",
+    "date": "02/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796208467515-1-b655c4",
+    "area": "Bình yên",
+    "summary": "Cập nhật OneSutraInlineView, SanctuaryPage.",
     "date": "02/12/2026",
     "level": "patch"
   }

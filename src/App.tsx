@@ -13,6 +13,7 @@ import {
   useMindfulnessBellDeferral,
 } from './hooks/useMindfulnessBell.tsx';
 import { PreferencesProvider } from './hooks/usePreferences.tsx';
+import { OneSutraPageProvider } from './hooks/useOneSutraPage.tsx';
 import { RemindersProvider } from './hooks/useReminders.tsx';
 import { WelcomeProvider, useWelcome } from './hooks/useWelcome.tsx';
 import { AppUpdateProvider } from './hooks/useAppUpdate.tsx';
@@ -22,6 +23,7 @@ import { WidgetTodayPage } from './modules/home/WidgetTodayPage.tsx';
 import { PracticePage } from './modules/mindful-practice/PracticePage.tsx';
 import { PrivacyPage } from './modules/privacy/PrivacyPage.tsx';
 import { RemindersPage } from './modules/reminders/RemindersPage.tsx';
+import { OneSutraSessionHost } from './modules/sanctuary/OneSutraSessionHost.tsx';
 import { SanctuaryPage } from './modules/sanctuary/SanctuaryPage.tsx';
 import { CareHubPage } from './modules/self-care/CareHubPage.tsx';
 import { QuickCheckInPage } from './modules/self-care/QuickCheckInPage.tsx';
@@ -212,6 +214,7 @@ function AppRoutes() {
         open={dailyWellbeingOpen}
         onClose={() => setDailyWellbeingOpen(false)}
       />
+      {!isWelcomeVisible && <OneSutraSessionHost />}
       <FeedbackWidget
         visible={!isWelcomeVisible && isHomePage}
         positionMode={isKoiPondScreen ? 'above-bottom-bar' : 'default'}
@@ -231,9 +234,11 @@ export default function App() {
           <RouterComponent>
             <AppUpdateProvider>
               <AppErrorBoundary>
-                <WelcomeProvider>
-                  <AppRoutes />
-                </WelcomeProvider>
+                <OneSutraPageProvider>
+                  <WelcomeProvider>
+                    <AppRoutes />
+                  </WelcomeProvider>
+                </OneSutraPageProvider>
               </AppErrorBoundary>
               <PWAUpdatePrompt />
             </AppUpdateProvider>
