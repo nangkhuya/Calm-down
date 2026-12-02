@@ -186,6 +186,7 @@ export default defineConfig(() => {
           'assets/icons/meal.png',
           'assets/icons/home.png',
           'assets/icons/companion.png',
+          'assets/icons/menu.png',
           'sw-widgets.js',
           'widgets/mindful-today-template.json',
           'widgets/mindful-today-data.json',

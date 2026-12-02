@@ -9,6 +9,7 @@ export const APP_ICON_ASSETS = {
   meal: '/assets/icons/meal.png',
   home: '/assets/icons/home.png',
   companion: '/assets/icons/companion.png',
+  menu: '/assets/icons/menu.png',
 } as const;
 
 export interface SystemIconProps {
@@ -74,5 +75,9 @@ export const HomeIcon: React.FC<SystemIconProps> = ({ className }) => (
 
 export const CompanionIcon: React.FC<SystemIconProps> = ({ className }) => (
   <MaskAssetIcon assetPath={APP_ICON_ASSETS.companion} className={className} />
+);
+
+export const MenuIcon: React.FC<SystemIconProps> = ({ className }) => (
+  <MaskAssetIcon assetPath={APP_ICON_ASSETS.menu} className={className} />
 );
 

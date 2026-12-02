@@ -12,6 +12,7 @@ export {
   KoiPondIcon,
   MealIcon,
   MeditationIcon,
+  MenuIcon,
   TeaIcon,
 } from './SystemIcons.tsx';
 

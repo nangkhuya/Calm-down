@@ -24,6 +24,7 @@ import {
   GardenIcon,
   HomeIcon,
   MeditationIcon,
+  MenuIcon,
   TeaIcon,
 } from '../artwork/index.ts';
 import { GlobalSearchBar } from '../search/GlobalSearchBar.tsx';
@@ -73,6 +74,8 @@ export const TopNavigation: React.FC = () => {
 
   const navRef = useRef<HTMLElement | null>(null);
   const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
+  const menuContainerRef = useRef<HTMLDivElement | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [indicator, setIndicator] = useState<{
     left: number;
     width: number;
@@ -121,6 +124,32 @@ export const TopNavigation: React.FC = () => {
     };
   }, [updateIndicator]);
 
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname, location.search]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (menuContainerRef.current?.contains(event.target as Node)) return;
+      setMenuOpen(false);
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [menuOpen]);
+
   const cycleTheme = () => {
     void updatePreferences({ theme: getNextCycledTheme(resolvedTheme) });
   };
@@ -148,7 +177,7 @@ export const TopNavigation: React.FC = () => {
           <span>{VI_COPY.brand.name}</span>
         </Link>
 
-        {/* Desktop Floating Pill Navigation + Quick Reminder Bell right next to Nhắc lịch */}
+        {/* Desktop Floating Pill Navigation */}
         <div className="hidden shrink-0 items-center gap-2 lg:flex">
           <nav
             ref={navRef}
@@ -192,74 +221,143 @@ export const TopNavigation: React.FC = () => {
               );
             })}
           </nav>
-
-          <RemindersQuickBell />
         </div>
 
         {/* Utility Controls */}
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           {!isKoiPondScreen && <GlobalSearchBar />}
 
-          <div className="lg:hidden">
-            <RemindersQuickBell compact />
+          <RemindersQuickBell compact />
+
+          {/* Nút Menu nằm ngay sau nút lịch, chứa Âm thanh, Giao diện, Riêng tư */}
+          <div ref={menuContainerRef} className="relative shrink-0">
+            <button
+              type="button"
+              onClick={() => setMenuOpen((prev) => !prev)}
+              aria-haspopup="menu"
+              aria-expanded={menuOpen}
+              aria-label={
+                hasUpdateAvailable
+                  ? 'Menu tiện ích — Riêng tư có phiên bản mới'
+                  : 'Menu tiện ích'
+              }
+              title={
+                hasUpdateAvailable
+                  ? 'Menu · Có phiên bản mới'
+                  : 'Menu'
+              }
+              className={`relative inline-flex min-h-[42px] min-w-[42px] shrink-0 cursor-pointer items-center justify-center rounded-full transition-all duration-200 sm:min-h-[44px] sm:min-w-[44px] ${
+                menuOpen
+                  ? 'border border-sage/55 bg-white text-ink shadow-[0_6px_18px_-6px_rgba(43,42,38,0.2)] fresh:bg-white fresh:text-ink fresh:shadow-[0_6px_18px_-6px_rgba(15,28,46,0.16)] dark:bg-[#38352E] dark:text-[#EDE6D8]'
+                  : 'zen-btn-glass text-ink-soft hover:text-ink'
+              }`}
+            >
+              <MenuIcon className="h-4 w-4" aria-hidden="true" />
+              {hasUpdateAvailable && (
+                <span
+                  aria-hidden="true"
+                  className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full bg-[#B91C1C] ring-2 ring-surface dark:bg-[#EF4444]"
+                />
+              )}
+            </button>
+
+            {menuOpen && (
+              <div
+                role="menu"
+                aria-label="Menu tiện ích"
+                className="animate-view-enter zen-notification-surface absolute right-0 z-50 mt-2 w-60 max-w-[calc(100vw-24px)] overflow-hidden rounded-2xl border p-1.5 shadow-[0_18px_42px_-12px_rgba(43,42,38,0.26)] dark:shadow-[0_18px_42px_-12px_rgba(0,0,0,0.68)]"
+              >
+                <button
+                  type="button"
+                  role="menuitemcheckbox"
+                  aria-checked={!narrationSettings.muted}
+                  onClick={toggleMute}
+                  className="flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2.5 rounded-xl px-2.5 py-2 text-left text-xs font-medium text-ink transition-colors hover:bg-paper/80 dark:hover:bg-white/[0.06]"
+                >
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    <span
+                      className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
+                        narrationSettings.muted
+                          ? 'border border-hairline bg-paper/75 text-ink-faint'
+                          : 'zen-btn-glass-active'
+                      }`}
+                    >
+                      {narrationSettings.muted ? (
+                        <VolumeX className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
+                      ) : (
+                        <Volume2 className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
+                      )}
+                    </span>
+                    <span className="truncate">Âm thanh</span>
+                  </span>
+                  <span
+                    className={`shrink-0 text-[11px] font-normal ${
+                      narrationSettings.muted ? 'text-ink-faint' : 'text-sage-deep'
+                    }`}
+                  >
+                    {narrationSettings.muted ? 'Đang tắt' : 'Đang bật'}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={cycleTheme}
+                  aria-label={`Giao diện hiện tại: ${currentThemeLabel}. Chuyển sang ${nextThemeLabel}`}
+                  className="flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2.5 rounded-xl px-2.5 py-2 text-left text-xs font-medium text-ink transition-colors hover:bg-paper/80 dark:hover:bg-white/[0.06]"
+                >
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-hairline bg-paper/75 text-ink-soft">
+                      {isDark ? (
+                        <Moon className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
+                      ) : isFresh ? (
+                        <Droplets className="h-4 w-4 text-sage-deep" strokeWidth={1.65} aria-hidden="true" />
+                      ) : (
+                        <Sun className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
+                      )}
+                    </span>
+                    <span className="truncate">Giao diện</span>
+                  </span>
+                  <span className="shrink-0 text-[11px] font-normal text-ink-soft">
+                    {currentThemeLabel}
+                  </span>
+                </button>
+
+                <div
+                  aria-hidden="true"
+                  className="mx-2 my-1 border-t border-hairline/75"
+                />
+
+                <Link
+                  to="/privacy"
+                  role="menuitem"
+                  onClick={() => setMenuOpen(false)}
+                  aria-label={
+                    hasUpdateAvailable
+                      ? 'Riêng tư và Cài đặt — Có phiên bản mới'
+                      : 'Riêng tư và Cài đặt'
+                  }
+                  className="flex min-h-[44px] w-full items-center justify-between gap-2.5 rounded-xl px-2.5 py-2 text-left text-xs font-medium text-ink transition-colors hover:bg-paper/80 dark:hover:bg-white/[0.06]"
+                >
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-hairline bg-paper/75 text-sage-deep">
+                      <Settings2 className="h-4 w-4" strokeWidth={1.65} aria-hidden="true" />
+                    </span>
+                    <span className="truncate">{VI_COPY.nav.privacy}</span>
+                  </span>
+                  {hasUpdateAvailable && (
+                    <span className="inline-flex shrink-0 items-center gap-1.5 text-[11px] font-medium text-[#B91C1C] dark:text-[#FCA5A5]">
+                      <span>Bản mới</span>
+                      <span
+                        aria-hidden="true"
+                        className="h-2.5 w-2.5 rounded-full bg-[#B91C1C] dark:bg-[#EF4444]"
+                      />
+                    </span>
+                  )}
+                </Link>
+              </div>
+            )}
           </div>
-
-          <button
-            type="button"
-            onClick={toggleMute}
-            aria-pressed={narrationSettings.muted}
-            aria-label={
-              narrationSettings.muted ? 'Bật tiếng đọc và âm thanh' : 'Tắt tiếng đọc và âm thanh'
-            }
-            title={narrationSettings.muted ? 'Bật tiếng' : 'Tắt tiếng'}
-            className={`min-h-[42px] min-w-[42px] sm:min-h-[44px] sm:min-w-[44px] ${
-              narrationSettings.muted
-                ? 'zen-btn-glass text-ink-faint hover:text-ink'
-                : 'zen-btn-glass-active'
-            }`}
-          >
-            {narrationSettings.muted ? (
-              <VolumeX className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-            ) : (
-              <Volume2 className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={cycleTheme}
-            aria-label={`Giao diện hiện tại: ${currentThemeLabel}. Chuyển sang ${nextThemeLabel}`}
-            title={`Giao diện: ${currentThemeLabel} · Chạm để đổi sang ${nextThemeLabel}`}
-            className="zen-btn-glass min-h-[42px] min-w-[42px] text-ink-soft hover:text-ink sm:min-h-[44px] sm:min-w-[44px]"
-          >
-            {isDark ? (
-              <Moon className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-            ) : isFresh ? (
-              <Droplets className="h-4 w-4 text-sage-deep" strokeWidth={1.6} aria-hidden="true" />
-            ) : (
-              <Sun className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-            )}
-          </button>
-
-          <Link
-            to="/privacy"
-            aria-label={
-              hasUpdateAvailable ? 'Riêng tư và Cài đặt — Có phiên bản mới' : 'Riêng tư và Cài đặt'
-            }
-            title={
-              hasUpdateAvailable ? 'Riêng tư & Cài đặt · Có phiên bản mới' : 'Riêng tư & Cài đặt'
-            }
-            className="zen-btn-glass relative min-h-[42px] min-w-[42px] shrink-0 whitespace-nowrap px-2.5 py-1.5 text-xs font-medium text-ink sm:min-h-[44px] sm:px-3.5 sm:py-2"
-          >
-            <Settings2 className="h-4 w-4 text-sage-deep sm:h-3.5 sm:w-3.5" strokeWidth={1.6} aria-hidden="true" />
-            <span className="hidden min-[400px]:inline">{VI_COPY.nav.privacy}</span>
-            {hasUpdateAvailable && (
-              <span
-                aria-hidden="true"
-                className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full bg-[#B91C1C] ring-2 ring-surface dark:bg-[#EF4444]"
-              />
-            )}
-          </Link>
         </div>
       </div>
     </header>
