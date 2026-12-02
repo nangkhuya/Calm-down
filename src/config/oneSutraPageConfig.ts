@@ -34,9 +34,6 @@ export const ONE_SUTRA_PAGE_CONFIG = {
   embedCheckTimeoutMs: 4_500,
   embedLoadTimeoutMs: 10_000,
   stepTransitionMs: 220,
-  miniPlayerHeightPx: 64,
-  miniPlayerBottomOffsetPx: 16,
-  miniPlayerSideInsetPx: 16,
   audio: {
     fadeOutMs: 600,
     fadeInMs: 600,

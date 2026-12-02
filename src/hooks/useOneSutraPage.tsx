@@ -210,17 +210,28 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
   useMindfulnessBellDeferral('one-sutra-page', isActive && selectedMode === 'listen');
 
   const prevIsOnSutraTabRef = useRef(isOnSutraTab);
+  const prevRouteRef = useRef(`${location.pathname}${location.search}`);
 
-  // Auto-minimize into floating mini-player only when transitioning away from /sanctuary?tab=sutra while active
+  // Auto-minimize directly to screen edge when leaving /sanctuary?tab=sutra while active,
+  // and re-tuck expanded edge pill on other route changes.
   useEffect(() => {
     const wasOnSutraTab = prevIsOnSutraTabRef.current;
     prevIsOnSutraTabRef.current = isOnSutraTab;
 
+    const nextRoute = `${location.pathname}${location.search}`;
+    const routeChanged = prevRouteRef.current !== nextRoute;
+    prevRouteRef.current = nextRoute;
+
     if (wasOnSutraTab && !isOnSutraTab && isActive && !isMinimized) {
       setIsMinimized(true);
-      setIsMiniPlayerTucked(false);
+      setIsMiniPlayerTucked(true);
+      return;
     }
-  }, [isActive, isMinimized, isOnSutraTab]);
+
+    if (routeChanged && isActive && isMinimized) {
+      setIsMiniPlayerTucked(true);
+    }
+  }, [isActive, isMinimized, isOnSutraTab, location.pathname, location.search]);
 
   // Probe /api/embed-check only for allowlisted built-in URLs; user-added sources mount directly with 10s fallback
   useEffect(() => {
@@ -444,7 +455,7 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const minimizeSession = useCallback(() => {
     if (!isActive) return;
     setIsMinimized(true);
-    setIsMiniPlayerTucked(false);
+    setIsMiniPlayerTucked(true);
   }, [isActive]);
 
   const tuckMiniPlayer = useCallback(() => {

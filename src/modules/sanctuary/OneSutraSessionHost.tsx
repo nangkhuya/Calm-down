@@ -15,7 +15,6 @@ import {
 } from 'lucide-react';
 import {
   getOneSutraSourceUrl,
-  ONE_SUTRA_PAGE_CONFIG,
   type OneSutraMode,
 } from '../../config/oneSutraPageConfig.ts';
 import { useFloatingEdgeDock } from '../../hooks/useFloatingEdgeDock.tsx';
@@ -177,12 +176,11 @@ export const OneSutraSessionHost: React.FC = () => {
   const showFallbackCard = embedCheckState === 'blocked' || iframeError;
   const shouldMountIframe = embedCheckState === 'ready' && !iframeError;
 
+  const ActiveModeIcon = selectedMode === 'read' ? BookOpen : Headphones;
+
   const miniBottomCss = isDesktop
     ? `${sutraBottomPx}px`
     : `calc(${sutraBottomPx}px + env(safe-area-inset-bottom, 0px))`;
-
-  const miniPositionClass =
-    'left-3 right-3 z-[45] md:left-auto md:right-6 md:w-[min(420px,calc(100vw-3rem))]';
 
   const hostStyle: React.CSSProperties = showInlineMode
     ? {
@@ -193,7 +191,12 @@ export const OneSutraSessionHost: React.FC = () => {
         visibility: slotRect ? 'visible' : 'hidden',
       }
     : {
-        bottom: miniBottomCss,
+        top: 'auto',
+        left: 'auto',
+        right: 0,
+        bottom: 0,
+        width: '390px',
+        height: '480px',
       };
 
   return (
@@ -203,17 +206,11 @@ export const OneSutraSessionHost: React.FC = () => {
       <div
         ref={hostRef}
         style={hostStyle}
-        role={isRenderableMinimized ? 'region' : undefined}
-        aria-label={isRenderableMinimized ? copy.controls.miniPlayerTitle : undefined}
-        aria-hidden={isRenderableMinimized && isMiniPlayerTucked ? true : undefined}
+        aria-hidden={isRenderableMinimized ? true : undefined}
         className={
           showInlineMode
             ? 'zen-card fixed z-[25] flex flex-col overflow-hidden'
-            : `fixed transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${miniPositionClass} ${
-                isMiniPlayerTucked
-                  ? 'pointer-events-none translate-x-[calc(100%+2rem)] opacity-0'
-                  : 'translate-x-0 opacity-100'
-              }`
+            : 'pointer-events-none fixed right-0 bottom-0 z-[-1] flex translate-x-[calc(100%+4rem)] flex-col overflow-hidden opacity-0'
         }
       >
         {/* Compact 2-Row Inline Reader Toolbar (Icon-only top row + Source & Add bar) */}
@@ -330,58 +327,11 @@ export const OneSutraSessionHost: React.FC = () => {
           </div>
         )}
 
-        {/* Minimized Floating Controls Bar above Pill */}
-        {isRenderableMinimized && (
-          <div
-            key="sutra-mini-controls"
-            className="mb-2 flex items-center justify-end gap-1.5"
-          >
-            <button
-              type="button"
-              onClick={tuckMiniPlayer}
-              aria-label={copy.controls.tuckAria}
-              title={copy.controls.tuckAria}
-              className="zen-btn-glass inline-flex !min-h-[36px] !min-w-[36px] items-center justify-center !p-0 text-ink-soft shadow-sm hover:text-ink"
-            >
-              <ChevronRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-            </button>
-
-            <button
-              type="button"
-              onClick={expandSession}
-              aria-label={copy.controls.expandAria}
-              title={copy.controls.expandAria}
-              className="zen-btn-glass inline-flex !min-h-[36px] items-center gap-1.5 px-3 py-1 text-xs font-medium text-ink shadow-sm hover:text-sage-deep"
-            >
-              <Maximize2 className="h-3.5 w-3.5 text-sage-deep" strokeWidth={1.7} aria-hidden="true" />
-              <span>{copy.controls.expand}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={closeSession}
-              aria-label={copy.controls.close}
-              title={copy.controls.close}
-              className="zen-btn-glass inline-flex !min-h-[36px] !min-w-[36px] items-center justify-center !p-0 text-ink-soft shadow-sm hover:text-ink"
-            >
-              <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-            </button>
-          </div>
-        )}
-
         {/* Persistent Iframe Viewport Shell — NEVER unmounted between Inline <-> Thu */}
         <div
           key="sutra-persistent-viewport-shell"
-          style={
-            isRenderableMinimized
-              ? { height: `${ONE_SUTRA_PAGE_CONFIG.miniPlayerHeightPx}px` }
-              : { WebkitOverflowScrolling: 'touch' }
-          }
-          className={
-            isRenderableMinimized
-              ? 'relative w-full overflow-hidden rounded-full border border-hairline bg-paper/95 shadow-[0_14px_34px_-10px_rgba(43,42,38,0.28)] ring-1 ring-black/5 backdrop-blur-xl dark:border-white/15 dark:shadow-[0_16px_38px_-10px_rgba(0,0,0,0.68)]'
-              : 'relative min-h-0 flex-1 overflow-hidden overscroll-contain bg-paper'
-          }
+          style={{ WebkitOverflowScrolling: 'touch' }}
+          className="relative min-h-0 flex-1 overflow-hidden overscroll-contain bg-paper"
         >
           {shouldMountIframe && (
             <iframe
@@ -394,109 +344,125 @@ export const OneSutraSessionHost: React.FC = () => {
               sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-presentation"
               onLoad={markIframeLoaded}
               onError={markIframeError}
-              style={
-                isRenderableMinimized
-                  ? {
-                      position: 'absolute',
-                      height: 'min(74dvh, 680px)',
-                      left: `-${ONE_SUTRA_PAGE_CONFIG.miniPlayerSideInsetPx}px`,
-                      bottom: `-${ONE_SUTRA_PAGE_CONFIG.miniPlayerBottomOffsetPx}px`,
-                      width: `calc(100% + ${ONE_SUTRA_PAGE_CONFIG.miniPlayerSideInsetPx * 2}px)`,
-                    }
-                  : undefined
-              }
               className="block h-full w-full border-0 bg-paper"
             />
           )}
 
-          {showLoadingOverlay && (
+          {showLoadingOverlay && showInlineMode && (
             <div
               role="status"
               aria-live="polite"
-              className={
-                isRenderableMinimized
-                  ? 'pointer-events-none absolute inset-0 z-10 flex items-center justify-center gap-2.5 bg-paper/95 px-5 text-xs text-ink-soft'
-                  : 'pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-paper/95 px-6 text-center'
-              }
+              className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-paper/95 px-6 text-center"
             >
               <Loader2
-                className={`${isRenderableMinimized ? 'h-4 w-4' : 'h-6 w-6'} animate-spin text-sage-deep`}
+                className="h-6 w-6 animate-spin text-sage-deep"
                 strokeWidth={1.6}
                 aria-hidden="true"
               />
-              <p className={isRenderableMinimized ? 'truncate text-xs text-ink-soft' : 'text-sm text-ink-soft'}>
+              <p className="text-sm text-ink-soft">
                 {copy.iframe.loading}
               </p>
             </div>
           )}
 
-          {showFallbackCard &&
-            (isRenderableMinimized ? (
-              <div className="absolute inset-0 z-10 flex items-center justify-between gap-3 bg-paper/96 px-5">
-                <span className="truncate text-xs font-medium text-ink">
-                  {copy.modes[selectedMode].label} · {activeSource.label}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => openExternalSafely(currentUrl)}
-                  className="zen-btn-primary !min-h-[34px] shrink-0 px-3 py-1 text-xs"
-                >
-                  <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.65} aria-hidden="true" />
-                  <span>{copy.iframe.openExternal}</span>
-                </button>
-              </div>
-            ) : (
-              <div className="absolute inset-0 z-10 flex items-center justify-center bg-paper p-5 sm:p-8">
-                <div className="zen-card zen-notification-surface w-full max-w-md space-y-5 p-6 text-center sm:p-8">
-                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-sage/30 bg-surface/85 text-sage-deep">
-                    {selectedMode === 'read' ? (
-                      <BookOpen className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" />
-                    ) : (
-                      <Headphones className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" />
-                    )}
-                  </div>
+          {showFallbackCard && showInlineMode && (
+            <div className="absolute inset-0 z-10 flex items-center justify-center bg-paper p-5 sm:p-8">
+              <div className="zen-card zen-notification-surface w-full max-w-md space-y-5 p-6 text-center sm:p-8">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-sage/30 bg-surface/85 text-sage-deep">
+                  <ActiveModeIcon className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" />
+                </div>
 
-                  <p className="text-sm leading-relaxed text-ink sm:text-[15px]">
-                    {copy.iframe.fallbackMessage}
-                  </p>
+                <p className="text-sm leading-relaxed text-ink sm:text-[15px]">
+                  {copy.iframe.fallbackMessage}
+                </p>
 
-                  <div className="flex flex-col gap-2.5 sm:flex-row sm:justify-center">
-                    <button
-                      type="button"
-                      onClick={() => openExternalSafely(currentUrl)}
-                      className="zen-btn-primary min-h-[44px] px-5 text-sm"
-                    >
-                      <ExternalLink className="h-4 w-4" strokeWidth={1.65} aria-hidden="true" />
-                      <span>{copy.iframe.openExternal}</span>
-                    </button>
+                <div className="flex flex-col gap-2.5 sm:flex-row sm:justify-center">
+                  <button
+                    type="button"
+                    onClick={() => openExternalSafely(currentUrl)}
+                    className="zen-btn-primary min-h-[44px] px-5 text-sm"
+                  >
+                    <ExternalLink className="h-4 w-4" strokeWidth={1.65} aria-hidden="true" />
+                    <span>{copy.iframe.openExternal}</span>
+                  </button>
 
-                    <button
-                      type="button"
-                      onClick={retryEmbed}
-                      className="zen-btn-secondary min-h-[44px] px-5 text-sm"
-                    >
-                      <RotateCw className="h-4 w-4" strokeWidth={1.65} aria-hidden="true" />
-                      <span>{copy.iframe.retry}</span>
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={retryEmbed}
+                    className="zen-btn-secondary min-h-[44px] px-5 text-sm"
+                  >
+                    <RotateCw className="h-4 w-4" strokeWidth={1.65} aria-hidden="true" />
+                    <span>{copy.iframe.retry}</span>
+                  </button>
                 </div>
               </div>
-            ))}
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Peek Handle when Mini-Player is tucked to right edge */}
+      {/* Screen-edge dock controls when minimized */}
       {isRenderableMinimized && isMiniPlayerTucked && (
         <button
           type="button"
           onClick={untuckMiniPlayer}
           style={{ bottom: miniBottomCss }}
           aria-label={copy.controls.peekExpandAria}
-          title={copy.controls.peekExpandAria}
-          className="fixed right-0 z-[45] inline-flex h-11 w-10 cursor-pointer items-center justify-center rounded-l-full border border-r-0 border-hairline bg-surface/92 text-ink shadow-[0_10px_26px_-8px_rgba(43,42,38,0.28)] backdrop-blur-xl transition-transform hover:-translate-x-0.5 hover:text-sage-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sage-deep)] dark:border-white/15 dark:shadow-[0_12px_28px_-8px_rgba(0,0,0,0.65)]"
+          title={`${copy.modalTitle} · ${copy.modes[selectedMode].label}`}
+          className="fixed right-0 z-[45] inline-flex h-11 cursor-pointer items-center gap-1 rounded-l-full border border-r-0 border-sage/35 bg-surface/94 pl-2 pr-1.5 text-ink shadow-[0_10px_26px_-8px_rgba(43,42,38,0.28)] backdrop-blur-xl transition-transform duration-200 hover:-translate-x-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sage-deep)] dark:border-white/15 dark:shadow-[0_12px_28px_-8px_rgba(0,0,0,0.65)]"
         >
-          <ChevronLeft className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
+          <ChevronLeft className="h-3.5 w-3.5 text-ink-soft" strokeWidth={1.8} aria-hidden="true" />
+          <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-sage/30 bg-mist/70 text-sage-deep dark:bg-white/10">
+            <ActiveModeIcon className="h-3.5 w-3.5" strokeWidth={1.7} aria-hidden="true" />
+          </span>
         </button>
+      )}
+
+      {isRenderableMinimized && !isMiniPlayerTucked && (
+        <div
+          role="region"
+          aria-label={copy.controls.miniPlayerTitle}
+          style={{ bottom: miniBottomCss }}
+          className="fixed right-3 z-[45] flex max-w-[calc(100vw-1.5rem)] items-center sm:right-4 md:right-6"
+        >
+          <div
+            className="flex items-center gap-1 rounded-full border border-sage/30 bg-surface/94 p-1 backdrop-blur-md dark:border-white/15"
+            style={{ boxShadow: 'var(--card-shadow)' }}
+          >
+            <button
+              type="button"
+              onClick={expandSession}
+              aria-label={copy.controls.expandAria}
+              title={copy.controls.expandAria}
+              className="zen-btn-glass inline-flex !min-h-[38px] items-center gap-1.5 px-3 py-1 text-xs font-medium text-ink hover:text-sage-deep sm:!min-h-[40px] sm:px-3.5"
+            >
+              <Maximize2 className="h-3.5 w-3.5 text-sage-deep" strokeWidth={1.7} aria-hidden="true" />
+              <span className="whitespace-nowrap">
+                {copy.controls.expand} · {copy.modes[selectedMode].label}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={closeSession}
+              aria-label={copy.controls.close}
+              title={copy.controls.close}
+              className="inline-flex min-h-[38px] min-w-[36px] cursor-pointer items-center justify-center rounded-full text-ink-soft transition-colors hover:bg-black/5 hover:text-ink dark:hover:bg-white/10 sm:min-h-[40px] sm:min-w-[38px]"
+            >
+              <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              onClick={tuckMiniPlayer}
+              aria-label={copy.controls.tuckAria}
+              title={copy.controls.tuckAria}
+              className="inline-flex min-h-[38px] min-w-[34px] cursor-pointer items-center justify-center rounded-full text-ink-faint transition-colors hover:text-ink sm:min-h-[40px] sm:min-w-[38px]"
+            >
+              <ChevronRight className="h-4 w-4" strokeWidth={1.7} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
       )}
     </>
   );
