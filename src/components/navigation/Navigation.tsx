@@ -13,6 +13,7 @@ import {
   Square,
   Sun,
   Moon,
+  Timer,
   Volume2,
   VolumeX,
 } from 'lucide-react';
@@ -22,6 +23,7 @@ import { useNarrationSettings } from '../../hooks/useNarrationSettings.ts';
 import { usePreferences } from '../../hooks/usePreferences.tsx';
 import { useAppUpdate } from '../../hooks/useAppUpdate.tsx';
 import { useSanctuaryAudio } from '../../hooks/useSanctuaryAudio.tsx';
+import { formatPracticeTime } from '../../modules/mindful-practice/practiceEngine.ts';
 import { shareAppLink } from '../../services/app/appShareService.ts';
 import {
   CompanionIcon,
@@ -79,6 +81,9 @@ export const TopNavigation: React.FC = () => {
     activeCount,
     hasAnyPlaying,
     hasActiveOrPausedSession,
+    sleepMinutes,
+    sleepRemainingSec,
+    setSleepTimer,
     pauseAllForSession,
     resumeSession,
     stopAll,
@@ -90,6 +95,7 @@ export const TopNavigation: React.FC = () => {
   const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
   const menuContainerRef = useRef<HTMLDivElement | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [sleepTimerOpen, setSleepTimerOpen] = useState(false);
   const [indicator, setIndicator] = useState<{
     left: number;
     width: number;
@@ -140,7 +146,14 @@ export const TopNavigation: React.FC = () => {
 
   useEffect(() => {
     setMenuOpen(false);
+    setSleepTimerOpen(false);
   }, [location.pathname, location.search]);
+
+  useEffect(() => {
+    if (!menuOpen || !hasActiveOrPausedSession) {
+      setSleepTimerOpen(false);
+    }
+  }, [menuOpen, hasActiveOrPausedSession]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -291,7 +304,7 @@ export const TopNavigation: React.FC = () => {
               <div
                 role="menu"
                 aria-label="Menu tiện ích"
-                className="animate-view-enter zen-notification-surface absolute right-0 z-50 mt-2 w-[268px] max-w-[calc(100vw-24px)] overflow-hidden rounded-2xl border p-1.5 shadow-[0_18px_42px_-12px_rgba(43,42,38,0.26)] dark:shadow-[0_18px_42px_-12px_rgba(0,0,0,0.68)]"
+                className="animate-view-enter zen-notification-surface absolute right-0 z-50 mt-2 w-[300px] max-w-[calc(100vw-24px)] overflow-hidden rounded-2xl border p-1.5 shadow-[0_18px_42px_-12px_rgba(43,42,38,0.26)] dark:shadow-[0_18px_42px_-12px_rgba(0,0,0,0.68)]"
               >
                 <div className="rounded-xl px-2.5 py-2 transition-colors hover:bg-paper/60 dark:hover:bg-white/[0.04]">
                   <button
@@ -343,44 +356,107 @@ export const TopNavigation: React.FC = () => {
                   </div>
 
                   {hasActiveOrPausedSession && (
-                    <div className="mt-2 flex items-center justify-between gap-1.5 border-t border-hairline/65 pt-2 pl-[42px]">
-                      <span className="truncate text-[11px] text-ink-soft">
-                        {hasAnyPlaying ? `Đang phát (${activeCount})` : 'Đang tạm dừng'}
-                      </span>
-                      <div className="flex shrink-0 items-center gap-1">
-                        {hasAnyPlaying ? (
+                    <div className="mt-2 space-y-2 border-t border-hairline/65 pt-2 pl-[42px]">
+                      <div className="flex items-center justify-between gap-1.5">
+                        <span className="truncate text-[11px] text-ink-soft">
+                          {hasAnyPlaying ? `Đang phát (${activeCount})` : 'Đang tạm dừng'}
+                        </span>
+                        <div className="flex shrink-0 items-center gap-1">
+                          {hasAnyPlaying ? (
+                            <button
+                              type="button"
+                              onClick={pauseAllForSession}
+                              aria-label="Tạm dừng âm thanh Bình yên"
+                              title="Tạm dừng"
+                              className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-lg border border-hairline bg-surface px-2 text-[11px] font-medium text-ink transition-colors hover:border-sage/50"
+                            >
+                              <Pause className="h-3 w-3" strokeWidth={1.9} aria-hidden="true" />
+                              <span>Tạm dừng</span>
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={resumeSession}
+                              aria-label="Tiếp tục phát âm thanh Bình yên"
+                              title="Tiếp tục"
+                              className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-lg border border-sage/45 bg-mist px-2 text-[11px] font-medium text-sage-deep transition-colors hover:bg-mist/80"
+                            >
+                              <Play className="h-3 w-3" strokeWidth={1.9} aria-hidden="true" />
+                              <span>Tiếp tục</span>
+                            </button>
+                          )}
                           <button
                             type="button"
-                            onClick={pauseAllForSession}
-                            aria-label="Tạm dừng âm thanh Bình yên"
-                            title="Tạm dừng"
-                            className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-lg border border-hairline bg-surface px-2 text-[11px] font-medium text-ink transition-colors hover:border-sage/50"
+                            onClick={() => {
+                              setSleepTimerOpen(false);
+                              stopAll();
+                            }}
+                            aria-label="Dừng hẳn âm thanh Bình yên"
+                            title="Dừng hẳn"
+                            className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-hairline bg-surface text-seal-text transition-colors hover:border-seal/45"
                           >
-                            <Pause className="h-3 w-3" strokeWidth={1.9} aria-hidden="true" />
-                            <span>Tạm dừng</span>
+                            <Square className="h-3 w-3" strokeWidth={1.9} aria-hidden="true" />
                           </button>
-                        ) : (
                           <button
                             type="button"
-                            onClick={resumeSession}
-                            aria-label="Tiếp tục phát âm thanh Bình yên"
-                            title="Tiếp tục"
-                            className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-lg border border-sage/45 bg-mist px-2 text-[11px] font-medium text-sage-deep transition-colors hover:bg-mist/80"
+                            onClick={() => setSleepTimerOpen((prev) => !prev)}
+                            aria-expanded={sleepTimerOpen}
+                            aria-label={
+                              sleepRemainingSec > 0
+                                ? `Hẹn giờ tắt còn ${Math.ceil(sleepRemainingSec / 60)} phút`
+                                : 'Hẹn giờ tắt'
+                            }
+                            title="Hẹn giờ tắt"
+                            className={`inline-flex h-7 cursor-pointer items-center justify-center gap-0.5 rounded-lg border transition-colors ${
+                              sleepRemainingSec > 0 ? 'px-1.5' : 'w-7'
+                            } ${
+                              sleepTimerOpen || sleepRemainingSec > 0
+                                ? 'border-sage/45 bg-mist text-sage-deep'
+                                : 'border-hairline bg-surface text-ink-soft hover:border-sage/45 hover:text-ink'
+                            }`}
                           >
-                            <Play className="h-3 w-3" strokeWidth={1.9} aria-hidden="true" />
-                            <span>Tiếp tục</span>
+                            <Timer className="h-3.5 w-3.5 shrink-0" strokeWidth={1.8} aria-hidden="true" />
+                            {sleepRemainingSec > 0 && (
+                              <span className="font-mono-tabular text-[10px] font-medium leading-none">
+                                {Math.ceil(sleepRemainingSec / 60)}&apos;
+                              </span>
+                            )}
                           </button>
-                        )}
-                        <button
-                          type="button"
-                          onClick={stopAll}
-                          aria-label="Dừng hẳn âm thanh Bình yên"
-                          title="Dừng hẳn"
-                          className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-hairline bg-surface text-seal-text transition-colors hover:border-seal/45"
-                        >
-                          <Square className="h-3 w-3" strokeWidth={1.9} aria-hidden="true" />
-                        </button>
+                        </div>
                       </div>
+
+                      {sleepTimerOpen && (
+                        <div className="space-y-1.5 rounded-xl border border-hairline/75 bg-paper/65 p-2 dark:bg-white/[0.03]">
+                          <div className="flex items-center justify-between gap-2 text-[11px]">
+                            <span className="font-medium text-ink-soft">Hẹn giờ tắt</span>
+                            {sleepRemainingSec > 0 && (
+                              <span className="font-mono-tabular font-medium text-sage-deep">
+                                Còn {formatPracticeTime(sleepRemainingSec)}
+                              </span>
+                            )}
+                          </div>
+                          <div className="grid grid-cols-5 gap-1">
+                            {[0, 5, 10, 15, 30].map((mins) => {
+                              const selected = sleepMinutes === mins;
+                              return (
+                                <button
+                                  key={mins}
+                                  type="button"
+                                  aria-pressed={selected}
+                                  onClick={() => setSleepTimer(mins)}
+                                  className={`inline-flex h-7 cursor-pointer items-center justify-center rounded-lg border text-[11px] font-medium transition-colors ${
+                                    selected
+                                      ? 'border-sage/50 bg-mist text-sage-deep'
+                                      : 'border-hairline bg-surface text-ink-soft hover:border-sage/40 hover:text-ink'
+                                  }`}
+                                >
+                                  {mins === 0 ? 'Tắt' : `${mins}p`}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
