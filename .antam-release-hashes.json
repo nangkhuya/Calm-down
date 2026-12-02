@@ -1,5 +1,5 @@
 {
-  "lastUpdatedAt": "2026-12-01T22:21:44.847Z",
+  "lastUpdatedAt": "2026-12-02T10:27:03.270Z",
   "autoChanges": [
     {
       "id": "auto-1796125049664-0-e73942",
@@ -434,6 +434,34 @@
       "summary": "Bổ sung mindful-today-data, mindful-today-template, widget-1-preview.",
       "date": "01/12/2026",
       "level": "minor"
+    },
+    {
+      "id": "auto-1796207114076-0-4e8d74",
+      "area": "Giao diện",
+      "summary": "Cập nhật HorizontalCardCarousel.",
+      "date": "02/12/2026",
+      "level": "patch"
+    },
+    {
+      "id": "auto-1796207114076-1-cd8594",
+      "area": "Ứng dụng",
+      "summary": "Cập nhật zenCalligraphy.",
+      "date": "02/12/2026",
+      "level": "patch"
+    },
+    {
+      "id": "auto-1796207114076-2-eee14f",
+      "area": "Bình yên",
+      "summary": "Cập nhật SanctuaryPage.",
+      "date": "02/12/2026",
+      "level": "patch"
+    },
+    {
+      "id": "auto-1796207223270-0-9d4181",
+      "area": "Bình yên",
+      "summary": "Cập nhật SanctuaryPage.",
+      "date": "02/12/2026",
+      "level": "patch"
     }
   ],
   "fileHashes": {
@@ -476,7 +504,7 @@
     "src/components/feedback/PWAUpdatePrompt.tsx": "2b3e12a876de",
     "src/components/layout/AppShell.tsx": "71814a41cef7",
     "src/components/layout/BookPageTransition.tsx": "ccc2ba19a695",
-    "src/components/layout/HorizontalCardCarousel.tsx": "f52e5ab1e61b",
+    "src/components/layout/HorizontalCardCarousel.tsx": "180e0b21baf2",
     "src/components/navigation/EmotionMoodCalendar.tsx": "3e120dff9dbe",
     "src/components/navigation/Navigation.tsx": "451a0967db80",
     "src/components/navigation/RemindersQuickBell.tsx": "fb2d1b97a4a2",
@@ -493,7 +521,7 @@
     "src/data/dailyMindfulness.ts": "d111d9954966",
     "src/data/dhammapada.ts": "2b908e12f977",
     "src/data/mn10Contemplations.ts": "ba76797c0d0c",
-    "src/data/zenCalligraphy.ts": "293e6601ef5b",
+    "src/data/zenCalligraphy.ts": "37976cbd2e8e",
     "src/hooks/useAppUpdate.tsx": "998ff3a0fe0f",
     "src/hooks/useMindfulnessBell.tsx": "8c45c5e7ee37",
     "src/hooks/useNarrationSettings.ts": "0d565888fcfb",
@@ -531,7 +559,7 @@
     "src/modules/reminders/reminderEngine.ts": "6e88c17107e9",
     "src/modules/reminders/reminderSoundService.ts": "cd9fb7afd3de",
     "src/modules/sanctuary/OneSutraPageModal.tsx": "97687d39a545",
-    "src/modules/sanctuary/SanctuaryPage.tsx": "c8bb2cdf2053",
+    "src/modules/sanctuary/SanctuaryPage.tsx": "5ee3f25ad9cb",
     "src/modules/sanctuary/koi-pond/KoiPondEngine.ts": "7e16d15c0c0b",
     "src/modules/sanctuary/koi-pond/KoiPondView.tsx": "8f768629edb5",
     "src/modules/sanctuary/koi-pond/koiAudio.ts": "fd9698382bd3",

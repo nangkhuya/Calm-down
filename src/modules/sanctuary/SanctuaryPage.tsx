@@ -962,7 +962,7 @@ export const SanctuaryPage: React.FC = () => {
             tabIndex={0}
             aria-roledescription="carousel"
             aria-label="Danh sách âm thanh tĩnh lặng — vuốt ngang để chuyển"
-            className={`no-scrollbar relative -mx-4 flex items-start gap-3.5 overflow-x-auto overscroll-x-contain py-3 pb-6 pl-[9%] focus-visible:outline-none sm:-mx-6 sm:gap-5 sm:pl-[16%] md:mx-0 md:pl-[18%] lg:gap-6 lg:pl-[24%] ${
+            className={`no-scrollbar relative -mx-4 flex items-start gap-3.5 overflow-x-auto overscroll-x-contain py-3 pb-6 pl-[calc(50%-129px)] focus-visible:outline-none sm:-mx-6 sm:gap-5 sm:pl-[calc(50%-136px)] md:mx-0 lg:gap-6 lg:pl-[calc(50%-140px)] ${
               isDraggingCarousel ? 'cursor-grabbing select-none snap-none' : 'snap-x snap-mandatory cursor-grab'
             }`}
           >
@@ -987,9 +987,9 @@ export const SanctuaryPage: React.FC = () => {
                       scrollToCard(idx);
                     }
                   }}
-                  className={`w-[82%] shrink-0 snap-center transition-[transform,opacity] ${
+                  className={`w-[258px] shrink-0 snap-center transition-[transform,opacity] ${
                     prefersReduced ? 'duration-0' : 'duration-300 ease-out'
-                  } sm:w-[68%] md:w-[64%] lg:w-[52%] ${
+                  } sm:w-[272px] lg:w-[280px] ${
                     isActiveSlide
                       ? 'scale-100 opacity-100'
                       : 'scale-[0.95] opacity-85 hover:opacity-95 sm:scale-[0.97] sm:opacity-90'
@@ -1035,7 +1035,7 @@ export const SanctuaryPage: React.FC = () => {
             {/* Symmetric trailing spacer so the last card also snaps dead-center */}
             <div
               aria-hidden="true"
-              className="w-[calc(9%-0.875rem)] shrink-0 sm:w-[calc(16%-1.25rem)] md:w-[calc(18%-1.25rem)] lg:w-[calc(24%-1.5rem)]"
+              className="w-[max(0px,calc(50%-129px-0.875rem))] shrink-0 sm:w-[max(0px,calc(50%-136px-1.25rem))] lg:w-[max(0px,calc(50%-140px-1.5rem))]"
             />
           </div>
 
@@ -1294,14 +1294,14 @@ const SoundTrackCard: React.FC<SoundTrackCardProps> = ({
   return (
     <article
       id={`sanctuary-track-${track.id}`}
-      className={`relative flex flex-col rounded-[24px] border border-white/75 bg-[linear-gradient(155deg,rgba(255,253,248,0.74)_0%,rgba(232,222,207,0.50)_55%,rgba(218,207,190,0.46)_100%)] p-4 shadow-[inset_0_1.5px_2px_rgba(255,255,255,0.88),0_20px_44px_-16px_rgba(70,56,38,0.22)] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 fresh:border-white/85 fresh:bg-[linear-gradient(155deg,rgba(255,255,255,0.88)_0%,rgba(233,242,249,0.70)_55%,rgba(218,232,243,0.62)_100%)] fresh:shadow-[inset_0_1.5px_2px_rgba(255,255,255,0.96),0_20px_44px_-16px_rgba(15,28,46,0.14)] dark:border-white/15 dark:bg-[linear-gradient(155deg,rgba(56,53,46,0.76)_0%,rgba(34,32,27,0.78)_100%)] dark:shadow-[inset_0_1px_1.5px_rgba(255,255,255,0.16),0_20px_44px_-16px_rgba(0,0,0,0.55)] sm:rounded-[30px] sm:p-6 ${
+      className={`relative flex flex-col rounded-[20px] border border-white/75 bg-[linear-gradient(155deg,rgba(255,253,248,0.74)_0%,rgba(232,222,207,0.50)_55%,rgba(218,207,190,0.46)_100%)] p-2.5 shadow-[inset_0_1.5px_2px_rgba(255,255,255,0.88),0_20px_44px_-16px_rgba(70,56,38,0.22)] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 fresh:border-white/85 fresh:bg-[linear-gradient(155deg,rgba(255,255,255,0.88)_0%,rgba(233,242,249,0.70)_55%,rgba(218,232,243,0.62)_100%)] fresh:shadow-[inset_0_1.5px_2px_rgba(255,255,255,0.96),0_20px_44px_-16px_rgba(15,28,46,0.14)] dark:border-white/15 dark:bg-[linear-gradient(155deg,rgba(56,53,46,0.76)_0%,rgba(34,32,27,0.78)_100%)] dark:shadow-[inset_0_1px_1.5px_rgba(255,255,255,0.16),0_20px_44px_-16px_rgba(0,0,0,0.55)] sm:rounded-[24px] sm:p-3.5 ${
         isPlaying || isHighlighted ? 'ring-1 ring-sage/45 dark:ring-sage/40' : ''
       }`}
     >
       {/* Subtle frosted glass ambient aura & diagonal specular sheen */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden rounded-[24px] sm:rounded-[30px]"
+        className="pointer-events-none absolute inset-0 overflow-hidden rounded-[20px] sm:rounded-[24px]"
       >
         {!imgFailed && (
           <img
@@ -1314,19 +1314,40 @@ const SoundTrackCard: React.FC<SoundTrackCardProps> = ({
         <div className="absolute inset-0 bg-[linear-gradient(130deg,rgba(255,255,255,0.34)_0%,transparent_44%,rgba(255,255,255,0.10)_100%)] dark:bg-[linear-gradient(130deg,rgba(255,255,255,0.08)_0%,transparent_45%)]" />
       </div>
 
-      {/* Minimal top glass bar indicator */}
-      <div
-        aria-hidden="true"
-        className="relative z-10 mx-auto mb-4 h-1 w-9 rounded-full bg-ink/15 dark:bg-white/20"
-      />
+      {/* Top Centered Title Cluster + Minimal Collapse/Expand Arrow (replaces top dash) */}
+      <div className="relative z-10 mb-1.5 flex justify-center sm:mb-2">
+        <button
+          type="button"
+          onClick={() => togglePanel('details')}
+          aria-expanded={activePanel === 'details'}
+          aria-controls={`sanctuary-track-panel-${track.id}`}
+          className="group inline-flex min-h-[36px] max-w-full cursor-pointer items-center justify-center gap-1.5 bg-transparent px-2 py-0.5 text-center transition-colors"
+        >
+          <h2 className="inline-flex min-w-0 items-center gap-1.5 truncate font-serif-zen text-[1.0625rem] font-medium leading-tight text-ink sm:text-[1.125rem] lg:text-[1.1875rem]">
+            {track.id === 'tea-room' && (
+              <TeaIcon className="h-4 w-4 shrink-0 text-tea-deep dark:text-tea" />
+            )}
+            <span className="truncate">{track.title}</span>
+          </h2>
+          <ChevronDown
+            className={`h-4 w-4 shrink-0 transition-[transform,color] duration-200 ${
+              activePanel === 'details'
+                ? 'rotate-180 text-sage-deep'
+                : 'text-ink-soft group-hover:text-ink'
+            }`}
+            strokeWidth={1.7}
+            aria-hidden="true"
+          />
+        </button>
+      </div>
 
       {/* Framed Cream Mat with Oval Artwork Cutout + Bottom-Right Play Button */}
-      <div className="relative z-10 mx-auto w-full max-w-[248px] rounded-[18px] bg-[#EFE3CF] px-4 py-3.5 shadow-[0_14px_30px_-10px_rgba(48,38,24,0.28)] fresh:bg-[#E2ECF4] fresh:shadow-[0_14px_30px_-10px_rgba(15,28,46,0.18)] dark:bg-[#2C2922] dark:shadow-[0_14px_30px_-10px_rgba(0,0,0,0.55)] sm:max-w-[270px] sm:px-5 sm:py-4">
+      <div className="relative z-10 mx-auto w-full rounded-[15px] bg-[#EFE3CF] px-3.5 py-3 shadow-[0_14px_30px_-10px_rgba(48,38,24,0.28)] fresh:bg-[#E2ECF4] fresh:shadow-[0_14px_30px_-10px_rgba(15,28,46,0.18)] dark:bg-[#2C2922] dark:shadow-[0_14px_30px_-10px_rgba(0,0,0,0.55)] sm:rounded-[18px] sm:px-4 sm:py-3.5">
         <p className="text-center font-serif-zen text-[10px] uppercase tracking-[0.22em] text-[#4B4337]/80 fresh:text-[#334155]/85 dark:text-[#D9D0C1]/75">
           An Tâm
         </p>
 
-        <div className="relative mx-auto mt-2.5 aspect-[4/4.8] w-[76%] overflow-hidden rounded-full bg-[var(--media-bg)] shadow-[inset_0_4px_12px_rgba(0,0,0,0.28)] ring-1 ring-black/10 dark:ring-white/10">
+        <div className="relative mx-auto mt-2 aspect-[4/4.6] w-[76%] overflow-hidden rounded-full bg-[var(--media-bg)] shadow-[inset_0_4px_12px_rgba(0,0,0,0.28)] ring-1 ring-black/10 dark:ring-white/10">
           {!imgFailed ? (
             <img
               src={resolveAssetSrc(track.imageSrc)}
@@ -1353,7 +1374,7 @@ const SoundTrackCard: React.FC<SoundTrackCardProps> = ({
           disabled={isLoading}
           onClick={onToggleTrack}
           aria-label={isPlaying ? `Tạm dừng ${track.title}` : `Phát ${track.title}`}
-          className="absolute bottom-2.5 right-2.5 flex h-11 w-11 items-center justify-center rounded-full border border-[#8CB396]/60 bg-[linear-gradient(155deg,#DCEEE0_0%,#B7D7BF_100%)] text-[#213626] shadow-[0_6px_16px_-4px_rgba(68,98,76,0.32),inset_0_1px_1.5px_rgba(255,255,255,0.88)] transition-all duration-200 hover:scale-[1.06] hover:bg-[linear-gradient(155deg,#E5F3E8_0%,#C3E0C9_100%)] active:scale-[0.96] disabled:opacity-60 fresh:border-[#7EAAB8]/60 fresh:bg-[linear-gradient(155deg,#E3F1F8_0%,#BDDAE8_100%)] fresh:text-[#0F2130] fresh:hover:bg-[linear-gradient(155deg,#ECF6FB_0%,#CBE3EE_100%)] dark:border-[#9EC4A7]/45 dark:bg-[linear-gradient(155deg,#9BC4A6_0%,#79A685_100%)] dark:text-[#152018]"
+          className="absolute bottom-2 right-2 flex h-9 w-9 items-center justify-center rounded-full border border-[#8CB396]/60 bg-[linear-gradient(155deg,#DCEEE0_0%,#B7D7BF_100%)] text-[#213626] shadow-[0_6px_16px_-4px_rgba(68,98,76,0.32),inset_0_1px_1.5px_rgba(255,255,255,0.88)] transition-all duration-200 hover:scale-[1.06] hover:bg-[linear-gradient(155deg,#E5F3E8_0%,#C3E0C9_100%)] active:scale-[0.96] disabled:opacity-60 fresh:border-[#7EAAB8]/60 fresh:bg-[linear-gradient(155deg,#E3F1F8_0%,#BDDAE8_100%)] fresh:text-[#0F2130] fresh:hover:bg-[linear-gradient(155deg,#ECF6FB_0%,#CBE3EE_100%)] dark:border-[#9EC4A7]/45 dark:bg-[linear-gradient(155deg,#9BC4A6_0%,#79A685_100%)] dark:text-[#152018] sm:bottom-2.5 sm:right-2.5 sm:h-10 sm:w-10"
         >
           {isPlaying ? (
             <Pause className="h-4 w-4" strokeWidth={1.9} aria-hidden="true" />
@@ -1363,66 +1384,36 @@ const SoundTrackCard: React.FC<SoundTrackCardProps> = ({
         </button>
       </div>
 
-      {/* Title Row: Title + Collapse/Expand Arrow & Optional Inline Shade Pill */}
-      <div className="relative z-10 mt-4 flex flex-col">
-        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-2">
-          <button
-            type="button"
-            onClick={() => togglePanel('details')}
-            aria-expanded={activePanel === 'details'}
-            aria-controls={`sanctuary-track-panel-${track.id}`}
-            className="inline-flex min-w-0 cursor-pointer items-center gap-1.5 text-left sm:gap-2"
-          >
-            <h2 className="inline-flex min-w-0 items-center gap-1.5 truncate font-serif-zen text-[1.0625rem] font-medium leading-tight text-ink sm:text-xl lg:text-[1.375rem]">
-              {track.id === 'tea-room' && (
-                <TeaIcon className="h-4 w-4 shrink-0 text-tea-deep dark:text-tea" />
-              )}
-              <span className="truncate">{track.title}</span>
-            </h2>
-            <span
-              className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-colors sm:h-8 sm:w-8 ${
-                activePanel === 'details'
-                  ? 'border-sage/55 bg-sage/12 text-ink'
-                  : 'border-hairline bg-paper/80 text-ink-soft hover:border-sage/45 hover:text-ink'
-              }`}
-            >
-              <ChevronDown
-                className={`h-3.5 w-3.5 transition-transform duration-200 sm:h-4 sm:w-4 ${
-                  activePanel === 'details' ? 'rotate-180' : ''
-                }`}
-                strokeWidth={1.7}
-                aria-hidden="true"
-              />
-            </span>
-          </button>
-
-          {activeShade && (
+      {/* Centered Shade Trigger (below mat) + Expandable Details/Shades Drawer */}
+      <div className="relative z-10 flex flex-col">
+        {activeShade && (
+          <div className="mt-1.5 flex justify-center sm:mt-2">
             <button
               type="button"
               onClick={() => togglePanel('shades')}
               aria-expanded={activePanel === 'shades'}
               aria-controls={`sanctuary-track-panel-${track.id}`}
               aria-label={`Chọn sắc thái ${track.title}: ${activeShade.label}`}
-              className={`inline-flex min-h-[38px] max-w-full shrink-0 cursor-pointer items-center justify-between gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-medium transition-all sm:min-h-[40px] sm:gap-2 sm:px-3.5 sm:text-xs ${
+              className={`inline-flex min-h-[36px] max-w-full cursor-pointer items-center justify-center gap-1 whitespace-nowrap bg-transparent px-2 py-0.5 text-xs font-medium transition-colors ${
                 activePanel === 'shades'
-                  ? 'zen-btn-glass-active'
-                  : 'zen-btn-glass text-ink-soft hover:text-ink'
+                  ? 'text-sage-deep'
+                  : 'text-ink-soft hover:text-ink'
               }`}
             >
               <span className="truncate">{activeShade.label}</span>
               <ChevronDown
-                strokeWidth={1.6}
+                strokeWidth={1.7}
                 className={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 ${
                   activePanel === 'shades' ? 'rotate-180' : ''
                 }`}
                 aria-hidden="true"
               />
             </button>
-          )}
-        </div>
+          </div>
+        )}
 
         {activePanel !== 'details' && hasError && (
-          <p role="alert" className="mt-2.5 text-xs text-seal-text">
+          <p role="alert" className="mt-2 text-center text-xs text-seal-text">
             {state.errorMessage || 'Không thể phát âm thanh này.'}
           </p>
         )}
@@ -1443,8 +1434,8 @@ const SoundTrackCard: React.FC<SoundTrackCardProps> = ({
             activePanel === null ? 'pointer-events-none' : 'pointer-events-auto'
           }`}
         >
-          <div ref={drawerInnerRef} className="pt-3.5">
-            <div className="relative border-t border-hairline/75 pt-3.5">
+          <div ref={drawerInnerRef} className="pt-2.5 sm:pt-3">
+            <div className="relative border-t border-hairline/75 pt-3">
               <AnimatePresence mode="popLayout" initial={false}>
                 {activePanel === 'details' && (
                   <motion.div

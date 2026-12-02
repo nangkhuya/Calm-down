@@ -1,7 +1,7 @@
 // Auto-maintained by scripts/releaseSnapshotSync.ts during Vite dev/build.
 import type { AppChangeEntry } from './appReleaseNotes.ts';
 
-export const RELEASE_SNAPSHOT_LAST_UPDATED_AT = "2026-12-01T22:21:44.847Z";
+export const RELEASE_SNAPSHOT_LAST_UPDATED_AT = "2026-12-02T10:27:03.270Z";
 
 export const AUTO_RELEASE_CHANGES: readonly AppChangeEntry[] = [
   {
@@ -437,5 +437,33 @@ export const AUTO_RELEASE_CHANGES: readonly AppChangeEntry[] = [
     "summary": "Bổ sung mindful-today-data, mindful-today-template, widget-1-preview.",
     "date": "01/12/2026",
     "level": "minor"
+  },
+  {
+    "id": "auto-1796207114076-0-4e8d74",
+    "area": "Giao diện",
+    "summary": "Cập nhật HorizontalCardCarousel.",
+    "date": "02/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796207114076-1-cd8594",
+    "area": "Ứng dụng",
+    "summary": "Cập nhật zenCalligraphy.",
+    "date": "02/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796207114076-2-eee14f",
+    "area": "Bình yên",
+    "summary": "Cập nhật SanctuaryPage.",
+    "date": "02/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796207223270-0-9d4181",
+    "area": "Bình yên",
+    "summary": "Cập nhật SanctuaryPage.",
+    "date": "02/12/2026",
+    "level": "patch"
   }
 ];
