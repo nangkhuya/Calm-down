@@ -274,3 +274,37 @@ export function markDailyDhammapadaOpenedToday(
     // Ignore storage quota errors gracefully
   }
 }
+
+export const LAST_BREATH_PULSE_DATE_KEY = 'lastBreathPulseDate';
+export const BREATH_PULSE_REPEAT: number = Infinity;
+
+export function shouldShowBreathPulse(
+  now: Date = new Date(),
+  storage?: Storage
+): boolean {
+  const targetStorage =
+    storage ??
+    (typeof window !== 'undefined' && window.localStorage ? window.localStorage : null);
+  if (!targetStorage) return false;
+  try {
+    return targetStorage.getItem(LAST_BREATH_PULSE_DATE_KEY) !== getHomeLocalDateKey(now);
+  } catch {
+    return true;
+  }
+}
+
+export function markBreathPulseClicked(
+  now: Date = new Date(),
+  storage?: Storage
+): void {
+  const targetStorage =
+    storage ??
+    (typeof window !== 'undefined' && window.localStorage ? window.localStorage : null);
+  if (!targetStorage) return;
+  try {
+    targetStorage.setItem(LAST_BREATH_PULSE_DATE_KEY, getHomeLocalDateKey(now));
+  } catch {
+    // Ignore storage quota errors gracefully
+  }
+}
+
