@@ -199,6 +199,7 @@ export const OneSutraSessionHost: React.FC = () => {
     iframeError,
     isPaused,
     supportsLiveMediaPause,
+    mode: selectedMode,
   });
 
   const ActiveModeIcon = selectedMode === 'read' ? BookOpen : Headphones;

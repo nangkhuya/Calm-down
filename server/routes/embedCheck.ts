@@ -198,9 +198,6 @@ embedCheckRouter.get('/embed-check', embedCheckLimiter, async (req, res) => {
   const result = await checkEmbeddable(rawUrl);
   const frameUrl =
     result.embeddable !== false ? resolveSutraFrameProxyPath(rawUrl) ?? undefined : undefined;
-  res.setHeader(
-    'Cache-Control',
-    `public, max-age=${Math.floor(ONE_SUTRA_PAGE_CONFIG.embedCheckCacheTtlMs / 1000)}`
-  );
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
   res.json(frameUrl ? { ...result, frameUrl } : result);
 });

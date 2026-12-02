@@ -38,7 +38,7 @@ function toProxyUrl(raw){
   for(var i=0;i<ORIGINS.length;i++){
     var o=ORIGINS[i];
     if(raw===o)return PREFIX+'/';
-    if(raw.indexOf(o+'/')===0)return PREFIX+raw.slice(o.length);
+    if(raw.indexOf(o+'/')===0||raw.indexOf(o+'?')===0)return PREFIX+(raw.charAt(o.length)==='?'?'/':'')+raw.slice(o.length);
   }
   try{
     var curOrigin=window.location.origin;
@@ -157,10 +157,11 @@ if(typeof HTMLMediaElement!=='undefined'&&HTMLMediaElement.prototype){
     return origMediaPause.apply(this,arguments);
   };
 }
+var pausedSpeechByHost=false;
 if(typeof window.Audio==='function'){
   var NativeAudio=window.Audio;
   var WrappedAudio=function(src){
-    var el=arguments.length>0?new NativeAudio(src):new NativeAudio();
+    var el=arguments.length>0?new NativeAudio(typeof src==='string'?toProxyUrl(src):src):new NativeAudio();
     trackMedia(el);
     return el;
   };
@@ -208,15 +209,23 @@ var bridge={
         try{ctx.suspend().catch(function(){});}catch(e){}
       }
     });
+    try{
+      if(window.speechSynthesis&&window.speechSynthesis.speaking&&!window.speechSynthesis.paused){
+        pausedSpeechByHost=true;
+        window.speechSynthesis.pause();
+      }
+    }catch(e){}
   },
   resume:function(){
     var resumedAny=false;
     pausedByHost.forEach(function(el){
       if(el&&!el.ended){
         try{
-          el.muted=false;
-          var p=el.play();
-          if(p&&typeof p.catch==='function')p.catch(function(){});
+          if(el.paused){
+            el.muted=false;
+            var p=el.play();
+            if(p&&typeof p.catch==='function')p.catch(function(){});
+          }
           resumedAny=true;
         }catch(e){}
       }
@@ -227,13 +236,13 @@ var bridge={
       var candidate=lastMedia;
       if(!candidate||candidate.ended){
         for(var i=0;i<list.length;i++){
-          if(list[i]&&(list[i].currentSrc||list[i].src)&&!list[i].ended){
+          if(list[i]&&(list[i].currentSrc||list[i].src||list[i].srcObject)&&!list[i].ended){
             candidate=list[i];
             break;
           }
         }
       }
-      if(candidate&&!candidate.ended&&(candidate.currentSrc||candidate.src)){
+      if(candidate&&candidate.paused&&!candidate.ended&&(candidate.currentSrc||candidate.src||candidate.srcObject)){
         try{
           candidate.muted=false;
           var p2=candidate.play();
@@ -247,6 +256,12 @@ var bridge={
       }
     });
     suspendedCtxSet.clear();
+    try{
+      if(pausedSpeechByHost&&window.speechSynthesis&&window.speechSynthesis.paused){
+        pausedSpeechByHost=false;
+        window.speechSynthesis.resume();
+      }
+    }catch(e){}
   }
 };
 window.__antamSutraBridge=bridge;

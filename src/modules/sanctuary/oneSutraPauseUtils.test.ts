@@ -3,11 +3,24 @@ import test from 'node:test';
 import {
   computeResumeIframeState,
   controlIframeMedia,
+  resolveClientSutraProxyUrl,
   resolveEffectiveIframeUrl,
   shouldKeepIframeMounted,
   supportsSameOriginMediaBridge,
   SUTRA_FRAME_PROXY_PREFIX,
 } from './oneSutraPauseUtils.ts';
+
+test('resolveClientSutraProxyUrl maps nhuvaytoinghe HTTPS URLs to same-origin proxy path', () => {
+  assert.equal(
+    resolveClientSutraProxyUrl('https://www.nhuvaytoinghe.vn/nghe'),
+    `${SUTRA_FRAME_PROXY_PREFIX}/nghe`
+  );
+  assert.equal(
+    resolveClientSutraProxyUrl('https://nhuvaytoinghe.vn/sutta/mn10?lang=vi'),
+    `${SUTRA_FRAME_PROXY_PREFIX}/sutta/mn10?lang=vi`
+  );
+  assert.equal(resolveClientSutraProxyUrl('https://example.com/nghe'), null);
+});
 
 test('resolveEffectiveIframeUrl uses same-origin proxy only when valid proxy prefix is provided', () => {
   const canonical = 'https://www.nhuvaytoinghe.vn/nghe';
@@ -21,7 +34,7 @@ test('resolveEffectiveIframeUrl uses same-origin proxy only when valid proxy pre
   assert.equal(supportsSameOriginMediaBridge(canonical), false);
 });
 
-test('shouldKeepIframeMounted keeps same-origin bridged iframe mounted when paused', () => {
+test('shouldKeepIframeMounted keeps bridged and read-mode iframes mounted when paused', () => {
   assert.equal(
     shouldKeepIframeMounted({
       embedCheckState: 'ready',
@@ -30,6 +43,28 @@ test('shouldKeepIframeMounted keeps same-origin bridged iframe mounted when paus
       supportsLiveMediaPause: true,
     }),
     true
+  );
+
+  assert.equal(
+    shouldKeepIframeMounted({
+      embedCheckState: 'ready',
+      iframeError: false,
+      isPaused: true,
+      supportsLiveMediaPause: false,
+      mode: 'read',
+    }),
+    true
+  );
+
+  assert.equal(
+    shouldKeepIframeMounted({
+      embedCheckState: 'ready',
+      iframeError: false,
+      isPaused: true,
+      supportsLiveMediaPause: false,
+      mode: 'listen',
+    }),
+    false
   );
 
   assert.equal(
@@ -63,10 +98,19 @@ test('shouldKeepIframeMounted keeps same-origin bridged iframe mounted when paus
   );
 });
 
-test('computeResumeIframeState avoids resetting iframeLoaded when resuming a mounted bridged iframe', () => {
+test('computeResumeIframeState avoids resetting iframeLoaded when resuming a mounted iframe', () => {
   assert.deepEqual(
     computeResumeIframeState({
       supportsLiveMediaPause: true,
+      wasMountedWhenPaused: true,
+      currentIframeLoaded: true,
+    }),
+    { resetIframeLoaded: false, resetIframeError: false }
+  );
+
+  assert.deepEqual(
+    computeResumeIframeState({
+      supportsLiveMediaPause: false,
       wasMountedWhenPaused: true,
       currentIframeLoaded: true,
     }),

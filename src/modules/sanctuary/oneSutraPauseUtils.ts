@@ -8,6 +8,27 @@ export interface SutraBridgeWindow extends Window {
 }
 
 export const SUTRA_FRAME_PROXY_PREFIX = '/api/sutra-frame/nhuvaytoinghe';
+const PROXIED_UPSTREAM_HOSTS = new Set(['www.nhuvaytoinghe.vn', 'nhuvaytoinghe.vn']);
+
+export function resolveClientSutraProxyUrl(rawUrl: string): string | null {
+  if (typeof window !== 'undefined') {
+    const protocol = window.location?.protocol ?? '';
+    if (protocol !== 'http:' && protocol !== 'https:') {
+      return null;
+    }
+  }
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== 'https:' || !PROXIED_UPSTREAM_HOSTS.has(parsed.hostname.toLowerCase())) {
+      return null;
+    }
+    const cleanPath =
+      parsed.pathname && parsed.pathname.startsWith('/') ? parsed.pathname : `/${parsed.pathname}`;
+    return `${SUTRA_FRAME_PROXY_PREFIX}${cleanPath}${parsed.search}`;
+  } catch {
+    return null;
+  }
+}
 
 export function resolveEffectiveIframeUrl(
   canonicalUrl: string,
@@ -28,11 +49,12 @@ export function shouldKeepIframeMounted(options: {
   iframeError: boolean;
   isPaused: boolean;
   supportsLiveMediaPause: boolean;
+  mode?: 'read' | 'listen';
 }): boolean {
   if (options.embedCheckState !== 'ready' || options.iframeError) {
     return false;
   }
-  if (options.supportsLiveMediaPause) {
+  if (options.supportsLiveMediaPause || options.mode === 'read') {
     return true;
   }
   return !options.isPaused;
@@ -46,7 +68,7 @@ export function computeResumeIframeState(options: {
   resetIframeLoaded: boolean;
   resetIframeError: boolean;
 } {
-  if (options.supportsLiveMediaPause && options.wasMountedWhenPaused && options.currentIframeLoaded) {
+  if (options.wasMountedWhenPaused && options.currentIframeLoaded) {
     return {
       resetIframeLoaded: false,
       resetIframeError: false,
@@ -87,8 +109,9 @@ export function controlIframeMedia(
             invoked = true;
           }
         } else if (
-          media.dataset.antamPausedByHost === '1' ||
-          ((media.currentSrc || media.src) && media.paused && !media.ended)
+          media.paused &&
+          !media.ended &&
+          (media.dataset.antamPausedByHost === '1' || Boolean(media.currentSrc || media.src))
         ) {
           delete media.dataset.antamPausedByHost;
           media.muted = false;

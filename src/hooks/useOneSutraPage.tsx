@@ -28,6 +28,7 @@ import {
 } from '../services/app/activityContinuityService.ts';
 import {
   computeResumeIframeState,
+  resolveClientSutraProxyUrl,
   resolveEffectiveIframeUrl,
   supportsSameOriginMediaBridge,
   SUTRA_FRAME_PROXY_PREFIX,
@@ -274,8 +275,10 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
   useEffect(() => {
     if (!isActive) return;
 
+    const clientProxyFallback = resolveClientSutraProxyUrl(currentUrl);
+
     if (!ALLOWED_ONE_SUTRA_URLS.includes(currentUrl)) {
-      setProxiedFrameUrl(null);
+      setProxiedFrameUrl(clientProxyFallback);
       setIframeLoaded(false);
       setIframeError(false);
       setEmbedCheckState('ready');
@@ -288,15 +291,16 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
       controller.abort();
     }, ONE_SUTRA_PAGE_CONFIG.embedCheckTimeoutMs);
 
-    setProxiedFrameUrl(null);
+    setProxiedFrameUrl(clientProxyFallback);
     setEmbedCheckState('checking');
     setIframeLoaded(false);
     setIframeError(false);
 
-    const checkUrl = `${ONE_SUTRA_PAGE_CONFIG.embedCheckEndpoint}?url=${encodeURIComponent(currentUrl)}`;
+    const checkUrl = `${ONE_SUTRA_PAGE_CONFIG.embedCheckEndpoint}?url=${encodeURIComponent(currentUrl)}&frame=1`;
 
     fetch(checkUrl, {
       method: 'GET',
+      cache: 'no-store',
       signal: controller.signal,
     })
       .then(async (resp) => {
@@ -313,14 +317,14 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
             typeof data?.frameUrl === 'string' &&
             data.frameUrl.startsWith(SUTRA_FRAME_PROXY_PREFIX)
               ? data.frameUrl
-              : null;
+              : clientProxyFallback;
           setProxiedFrameUrl(nextFrameUrl);
           setEmbedCheckState('ready');
         }
       })
       .catch(() => {
         if (cancelled) return;
-        setProxiedFrameUrl(null);
+        setProxiedFrameUrl(clientProxyFallback);
         setEmbedCheckState('ready');
       })
       .finally(() => {
@@ -338,7 +342,7 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
   useEffect(() => {
     if (
       !isActive ||
-      (!supportsLiveMediaPause && isPaused) ||
+      (!supportsLiveMediaPause && selectedMode !== 'read' && isPaused) ||
       embedCheckState !== 'ready' ||
       iframeLoaded ||
       iframeError
@@ -351,7 +355,15 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
     }, ONE_SUTRA_PAGE_CONFIG.embedLoadTimeoutMs);
 
     return () => window.clearTimeout(timer);
-  }, [isActive, isPaused, supportsLiveMediaPause, embedCheckState, iframeLoaded, iframeError]);
+  }, [
+    isActive,
+    isPaused,
+    selectedMode,
+    supportsLiveMediaPause,
+    embedCheckState,
+    iframeLoaded,
+    iframeError,
+  ]);
 
   const registerInlineSlot = useCallback((el: HTMLElement | null) => {
     setInlineSlotEl((prev) => (prev === el ? prev : el));
@@ -410,7 +422,7 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
           frameMediaControllerRef.current?.resume();
           const resumeState = computeResumeIframeState({
             supportsLiveMediaPause,
-            wasMountedWhenPaused: supportsLiveMediaPause,
+            wasMountedWhenPaused: supportsLiveMediaPause || selectedMode === 'read',
             currentIframeLoaded: iframeLoaded,
           });
           setIsPaused(false);
@@ -556,13 +568,13 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
     frameMediaControllerRef.current?.resume();
     const resumeState = computeResumeIframeState({
       supportsLiveMediaPause,
-      wasMountedWhenPaused: supportsLiveMediaPause,
+      wasMountedWhenPaused: supportsLiveMediaPause || selectedMode === 'read',
       currentIframeLoaded: iframeLoaded,
     });
     setIsPaused(false);
     if (resumeState.resetIframeLoaded) setIframeLoaded(false);
     if (resumeState.resetIframeError) setIframeError(false);
-  }, [iframeLoaded, isActive, supportsLiveMediaPause]);
+  }, [iframeLoaded, isActive, selectedMode, supportsLiveMediaPause]);
 
   const togglePauseSession = useCallback(() => {
     if (!isActive) return;
@@ -581,7 +593,7 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
       frameMediaControllerRef.current?.resume();
       const resumeState = computeResumeIframeState({
         supportsLiveMediaPause,
-        wasMountedWhenPaused: supportsLiveMediaPause,
+        wasMountedWhenPaused: supportsLiveMediaPause || selectedMode === 'read',
         currentIframeLoaded: iframeLoaded,
       });
       setIsPaused(false);
@@ -591,7 +603,7 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
     if (!isOnSutraTab) {
       navigate('/sanctuary?tab=sutra');
     }
-  }, [iframeLoaded, isActive, isOnSutraTab, isPaused, navigate, supportsLiveMediaPause]);
+  }, [iframeLoaded, isActive, isOnSutraTab, isPaused, navigate, selectedMode, supportsLiveMediaPause]);
 
   const retryEmbed = useCallback(() => {
     setIsPaused(false);
