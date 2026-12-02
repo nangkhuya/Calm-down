@@ -10,12 +10,38 @@ import {
   Volume2,
   X,
 } from 'lucide-react';
+import {
+  GardenIcon,
+  MealIcon,
+  MeditationIcon,
+  TeaIcon,
+} from '../../components/artwork/index.ts';
 import { ConfirmDialog } from '../../components/common/ConfirmDialog.tsx';
 import { HorizontalCardCarousel } from '../../components/layout/HorizontalCardCarousel.tsx';
 import { useReminders } from '../../hooks/useReminders.tsx';
 import type { ReminderActivity } from '../../types/index.ts';
 import { isValidTimeSlot, normalizeTimes } from './reminderEngine.ts';
 import { getReminderSoundOption } from './reminderSoundService.ts';
+
+function renderActivityBadgeIcon(activity: ReminderActivity): React.ReactNode {
+  if (activity.id === 'mind-garden' || activity.targetRoute === '/care') {
+    return <GardenIcon className="h-4 w-4 shrink-0 text-sage-deep" />;
+  }
+  if (
+    /ăn\s*(cơm|uống|chậm|có biết)|uống\s*(nước|một ngụm|trà)/i.test(activity.title) ||
+    activity.targetRoute?.includes('daily=an') ||
+    activity.targetRoute?.includes('daily=uong')
+  ) {
+    return <MealIcon className="h-4 w-4 shrink-0 text-sage-deep" />;
+  }
+  if (activity.id === 'sit-breathe' || activity.targetRoute === '/practice') {
+    return <MeditationIcon className="h-4 w-4 shrink-0 text-sage-deep" />;
+  }
+  if (activity.id === 'listen-sutra' || activity.targetRoute === '/sanctuary') {
+    return <TeaIcon className="h-4 w-4 shrink-0 text-sage-deep" />;
+  }
+  return null;
+}
 
 function formatClockFromTimestamp(ts: number): string {
   const date = new Date(ts);
@@ -467,8 +493,9 @@ export const RemindersPage: React.FC = () => {
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <h3 className="font-serif-zen text-xl font-medium text-ink sm:text-2xl">
-                              {activity.title}
+                            <h3 className="inline-flex items-center gap-2 font-serif-zen text-xl font-medium text-ink sm:text-2xl">
+                              {renderActivityBadgeIcon(activity)}
+                              <span>{activity.title}</span>
                             </h3>
                             {isCompleted && (
                               <span className="inline-flex items-center gap-1 text-xs font-medium text-sage-deep">

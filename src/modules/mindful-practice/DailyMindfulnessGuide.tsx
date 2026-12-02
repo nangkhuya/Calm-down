@@ -15,7 +15,7 @@ import {
   VolumeX,
   X,
 } from 'lucide-react';
-import { Seal } from '../../components/artwork/index.ts';
+import { MealIcon, Seal } from '../../components/artwork/index.ts';
 import { NarrationControls } from '../../components/audio/NarrationControls.tsx';
 import {
   formatCountdown,
@@ -408,8 +408,11 @@ export const DailyMindfulnessGuide: React.FC<DailyMindfulnessGuideProps> = ({
                 </span>
               </div>
 
-              <h1 className="font-serif-zen text-2xl font-medium text-[var(--text-primary)] sm:text-4xl">
-                {exercise.title}
+              <h1 className="inline-flex items-center gap-2.5 font-serif-zen text-2xl font-medium text-[var(--text-primary)] sm:text-4xl">
+                {(exercise.id === 'an' || exercise.id === 'uong') && (
+                  <MealIcon className="h-6 w-6 shrink-0 text-sage-deep sm:h-8 sm:w-8" />
+                )}
+                <span>{exercise.title}</span>
               </h1>
 
               <div className="rounded-2xl border border-[var(--accent-primary)]/25 bg-[var(--bg-canvas)]/80 px-4 py-3 sm:px-5 sm:py-3.5">
@@ -426,8 +429,11 @@ export const DailyMindfulnessGuide: React.FC<DailyMindfulnessGuideProps> = ({
           {stage === 'steps' && (
             <header className="space-y-1.5">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h1 className="font-serif-zen text-xl font-medium text-[var(--text-primary)] sm:text-2xl">
-                  {exercise.title}
+                <h1 className="inline-flex items-center gap-2 font-serif-zen text-xl font-medium text-[var(--text-primary)] sm:text-2xl">
+                  {(exercise.id === 'an' || exercise.id === 'uong') && (
+                    <MealIcon className="h-5 w-5 shrink-0 text-sage-deep sm:h-6 sm:w-6" />
+                  )}
+                  <span>{exercise.title}</span>
                 </h1>
                 <span className="font-mono-tabular text-[11px] text-ink-faint sm:text-xs">
                   {exercise.duration}

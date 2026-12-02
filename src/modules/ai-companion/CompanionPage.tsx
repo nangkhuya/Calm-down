@@ -8,6 +8,7 @@ import {
   ShieldAlert,
   WifiOff,
 } from 'lucide-react';
+import { CompanionIcon } from '../../components/artwork/index.ts';
 import { VI_COPY } from '../../i18n/vi-VN.ts';
 import { useOnlineStatus } from '../../hooks/useOnlineStatus.ts';
 import { usePreferences } from '../../hooks/usePreferences.tsx';
@@ -131,8 +132,9 @@ export const CompanionPage: React.FC = () => {
   return (
     <div className="animate-view-enter mx-auto flex max-w-4xl flex-col gap-6 overflow-x-clip sm:gap-8">
       <header>
-        <h1 className="font-serif-zen text-[2rem] font-medium text-ink sm:text-4xl">
-          {VI_COPY.companion.title}
+        <h1 className="font-serif-zen inline-flex items-center gap-2.5 text-[2rem] font-medium text-ink sm:text-[2.65rem]">
+          <CompanionIcon className="h-7 w-7 shrink-0 text-sage-deep sm:h-8 sm:w-8" />
+          <span>{VI_COPY.companion.title}</span>
         </h1>
         <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">
           Các công cụ hỗ trợ trực tiếp trên thiết bị và không gian trò chuyện lắng nghe khi bạn muốn chia sẻ thêm.

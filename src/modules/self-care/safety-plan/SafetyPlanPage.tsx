@@ -17,6 +17,7 @@ import {
   Sparkles,
   Trash2,
 } from 'lucide-react';
+import { CompanionIcon } from '../../../components/artwork/index.ts';
 import { SafetyNotice, TherapyDisclaimer } from '../../../components/safety/SafetyNotice.tsx';
 import { HOTLINES, SAFETY_NOTICE_COPY } from '../../../config/safetyConfig.ts';
 import {
@@ -284,6 +285,7 @@ export const SafetyPlanPage: React.FC = () => {
           className="zen-btn-link px-2 py-1 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          <CompanionIcon className="h-3.5 w-3.5 shrink-0 text-sage-deep" />
           <span>Đồng hành</span>
         </Link>
 

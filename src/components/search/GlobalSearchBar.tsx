@@ -13,6 +13,14 @@ import {
   type SearchResultItem,
 } from '../../services/search/globalSearch.ts';
 import { loadLocalSearchDocuments } from '../../services/search/localRecordsSearch.ts';
+import {
+  CompanionIcon,
+  GardenIcon,
+  HomeIcon,
+  MealIcon,
+  MeditationIcon,
+  TeaIcon,
+} from '../artwork/index.ts';
 import { DhammapadaModal } from '../dhammapada/DhammapadaModal.tsx';
 
 export const GlobalSearchBar: React.FC = () => {
@@ -297,13 +305,30 @@ export const GlobalSearchBar: React.FC = () => {
                             >
                               <div className="min-w-0 flex-1 space-y-0.5">
                                 <div className="flex items-center gap-1.5 text-[11px] text-sage-deep">
-                                  {isDhammapada && (
+                                  {isDhammapada ? (
                                     <BookOpen
                                       className="h-3 w-3 shrink-0"
                                       strokeWidth={1.6}
                                       aria-hidden="true"
                                     />
-                                  )}
+                                  ) : item.doc.id === 'daily-mindfulness-an' ||
+                                    item.doc.id === 'daily-mindfulness-uong' ? (
+                                    <MealIcon className="h-3 w-3 shrink-0" />
+                                  ) : item.doc.id === 'page-home' ? (
+                                    <HomeIcon className="h-3 w-3 shrink-0" />
+                                  ) : item.doc.id === 'page-care' ||
+                                    item.doc.category === 'Vườn Tâm' ? (
+                                    <GardenIcon className="h-3 w-3 shrink-0" />
+                                  ) : item.doc.id === 'page-companion' ||
+                                    item.doc.id.startsWith('companion-mode-') ? (
+                                    <CompanionIcon className="h-3 w-3 shrink-0" />
+                                  ) : item.doc.id === 'page-practice' ||
+                                    item.doc.category === 'Thực tập' ? (
+                                    <MeditationIcon className="h-3 w-3 shrink-0" />
+                                  ) : item.doc.id === 'page-sanctuary' ||
+                                    item.doc.category === 'Bình yên' ? (
+                                    <TeaIcon className="h-3 w-3 shrink-0" />
+                                  ) : null}
                                   <span>{item.doc.category}</span>
                                   {item.matchType === 'fuzzy' && hasQuery && (
                                     <>

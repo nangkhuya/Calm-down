@@ -12,6 +12,7 @@ import {
   VolumeX,
   X,
 } from 'lucide-react';
+import { GardenIcon, MealIcon } from '../../components/artwork/index.ts';
 import { useNarrationSettings } from '../../hooks/useNarrationSettings.ts';
 import { usePreferences } from '../../hooks/usePreferences.tsx';
 import { useReminders } from '../../hooks/useReminders.tsx';
@@ -198,6 +199,15 @@ export const ReminderBanner: React.FC = () => {
                 <Sparkles className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
               ) : activeAlert.kind === 'worry-time' ? (
                 <Clock className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+              ) : activeAlert.activity.id === 'mind-garden' ||
+                activeAlert.activity.targetRoute === '/care' ? (
+                <GardenIcon className="h-3.5 w-3.5" />
+              ) : /ăn\s*(cơm|uống|chậm|có biết)|uống\s*(nước|một ngụm|trà)/i.test(
+                  activeAlert.activity.title
+                ) ||
+                activeAlert.activity.targetRoute?.includes('daily=an') ||
+                activeAlert.activity.targetRoute?.includes('daily=uong') ? (
+                <MealIcon className="h-3.5 w-3.5" />
               ) : (
                 <Bell className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
               )}

@@ -3,10 +3,10 @@ import {
   ChevronDown,
   ChevronUp,
   Download,
-  HeartHandshake,
   ShieldCheck,
   Upload,
 } from 'lucide-react';
+import { GardenIcon } from '../../components/artwork/index.ts';
 import { TherapyDisclaimer } from '../../components/safety/SafetyNotice.tsx';
 import {
   exportTherapyJsonString,
@@ -93,7 +93,7 @@ export const CareHubPage: React.FC = () => {
       <section aria-labelledby="care-tools-heading" className="space-y-4 border-t border-hairline pt-7 sm:pt-8">
         <div className="flex flex-col items-center gap-1 text-center">
           <div className="inline-flex items-center justify-center gap-1.5 text-sage-deep">
-            <HeartHandshake className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+            <GardenIcon className="h-4 w-4 shrink-0" />
             <h2 id="care-tools-heading" className="font-sans text-xs font-medium text-ink-faint">
               Thực hành tự chăm sóc · Lưu hoàn toàn trên thiết bị
             </h2>

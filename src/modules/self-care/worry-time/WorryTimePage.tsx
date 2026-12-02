@@ -16,6 +16,7 @@ import {
   Trash2,
   Wind,
 } from 'lucide-react';
+import { GardenIcon } from '../../../components/artwork/index.ts';
 import { ConfirmDialog } from '../../../components/common/ConfirmDialog.tsx';
 import { SafetyNotice, TherapyDisclaimer } from '../../../components/safety/SafetyNotice.tsx';
 import { useMindfulnessBellDeferral } from '../../../hooks/useMindfulnessBell.tsx';
@@ -327,6 +328,7 @@ export const WorryTimePage: React.FC = () => {
           className="zen-btn-link px-2 py-1 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          <GardenIcon className="h-3.5 w-3.5 shrink-0 text-sage-deep" />
           <span>Vườn Tâm</span>
         </Link>
 

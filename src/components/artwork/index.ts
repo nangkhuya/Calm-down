@@ -6,7 +6,11 @@ export { Seal } from './Seal.tsx';
 export { SealProgressRing } from './SealProgressRing.tsx';
 export {
   APP_ICON_ASSETS,
+  CompanionIcon,
+  GardenIcon,
+  HomeIcon,
   KoiPondIcon,
+  MealIcon,
   MeditationIcon,
   TeaIcon,
 } from './SystemIcons.tsx';

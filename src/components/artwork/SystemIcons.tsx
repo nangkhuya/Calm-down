@@ -5,6 +5,10 @@ export const APP_ICON_ASSETS = {
   koi: '/assets/icons/koi.png',
   meditation: '/assets/icons/meditation.png',
   tea: '/assets/icons/tea.png',
+  garden: '/assets/icons/garden.png',
+  meal: '/assets/icons/meal.png',
+  home: '/assets/icons/home.png',
+  companion: '/assets/icons/companion.png',
 } as const;
 
 export interface SystemIconProps {
@@ -12,6 +16,29 @@ export interface SystemIconProps {
   strokeWidth?: number;
   'aria-hidden'?: boolean | 'true' | 'false';
 }
+
+const MaskAssetIcon: React.FC<{ assetPath: string; className?: string }> = ({
+  assetPath,
+  className = 'h-4 w-4',
+}) => {
+  const src = resolveAssetSrc(assetPath);
+  return (
+    <span
+      aria-hidden="true"
+      className={`inline-block shrink-0 select-none bg-current align-middle ${className}`}
+      style={{
+        WebkitMaskImage: `url(${src})`,
+        maskImage: `url(${src})`,
+        WebkitMaskRepeat: 'no-repeat',
+        maskRepeat: 'no-repeat',
+        WebkitMaskPosition: 'center',
+        maskPosition: 'center',
+        WebkitMaskSize: 'contain',
+        maskSize: 'contain',
+      }}
+    />
+  );
+};
 
 export const KoiPondIcon: React.FC<SystemIconProps> = ({
   className = 'h-4 w-4',
@@ -25,46 +52,27 @@ export const KoiPondIcon: React.FC<SystemIconProps> = ({
   />
 );
 
-export const MeditationIcon: React.FC<SystemIconProps> = ({
-  className = 'h-4 w-4',
-}) => {
-  const src = resolveAssetSrc(APP_ICON_ASSETS.meditation);
-  return (
-    <span
-      aria-hidden="true"
-      className={`inline-block shrink-0 select-none bg-current align-middle ${className}`}
-      style={{
-        WebkitMaskImage: `url(${src})`,
-        maskImage: `url(${src})`,
-        WebkitMaskRepeat: 'no-repeat',
-        maskRepeat: 'no-repeat',
-        WebkitMaskPosition: 'center',
-        maskPosition: 'center',
-        WebkitMaskSize: 'contain',
-        maskSize: 'contain',
-      }}
-    />
-  );
-};
+export const MeditationIcon: React.FC<SystemIconProps> = ({ className }) => (
+  <MaskAssetIcon assetPath={APP_ICON_ASSETS.meditation} className={className} />
+);
 
-export const TeaIcon: React.FC<SystemIconProps> = ({
-  className = 'h-4 w-4',
-}) => {
-  const src = resolveAssetSrc(APP_ICON_ASSETS.tea);
-  return (
-    <span
-      aria-hidden="true"
-      className={`inline-block shrink-0 select-none bg-current align-middle ${className}`}
-      style={{
-        WebkitMaskImage: `url(${src})`,
-        maskImage: `url(${src})`,
-        WebkitMaskRepeat: 'no-repeat',
-        maskRepeat: 'no-repeat',
-        WebkitMaskPosition: 'center',
-        maskPosition: 'center',
-        WebkitMaskSize: 'contain',
-        maskSize: 'contain',
-      }}
-    />
-  );
-};
+export const TeaIcon: React.FC<SystemIconProps> = ({ className }) => (
+  <MaskAssetIcon assetPath={APP_ICON_ASSETS.tea} className={className} />
+);
+
+export const GardenIcon: React.FC<SystemIconProps> = ({ className }) => (
+  <MaskAssetIcon assetPath={APP_ICON_ASSETS.garden} className={className} />
+);
+
+export const MealIcon: React.FC<SystemIconProps> = ({ className }) => (
+  <MaskAssetIcon assetPath={APP_ICON_ASSETS.meal} className={className} />
+);
+
+export const HomeIcon: React.FC<SystemIconProps> = ({ className }) => (
+  <MaskAssetIcon assetPath={APP_ICON_ASSETS.home} className={className} />
+);
+
+export const CompanionIcon: React.FC<SystemIconProps> = ({ className }) => (
+  <MaskAssetIcon assetPath={APP_ICON_ASSETS.companion} className={className} />
+);
+

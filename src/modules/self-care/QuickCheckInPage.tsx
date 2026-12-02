@@ -10,6 +10,7 @@ import {
   Sparkles,
   Square,
 } from 'lucide-react';
+import { GardenIcon } from '../../components/artwork/index.ts';
 import { SafetyNotice, TherapyDisclaimer } from '../../components/safety/SafetyNotice.tsx';
 import { usePreferences } from '../../hooks/usePreferences.tsx';
 import {
@@ -342,6 +343,7 @@ export const QuickCheckInPage: React.FC = () => {
           className="zen-btn-link px-2 py-1 text-sm text-ink-soft hover:text-ink"
         >
           <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+          <GardenIcon className="h-3.5 w-3.5 shrink-0 text-sage-deep" />
           <span>Vườn Tâm</span>
         </Link>
 
@@ -487,7 +489,8 @@ export const QuickCheckInPage: React.FC = () => {
                 onClick={() => navigate('/care')}
                 className="zen-btn-link text-sm text-ink-soft hover:text-ink"
               >
-                Về Vườn Tâm
+                <GardenIcon className="h-3.5 w-3.5 shrink-0 text-sage-deep" />
+                <span>Về Vườn Tâm</span>
               </button>
             </div>
           </section>

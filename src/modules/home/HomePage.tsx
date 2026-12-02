@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ChevronRight, Cloud, Feather, Flower2, Heart, Wind } from 'lucide-react';
-import { MeditationIcon, NowClock } from '../../components/artwork/index.ts';
+import { ChevronRight, Cloud, Feather, Heart, Wind } from 'lucide-react';
+import { GardenIcon, MeditationIcon, NowClock } from '../../components/artwork/index.ts';
 import { DhammapadaModal } from '../../components/dhammapada/DhammapadaModal.tsx';
 import { getDailyDhammapadaVerse } from '../../data/dhammapada.ts';
 import {
@@ -312,7 +312,7 @@ export const HomePage: React.FC = () => {
             id="home-garden-heading"
             className="zen-label inline-flex items-center gap-2 text-[13px] font-semibold tracking-[0.12em] text-[#7D1E2E] dark:text-[#DF7A84]"
           >
-            <Flower2 className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <GardenIcon className="h-[19px] w-[19px] shrink-0" />
             <span>Vườn Tâm</span>
           </h2>
           <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">

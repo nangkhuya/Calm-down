@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, BookOpen, HelpCircle, Search } from 'lucide-react';
+import { GardenIcon } from '../../../components/artwork/index.ts';
 import { TherapyDisclaimer } from '../../../components/safety/SafetyNotice.tsx';
 import { COGNITIVE_TRAPS } from './cognitiveTrapsData.ts';
 
@@ -26,6 +27,7 @@ export const CognitiveTrapsPage: React.FC = () => {
           className="zen-btn-link px-2 py-1 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          <GardenIcon className="h-3.5 w-3.5 shrink-0 text-sage-deep" />
           <span>Vườn Tâm</span>
         </Link>
 

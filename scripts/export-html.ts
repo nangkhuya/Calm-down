@@ -53,6 +53,16 @@ function collectEmbeddedAssets(): Record<string, string> {
     }
   }
 
+  // Embed system icons
+  const iconsDir = path.join(ROOT_DIR, 'public/assets/icons');
+  if (fs.existsSync(iconsDir)) {
+    for (const file of fs.readdirSync(iconsDir)) {
+      if (file.endsWith('.png')) {
+        assets[`/assets/icons/${file}`] = toDataUri(path.join(iconsDir, file), 'image/png');
+      }
+    }
+  }
+
   // Embed app icon
   const pwaIcon = path.join(ROOT_DIR, 'public/pwa-192x192.png');
   if (fs.existsSync(pwaIcon)) {

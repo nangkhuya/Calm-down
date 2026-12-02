@@ -26,6 +26,7 @@ import {
   Waves,
   X,
 } from 'lucide-react';
+import { GardenIcon } from '../../../components/artwork/index.ts';
 import { usePreferences } from '../../../hooks/usePreferences.tsx';
 import { useReminders } from '../../../hooks/useReminders.tsx';
 import {
@@ -821,9 +822,10 @@ export const MindGardenSection: React.FC = () => {
       <div className="min-w-0">
         <h1
           id="mind-garden-title"
-          className="font-serif-zen text-[2rem] font-medium text-ink sm:text-[2.65rem]"
+          className="font-serif-zen inline-flex items-center gap-2.5 text-[2rem] font-medium text-ink sm:text-[2.65rem]"
         >
-          Vườn Tâm
+          <GardenIcon className="h-7 w-7 shrink-0 text-sage-deep sm:h-8 sm:w-8" />
+          <span>Vườn Tâm</span>
         </h1>
         <p className="mt-1 font-serif-zen text-[clamp(0.96rem,4.05vw,1.35rem)] leading-snug italic text-ink-soft sm:mt-1.5">
           “Trong tâm lúc này, có điều gì đang nhen nhóm?”

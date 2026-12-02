@@ -17,6 +17,7 @@ interface PracticeExerciseCardProps {
   onSelect: () => void;
   headingAs?: 'h2' | 'h3';
   tone?: PracticeCardTone;
+  icon?: React.ReactNode;
 }
 
 export const PracticeExerciseCard: React.FC<PracticeExerciseCardProps> = ({
@@ -26,6 +27,7 @@ export const PracticeExerciseCard: React.FC<PracticeExerciseCardProps> = ({
   onSelect,
   headingAs = 'h2',
   tone = 'default',
+  icon,
 }) => {
   const HeadingTag = headingAs;
 
@@ -37,8 +39,9 @@ export const PracticeExerciseCard: React.FC<PracticeExerciseCardProps> = ({
     >
       <div>
         <div className="font-mono-tabular text-xs text-sage-deep">{durationLabel}</div>
-        <HeadingTag className="mt-2 font-serif-zen text-2xl font-medium text-ink">
-          {title}
+        <HeadingTag className="mt-2 flex items-center gap-2 font-serif-zen text-2xl font-medium text-ink">
+          {icon}
+          <span>{title}</span>
         </HeadingTag>
         <p className="mt-2 text-sm leading-relaxed text-ink-soft">{summary}</p>
       </div>

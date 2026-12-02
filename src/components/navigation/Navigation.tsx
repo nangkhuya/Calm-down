@@ -4,9 +4,6 @@ import {
   Bell,
   Check,
   Droplets,
-  HeartHandshake,
-  Home,
-  MessageCircleHeart,
   PanelLeftClose,
   PanelLeftOpen,
   Settings2,
@@ -22,22 +19,28 @@ import { useNarrationSettings } from '../../hooks/useNarrationSettings.ts';
 import { usePreferences } from '../../hooks/usePreferences.tsx';
 import { useAppUpdate } from '../../hooks/useAppUpdate.tsx';
 import { shareAppLink } from '../../services/app/appShareService.ts';
-import { MeditationIcon, TeaIcon } from '../artwork/index.ts';
+import {
+  CompanionIcon,
+  GardenIcon,
+  HomeIcon,
+  MeditationIcon,
+  TeaIcon,
+} from '../artwork/index.ts';
 import { GlobalSearchBar } from '../search/GlobalSearchBar.tsx';
 import { RemindersQuickBell } from './RemindersQuickBell.tsx';
 
 const PRIMARY_NAV_LINKS = [
-  { to: '/care', label: VI_COPY.nav.care, icon: HeartHandshake },
-  { to: '/companion', label: VI_COPY.nav.companion, icon: MessageCircleHeart },
+  { to: '/care', label: VI_COPY.nav.care, icon: GardenIcon },
+  { to: '/companion', label: VI_COPY.nav.companion, icon: CompanionIcon },
   { to: '/practice', label: VI_COPY.nav.practice, icon: MeditationIcon },
   { to: '/sanctuary', label: VI_COPY.nav.sanctuary, icon: TeaIcon },
   { to: '/reminders', label: VI_COPY.nav.reminders, icon: Bell },
 ];
 
 const MOBILE_TABS = [
-  { to: '/', label: VI_COPY.nav.home, icon: Home },
-  { to: '/care', label: VI_COPY.nav.care, icon: HeartHandshake },
-  { to: '/companion', label: VI_COPY.nav.companion, icon: MessageCircleHeart },
+  { to: '/', label: VI_COPY.nav.home, icon: HomeIcon },
+  { to: '/care', label: VI_COPY.nav.care, icon: GardenIcon },
+  { to: '/companion', label: VI_COPY.nav.companion, icon: CompanionIcon },
   { to: '/practice', label: VI_COPY.nav.practice, icon: MeditationIcon },
   { to: '/sanctuary', label: VI_COPY.nav.sanctuary, icon: TeaIcon },
   { to: '/reminders', label: VI_COPY.nav.reminders, icon: Bell },
@@ -139,8 +142,9 @@ export const TopNavigation: React.FC = () => {
         {/* Brand Wordmark */}
         <Link
           to="/"
-          className="font-serif-zen inline-flex shrink-0 items-center whitespace-nowrap text-lg font-medium tracking-wider text-ink sm:text-2xl"
+          className="font-serif-zen inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-lg font-medium tracking-wider text-ink sm:gap-2 sm:text-2xl"
         >
+          <HomeIcon className="hidden h-5 w-5 shrink-0 text-sage-deep min-[380px]:inline-block sm:h-[22px] sm:w-[22px]" />
           <span>{VI_COPY.brand.name}</span>
         </Link>
 
@@ -430,9 +434,8 @@ export const TabletSidebarNavigation: React.FC = () => {
             }`
           }
         >
-          <Home
+          <HomeIcon
             className="h-[18px] w-[18px] shrink-0"
-            strokeWidth={activeRoute === '/' ? 1.85 : 1.55}
             aria-hidden="true"
           />
           {!collapsed && (

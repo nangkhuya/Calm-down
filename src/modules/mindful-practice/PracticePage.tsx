@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { BookOpenText, ArrowLeft, Pause, Play, Square, X } from 'lucide-react';
 import { useLocation, useSearchParams } from 'react-router-dom';
-import { Enso, MeditationIcon, Seal } from '../../components/artwork/index.ts';
+import { Enso, MealIcon, MeditationIcon, Seal } from '../../components/artwork/index.ts';
 import { HorizontalCardCarousel } from '../../components/layout/HorizontalCardCarousel.tsx';
 import { useMindfulnessBellDeferral } from '../../hooks/useMindfulnessBell.tsx';
 import { usePreferences } from '../../hooks/usePreferences.tsx';
@@ -286,6 +286,11 @@ export const PracticePage: React.FC = () => {
                 summary={ex.summary}
                 headingAs="h3"
                 tone={GROUP_TONES[index % GROUP_TONES.length]}
+                icon={
+                  ex.id === 'an' || ex.id === 'uong' ? (
+                    <MealIcon className="h-5 w-5 shrink-0 text-sage-deep" />
+                  ) : undefined
+                }
                 onSelect={() => handleSelectDailyExercise(ex)}
               />
             )}
