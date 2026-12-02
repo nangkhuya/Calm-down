@@ -69,6 +69,7 @@ import {
 } from './gardenStorage.ts';
 import { playGardenChime } from './gardenAudio.ts';
 import { GardenCanvas3D, isWebGLSupported } from './GardenCanvas3D.tsx';
+import { MindGardenTreeCover } from './MindGardenTreeCover.tsx';
 import type {
   ChildFlowerSuggestion,
   DharmaLandscapeCategory,
@@ -131,6 +132,7 @@ export const MindGardenSection: React.FC = () => {
   const restoredGardenRef = useRef(consumeContinuitySection('garden'));
   const restoredGarden = restoredGardenRef.current;
 
+  const [gardenEntered, setGardenEntered] = useState(false);
   const [garden, setGarden] = useState<MindGardenState>(() => loadMindGardenState());
   const [selectedPlot, setSelectedPlot] = useState<number | null>(
     () => restoredGarden?.selectedPlot ?? null
@@ -832,48 +834,56 @@ export const MindGardenSection: React.FC = () => {
         </p>
       </div>
 
-      {/* Lời nhắc nhẹ không áp lực */}
-      {gentleNotice && (
-        <div className="rounded-2xl border border-sage/25 bg-mist/60 px-4 py-2.5 text-xs leading-relaxed text-ink-soft">
-          {gentleNotice}
-        </div>
-      )}
+      {/* Chế độ mặc định: chỉ hiển thị cây + (vào thăm vườn tâm); bấm vào để mở mảnh vườn tâm */}
+      {!gardenEntered ? (
+        <MindGardenTreeCover
+          onEnterGarden={() => setGardenEntered(true)}
+          reducedMotion={prefersReduced}
+        />
+      ) : (
+        <>
+          {/* Lời nhắc nhẹ không áp lực */}
+          {gentleNotice && (
+            <div className="rounded-2xl border border-sage/25 bg-mist/60 px-4 py-2.5 text-xs leading-relaxed text-ink-soft">
+              {gentleNotice}
+            </div>
+          )}
 
-      {/* Gợi ý Hoa con sau khi hoa cũ tan vào hư không */}
-      {childSuggestion && (
-        <div
-          role="region"
-          aria-label="Gợi ý gieo hoa con"
-          className="flex flex-col gap-3 rounded-2xl border border-sage/35 bg-surface px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
-        >
-          <div className="space-y-0.5">
-            <p className="text-sm font-medium text-ink">
-              Hạt mới từ “{childSuggestion.parentName}” đang nằm yên trong đất
-            </p>
-            <p className="text-xs text-ink-soft">
-              Bạn có muốn gieo tiếp <span className="font-medium text-ink">{childSuggestion.suggestedName}</span> không?
-            </p>
-          </div>
-          <div className="flex shrink-0 items-center gap-2">
-            <button
-              type="button"
-              onClick={handleSowChildSuggestion}
-              className="zen-btn-primary min-h-[38px] px-4 py-1.5 text-xs"
+          {/* Gợi ý Hoa con sau khi hoa cũ tan vào hư không */}
+          {childSuggestion && (
+            <div
+              role="region"
+              aria-label="Gợi ý gieo hoa con"
+              className="flex flex-col gap-3 rounded-2xl border border-sage/35 bg-surface px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
             >
-              Gieo Hoa con
-            </button>
-            <button
-              type="button"
-              onClick={() => setChildSuggestion(null)}
-              className="zen-btn-secondary min-h-[38px] px-3 py-1.5 text-xs"
-            >
-              Để đất nghỉ
-            </button>
-          </div>
-        </div>
-      )}
+              <div className="space-y-0.5">
+                <p className="text-sm font-medium text-ink">
+                  Hạt mới từ “{childSuggestion.parentName}” đang nằm yên trong đất
+                </p>
+                <p className="text-xs text-ink-soft">
+                  Bạn có muốn gieo tiếp <span className="font-medium text-ink">{childSuggestion.suggestedName}</span> không?
+                </p>
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleSowChildSuggestion}
+                  className="zen-btn-primary min-h-[38px] px-4 py-1.5 text-xs"
+                >
+                  Gieo Hoa con
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setChildSuggestion(null)}
+                  className="zen-btn-secondary min-h-[38px] px-3 py-1.5 text-xs"
+                >
+                  Để đất nghỉ
+                </button>
+              </div>
+            </div>
+          )}
 
-      {/* Khung vườn 3D + Popup tinh tế bên cạnh (khi chọn 1 ô đất) */}
+          {/* Khung vườn 3D + Popup tinh tế bên cạnh (khi chọn 1 ô đất) */}
       <div
         ref={gardenStageRef}
         className={
@@ -1576,9 +1586,12 @@ export const MindGardenSection: React.FC = () => {
           {!show3D && gardenLegendTrigger(false)}
         </div>
       )}
+        </>
+      )}
 
       {/* Popup sơ đồ Tâm thức (chế độ phóng to hoặc 2D dự phòng — render qua Portal để luôn căn giữa màn hình) */}
-      {mindDiagramOpen &&
+      {gardenEntered &&
+        mindDiagramOpen &&
         (!show3D || mindDiagramExpanded) &&
         typeof document !== 'undefined' &&
         createPortal(
