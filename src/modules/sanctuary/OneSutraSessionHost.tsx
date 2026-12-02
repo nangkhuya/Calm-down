@@ -24,6 +24,10 @@ import { useOneSutraPage } from '../../hooks/useOneSutraPage.tsx';
 import { VI_COPY } from '../../i18n/vi-VN.ts';
 import { OneSutraAddSourceModal } from './OneSutraAddSourceModal.tsx';
 import { SourceMenuDropdown } from './OneSutraSourceMenu.tsx';
+import {
+  controlIframeMedia,
+  shouldKeepIframeMounted,
+} from './oneSutraPauseUtils.ts';
 
 function openExternalSafely(url: string): void {
   if (typeof window === 'undefined') return;
@@ -58,11 +62,14 @@ export const OneSutraSessionHost: React.FC = () => {
     activeSource,
     selectedMode,
     currentUrl,
+    effectiveFrameUrl,
+    supportsLiveMediaPause,
     embedCheckState,
     iframeLoaded,
     iframeError,
     retryNonce,
     inlineSlotEl,
+    registerFrameMediaController,
     switchMode,
     selectSource,
     removeCustomSource,
@@ -79,11 +86,20 @@ export const OneSutraSessionHost: React.FC = () => {
   } = useOneSutraPage();
 
   const hostRef = useRef<HTMLDivElement | null>(null);
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const readRadioRef = useRef<HTMLButtonElement | null>(null);
   const listenRadioRef = useRef<HTMLButtonElement | null>(null);
   const [slotRect, setSlotRect] = useState<SlotRect | null>(null);
 
   const showInlineMode = isActive && !isMinimized && inlineSlotEl !== null;
+
+  useEffect(() => {
+    registerFrameMediaController({
+      pause: () => controlIframeMedia(iframeRef.current, 'pause'),
+      resume: () => controlIframeMedia(iframeRef.current, 'resume'),
+    });
+    return () => registerFrameMediaController(null);
+  }, [registerFrameMediaController]);
 
   useEffect(() => {
     registerSutraState(isActive && !showInlineMode, isMiniPlayerTucked);
@@ -178,7 +194,12 @@ export const OneSutraSessionHost: React.FC = () => {
     (embedCheckState === 'ready' && !iframeLoaded && !iframeError);
 
   const showFallbackCard = embedCheckState === 'blocked' || iframeError;
-  const shouldMountIframe = embedCheckState === 'ready' && !iframeError && !isPaused;
+  const shouldMountIframe = shouldKeepIframeMounted({
+    embedCheckState,
+    iframeError,
+    isPaused,
+    supportsLiveMediaPause,
+  });
 
   const ActiveModeIcon = selectedMode === 'read' ? BookOpen : Headphones;
 
@@ -339,14 +360,20 @@ export const OneSutraSessionHost: React.FC = () => {
         >
           {shouldMountIframe && (
             <iframe
+              ref={iframeRef}
               key={`${activeSource.id}-${selectedMode}-${retryNonce}`}
-              src={currentUrl}
+              src={effectiveFrameUrl}
               title={`${copy.modes[selectedMode].iframeTitle} — ${activeSource.label}`}
               referrerPolicy="strict-origin-when-cross-origin"
-              loading="lazy"
+              loading="eager"
               allow="autoplay; fullscreen; clipboard-write"
               sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-presentation"
-              onLoad={markIframeLoaded}
+              onLoad={() => {
+                markIframeLoaded();
+                if (isPaused) {
+                  controlIframeMedia(iframeRef.current, 'pause');
+                }
+              }}
               onError={markIframeError}
               className="block h-full w-full border-0 bg-paper"
             />

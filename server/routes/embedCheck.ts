@@ -5,11 +5,13 @@ import {
   ONE_SUTRA_PAGE_CONFIG,
 } from '../../src/config/oneSutraPageConfig.ts';
 import { createRateLimiter } from '../middleware/rate-limit.ts';
+import { resolveSutraFrameProxyPath } from './sutraFrameProxy.ts';
 
 export type EmbeddableStatus = true | false | 'unknown';
 
 interface EmbedCheckResult {
   embeddable: EmbeddableStatus;
+  frameUrl?: string;
 }
 
 interface CacheEntry {
@@ -194,9 +196,11 @@ embedCheckRouter.get('/embed-check', embedCheckLimiter, async (req, res) => {
   }
 
   const result = await checkEmbeddable(rawUrl);
+  const frameUrl =
+    result.embeddable !== false ? resolveSutraFrameProxyPath(rawUrl) ?? undefined : undefined;
   res.setHeader(
     'Cache-Control',
     `public, max-age=${Math.floor(ONE_SUTRA_PAGE_CONFIG.embedCheckCacheTtlMs / 1000)}`
   );
-  res.json(result);
+  res.json(frameUrl ? { ...result, frameUrl } : result);
 });
