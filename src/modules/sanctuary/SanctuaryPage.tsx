@@ -66,16 +66,16 @@ export const SanctuaryPage: React.FC = () => {
   const restoredSanctuary = restoredSanctuaryRef.current;
 
   const [sanctuaryTab, setSanctuaryTab] = useState<'sutra' | 'calligraphy' | 'sounds' | 'koi'>(() =>
-    restoredSanctuary?.tab
-      ? restoredSanctuary.tab
-      : tabParam === 'sutra'
-        ? 'sutra'
-        : tabParam === 'koi'
-          ? 'koi'
-          : tabParam === 'calligraphy'
-            ? 'calligraphy'
-            : 'sounds'
+    tabParam === 'sutra'
+      ? 'sutra'
+      : tabParam === 'koi'
+        ? 'koi'
+        : tabParam === 'calligraphy'
+          ? 'calligraphy'
+          : 'sounds'
   );
+  const [spaceMenuOpen, setSpaceMenuOpen] = useState(false);
+  const spaceMenuRef = useRef<HTMLDivElement | null>(null);
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
   const [addSoundModalOpen, setAddSoundModalOpen] = useState(false);
   const [shadeModalTargetTrackId, setShadeModalTargetTrackId] = useState<string | null>(null);
@@ -126,10 +126,33 @@ export const SanctuaryPage: React.FC = () => {
       setSanctuaryTab('koi');
     } else if (tabParam === 'calligraphy') {
       setSanctuaryTab('calligraphy');
-    } else if (tabParam === 'sounds') {
+    } else {
       setSanctuaryTab('sounds');
     }
+    setSpaceMenuOpen(false);
   }, [tabParam]);
+
+  useEffect(() => {
+    if (!spaceMenuOpen) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (spaceMenuRef.current?.contains(event.target as Node)) return;
+      setSpaceMenuOpen(false);
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setSpaceMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [spaceMenuOpen]);
 
   useEffect(() => {
     if (rainShadeParam && RAIN_SHADES.some((s) => s.id === rainShadeParam)) {
@@ -179,6 +202,7 @@ export const SanctuaryPage: React.FC = () => {
   const handleSelectSanctuaryTab = (nextTab: 'sutra' | 'calligraphy' | 'sounds' | 'koi') => {
     setSanctuaryTab(nextTab);
     setSearchParams({ tab: nextTab });
+    setSpaceMenuOpen(false);
   };
 
   const prefersReduced =
@@ -364,78 +388,98 @@ export const SanctuaryPage: React.FC = () => {
 
   return (
     <div className="animate-view-enter space-y-4 sm:space-y-5">
-      <header className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-        <div className="max-w-2xl lg:pt-1">
-          <h1 className="font-serif-zen inline-flex items-center gap-2.5 text-[2rem] font-medium text-ink sm:text-4xl">
-            <TeaIcon className="h-7 w-7 shrink-0 text-sage-deep sm:h-8 sm:w-8" />
-            <span>{VI_COPY.sanctuary.title}</span>
+      <header className="relative z-20 flex flex-col gap-3">
+        <div ref={spaceMenuRef} className="relative w-fit max-w-full lg:pt-1">
+          <h1 className="font-serif-zen text-[2rem] font-medium text-ink sm:text-4xl">
+            <button
+              type="button"
+              onClick={() => setSpaceMenuOpen((prev) => !prev)}
+              aria-haspopup="menu"
+              aria-expanded={spaceMenuOpen}
+              aria-controls="sanctuary-space-menu"
+              className="group inline-flex cursor-pointer items-center gap-2.5 bg-transparent p-0 text-left text-inherit transition-colors hover:text-sage-deep focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--sage-deep)]"
+            >
+              <TeaIcon className="h-7 w-7 shrink-0 text-sage-deep sm:h-8 sm:w-8" />
+              <span>{VI_COPY.sanctuary.title}</span>
+              <ChevronDown
+                className={`h-5 w-5 shrink-0 transition-transform duration-200 sm:h-6 sm:w-6 ${
+                  spaceMenuOpen ? 'rotate-180 text-sage-deep' : 'text-ink-soft group-hover:text-sage-deep'
+                }`}
+                strokeWidth={1.7}
+                aria-hidden="true"
+              />
+            </button>
           </h1>
-        </div>
 
-        {/* Sanctuary space switchers */}
-        <div
-          role="tablist"
-          aria-label="Không gian Bình yên"
-          className="grid w-full grid-cols-2 items-center gap-1 rounded-[22px] border border-[var(--glass-neutral-border)] bg-[image:var(--glass-neutral-bg)] p-1 shadow-[var(--glass-neutral-shadow)] backdrop-blur-md sm:inline-flex sm:w-fit sm:rounded-full"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={sanctuaryTab === 'sutra'}
-            onClick={() => handleSelectSanctuaryTab('sutra')}
-            className={`inline-flex min-h-[42px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition-all sm:min-h-[40px] sm:px-4 ${
-              sanctuaryTab === 'sutra'
-                ? 'zen-btn-glass-active'
-                : 'text-ink-soft hover:bg-mist/40 hover:text-ink'
-            }`}
-          >
-            <BookOpen className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} aria-hidden="true" />
-            <span>{VI_COPY.sanctuary.oneSutraPage.buttonLabel}</span>
-          </button>
+          {spaceMenuOpen && (
+            <div
+              id="sanctuary-space-menu"
+              role="menu"
+              aria-label="Không gian Bình yên"
+              className="animate-view-enter zen-notification-surface absolute left-0 top-full z-40 mt-2.5 w-[min(330px,calc(100vw-2rem))] rounded-2xl border p-3 shadow-[0_18px_42px_-12px_rgba(43,42,38,0.24)] dark:shadow-[0_18px_42px_-12px_rgba(0,0,0,0.68)] sm:w-[356px]"
+            >
+              <div className="grid grid-cols-2 gap-x-4 gap-y-2">
+                <button
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={sanctuaryTab === 'sutra'}
+                  onClick={() => handleSelectSanctuaryTab('sutra')}
+                  className={`inline-flex min-h-[38px] w-full cursor-pointer items-center gap-2 whitespace-nowrap bg-transparent px-1 py-1 text-left text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sage-deep)] ${
+                    sanctuaryTab === 'sutra'
+                      ? 'font-semibold text-sage-deep'
+                      : 'font-medium text-ink-soft hover:text-ink'
+                  }`}
+                >
+                  <BookOpen className="h-4 w-4 shrink-0" strokeWidth={1.6} aria-hidden="true" />
+                  <span>{VI_COPY.sanctuary.oneSutraPage.buttonLabel}</span>
+                </button>
 
-          <button
-            type="button"
-            role="tab"
-            aria-selected={sanctuaryTab === 'calligraphy'}
-            onClick={() => handleSelectSanctuaryTab('calligraphy')}
-            className={`inline-flex min-h-[42px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition-all sm:min-h-[40px] sm:px-4 ${
-              sanctuaryTab === 'calligraphy'
-                ? 'zen-btn-glass-active'
-                : 'text-ink-soft hover:bg-mist/40 hover:text-ink'
-            }`}
-          >
-            <Feather className="h-3.5 w-3.5 shrink-0" strokeWidth={1.6} aria-hidden="true" />
-            <span>Thư pháp</span>
-          </button>
+                <button
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={sanctuaryTab === 'calligraphy'}
+                  onClick={() => handleSelectSanctuaryTab('calligraphy')}
+                  className={`inline-flex min-h-[38px] w-full cursor-pointer items-center gap-2 whitespace-nowrap bg-transparent px-1 py-1 text-left text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sage-deep)] ${
+                    sanctuaryTab === 'calligraphy'
+                      ? 'font-semibold text-sage-deep'
+                      : 'font-medium text-ink-soft hover:text-ink'
+                  }`}
+                >
+                  <Feather className="h-4 w-4 shrink-0" strokeWidth={1.6} aria-hidden="true" />
+                  <span>Thư pháp</span>
+                </button>
 
-          <button
-            type="button"
-            role="tab"
-            aria-selected={sanctuaryTab === 'sounds'}
-            onClick={() => handleSelectSanctuaryTab('sounds')}
-            className={`inline-flex min-h-[42px] items-center justify-center whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition-all sm:min-h-[40px] sm:px-4 ${
-              sanctuaryTab === 'sounds'
-                ? 'zen-btn-glass-active'
-                : 'text-ink-soft hover:bg-mist/40 hover:text-ink'
-            }`}
-          >
-            Thanh âm đất trời
-          </button>
+                <button
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={sanctuaryTab === 'sounds'}
+                  onClick={() => handleSelectSanctuaryTab('sounds')}
+                  className={`inline-flex min-h-[38px] w-full cursor-pointer items-center gap-2 whitespace-nowrap bg-transparent px-1 py-1 text-left text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sage-deep)] ${
+                    sanctuaryTab === 'sounds'
+                      ? 'font-semibold text-sage-deep'
+                      : 'font-medium text-ink-soft hover:text-ink'
+                  }`}
+                >
+                  <span>Thanh âm đất trời</span>
+                </button>
 
-          <button
-            type="button"
-            role="tab"
-            aria-selected={sanctuaryTab === 'koi'}
-            onClick={() => handleSelectSanctuaryTab('koi')}
-            className={`inline-flex min-h-[42px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition-all sm:min-h-[40px] sm:px-4 ${
-              sanctuaryTab === 'koi'
-                ? 'zen-btn-glass-active'
-                : 'text-ink-soft hover:bg-mist/40 hover:text-ink'
-            }`}
-          >
-            <KoiPondIcon className="h-4 w-4 shrink-0" />
-            <span>Hồ Koi</span>
-          </button>
+                <button
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={sanctuaryTab === 'koi'}
+                  onClick={() => handleSelectSanctuaryTab('koi')}
+                  className={`inline-flex min-h-[38px] w-full cursor-pointer items-center gap-2 whitespace-nowrap bg-transparent px-1 py-1 text-left text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sage-deep)] ${
+                    sanctuaryTab === 'koi'
+                      ? 'font-semibold text-sage-deep'
+                      : 'font-medium text-ink-soft hover:text-ink'
+                  }`}
+                >
+                  <KoiPondIcon className="h-4 w-4 shrink-0" />
+                  <span>Hồ Koi</span>
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </header>
 
