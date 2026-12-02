@@ -6,8 +6,11 @@ import {
   Droplets,
   PanelLeftClose,
   PanelLeftOpen,
+  Pause,
+  Play,
   Settings2,
   Share2,
+  Square,
   Sun,
   Moon,
   Volume2,
@@ -18,6 +21,7 @@ import { VI_COPY } from '../../i18n/vi-VN.ts';
 import { useNarrationSettings } from '../../hooks/useNarrationSettings.ts';
 import { usePreferences } from '../../hooks/usePreferences.tsx';
 import { useAppUpdate } from '../../hooks/useAppUpdate.tsx';
+import { useSanctuaryAudio } from '../../hooks/useSanctuaryAudio.tsx';
 import { shareAppLink } from '../../services/app/appShareService.ts';
 import {
   CompanionIcon,
@@ -69,6 +73,16 @@ export const TopNavigation: React.FC = () => {
   const { resolvedTheme, updatePreferences } = usePreferences();
   const { settings: narrationSettings, toggleMute } = useNarrationSettings();
   const { hasUpdateAvailable } = useAppUpdate();
+  const {
+    masterVolume,
+    setMasterVolume,
+    activeCount,
+    hasAnyPlaying,
+    hasActiveOrPausedSession,
+    pauseAllForSession,
+    resumeSession,
+    stopAll,
+  } = useSanctuaryAudio();
   const isFresh = resolvedTheme === 'fresh';
   const isDark = resolvedTheme === 'dark';
 
@@ -200,6 +214,7 @@ export const TopNavigation: React.FC = () => {
 
             {PRIMARY_NAV_LINKS.map((item) => {
               const isItemActive = activePrimaryRoute === item.to;
+              const isSanctuaryPlaying = item.to === '/sanctuary' && hasAnyPlaying;
               return (
                 <NavLink
                   key={item.to}
@@ -208,6 +223,11 @@ export const TopNavigation: React.FC = () => {
                     linkRefs.current[item.to] = el;
                   }}
                   aria-current={isItemActive ? 'page' : undefined}
+                  aria-label={
+                    isSanctuaryPlaying
+                      ? `${item.label} — đang phát âm thanh`
+                      : item.label
+                  }
                   className={() =>
                     `relative z-10 inline-flex min-h-[38px] shrink-0 items-center justify-center whitespace-nowrap rounded-xl px-3 py-1.5 transition-colors duration-200 xl:px-3.5 ${
                       isItemActive
@@ -217,6 +237,12 @@ export const TopNavigation: React.FC = () => {
                   }
                 >
                   <span>{item.label}</span>
+                  {isSanctuaryPlaying && (
+                    <span
+                      aria-hidden="true"
+                      className="animate-sanctuary-yellow-dot ml-1.5 inline-block h-2 w-2 shrink-0 rounded-full bg-[#EAB308] shadow-[0_0_6px_rgba(234,179,8,0.65)]"
+                    />
+                  )}
                 </NavLink>
               );
             })}
@@ -265,39 +291,99 @@ export const TopNavigation: React.FC = () => {
               <div
                 role="menu"
                 aria-label="Menu tiện ích"
-                className="animate-view-enter zen-notification-surface absolute right-0 z-50 mt-2 w-60 max-w-[calc(100vw-24px)] overflow-hidden rounded-2xl border p-1.5 shadow-[0_18px_42px_-12px_rgba(43,42,38,0.26)] dark:shadow-[0_18px_42px_-12px_rgba(0,0,0,0.68)]"
+                className="animate-view-enter zen-notification-surface absolute right-0 z-50 mt-2 w-[268px] max-w-[calc(100vw-24px)] overflow-hidden rounded-2xl border p-1.5 shadow-[0_18px_42px_-12px_rgba(43,42,38,0.26)] dark:shadow-[0_18px_42px_-12px_rgba(0,0,0,0.68)]"
               >
-                <button
-                  type="button"
-                  role="menuitemcheckbox"
-                  aria-checked={!narrationSettings.muted}
-                  onClick={toggleMute}
-                  className="flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2.5 rounded-xl px-2.5 py-2 text-left text-xs font-medium text-ink transition-colors hover:bg-paper/80 dark:hover:bg-white/[0.06]"
-                >
-                  <span className="flex min-w-0 items-center gap-2.5">
+                <div className="rounded-xl px-2.5 py-2 transition-colors hover:bg-paper/60 dark:hover:bg-white/[0.04]">
+                  <button
+                    type="button"
+                    role="menuitemcheckbox"
+                    aria-checked={!narrationSettings.muted}
+                    onClick={toggleMute}
+                    className="flex min-h-[36px] w-full cursor-pointer items-center justify-between gap-2.5 text-left text-xs font-medium text-ink"
+                  >
+                    <span className="flex min-w-0 items-center gap-2.5">
+                      <span
+                        className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
+                          narrationSettings.muted
+                            ? 'border border-hairline bg-paper/75 text-ink-faint'
+                            : 'zen-btn-glass-active'
+                        }`}
+                      >
+                        {narrationSettings.muted ? (
+                          <VolumeX className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
+                        ) : (
+                          <Volume2 className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
+                        )}
+                      </span>
+                      <span className="truncate">Âm thanh</span>
+                    </span>
                     <span
-                      className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
-                        narrationSettings.muted
-                          ? 'border border-hairline bg-paper/75 text-ink-faint'
-                          : 'zen-btn-glass-active'
+                      className={`shrink-0 text-[11px] font-normal ${
+                        narrationSettings.muted ? 'text-ink-faint' : 'text-sage-deep'
                       }`}
                     >
-                      {narrationSettings.muted ? (
-                        <VolumeX className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
-                      ) : (
-                        <Volume2 className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
-                      )}
+                      {narrationSettings.muted ? 'Đang tắt' : 'Đang bật'}
                     </span>
-                    <span className="truncate">Âm thanh</span>
-                  </span>
-                  <span
-                    className={`shrink-0 text-[11px] font-normal ${
-                      narrationSettings.muted ? 'text-ink-faint' : 'text-sage-deep'
-                    }`}
-                  >
-                    {narrationSettings.muted ? 'Đang tắt' : 'Đang bật'}
-                  </span>
-                </button>
+                  </button>
+
+                  <div className="mt-2 flex items-center gap-2 pl-[42px] pr-0.5">
+                    <input
+                      type="range"
+                      min={0}
+                      max={1}
+                      step={0.05}
+                      value={masterVolume}
+                      aria-label="Âm lượng âm thanh"
+                      onChange={(e) => setMasterVolume(Number(e.target.value))}
+                      className="zen-slider h-1.5 w-full cursor-pointer"
+                    />
+                    <span className="w-8 shrink-0 text-right font-mono-tabular text-[11px] text-ink-soft">
+                      {Math.round(masterVolume * 100)}%
+                    </span>
+                  </div>
+
+                  {hasActiveOrPausedSession && (
+                    <div className="mt-2 flex items-center justify-between gap-1.5 border-t border-hairline/65 pt-2 pl-[42px]">
+                      <span className="truncate text-[11px] text-ink-soft">
+                        {hasAnyPlaying ? `Đang phát (${activeCount})` : 'Đang tạm dừng'}
+                      </span>
+                      <div className="flex shrink-0 items-center gap-1">
+                        {hasAnyPlaying ? (
+                          <button
+                            type="button"
+                            onClick={pauseAllForSession}
+                            aria-label="Tạm dừng âm thanh Bình yên"
+                            title="Tạm dừng"
+                            className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-lg border border-hairline bg-surface px-2 text-[11px] font-medium text-ink transition-colors hover:border-sage/50"
+                          >
+                            <Pause className="h-3 w-3" strokeWidth={1.9} aria-hidden="true" />
+                            <span>Tạm dừng</span>
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={resumeSession}
+                            aria-label="Tiếp tục phát âm thanh Bình yên"
+                            title="Tiếp tục"
+                            className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-lg border border-sage/45 bg-mist px-2 text-[11px] font-medium text-sage-deep transition-colors hover:bg-mist/80"
+                          >
+                            <Play className="h-3 w-3" strokeWidth={1.9} aria-hidden="true" />
+                            <span>Tiếp tục</span>
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={stopAll}
+                          aria-label="Dừng hẳn âm thanh Bình yên"
+                          title="Dừng hẳn"
+                          className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-hairline bg-surface text-seal-text transition-colors hover:border-seal/45"
+                        >
+                          <Square className="h-3 w-3" strokeWidth={1.9} aria-hidden="true" />
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
 
                 <button
                   type="button"
@@ -366,6 +452,7 @@ export const TopNavigation: React.FC = () => {
 
 export const TabletSidebarNavigation: React.FC = () => {
   const location = useLocation();
+  const { hasAnyPlaying } = useSanctuaryAudio();
   const [collapsed, setCollapsed] = useState<boolean>(() => {
     if (typeof window === 'undefined' || !window.localStorage) return false;
     return window.localStorage.getItem(TABLET_SIDEBAR_STORAGE_KEY) === '1';
@@ -547,6 +634,7 @@ export const TabletSidebarNavigation: React.FC = () => {
         {PRIMARY_NAV_LINKS.map((item) => {
           const Icon = item.icon;
           const isItemActive = activeRoute === item.to;
+          const isSanctuaryPlaying = item.to === '/sanctuary' && hasAnyPlaying;
           return (
             <NavLink
               key={item.to}
@@ -556,7 +644,11 @@ export const TabletSidebarNavigation: React.FC = () => {
               }}
               aria-current={isItemActive ? 'page' : undefined}
               title={collapsed ? item.label : undefined}
-              aria-label={item.label}
+              aria-label={
+                isSanctuaryPlaying
+                  ? `${item.label} — đang phát âm thanh`
+                  : item.label
+              }
               className={() =>
                 `relative z-10 flex min-h-[44px] items-center rounded-2xl transition-colors duration-200 ${
                   collapsed ? 'justify-center px-0 py-2.5' : 'gap-3 px-3.5 py-2.5'
@@ -567,13 +659,29 @@ export const TabletSidebarNavigation: React.FC = () => {
                 }`
               }
             >
-              <Icon
-                className="h-[18px] w-[18px] shrink-0"
-                strokeWidth={isItemActive ? 1.85 : 1.55}
-                aria-hidden="true"
-              />
+              <span className="relative inline-flex shrink-0">
+                <Icon
+                  className="h-[18px] w-[18px] shrink-0"
+                  strokeWidth={isItemActive ? 1.85 : 1.55}
+                  aria-hidden="true"
+                />
+                {collapsed && isSanctuaryPlaying && (
+                  <span
+                    aria-hidden="true"
+                    className="animate-sanctuary-yellow-dot absolute -right-1 -top-1 h-2 w-2 rounded-full bg-[#EAB308] shadow-[0_0_5px_rgba(234,179,8,0.65)]"
+                  />
+                )}
+              </span>
               {!collapsed && (
-                <span className="truncate text-[13.5px] leading-none">{item.label}</span>
+                <>
+                  <span className="truncate text-[13.5px] leading-none">{item.label}</span>
+                  {isSanctuaryPlaying && (
+                    <span
+                      aria-hidden="true"
+                      className="animate-sanctuary-yellow-dot ml-auto h-2 w-2 shrink-0 rounded-full bg-[#EAB308] shadow-[0_0_6px_rgba(234,179,8,0.65)]"
+                    />
+                  )}
+                </>
               )}
             </NavLink>
           );
@@ -621,6 +729,7 @@ export const TabletSidebarNavigation: React.FC = () => {
 
 export const MobileBottomNavigation: React.FC = () => {
   const location = useLocation();
+  const { hasAnyPlaying } = useSanctuaryAudio();
 
   return (
     <nav
@@ -635,18 +744,32 @@ export const MobileBottomNavigation: React.FC = () => {
             tab.to === '/'
               ? location.pathname === '/'
               : activePrimary === tab.to;
+          const isSanctuaryPlaying = tab.to === '/sanctuary' && hasAnyPlaying;
           return (
             <Link
               key={tab.to}
               to={tab.to}
               aria-current={active ? 'page' : undefined}
+              aria-label={
+                isSanctuaryPlaying
+                  ? `${tab.label} — đang phát âm thanh`
+                  : undefined
+              }
               className={`relative flex min-h-[48px] min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-1 transition-all duration-200 ${
                 active
                   ? 'bg-white font-medium text-seal-text shadow-[0_3px_10px_-3px_rgba(43,42,38,0.14)] fresh:bg-white fresh:shadow-[0_3px_10px_-3px_rgba(15,28,46,0.12)] dark:bg-[#35322B] dark:shadow-[0_3px_10px_-3px_rgba(0,0,0,0.4)]'
                   : 'text-ink-faint hover:text-ink-soft'
               }`}
             >
-              <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={active ? 1.85 : 1.5} aria-hidden="true" />
+              <span className="relative inline-flex shrink-0">
+                <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={active ? 1.85 : 1.5} aria-hidden="true" />
+                {isSanctuaryPlaying && (
+                  <span
+                    aria-hidden="true"
+                    className="animate-sanctuary-yellow-dot absolute -right-1.5 -top-0.5 h-2 w-2 rounded-full bg-[#EAB308] shadow-[0_0_5px_rgba(234,179,8,0.65)]"
+                  />
+                )}
+              </span>
               <span className="max-w-full truncate text-center text-[10px] leading-none tracking-tight">
                 {tab.label}
               </span>

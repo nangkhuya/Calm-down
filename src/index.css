@@ -1255,3 +1255,18 @@
   }
 }
 
+@keyframes sanctuaryYellowDotPulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.25;
+    transform: scale(0.8);
+  }
+}
+
+.animate-sanctuary-yellow-dot {
+  animation: sanctuaryYellowDotPulse 2.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}

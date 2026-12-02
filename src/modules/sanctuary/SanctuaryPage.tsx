@@ -9,58 +9,66 @@ import {
   ChevronRight,
   ChevronUp,
   Feather,
+  Minus,
   Pause,
   Play,
-  RotateCcw,
+  Plus,
   Square,
   Timer,
+  Trash2,
   Volume2,
-  X,
 } from 'lucide-react';
 import { KoiPondIcon, TeaIcon } from '../../components/artwork/index.ts';
-import {
-  ONE_SUTRA_PAGE_CONFIG,
-  type OneSutraMode,
-} from '../../config/oneSutraPageConfig.ts';
 import { VI_COPY } from '../../i18n/vi-VN.ts';
-import { useMindfulnessBellDeferral } from '../../hooks/useMindfulnessBell.tsx';
-import { useNarrationSettings } from '../../hooks/useNarrationSettings.ts';
-import { useOneSutraPage } from '../../hooks/useOneSutraPage.tsx';
 import { usePreferences } from '../../hooks/usePreferences.tsx';
+import { useSanctuaryAudio } from '../../hooks/useSanctuaryAudio.tsx';
 import { OneSutraInlineView } from './OneSutraInlineView.tsx';
 import {
-  SanctuaryAudioEngine,
-  type TrackRuntimeState,
-} from '../../services/audio/sanctuaryEngine.ts';
-import {
-  getRainShadeConfig,
-  RAIN_SHADES,
-  type RainShadeId,
-} from '../../services/audio/rainLayers.ts';
-import {
-  BAMBOO_SHADES,
-  getBambooShadeConfig,
-  type BambooShadeId,
-} from '../../services/audio/bambooLayers.ts';
+  SanctuaryAddShadeModal,
+  SanctuaryAddSoundCardModal,
+} from './SanctuaryCustomAudioModals.tsx';
+import type { UnifiedShadeOption } from '../../services/audio/customSanctuaryAudio.ts';
+import type { TrackRuntimeState } from '../../services/audio/sanctuaryEngine.ts';
+import { RAIN_SHADES, type RainShadeId } from '../../services/audio/rainLayers.ts';
+import { BAMBOO_SHADES, type BambooShadeId } from '../../services/audio/bambooLayers.ts';
 import { ZEN_CALLIGRAPHY_ITEMS, type ZenCalligraphyItem } from '../../data/zenCalligraphy.ts';
 import { formatPracticeTime } from '../mindful-practice/practiceEngine.ts';
 import {
   consumeContinuitySection,
+  mergeContinuitySection,
   useSaveContinuitySnapshot,
-  useSystemRefreshPause,
-  writeContinuitySection,
 } from '../../services/app/activityContinuityService.ts';
 import { resolveAssetSrc } from '../../utils/standaloneAssets.ts';
+import type { SanctuaryTrackConfig } from '../../types/index.ts';
 
 const KoiPondView = lazy(() => import('./koi-pond/KoiPondView.tsx'));
 
 const SLEEP_TIMER_OPTIONS = [0, 5, 10, 15, 30];
 
 export const SanctuaryPage: React.FC = () => {
-  const { preferences, updatePreferences } = usePreferences();
-  const { settings: narrationSettings } = useNarrationSettings();
+  const { preferences } = usePreferences();
+  const {
+    tracks,
+    trackStates,
+    masterVolume,
+    activeCount,
+    sleepMinutes,
+    sleepRemainingSec,
+    toggleTrack,
+    setTrackVolume,
+    setMasterVolume,
+    setSleepTimer,
+    stopAll,
+    getShadesForTrack,
+    getSelectedShadeId,
+    selectShade,
+    removeCustomTrack,
+    removeCustomShade,
+    setRainShadeExternal,
+    setBambooShadeExternal,
+  } = useSanctuaryAudio();
+
   const [searchParams, setSearchParams] = useSearchParams();
-  const engineRef = useRef<SanctuaryAudioEngine | null>(null);
 
   const tabParam = searchParams.get('tab');
   const trackParam = searchParams.get('track');
@@ -81,34 +89,12 @@ export const SanctuaryPage: React.FC = () => {
             ? 'calligraphy'
             : 'sounds'
   );
-  const [trackStates, setTrackStates] = useState<Record<string, TrackRuntimeState>>({});
-  const [masterVolume, setMasterVolume] = useState(preferences.masterVolume);
-  const [sleepMinutes, setSleepMinutes] = useState(() => restoredSanctuary?.sleepMinutes ?? 0);
-  const [sleepRemainingSec, setSleepRemainingSec] = useState(
-    () => restoredSanctuary?.sleepRemainingSec ?? 0
-  );
-  const [sleepTimerPaused, setSleepTimerPaused] = useState(false);
-  const pausedBySystemTracksRef = useRef<string[]>([]);
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
   const [activeUtilityPanel, setActiveUtilityPanel] = useState<'volume' | 'timer' | null>(null);
   const utilityInnerRef = useRef<HTMLDivElement | null>(null);
   const [utilityDrawerHeight, setUtilityDrawerHeight] = useState(0);
-  const [selectedRainShade, setSelectedRainShade] = useState<RainShadeId>(() => {
-    const shade = (restoredSanctuary?.rainShade as RainShadeId | undefined) ?? rainShadeParam;
-    return shade && RAIN_SHADES.some((s) => s.id === shade) ? shade : 'mix';
-  });
-  const [selectedBambooShade, setSelectedBambooShade] = useState<BambooShadeId>(() => {
-    const shade =
-      (restoredSanctuary?.bambooShade as BambooShadeId | undefined) ?? bambooShadeParam;
-    return shade && BAMBOO_SHADES.some((s) => s.id === shade) ? shade : 'default';
-  });
-  const pausedTracksBySutraRef = useRef<string[]>([]);
-  const [restoreAudioToastTracks, setRestoreAudioToastTracks] = useState<string[] | null>(() =>
-    restoredSanctuary?.playingTrackIds && restoredSanctuary.playingTrackIds.length > 0
-      ? restoredSanctuary.playingTrackIds
-      : null
-  );
-  const restoreToastTimerRef = useRef<number | null>(null);
+  const [addSoundModalOpen, setAddSoundModalOpen] = useState(false);
+  const [shadeModalTargetTrackId, setShadeModalTargetTrackId] = useState<string | null>(null);
 
   const carouselRef = useRef<HTMLDivElement | null>(null);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -130,19 +116,24 @@ export const SanctuaryPage: React.FC = () => {
 
   const [activeCardIndex, setActiveCardIndex] = useState<number>(() => {
     if (typeof restoredSanctuary?.activeCardIndex === 'number') {
-      return restoredSanctuary.activeCardIndex;
+      return Math.max(0, Math.min(tracks.length - 1, restoredSanctuary.activeCardIndex));
     }
     if (trackParam) {
-      const idx = VI_COPY.sanctuary.tracks.findIndex((t) => t.id === trackParam);
+      const idx = tracks.findIndex((t) => t.id === trackParam);
       if (idx >= 0) return idx;
     }
-    return getDefaultDesktopCardIndex(VI_COPY.sanctuary.tracks.length);
+    return getDefaultDesktopCardIndex(tracks.length);
   });
   const [activeCalligraphyIndex, setActiveCalligraphyIndex] = useState<number>(() =>
     typeof restoredSanctuary?.activeCalligraphyIndex === 'number'
       ? restoredSanctuary.activeCalligraphyIndex
       : getDefaultDesktopCardIndex(ZEN_CALLIGRAPHY_ITEMS.length)
   );
+
+  useEffect(() => {
+    cardRefs.current = cardRefs.current.slice(0, tracks.length + 1);
+    setActiveCardIndex((prev) => Math.max(0, Math.min(tracks.length, prev)));
+  }, [tracks.length]);
 
   useEffect(() => {
     if (tabParam === 'sutra') {
@@ -158,27 +149,24 @@ export const SanctuaryPage: React.FC = () => {
 
   useEffect(() => {
     if (rainShadeParam && RAIN_SHADES.some((s) => s.id === rainShadeParam)) {
-      setSelectedRainShade(rainShadeParam);
-      const cfg = getRainShadeConfig(rainShadeParam);
-      void engineRef.current?.setChannelSource('rain', cfg.audioSrc);
+      setRainShadeExternal(rainShadeParam);
     }
-  }, [rainShadeParam]);
+  }, [rainShadeParam, setRainShadeExternal]);
 
   useEffect(() => {
     if (bambooShadeParam && BAMBOO_SHADES.some((s) => s.id === bambooShadeParam)) {
-      setSelectedBambooShade(bambooShadeParam);
-      const cfg = getBambooShadeConfig(bambooShadeParam);
-      void engineRef.current?.setChannelSource('bamboo-night', cfg.audioSrc);
+      setBambooShadeExternal(bambooShadeParam);
     }
-  }, [bambooShadeParam]);
+  }, [bambooShadeParam, setBambooShadeExternal]);
 
   useEffect(() => {
     if (!trackParam || sanctuaryTab !== 'sounds') return;
-    const idx = VI_COPY.sanctuary.tracks.findIndex((t) => t.id === trackParam);
+    const idx = tracks.findIndex((t) => t.id === trackParam);
     if (idx >= 0) {
       setActiveCardIndex(idx);
     }
-    const cardEl = idx >= 0 ? cardRefs.current[idx] : document.getElementById(`sanctuary-track-${trackParam}`);
+    const cardEl =
+      idx >= 0 ? cardRefs.current[idx] : document.getElementById(`sanctuary-track-${trackParam}`);
     if (cardEl) {
       cardEl.scrollIntoView({
         behavior: preferences.reducedOtherMotion ? 'auto' : 'smooth',
@@ -186,206 +174,39 @@ export const SanctuaryPage: React.FC = () => {
         inline: 'center',
       });
     }
-  }, [trackParam, sanctuaryTab, preferences.reducedOtherMotion]);
-
-  useEffect(() => {
-    const engine = new SanctuaryAudioEngine(VI_COPY.sanctuary.tracks, preferences.masterVolume);
-    engineRef.current = engine;
-    engine.setListener(() => {
-      setTrackStates(engine.getTrackStates());
-    });
-    setTrackStates(engine.getTrackStates());
-
-    return () => {
-      engine.dispose();
-      engineRef.current = null;
-    };
-    // Initialize engine once on mount; master volume syncs via handleMasterVolume
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
-    if (narrationSettings.muted) {
-      engineRef.current?.stopAllWithFade();
-    }
-  }, [narrationSettings.muted]);
-
-  useEffect(() => {
-    if (sleepRemainingSec <= 0 || sleepTimerPaused) return;
-
-    const timer = window.setInterval(() => {
-      setSleepRemainingSec((prev) => {
-        if (prev <= 1) {
-          window.clearInterval(timer);
-          engineRef.current?.stopAllWithFade();
-          setSleepMinutes(0);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => window.clearInterval(timer);
-  }, [sleepRemainingSec, sleepTimerPaused]);
-
-  useSystemRefreshPause({
-    isActive: () => {
-      const states = engineRef.current?.getTrackStates() ?? trackStates;
-      const anyPlaying = Object.values(states).some(
-        (s) => s.status === 'playing' || s.status === 'loading'
-      );
-      return anyPlaying || sleepRemainingSec > 0;
-    },
-    onPause: () => {
-      pausedBySystemTracksRef.current = engineRef.current?.pauseAllActive() ?? [];
-      setSleepTimerPaused(true);
-    },
-    onResume: () => {
-      setSleepTimerPaused(false);
-      const tracks = pausedBySystemTracksRef.current;
-      pausedBySystemTracksRef.current = [];
-      if (tracks.length > 0) {
-        void engineRef.current?.resumeTracks(tracks);
-      }
-    },
-  });
+  }, [trackParam, sanctuaryTab, preferences.reducedOtherMotion, tracks]);
 
   useSaveContinuitySnapshot(() => {
-    const states = engineRef.current?.getTrackStates() ?? trackStates;
-    const playingTrackIds = Object.entries(states)
-      .filter(([, s]) => s.status === 'playing' || s.status === 'loading')
-      .map(([id]) => id);
-    writeContinuitySection('sanctuary', {
+    mergeContinuitySection('sanctuary', {
       tab: sanctuaryTab,
       activeCardIndex,
       activeCalligraphyIndex,
-      playingTrackIds,
-      sleepMinutes,
-      sleepRemainingSec,
-      rainShade: selectedRainShade,
-      bambooShade: selectedBambooShade,
     });
   });
 
-  const clearRestoreToastTimer = () => {
-    if (restoreToastTimerRef.current !== null) {
-      window.clearTimeout(restoreToastTimerRef.current);
-      restoreToastTimerRef.current = null;
-    }
-  };
-
-  useEffect(() => clearRestoreToastTimer, []);
-
   const handleToggleTrack = (id: string) => {
-    clearRestoreToastTimer();
-    setRestoreAudioToastTracks(null);
-    void engineRef.current?.toggleTrack(id);
+    toggleTrack(id);
   };
 
   const handleTrackVolume = (id: string, val: number) => {
-    engineRef.current?.setTrackVolume(id, val);
+    setTrackVolume(id, val);
   };
 
   const handleMasterVolume = (val: number) => {
     setMasterVolume(val);
-    engineRef.current?.setMasterVolume(val);
-    void updatePreferences({ masterVolume: val });
   };
 
   const handleSelectSleepTimer = (minutes: number) => {
-    setSleepMinutes(minutes);
-    setSleepRemainingSec(minutes * 60);
+    setSleepTimer(minutes);
   };
 
   const handleStopAll = () => {
-    clearRestoreToastTimer();
-    setRestoreAudioToastTracks(null);
-    pausedTracksBySutraRef.current = [];
-    engineRef.current?.stopAllWithFade();
-    setSleepMinutes(0);
-    setSleepRemainingSec(0);
+    stopAll();
   };
-
-  const { registerAudioBridge } = useOneSutraPage();
-
-  const handleSutraModeSelected = (mode: OneSutraMode) => {
-    clearRestoreToastTimer();
-    setRestoreAudioToastTracks(null);
-    if (mode !== 'listen' || !engineRef.current) return;
-    const states = engineRef.current.getTrackStates();
-    const playingIds = Object.entries(states)
-      .filter(([, runtime]) => runtime.status === 'playing' || runtime.status === 'loading')
-      .map(([id]) => id);
-
-    if (playingIds.length > 0) {
-      pausedTracksBySutraRef.current = playingIds;
-      for (const id of playingIds) {
-        engineRef.current.pauseTrack(id, ONE_SUTRA_PAGE_CONFIG.audio.fadeOutMs);
-      }
-    }
-  };
-
-  const handleSutraCloseAfterSession = () => {
-    const pausedIds = pausedTracksBySutraRef.current;
-    pausedTracksBySutraRef.current = [];
-
-    if (pausedIds.length > 0) {
-      clearRestoreToastTimer();
-      setRestoreAudioToastTracks(pausedIds);
-      restoreToastTimerRef.current = window.setTimeout(() => {
-        restoreToastTimerRef.current = null;
-        setRestoreAudioToastTracks(null);
-      }, ONE_SUTRA_PAGE_CONFIG.audio.restoreToastAutoHideMs);
-    }
-  };
-
-  const sutraBridgeRef = useRef({
-    onModeSelected: handleSutraModeSelected,
-    onCloseAfterSession: handleSutraCloseAfterSession,
-  });
-  sutraBridgeRef.current = {
-    onModeSelected: handleSutraModeSelected,
-    onCloseAfterSession: handleSutraCloseAfterSession,
-  };
-
-  useEffect(() => {
-    registerAudioBridge({
-      onModeSelected: (mode) => sutraBridgeRef.current.onModeSelected(mode),
-      onCloseAfterSession: () => sutraBridgeRef.current.onCloseAfterSession(),
-    });
-    return () => registerAudioBridge(null);
-  }, [registerAudioBridge]);
 
   const handleSelectSanctuaryTab = (nextTab: 'sutra' | 'calligraphy' | 'sounds' | 'koi') => {
     setSanctuaryTab(nextTab);
     setSearchParams({ tab: nextTab });
-  };
-
-  const handleRestoreBackgroundAudio = () => {
-    if (!restoreAudioToastTracks || restoreAudioToastTracks.length === 0) return;
-    const tracksToResume = restoreAudioToastTracks;
-    clearRestoreToastTimer();
-    setRestoreAudioToastTracks(null);
-    for (const id of tracksToResume) {
-      void engineRef.current?.playTrack(id, ONE_SUTRA_PAGE_CONFIG.audio.fadeInMs);
-    }
-  };
-
-  const handleDismissRestoreToast = () => {
-    clearRestoreToastTimer();
-    setRestoreAudioToastTracks(null);
-  };
-
-  const handleSelectRainShade = (shadeId: RainShadeId) => {
-    setSelectedRainShade(shadeId);
-    const cfg = getRainShadeConfig(shadeId);
-    void engineRef.current?.setChannelSource('rain', cfg.audioSrc);
-  };
-
-  const handleSelectBambooShade = (shadeId: BambooShadeId) => {
-    setSelectedBambooShade(shadeId);
-    const cfg = getBambooShadeConfig(shadeId);
-    void engineRef.current?.setChannelSource('bamboo-night', cfg.audioSrc);
   };
 
   const toggleUtilityPanel = (panel: 'volume' | 'timer') => {
@@ -398,7 +219,7 @@ export const SanctuaryPage: React.FC = () => {
       window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   const scrollToCard = (index: number, instant = false) => {
-    const clamped = Math.max(0, Math.min(VI_COPY.sanctuary.tracks.length - 1, index));
+    const clamped = Math.max(0, Math.min(tracks.length, index));
     setActiveCardIndex(clamped);
     const container = carouselRef.current;
     const targetCard = cardRefs.current[clamped];
@@ -572,12 +393,6 @@ export const SanctuaryPage: React.FC = () => {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [prefersReduced, sanctuaryTab]);
-
-  const activeCount = Object.values(trackStates).filter((s) => s.status === 'playing').length;
-  const anyAudioLoadingOrPlaying = Object.values(trackStates).some(
-    (s) => s.status === 'playing' || s.status === 'loading'
-  );
-  useMindfulnessBellDeferral('sanctuary-audio', anyAudioLoadingOrPlaying || sleepRemainingSec > 0);
 
   const showUtilityCard = activeUtilityPanel !== null;
 
@@ -1035,10 +850,10 @@ export const SanctuaryPage: React.FC = () => {
               isDraggingCarousel ? 'cursor-grabbing select-none snap-none' : 'snap-x snap-mandatory cursor-grab'
             }`}
           >
-            {VI_COPY.sanctuary.tracks.map((track, idx) => {
+            {tracks.map((track, idx) => {
               const state = trackStates[track.id] || { status: 'idle', volume: 0.7 };
-              const isRainCard = track.id === 'rain';
-              const isBambooCard = track.id === 'bamboo-night';
+              const shades = getShadesForTrack(track.id);
+              const selectedShadeId = getSelectedShadeId(track.id);
               const isActiveSlide = activeCardIndex === idx;
 
               return (
@@ -1079,27 +894,51 @@ export const SanctuaryPage: React.FC = () => {
                     onTrackVolume={(val) => handleTrackVolume(track.id, val)}
                     onFocusCard={() => scrollToCard(idx)}
                     prefersReduced={prefersReduced}
-                    shades={
-                      isRainCard ? RAIN_SHADES : isBambooCard ? BAMBOO_SHADES : undefined
-                    }
-                    selectedShadeId={
-                      isRainCard
-                        ? selectedRainShade
-                        : isBambooCard
-                          ? selectedBambooShade
-                          : undefined
-                    }
-                    onSelectShade={
-                      isRainCard
-                        ? (shadeId) => handleSelectRainShade(shadeId as RainShadeId)
-                        : isBambooCard
-                          ? (shadeId) => handleSelectBambooShade(shadeId as BambooShadeId)
-                          : undefined
+                    shades={shades}
+                    selectedShadeId={selectedShadeId}
+                    onSelectShade={(shadeId) => selectShade(track.id, shadeId)}
+                    onRemoveCustomShade={(shadeId) => removeCustomShade(track.id, shadeId)}
+                    onOpenAddShade={() => {
+                      if (!isActiveSlide) scrollToCard(idx);
+                      setShadeModalTargetTrackId(track.id);
+                    }}
+                    onRemoveCustomTrack={
+                      track.isCustom ? () => removeCustomTrack(track.id) : undefined
                     }
                   />
                 </div>
               );
             })}
+
+            {/* Empty sound card at end of carousel with centered + icon in place of track artwork */}
+            <div
+              key="add-sound-track-slot"
+              ref={(el) => {
+                cardRefs.current[tracks.length] = el;
+              }}
+              onClick={(event) => {
+                if (suppressNextCardClickRef.current) {
+                  event.stopPropagation();
+                  return;
+                }
+                if (activeCardIndex !== tracks.length) {
+                  scrollToCard(tracks.length);
+                }
+                setAddSoundModalOpen(true);
+              }}
+              className={`w-[258px] shrink-0 snap-center transition-[transform,opacity] ${
+                prefersReduced ? 'duration-0' : 'duration-300 ease-out'
+              } sm:w-[272px] lg:w-[280px] ${
+                activeCardIndex === tracks.length
+                  ? 'scale-100 opacity-100'
+                  : 'scale-[0.95] opacity-85 hover:opacity-95 sm:scale-[0.97] sm:opacity-90'
+              }`}
+            >
+              <AddSoundTrackCard
+                isActive={activeCardIndex === tracks.length}
+                onAdd={() => setAddSoundModalOpen(true)}
+              />
+            </div>
 
             {/* Symmetric trailing spacer so the last card also snaps dead-center */}
             <div
@@ -1123,9 +962,9 @@ export const SanctuaryPage: React.FC = () => {
             <div
               role="tablist"
               aria-label="Chọn thẻ âm thanh"
-              className="flex items-center gap-1"
+              className="flex flex-wrap items-center justify-center gap-1"
             >
-              {VI_COPY.sanctuary.tracks.map((track, idx) => {
+              {tracks.map((track, idx) => {
                 const selected = activeCardIndex === idx;
                 return (
                   <button
@@ -1148,12 +987,31 @@ export const SanctuaryPage: React.FC = () => {
                   </button>
                 );
               })}
+
+              <button
+                key="add-sound-track-tab"
+                type="button"
+                role="tab"
+                aria-selected={activeCardIndex === tracks.length}
+                aria-label="Thêm ô âm thanh"
+                onClick={() => scrollToCard(tracks.length)}
+                className="inline-flex h-8 cursor-pointer items-center justify-center px-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sage-deep)]"
+              >
+                <span
+                  aria-hidden="true"
+                  className={`block h-2 rounded-full transition-all duration-300 ${
+                    activeCardIndex === tracks.length
+                      ? 'w-7 bg-sage-deep'
+                      : 'w-2 bg-ink/20 hover:bg-ink/40'
+                  }`}
+                />
+              </button>
             </div>
 
             <button
               type="button"
               onClick={() => scrollToCard(activeCardIndex + 1)}
-              disabled={activeCardIndex >= VI_COPY.sanctuary.tracks.length - 1}
+              disabled={activeCardIndex >= tracks.length}
               aria-label="Âm thanh tiếp theo"
               className="zen-btn-glass hidden !min-h-[36px] !min-w-[36px] !p-0 text-ink-soft hover:text-ink disabled:pointer-events-none disabled:opacity-30 sm:inline-flex"
             >
@@ -1163,45 +1021,19 @@ export const SanctuaryPage: React.FC = () => {
         </section>
       )}
 
-      {/* Restore Background Audio Prompt Toast after closing "Nghe" */}
-      <AnimatePresence>
-        {restoreAudioToastTracks && restoreAudioToastTracks.length > 0 && (
-          <motion.div
-            key="sutra-audio-restore-toast"
-            role="status"
-            aria-live="polite"
-            initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.98 }}
-            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] right-3 z-[90] w-[min(324px,calc(100vw-1.5rem))] md:bottom-6 md:right-6"
-          >
-            <div className="zen-notification-surface flex items-center justify-between gap-2.5 rounded-2xl border px-3.5 py-2.5 shadow-[0_16px_38px_-12px_rgba(43,42,38,0.22)] backdrop-blur-xl dark:shadow-[0_18px_40px_-12px_rgba(0,0,0,0.68)]">
-              <span className="text-xs font-medium text-ink">
-                {VI_COPY.sanctuary.oneSutraPage.audioRestore.prompt}
-              </span>
-              <div className="flex shrink-0 items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={handleRestoreBackgroundAudio}
-                  className="zen-btn-primary !min-h-[36px] whitespace-nowrap px-3 py-1 text-xs"
-                >
-                  <RotateCcw className="h-3 w-3" strokeWidth={1.7} aria-hidden="true" />
-                  <span>{VI_COPY.sanctuary.oneSutraPage.audioRestore.action}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={handleDismissRestoreToast}
-                  aria-label={VI_COPY.sanctuary.oneSutraPage.audioRestore.dismiss}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink-faint transition-colors hover:bg-surface/70 hover:text-ink"
-                >
-                  <X className="h-3.5 w-3.5" strokeWidth={1.7} aria-hidden="true" />
-                </button>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <SanctuaryAddSoundCardModal
+        open={addSoundModalOpen}
+        onClose={() => setAddSoundModalOpen(false)}
+        onTrackAdded={() => {
+          window.requestAnimationFrame(() => scrollToCard(0));
+        }}
+      />
+
+      <SanctuaryAddShadeModal
+        trackId={shadeModalTargetTrackId}
+        trackTitle={tracks.find((t) => t.id === shadeModalTargetTrackId)?.title}
+        onClose={() => setShadeModalTargetTrackId(null)}
+      />
     </div>
   );
 };
@@ -1284,15 +1116,8 @@ const CalligraphyCard: React.FC<CalligraphyCardProps> = ({
   );
 };
 
-interface ShadeOption {
-  id: string;
-  label: string;
-  description: string;
-  credit: string;
-}
-
 interface SoundTrackCardProps {
-  track: (typeof VI_COPY.sanctuary.tracks)[number];
+  track: SanctuaryTrackConfig;
   state: TrackRuntimeState;
   isHighlighted: boolean;
   imgFailed: boolean;
@@ -1301,9 +1126,12 @@ interface SoundTrackCardProps {
   onTrackVolume: (value: number) => void;
   onFocusCard?: () => void;
   prefersReduced: boolean;
-  shades?: readonly ShadeOption[];
+  shades: readonly UnifiedShadeOption[];
   selectedShadeId?: string;
-  onSelectShade?: (shadeId: string) => void;
+  onSelectShade: (shadeId: string) => void;
+  onRemoveCustomShade: (shadeId: string) => void;
+  onOpenAddShade: () => void;
+  onRemoveCustomTrack?: () => void;
 }
 
 const SoundTrackCard: React.FC<SoundTrackCardProps> = ({
@@ -1319,6 +1147,9 @@ const SoundTrackCard: React.FC<SoundTrackCardProps> = ({
   shades,
   selectedShadeId,
   onSelectShade,
+  onRemoveCustomShade,
+  onOpenAddShade,
+  onRemoveCustomTrack,
 }) => {
   const [activePanel, setActivePanel] = useState<'details' | 'shades' | null>(null);
   const drawerInnerRef = useRef<HTMLDivElement | null>(null);
@@ -1329,12 +1160,11 @@ const SoundTrackCard: React.FC<SoundTrackCardProps> = ({
   const hasError = state.status === 'error';
 
   const activeShade =
-    shades && shades.length > 0
-      ? shades.find((s) => s.id === selectedShadeId) ?? shades[0]
-      : null;
+    shades.length > 0 ? shades.find((s) => s.id === selectedShadeId) ?? shades[0] : null;
 
   const displaySubtitle = activeShade ? activeShade.description : track.subtitle;
   const displayCredit = activeShade ? activeShade.credit : track.credit;
+  const showDefaultTeaIcon = Boolean(track.useDefaultIcon) || imgFailed;
 
   const togglePanel = (panel: 'details' | 'shades') => {
     onFocusCard?.();
@@ -1358,7 +1188,7 @@ const SoundTrackCard: React.FC<SoundTrackCardProps> = ({
     const observer = new ResizeObserver(updateHeight);
     observer.observe(el);
     return () => observer.disconnect();
-  }, [activePanel, selectedShadeId, state.errorMessage]);
+  }, [activePanel, selectedShadeId, shades.length, state.errorMessage]);
 
   return (
     <article
@@ -1372,7 +1202,7 @@ const SoundTrackCard: React.FC<SoundTrackCardProps> = ({
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden rounded-[20px] sm:rounded-[24px]"
       >
-        {!imgFailed && (
+        {!showDefaultTeaIcon && (
           <img
             src={resolveAssetSrc(track.imageSrc)}
             alt=""
@@ -1383,17 +1213,17 @@ const SoundTrackCard: React.FC<SoundTrackCardProps> = ({
         <div className="absolute inset-0 bg-[linear-gradient(130deg,rgba(255,255,255,0.34)_0%,transparent_44%,rgba(255,255,255,0.10)_100%)] dark:bg-[linear-gradient(130deg,rgba(255,255,255,0.08)_0%,transparent_45%)]" />
       </div>
 
-      {/* Top Centered Title Cluster + Minimal Collapse/Expand Arrow (replaces top dash) */}
-      <div className="relative z-10 mb-1.5 flex justify-center sm:mb-2">
+      {/* Top Centered Title Cluster + Remove (-) button on user-added cards */}
+      <div className="relative z-10 mb-1.5 flex items-center justify-center sm:mb-2">
         <button
           type="button"
           onClick={() => togglePanel('details')}
           aria-expanded={activePanel === 'details'}
           aria-controls={`sanctuary-track-panel-${track.id}`}
-          className="group inline-flex min-h-[36px] max-w-full cursor-pointer items-center justify-center gap-1.5 bg-transparent px-2 py-0.5 text-center transition-colors"
+          className="group inline-flex min-h-[36px] max-w-[calc(100%-2.25rem)] cursor-pointer items-center justify-center gap-1.5 bg-transparent px-2 py-0.5 text-center transition-colors"
         >
           <h2 className="inline-flex min-w-0 items-center gap-1.5 truncate font-serif-zen text-[1.0625rem] font-medium leading-tight text-ink sm:text-[1.125rem] lg:text-[1.1875rem]">
-            {track.id === 'tea-room' && (
+            {(track.id === 'tea-room' || track.isCustom) && (
               <TeaIcon className="h-4 w-4 shrink-0 text-tea-deep dark:text-tea" />
             )}
             <span className="truncate">{track.title}</span>
@@ -1408,6 +1238,18 @@ const SoundTrackCard: React.FC<SoundTrackCardProps> = ({
             aria-hidden="true"
           />
         </button>
+
+        {onRemoveCustomTrack && (
+          <button
+            type="button"
+            onClick={onRemoveCustomTrack}
+            aria-label={`Bớt ô âm thanh ${track.title}`}
+            title="Bớt ô âm thanh"
+            className="absolute right-0 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-ink-faint transition-colors hover:bg-surface/80 hover:text-seal-text"
+          >
+            <Minus className="h-3.5 w-3.5" strokeWidth={1.9} aria-hidden="true" />
+          </button>
+        )}
       </div>
 
       {/* Framed Cream Mat with Oval Artwork Cutout + Bottom-Right Play Button */}
@@ -1417,7 +1259,7 @@ const SoundTrackCard: React.FC<SoundTrackCardProps> = ({
         </p>
 
         <div className="relative mx-auto mt-2 aspect-[4/4.6] w-[76%] overflow-hidden rounded-full bg-[var(--media-bg)] shadow-[inset_0_4px_12px_rgba(0,0,0,0.28)] ring-1 ring-black/10 dark:ring-white/10">
-          {!imgFailed ? (
+          {!showDefaultTeaIcon ? (
             <img
               src={resolveAssetSrc(track.imageSrc)}
               alt={track.imageAlt}
@@ -1428,8 +1270,13 @@ const SoundTrackCard: React.FC<SoundTrackCardProps> = ({
               }`}
             />
           ) : (
-            <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[var(--media-bg-from)] to-[var(--media-bg)] p-4 text-center text-[var(--media-ink)]">
-              <span className="font-serif-zen text-lg">{track.title}</span>
+            <div className="flex h-full w-full items-center justify-center bg-[#F6F1E7] p-4 dark:bg-[#23211C]">
+              <TeaIcon
+                className={`h-16 w-16 text-sage-deep transition-transform duration-700 ${
+                  isPlaying ? 'scale-105' : 'scale-100'
+                }`}
+                aria-hidden="true"
+              />
             </div>
           )}
         </div>
@@ -1453,33 +1300,55 @@ const SoundTrackCard: React.FC<SoundTrackCardProps> = ({
         </button>
       </div>
 
-      {/* Centered Shade Trigger (below mat) + Expandable Details/Shades Drawer */}
+      {/* Centered Shade Trigger + Add (+) Button below mat */}
       <div className="relative z-10 flex flex-col">
-        {activeShade && (
-          <div className="mt-1.5 flex justify-center sm:mt-2">
+        <div className="mt-1.5 flex items-center justify-center gap-1 sm:mt-2">
+          {activeShade ? (
+            <>
+              <button
+                type="button"
+                onClick={() => togglePanel('shades')}
+                aria-expanded={activePanel === 'shades'}
+                aria-controls={`sanctuary-track-panel-${track.id}`}
+                aria-label={`Chọn sắc thái ${track.title}: ${activeShade.label}`}
+                className={`inline-flex min-h-[36px] max-w-[calc(100%-2.25rem)] cursor-pointer items-center justify-center gap-1 whitespace-nowrap bg-transparent px-2 py-0.5 text-xs font-medium transition-colors ${
+                  activePanel === 'shades'
+                    ? 'text-sage-deep'
+                    : 'text-ink-soft hover:text-ink'
+                }`}
+              >
+                <span className="truncate">{activeShade.label}</span>
+                <ChevronDown
+                  strokeWidth={1.7}
+                  className={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 ${
+                    activePanel === 'shades' ? 'rotate-180' : ''
+                  }`}
+                  aria-hidden="true"
+                />
+              </button>
+              <button
+                type="button"
+                onClick={onOpenAddShade}
+                aria-label={`Thêm hoặc quản lý nguồn sắc thái cho ${track.title}`}
+                title="Thêm / bớt nguồn sắc thái"
+                className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-faint transition-colors hover:bg-surface/75 hover:text-sage-deep"
+              >
+                <Plus className="h-3.5 w-3.5" strokeWidth={1.9} aria-hidden="true" />
+              </button>
+            </>
+          ) : (
             <button
               type="button"
-              onClick={() => togglePanel('shades')}
-              aria-expanded={activePanel === 'shades'}
-              aria-controls={`sanctuary-track-panel-${track.id}`}
-              aria-label={`Chọn sắc thái ${track.title}: ${activeShade.label}`}
-              className={`inline-flex min-h-[36px] max-w-full cursor-pointer items-center justify-center gap-1 whitespace-nowrap bg-transparent px-2 py-0.5 text-xs font-medium transition-colors ${
-                activePanel === 'shades'
-                  ? 'text-sage-deep'
-                  : 'text-ink-soft hover:text-ink'
-              }`}
+              onClick={onOpenAddShade}
+              aria-label={`Thêm nguồn sắc thái cho ${track.title}`}
+              title="Thêm sắc thái nguồn âm thanh"
+              className="inline-flex min-h-[36px] cursor-pointer items-center justify-center gap-1 bg-transparent px-2 py-0.5 text-xs font-medium text-ink-faint transition-colors hover:text-sage-deep"
             >
-              <span className="truncate">{activeShade.label}</span>
-              <ChevronDown
-                strokeWidth={1.7}
-                className={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 ${
-                  activePanel === 'shades' ? 'rotate-180' : ''
-                }`}
-                aria-hidden="true"
-              />
+              <Plus className="h-3.5 w-3.5" strokeWidth={1.9} aria-hidden="true" />
+              <span>Sắc thái</span>
             </button>
-          </div>
-        )}
+          )}
+        </div>
 
         {activePanel !== 'details' && hasError && (
           <p role="alert" className="mt-2 text-center text-xs text-seal-text">
@@ -1567,7 +1436,7 @@ const SoundTrackCard: React.FC<SoundTrackCardProps> = ({
                   </motion.div>
                 )}
 
-                {activePanel === 'shades' && shades && activeShade && onSelectShade && (
+                {activePanel === 'shades' && shades.length > 0 && activeShade && (
                   <motion.div
                     key="shades-panel"
                     initial={prefersReduced ? false : { opacity: 0, y: 6 }}
@@ -1588,29 +1457,53 @@ const SoundTrackCard: React.FC<SoundTrackCardProps> = ({
                         {shades.map((shade) => {
                           const selected = activeShade.id === shade.id;
                           return (
-                            <button
+                            <div
                               key={shade.id}
-                              type="button"
-                              role="option"
-                              aria-selected={selected}
-                              onClick={() => onSelectShade(shade.id)}
-                              className={`flex min-h-[40px] w-full cursor-pointer items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-left text-xs transition-colors sm:min-h-[42px] sm:px-3.5 ${
-                                selected
-                                  ? 'bg-mist font-medium text-ink shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--sage)_28%,transparent)]'
-                                  : 'text-ink-soft hover:bg-mist/55 hover:text-ink'
-                              }`}
+                              className="flex items-center gap-1"
                             >
-                              <span className="truncate">{shade.label}</span>
-                              {selected && (
-                                <Check
-                                  className="h-3.5 w-3.5 shrink-0 text-sage-deep"
-                                  strokeWidth={1.9}
-                                  aria-hidden="true"
-                                />
+                              <button
+                                type="button"
+                                role="option"
+                                aria-selected={selected}
+                                onClick={() => onSelectShade(shade.id)}
+                                className={`flex min-h-[40px] min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs transition-colors sm:min-h-[42px] sm:px-3.5 ${
+                                  selected
+                                    ? 'bg-mist font-medium text-ink shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--sage)_28%,transparent)]'
+                                    : 'text-ink-soft hover:bg-mist/55 hover:text-ink'
+                                }`}
+                              >
+                                <span className="truncate">{shade.label}</span>
+                                {selected && (
+                                  <Check
+                                    className="h-3.5 w-3.5 shrink-0 text-sage-deep"
+                                    strokeWidth={1.9}
+                                    aria-hidden="true"
+                                  />
+                                )}
+                              </button>
+                              {shade.isCustom && (
+                                <button
+                                  type="button"
+                                  onClick={() => onRemoveCustomShade(shade.id)}
+                                  aria-label={`Xóa sắc thái ${shade.label}`}
+                                  title={`Xóa ${shade.label}`}
+                                  className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-ink-faint transition-colors hover:bg-surface hover:text-seal-text"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" strokeWidth={1.7} aria-hidden="true" />
+                                </button>
                               )}
-                            </button>
+                            </div>
                           );
                         })}
+
+                        <button
+                          type="button"
+                          onClick={onOpenAddShade}
+                          className="mt-1 flex min-h-[38px] w-full cursor-pointer items-center gap-2 rounded-xl border border-dashed border-hairline px-3 py-1.5 text-left text-xs font-medium text-sage-deep transition-colors hover:border-sage/50 hover:bg-mist/40"
+                        >
+                          <Plus className="h-3.5 w-3.5 shrink-0" strokeWidth={1.8} aria-hidden="true" />
+                          <span>Thêm nguồn âm thanh</span>
+                        </button>
                       </div>
                     </div>
 
@@ -1636,3 +1529,59 @@ const SoundTrackCard: React.FC<SoundTrackCardProps> = ({
     </article>
   );
 };
+
+interface AddSoundTrackCardProps {
+  isActive: boolean;
+  onAdd: () => void;
+}
+
+const AddSoundTrackCard: React.FC<AddSoundTrackCardProps> = ({ isActive, onAdd }) => {
+  return (
+    <article
+      id="sanctuary-track-add-slot"
+      className={`relative flex cursor-pointer flex-col rounded-[20px] border border-white/75 bg-[linear-gradient(155deg,rgba(255,253,248,0.74)_0%,rgba(232,222,207,0.50)_55%,rgba(218,207,190,0.46)_100%)] p-2.5 shadow-[inset_0_1.5px_2px_rgba(255,255,255,0.88),0_20px_44px_-16px_rgba(70,56,38,0.22)] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 fresh:border-white/85 fresh:bg-[linear-gradient(155deg,rgba(255,255,255,0.88)_0%,rgba(233,242,249,0.70)_55%,rgba(218,232,243,0.62)_100%)] fresh:shadow-[inset_0_1.5px_2px_rgba(255,255,255,0.96),0_20px_44px_-16px_rgba(15,28,46,0.14)] dark:border-white/15 dark:bg-[linear-gradient(155deg,rgba(56,53,46,0.76)_0%,rgba(34,32,27,0.78)_100%)] dark:shadow-[inset_0_1px_1.5px_rgba(255,255,255,0.16),0_20px_44px_-16px_rgba(0,0,0,0.55)] sm:rounded-[24px] sm:p-3.5 ${
+        isActive ? 'ring-1 ring-sage/45 dark:ring-sage/40' : ''
+      }`}
+    >
+      {/* Subtle diagonal specular sheen matching default cards */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 overflow-hidden rounded-[20px] sm:rounded-[24px]"
+      >
+        <div className="absolute inset-0 bg-[linear-gradient(130deg,rgba(255,255,255,0.34)_0%,transparent_44%,rgba(255,255,255,0.10)_100%)] dark:bg-[linear-gradient(130deg,rgba(255,255,255,0.08)_0%,transparent_45%)]" />
+      </div>
+
+      {/* Empty top title spacer to keep uniform card height without title text */}
+      <div aria-hidden="true" className="relative z-10 mb-1.5 min-h-[36px] sm:mb-2" />
+
+      {/* Empty Framed Cream Mat matching default card geometry */}
+      <div className="relative z-10 mx-auto w-full rounded-[15px] bg-[#EFE3CF] px-3.5 py-3 shadow-[0_14px_30px_-10px_rgba(48,38,24,0.28)] fresh:bg-[#E2ECF4] fresh:shadow-[0_14px_30px_-10px_rgba(15,28,46,0.18)] dark:bg-[#2C2922] dark:shadow-[0_14px_30px_-10px_rgba(0,0,0,0.55)] sm:rounded-[18px] sm:px-4 sm:py-3.5">
+        <p className="text-center font-serif-zen text-[10px] uppercase tracking-[0.22em] text-[#4B4337]/60 fresh:text-[#334155]/65 dark:text-[#D9D0C1]/55">
+          An Tâm
+        </p>
+
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onAdd();
+          }}
+          aria-label="Thêm ô âm thanh"
+          className="group relative mx-auto mt-2 flex aspect-[4/4.6] w-[76%] cursor-pointer items-center justify-center overflow-hidden rounded-full bg-[#F6F1E7]/90 text-sage-deep shadow-[inset_0_4px_12px_rgba(0,0,0,0.12)] ring-1 ring-black/10 transition-colors hover:bg-[#FAF7F0] dark:bg-[#23211C]/90 dark:ring-white/10 dark:hover:bg-[#2A2822]"
+        >
+          <Plus
+            className="h-10 w-10 transition-transform duration-200 group-hover:scale-110"
+            strokeWidth={1.6}
+            aria-hidden="true"
+          />
+        </button>
+
+        <div aria-hidden="true" className="mt-2.5 min-h-[15px]" />
+      </div>
+
+      {/* Empty bottom slot matching neighboring cards */}
+      <div aria-hidden="true" className="relative z-10 mt-1.5 min-h-[36px] sm:mt-2" />
+    </article>
+  );
+};
+

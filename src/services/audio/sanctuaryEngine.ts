@@ -28,10 +28,19 @@ interface LoopChannel {
   buffer: AudioBuffer | null;
   sourceNode: AudioBufferSourceNode | null;
   gainNode: GainNode | null;
-  fallbackAudio: HTMLAudioElement | null;
+  mediaElement: HTMLMediaElement | null;
 }
 
 const FADE_DURATION_SEC = 0.9;
+const VIDEO_PATH_PATTERN = /\.(mp4|m4v|webm|mov|ogv)(\?|#|$)/i;
+
+function isExternalUrl(src: string): boolean {
+  return /^https?:\/\//i.test(src.trim());
+}
+
+function isVideoSource(src: string): boolean {
+  return VIDEO_PATH_PATTERN.test(src.trim());
+}
 
 export class SanctuaryAudioEngine {
   private ctx: AudioContext | null = null;
@@ -41,6 +50,7 @@ export class SanctuaryAudioEngine {
   private foleyBuffers = new Map<string, AudioBuffer>();
   private foleySrcs = new Map<string, string>();
   private masterVolume = 0.75;
+  private muted = false;
   private onStateChange: (() => void) | null = null;
   private disposed = false;
 
@@ -48,6 +58,7 @@ export class SanctuaryAudioEngine {
     this.masterVolume = initialMasterVolume;
 
     for (const cfg of configs) {
+      if (cfg.mediaKind === 'youtube') continue;
       this.channels.set(cfg.id, {
         id: cfg.id,
         src: cfg.audioSrc,
@@ -56,7 +67,7 @@ export class SanctuaryAudioEngine {
         buffer: null,
         sourceNode: null,
         gainNode: null,
-        fallbackAudio: null,
+        mediaElement: null,
       });
     }
 
@@ -69,7 +80,7 @@ export class SanctuaryAudioEngine {
         buffer: null,
         sourceNode: null,
         gainNode: null,
-        fallbackAudio: null,
+        mediaElement: null,
       });
     }
 
@@ -82,7 +93,7 @@ export class SanctuaryAudioEngine {
         buffer: null,
         sourceNode: null,
         gainNode: null,
-        fallbackAudio: null,
+        mediaElement: null,
       });
     }
 
@@ -101,6 +112,10 @@ export class SanctuaryAudioEngine {
     }
   }
 
+  private getEffectiveMasterVolume(): number {
+    return this.muted ? 0 : this.masterVolume;
+  }
+
   private ensureContext(): AudioContext | null {
     if (typeof window === 'undefined') return null;
     if (!this.ctx) {
@@ -110,7 +125,7 @@ export class SanctuaryAudioEngine {
       if (!AudioCtx) return null;
       this.ctx = new AudioCtx();
       this.masterGain = this.ctx.createGain();
-      this.masterGain.gain.value = this.masterVolume;
+      this.masterGain.gain.value = this.getEffectiveMasterVolume();
       this.masterGain.connect(this.ctx.destination);
     }
     if (this.ctx.state === 'suspended') {
@@ -133,7 +148,7 @@ export class SanctuaryAudioEngine {
     return decoded;
   }
 
-  private stopChannelNodes(channel: LoopChannel): void {
+  private stopWebAudioNodes(channel: LoopChannel): void {
     if (channel.sourceNode) {
       try {
         channel.sourceNode.stop();
@@ -147,9 +162,95 @@ export class SanctuaryAudioEngine {
       channel.gainNode.disconnect();
       channel.gainNode = null;
     }
-    if (channel.fallbackAudio) {
-      channel.fallbackAudio.pause();
+  }
+
+  private disposeMediaElement(channel: LoopChannel): void {
+    if (!channel.mediaElement) return;
+    try {
+      channel.mediaElement.pause();
+      channel.mediaElement.removeAttribute('src');
+      channel.mediaElement.load();
+    } catch {
+      // Ignore cleanup error
     }
+    channel.mediaElement = null;
+  }
+
+  private stopChannelNodes(channel: LoopChannel, resetTime = false): void {
+    this.stopWebAudioNodes(channel);
+    if (channel.mediaElement) {
+      channel.mediaElement.pause();
+      if (resetTime) {
+        try {
+          channel.mediaElement.currentTime = 0;
+        } catch {
+          // Ignore seek error
+        }
+      }
+    }
+  }
+
+  private createMediaElementForChannel(src: string): HTMLMediaElement {
+    const resolved = isExternalUrl(src) ? src : resolveAssetSrc(src);
+    const el: HTMLMediaElement =
+      typeof document !== 'undefined' && isVideoSource(src)
+        ? document.createElement('video')
+        : new Audio();
+
+    el.src = resolved;
+    el.loop = true;
+    el.preload = 'auto';
+    if ('playsInline' in el) {
+      (el as HTMLVideoElement).playsInline = true;
+    }
+    return el;
+  }
+
+  private async playViaMediaElement(channel: LoopChannel): Promise<void> {
+    if (!channel.mediaElement) {
+      channel.mediaElement = this.createMediaElementForChannel(channel.src);
+    }
+    const el = channel.mediaElement;
+    el.volume = Math.max(0, Math.min(1, channel.volume * this.getEffectiveMasterVolume()));
+    await el.play();
+    if (this.disposed) {
+      el.pause();
+      return;
+    }
+    channel.status = 'playing';
+    channel.errorMessage = undefined;
+    this.emit();
+  }
+
+  public upsertChannel(id: string, src: string, initialVolume = 0.7): void {
+    if (this.disposed) return;
+    const existing = this.channels.get(id);
+    if (existing) {
+      if (existing.src !== src) {
+        void this.setChannelSource(id, src);
+      }
+      return;
+    }
+    this.channels.set(id, {
+      id,
+      src,
+      volume: Math.max(0, Math.min(1, initialVolume)),
+      status: 'idle',
+      buffer: null,
+      sourceNode: null,
+      gainNode: null,
+      mediaElement: null,
+    });
+    this.emit();
+  }
+
+  public removeChannel(id: string): void {
+    const channel = this.channels.get(id);
+    if (!channel) return;
+    this.stopWebAudioNodes(channel);
+    this.disposeMediaElement(channel);
+    this.channels.delete(id);
+    this.emit();
   }
 
   public async playTrack(id: string, fadeMs?: number): Promise<void> {
@@ -160,19 +261,25 @@ export class SanctuaryAudioEngine {
     channel.errorMessage = undefined;
     this.emit();
 
+    // External http(s) URLs (mp3, mp4, online streams) play directly via HTMLMediaElement
+    // to avoid CORS fetch restrictions and support MP4/streaming cleanly.
+    if (isExternalUrl(channel.src)) {
+      this.stopWebAudioNodes(channel);
+      try {
+        await this.playViaMediaElement(channel);
+      } catch {
+        channel.status = 'error';
+        channel.errorMessage =
+          'Không thể phát nguồn âm thanh online này. Hãy kiểm tra lại đường dẫn link trực tiếp (MP3, MP4) hoặc kết nối mạng.';
+        this.emit();
+      }
+      return;
+    }
+
     const ctx = this.ensureContext();
     if (!ctx || !this.masterGain) {
-      // Graceful HTMLAudio fallback if Web Audio API is unavailable
       try {
-        if (!channel.fallbackAudio) {
-          const audio = new Audio(resolveAssetSrc(channel.src));
-          audio.loop = true;
-          channel.fallbackAudio = audio;
-        }
-        channel.fallbackAudio.volume = Math.max(0, Math.min(1, channel.volume * this.masterVolume));
-        await channel.fallbackAudio.play();
-        channel.status = 'playing';
-        this.emit();
+        await this.playViaMediaElement(channel);
       } catch {
         channel.status = 'error';
         channel.errorMessage =
@@ -209,10 +316,14 @@ export class SanctuaryAudioEngine {
       channel.status = 'playing';
       this.emit();
     } catch {
-      channel.status = 'error';
-      channel.errorMessage =
-        'Không thể tải hoặc giải mã tệp âm thanh này. Hãy kiểm tra tệp âm thanh hoặc bộ nhớ ngoại tuyến.';
-      this.emit();
+      try {
+        await this.playViaMediaElement(channel);
+      } catch {
+        channel.status = 'error';
+        channel.errorMessage =
+          'Không thể tải hoặc giải mã tệp âm thanh này. Hãy kiểm tra tệp âm thanh hoặc bộ nhớ ngoại tuyến.';
+        this.emit();
+      }
     }
   }
 
@@ -231,14 +342,23 @@ export class SanctuaryAudioEngine {
       const sourceRef = channel.sourceNode;
       setTimeout(() => {
         if (channel.status === 'paused' && channel.sourceNode === sourceRef) {
-          this.stopChannelNodes(channel);
+          this.stopChannelNodes(channel, false);
         }
       }, fadeDurationMs + 20);
     } else {
-      this.stopChannelNodes(channel);
+      this.stopChannelNodes(channel, false);
     }
 
     channel.status = 'paused';
+    this.emit();
+  }
+
+  public stopTrack(id: string): void {
+    const channel = this.channels.get(id);
+    if (!channel) return;
+    this.stopChannelNodes(channel, true);
+    channel.status = 'idle';
+    channel.errorMessage = undefined;
     this.emit();
   }
 
@@ -253,15 +373,18 @@ export class SanctuaryAudioEngine {
   }
 
   public async setChannelSource(id: string, nextSrc: string): Promise<void> {
-    const channel = this.channels.get(id);
-    if (!channel || this.disposed) return;
+    let channel = this.channels.get(id);
+    if (this.disposed) return;
+    if (!channel) {
+      this.upsertChannel(id, nextSrc);
+      channel = this.channels.get(id);
+      if (!channel) return;
+    }
     if (channel.src === nextSrc) return;
 
     const wasPlaying = channel.status === 'playing' || channel.status === 'loading';
-    this.stopChannelNodes(channel);
-    if (channel.fallbackAudio) {
-      channel.fallbackAudio = null;
-    }
+    this.stopWebAudioNodes(channel);
+    this.disposeMediaElement(channel);
     channel.src = nextSrc;
     channel.buffer = this.decodedCache.get(nextSrc) ?? null;
 
@@ -281,25 +404,35 @@ export class SanctuaryAudioEngine {
     channel.volume = clamped;
     if (this.ctx && channel.gainNode) {
       channel.gainNode.gain.setTargetAtTime(clamped, this.ctx.currentTime, 0.08);
-    } else if (channel.fallbackAudio) {
-      channel.fallbackAudio.volume = Math.max(0, Math.min(1, clamped * this.masterVolume));
+    }
+    if (channel.mediaElement) {
+      channel.mediaElement.volume = Math.max(0, Math.min(1, clamped * this.getEffectiveMasterVolume()));
     }
     this.emit();
+  }
+
+  public setMuted(muted: boolean): void {
+    this.muted = muted;
+    this.syncMasterGain();
   }
 
   public setMasterVolume(volume: number): void {
     const clamped = Math.max(0, Math.min(1, volume));
     this.masterVolume = clamped;
+    this.syncMasterGain();
+    this.emit();
+  }
+
+  private syncMasterGain(): void {
+    const effective = this.getEffectiveMasterVolume();
     if (this.ctx && this.masterGain) {
-      this.masterGain.gain.setTargetAtTime(clamped, this.ctx.currentTime, 0.08);
-    } else {
-      for (const ch of this.channels.values()) {
-        if (ch.fallbackAudio) {
-          ch.fallbackAudio.volume = Math.max(0, Math.min(1, ch.volume * clamped));
-        }
+      this.masterGain.gain.setTargetAtTime(effective, this.ctx.currentTime, 0.08);
+    }
+    for (const ch of this.channels.values()) {
+      if (ch.mediaElement) {
+        ch.mediaElement.volume = Math.max(0, Math.min(1, ch.volume * effective));
       }
     }
-    this.emit();
   }
 
   public async applyTeaStatePreset(
@@ -336,7 +469,7 @@ export class SanctuaryAudioEngine {
     if (!ctx || !this.masterGain) {
       try {
         const audio = new Audio(resolveAssetSrc(src));
-        audio.volume = this.masterVolume;
+        audio.volume = this.getEffectiveMasterVolume();
         await audio.play();
         return { ok: true };
       } catch {
@@ -384,6 +517,14 @@ export class SanctuaryAudioEngine {
     }
   }
 
+  public stopAllImmediate(): void {
+    for (const [id, ch] of this.channels.entries()) {
+      if (ch.status !== 'idle') {
+        this.stopTrack(id);
+      }
+    }
+  }
+
   public pauseAllActive(): string[] {
     const activeIds: string[] = [];
     for (const [id, ch] of this.channels.entries()) {
@@ -414,7 +555,8 @@ export class SanctuaryAudioEngine {
   public dispose(): void {
     this.disposed = true;
     for (const ch of this.channels.values()) {
-      this.stopChannelNodes(ch);
+      this.stopWebAudioNodes(ch);
+      this.disposeMediaElement(ch);
     }
     this.channels.clear();
     this.decodedCache.clear();

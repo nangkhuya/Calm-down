@@ -16,6 +16,7 @@ import { PreferencesProvider } from './hooks/usePreferences.tsx';
 import { FloatingEdgeDockProvider } from './hooks/useFloatingEdgeDock.tsx';
 import { OneSutraPageProvider } from './hooks/useOneSutraPage.tsx';
 import { RemindersProvider } from './hooks/useReminders.tsx';
+import { SanctuaryAudioProvider } from './hooks/useSanctuaryAudio.tsx';
 import { WelcomeProvider, useWelcome } from './hooks/useWelcome.tsx';
 import { AppUpdateProvider } from './hooks/useAppUpdate.tsx';
 import { CompanionPage } from './modules/ai-companion/CompanionPage.tsx';
@@ -239,9 +240,11 @@ export default function App() {
             <AppUpdateProvider>
               <AppErrorBoundary>
                 <OneSutraPageProvider>
-                  <WelcomeProvider>
-                    <AppRoutes />
-                  </WelcomeProvider>
+                  <SanctuaryAudioProvider>
+                    <WelcomeProvider>
+                      <AppRoutes />
+                    </WelcomeProvider>
+                  </SanctuaryAudioProvider>
                 </OneSutraPageProvider>
               </AppErrorBoundary>
               <PWAUpdatePrompt />

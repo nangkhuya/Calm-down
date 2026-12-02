@@ -145,6 +145,27 @@ export function writeContinuitySection<K extends Exclude<keyof ActivityContinuit
   writeBag(bag);
 }
 
+export function mergeContinuitySection<K extends Exclude<keyof ActivityContinuityBag, 'savedAt'>>(
+  section: K,
+  patch: Partial<NonNullable<ActivityContinuityBag[K]>>
+): void {
+  const bag = readBag();
+  const current =
+    bag[section] && typeof bag[section] === 'object' ? bag[section] : ({} as NonNullable<ActivityContinuityBag[K]>);
+  bag[section] = {
+    ...(current as Record<string, unknown>),
+    ...(patch as Record<string, unknown>),
+  } as unknown as ActivityContinuityBag[K];
+  writeBag(bag);
+}
+
+export function peekContinuitySection<K extends Exclude<keyof ActivityContinuityBag, 'savedAt'>>(
+  section: K
+): ActivityContinuityBag[K] | null {
+  const bag = readBag();
+  return bag[section] ?? null;
+}
+
 export function consumeContinuitySection<K extends Exclude<keyof ActivityContinuityBag, 'savedAt'>>(
   section: K
 ): ActivityContinuityBag[K] | null {

@@ -75,13 +75,18 @@ export interface CompanionMessage {
 }
 
 export interface SanctuaryTrackConfig {
-  id: 'rain' | 'bamboo-night' | 'forest-stream' | 'tea-room';
+  id: string;
   title: string;
   subtitle: string;
   audioSrc: string;
   imageSrc: string;
   imageAlt: string;
   credit?: string;
+  isCustom?: boolean;
+  useDefaultIcon?: boolean;
+  mediaKind?: 'audio' | 'video' | 'youtube';
+  youtubeId?: string;
+  createdAt?: number;
 }
 
 export interface ReminderActivity {
