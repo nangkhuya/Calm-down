@@ -42,7 +42,7 @@ export const ZEN_CALLIGRAPHY_ITEMS: readonly ZenCalligraphyItem[] = [
     id: 'no-mud-no-lotus',
     title: 'No mud, no lotus',
     subtitle: 'Không bùn, không sen',
-    imageSrc: '/assets/aistudio/image_3693e069.png',
+    imageSrc: '/assets/calligraphy/no-mud-no-lotus.png',
     imageAlt: 'Thư pháp Thiền: No mud, no lotus',
   },
   {
@@ -62,19 +62,19 @@ export const ZEN_CALLIGRAPHY_ITEMS: readonly ZenCalligraphyItem[] = [
   {
     id: 'co-bun-moi-co-sen',
     title: 'Có bùn mới có sen',
-    imageSrc: '/assets/aistudio/image_5515b4f5.png',
+    imageSrc: '/assets/calligraphy/co-bun-moi-co-sen.png',
     imageAlt: 'Thư pháp trên giấy gió kèm triện đỏ: Có bùn mới có sen',
   },
   {
     id: 'tho-enso',
     title: 'Thở',
-    imageSrc: '/assets/aistudio/image_184eaeec.png',
+    imageSrc: '/assets/calligraphy/tho-enso.png',
     imageAlt: 'Thư pháp chữ Thở trong vòng tròn Enso trên giấy gió kèm triện đỏ',
   },
   {
     id: 'vo-su',
     title: 'Vô sự',
-    imageSrc: '/assets/aistudio/image_9dd7325d.png',
+    imageSrc: '/assets/calligraphy/vo-su.png',
     imageAlt: 'Thư pháp chữ Vô sự trong vòng tròn Enso kèm triện đỏ',
   },
   {

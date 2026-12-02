@@ -836,7 +836,7 @@ export const SanctuaryPage: React.FC = () => {
             tabIndex={0}
             aria-roledescription="carousel"
             aria-label="Bộ sưu tập thư pháp tĩnh tâm — vuốt ngang để chuyển"
-            className={`no-scrollbar relative -mx-4 flex items-start gap-3.5 overflow-x-auto overscroll-x-contain py-3 pb-6 pl-[9%] focus-visible:outline-none sm:-mx-6 sm:gap-5 sm:pl-[16%] md:mx-0 md:pl-[18%] lg:gap-6 lg:pl-[24%] ${
+            className={`no-scrollbar relative -mx-4 flex items-start gap-3.5 overflow-x-auto overscroll-x-contain py-3 pb-6 pl-[16%] focus-visible:outline-none sm:-mx-6 sm:gap-5 sm:pl-[25%] md:mx-0 md:pl-[28%] lg:gap-6 lg:pl-[32%] ${
               isDraggingCarousel ? 'cursor-grabbing select-none snap-none' : 'snap-x snap-mandatory cursor-grab'
             }`}
           >
@@ -858,9 +858,9 @@ export const SanctuaryPage: React.FC = () => {
                       scrollToCalligraphyCard(idx);
                     }
                   }}
-                  className={`w-[82%] shrink-0 snap-center transition-[transform,opacity] ${
+                  className={`w-[68%] shrink-0 snap-center transition-[transform,opacity] ${
                     prefersReduced ? 'duration-0' : 'duration-300 ease-out'
-                  } sm:w-[68%] md:w-[64%] lg:w-[52%] ${
+                  } sm:w-[50%] md:w-[44%] lg:w-[36%] ${
                     isActiveSlide
                       ? 'scale-100 opacity-100'
                       : 'scale-[0.95] opacity-85 hover:opacity-95 sm:scale-[0.97] sm:opacity-90'
@@ -886,7 +886,7 @@ export const SanctuaryPage: React.FC = () => {
             {/* Symmetric trailing spacer so the last card also snaps dead-center */}
             <div
               aria-hidden="true"
-              className="w-[calc(9%-0.875rem)] shrink-0 sm:w-[calc(16%-1.25rem)] md:w-[calc(18%-1.25rem)] lg:w-[calc(24%-1.5rem)]"
+              className="w-[calc(16%-0.875rem)] shrink-0 sm:w-[calc(25%-1.25rem)] md:w-[calc(28%-1.25rem)] lg:w-[calc(32%-1.5rem)]"
             />
           </div>
 
@@ -1157,14 +1157,14 @@ const CalligraphyCard: React.FC<CalligraphyCardProps> = ({
   return (
     <article
       id={`sanctuary-calligraphy-${item.id}`}
-      className={`relative flex flex-col rounded-[24px] border border-white/75 bg-[linear-gradient(155deg,rgba(255,253,248,0.74)_0%,rgba(232,222,207,0.50)_55%,rgba(218,207,190,0.46)_100%)] p-4 shadow-[inset_0_1.5px_2px_rgba(255,255,255,0.88),0_20px_44px_-16px_rgba(70,56,38,0.22)] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 fresh:border-white/85 fresh:bg-[linear-gradient(155deg,rgba(255,255,255,0.88)_0%,rgba(233,242,249,0.70)_55%,rgba(218,232,243,0.62)_100%)] fresh:shadow-[inset_0_1.5px_2px_rgba(255,255,255,0.96),0_20px_44px_-16px_rgba(15,28,46,0.14)] dark:border-white/15 dark:bg-[linear-gradient(155deg,rgba(56,53,46,0.76)_0%,rgba(34,32,27,0.78)_100%)] dark:shadow-[inset_0_1px_1.5px_rgba(255,255,255,0.16),0_20px_44px_-16px_rgba(0,0,0,0.55)] sm:rounded-[30px] sm:p-6 ${
+      className={`relative flex flex-col rounded-[20px] border border-white/75 bg-[linear-gradient(155deg,rgba(255,253,248,0.74)_0%,rgba(232,222,207,0.50)_55%,rgba(218,207,190,0.46)_100%)] p-2.5 shadow-[inset_0_1.5px_2px_rgba(255,255,255,0.88),0_20px_44px_-16px_rgba(70,56,38,0.22)] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 fresh:border-white/85 fresh:bg-[linear-gradient(155deg,rgba(255,255,255,0.88)_0%,rgba(233,242,249,0.70)_55%,rgba(218,232,243,0.62)_100%)] fresh:shadow-[inset_0_1.5px_2px_rgba(255,255,255,0.96),0_20px_44px_-16px_rgba(15,28,46,0.14)] dark:border-white/15 dark:bg-[linear-gradient(155deg,rgba(56,53,46,0.76)_0%,rgba(34,32,27,0.78)_100%)] dark:shadow-[inset_0_1px_1.5px_rgba(255,255,255,0.16),0_20px_44px_-16px_rgba(0,0,0,0.55)] sm:rounded-[24px] sm:p-3.5 ${
         isActive ? 'ring-1 ring-sage/45 dark:ring-sage/40' : ''
       }`}
     >
       {/* Subtle frosted glass ambient aura & diagonal specular sheen */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden rounded-[24px] sm:rounded-[30px]"
+        className="pointer-events-none absolute inset-0 overflow-hidden rounded-[20px] sm:rounded-[24px]"
       >
         {!imgFailed && (
           <img
@@ -1177,14 +1177,13 @@ const CalligraphyCard: React.FC<CalligraphyCardProps> = ({
         <div className="absolute inset-0 bg-[linear-gradient(130deg,rgba(255,255,255,0.34)_0%,transparent_44%,rgba(255,255,255,0.10)_100%)] dark:bg-[linear-gradient(130deg,rgba(255,255,255,0.08)_0%,transparent_45%)]" />
       </div>
 
-      {/* Minimal top glass bar indicator */}
-      <div
-        aria-hidden="true"
-        className="relative z-10 mx-auto mb-4 h-1 w-9 rounded-full bg-ink/15 dark:bg-white/20"
-      />
+      {/* Top index counter replacing the horizontal dash */}
+      <div className="relative z-10 mb-2 text-center font-mono-tabular text-[11px] tracking-wider text-ink-faint sm:mb-2.5">
+        {index + 1}/{total}
+      </div>
 
       {/* Full-size Framed Artwork matching outer mat dimensions */}
-      <div className="relative z-10 mx-auto aspect-[4/4.8] w-full max-w-[248px] overflow-hidden rounded-[18px] bg-[#FAF7F0] p-1.5 shadow-[0_14px_30px_-10px_rgba(48,38,24,0.28)] ring-1 ring-black/10 fresh:shadow-[0_14px_30px_-10px_rgba(15,28,46,0.18)] dark:bg-[#24221E] dark:shadow-[0_14px_30px_-10px_rgba(0,0,0,0.55)] dark:ring-white/10 sm:max-w-[270px]">
+      <div className="relative z-10 mx-auto aspect-[4/4.5] w-full overflow-hidden rounded-[14px] bg-[#FAF7F0] p-1 shadow-[0_14px_30px_-10px_rgba(48,38,24,0.28)] ring-1 ring-black/10 fresh:shadow-[0_14px_30px_-10px_rgba(15,28,46,0.18)] dark:bg-[#24221E] dark:shadow-[0_14px_30px_-10px_rgba(0,0,0,0.55)] dark:ring-white/10 sm:rounded-[16px]">
         {!imgFailed ? (
           <img
             src={resolveAssetSrc(item.imageSrc)}
@@ -1192,28 +1191,25 @@ const CalligraphyCard: React.FC<CalligraphyCardProps> = ({
             loading="lazy"
             draggable={false}
             onError={onImageError}
-            className="h-full w-full select-none rounded-[13px] object-contain transition-[filter] duration-300 dark:brightness-[0.9] dark:contrast-[1.03]"
+            className="h-full w-full select-none rounded-[11px] object-contain transition-[filter] duration-300 dark:brightness-[0.9] dark:contrast-[1.03] sm:rounded-[13px]"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center rounded-[13px] bg-gradient-to-br from-[var(--media-bg-from)] to-[var(--media-bg)] p-4 text-center text-[var(--media-ink)]">
+          <div className="flex h-full w-full items-center justify-center rounded-[11px] bg-gradient-to-br from-[var(--media-bg-from)] to-[var(--media-bg)] p-4 text-center text-[var(--media-ink)] sm:rounded-[13px]">
             <span className="font-serif-zen text-lg">{item.title}</span>
           </div>
         )}
       </div>
 
       {/* Centered Title & Parenthesized Subtitle */}
-      <div className="relative z-10 mt-4 flex flex-col items-center text-center">
-        <h2 className="font-serif-zen text-[1.0625rem] font-medium leading-snug text-ink sm:text-xl lg:text-[1.375rem]">
+      <div className="relative z-10 mt-2.5 flex flex-col items-center text-center sm:mt-3">
+        <h2 className="font-serif-zen text-[1rem] font-medium leading-snug text-ink sm:text-lg lg:text-[1.1875rem]">
           {item.title}
         </h2>
         {item.subtitle && (
-          <p className="mt-1 text-xs text-ink-soft">
+          <p className="mt-0.5 text-xs text-ink-soft">
             ({item.subtitle.charAt(0).toLowerCase() + item.subtitle.slice(1)})
           </p>
         )}
-        <span className="mt-1.5 font-mono-tabular text-[11px] text-ink-faint">
-          {index + 1} / {total}
-        </span>
       </div>
     </article>
   );

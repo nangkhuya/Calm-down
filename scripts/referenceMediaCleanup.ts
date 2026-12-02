@@ -11,6 +11,7 @@ export const REFERENCE_MEDIA_REL_DIR = 'public/assets/aistudio';
 export const PROTECTED_ASSET_REL_DIRS = [
   'public/assets/icons',
   'public/assets/monks',
+  'public/assets/calligraphy',
   'public/assets/dhammapada',
   'public/audio',
   'src/assets/images',
