@@ -30,6 +30,7 @@ import {
   emitSaveContinuitySnapshot,
   emitSystemRefreshPause,
   emitSystemRefreshResume,
+  markSkipWelcomeOnRestore,
 } from '../services/app/activityContinuityService.ts';
 import { isStandaloneHtml } from '../utils/standaloneAssets.ts';
 
@@ -104,9 +105,13 @@ export const AppUpdateProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const [currentBuild, setCurrentBuild] = useState<AppBuildInfo>(() =>
     getCurrentAppBuildInfo()
   );
-  const [justUpdated, setJustUpdated] = useState<JustUpdatedNotice | null>(() =>
-    consumeJustUpdatedNotice()
-  );
+  const [justUpdated, setJustUpdated] = useState<JustUpdatedNotice | null>(() => {
+    const notice = consumeJustUpdatedNotice();
+    if (notice) {
+      markSkipWelcomeOnRestore();
+    }
+    return notice;
+  });
   const [lastCheckRecord, setLastCheckRecord] = useState<StoredUpdateCheckRecord | null>(() =>
     readStoredUpdateCheck()
   );
@@ -168,6 +173,7 @@ export const AppUpdateProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       fallbackTarget: AppBuildInfo,
       preAppliedResult?: AppUpdateCheckResult
     ): Promise<AppUpdateCheckResult | null> => {
+      emitSaveContinuitySnapshot();
       emitSystemRefreshPause();
       let appliedRes: AppUpdateCheckResult | null = preAppliedResult ?? null;
       try {
@@ -359,6 +365,7 @@ export const AppUpdateProvider: React.FC<{ children: React.ReactNode }> = ({ chi
               buildTime: storedPending?.buildTime || current.buildTime,
               updatedAt: new Date().toISOString(),
             });
+            emitSaveContinuitySnapshot();
             await activateWaitingWorker(reg);
             await clearCachedShellEntry();
             await performHardAppReload({ unregisterWorkers: false });
@@ -375,6 +382,7 @@ export const AppUpdateProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         if (applied.status === 'update-applied') {
           safeSessionSet(APP_BOOT_APPLIED_KEY, '1');
           clearPendingRestartUpdate();
+          emitSaveContinuitySnapshot();
           await performHardAppReload({ unregisterWorkers: embeddedInApp });
           return true;
         }
@@ -398,6 +406,9 @@ export const AppUpdateProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       const updateSW = registerSW({
         onNeedRefresh() {
           window.dispatchEvent(new CustomEvent(SW_NEED_REFRESH_EVENT));
+        },
+        onNeedReload() {
+          // Handled in-place by AppUpdateProvider so active pages and practices stay open without reloading to Welcome
         },
         onOfflineReady() {
           // Silent offline readiness

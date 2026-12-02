@@ -30,6 +30,7 @@ import {
   useSaveContinuitySnapshot,
   useSystemRefreshPause,
   writeContinuitySection,
+  type PracticeContinuitySnapshot,
 } from '../../services/app/activityContinuityService.ts';
 import { narrationService } from '../../services/audio/narrationService.ts';
 import { playGentleChime } from '../self-care/stabilize/sensoryCue.ts';
@@ -39,11 +40,13 @@ type GuideStage = 'intro' | 'steps' | 'completed';
 
 interface DailyMindfulnessGuideProps {
   exercise: DailyMindfulnessExercise;
+  restoredSnapshot?: PracticeContinuitySnapshot | null;
   onBack: () => void;
 }
 
 export const DailyMindfulnessGuide: React.FC<DailyMindfulnessGuideProps> = ({
   exercise,
+  restoredSnapshot = null,
   onBack,
 }) => {
   useMindfulnessBellDeferral('daily-mindfulness-guide', true);
@@ -54,7 +57,7 @@ export const DailyMindfulnessGuide: React.FC<DailyMindfulnessGuideProps> = ({
       window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   const totalSeconds = parseDurationSeconds(exercise.duration);
-  const restoredDailyRef = useRef(consumeContinuitySection('practice'));
+  const restoredDailyRef = useRef(restoredSnapshot ?? consumeContinuitySection('practice'));
   const restoredForExercise =
     restoredDailyRef.current?.dailyId === exercise.id ? restoredDailyRef.current : null;
 

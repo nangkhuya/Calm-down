@@ -56,7 +56,7 @@ export const PracticePage: React.FC = () => {
   });
   const [status, setStatus] = useState<SessionStatus>(() => {
     if (restoredPractice?.exerciseId && restoredPractice.status) {
-      return restoredPractice.status === 'running' ? 'paused' : restoredPractice.status;
+      return restoredPractice.status;
     }
     return 'intro';
   });
@@ -81,13 +81,12 @@ export const PracticePage: React.FC = () => {
   });
 
   useSaveContinuitySnapshot(() => {
-    if (!selected && !selectedDaily) return;
+    if (selectedDaily || !selected) return;
     writeContinuitySection('practice', {
-      exerciseId: selected?.id ?? null,
+      exerciseId: selected.id,
       status,
       remainingSeconds,
-      dailyId: selectedDaily?.id ?? null,
-      ...(restoredPractice?.dailyStage ? { dailyStage: restoredPractice.dailyStage } : {}),
+      dailyId: null,
     });
   });
 
@@ -100,10 +99,6 @@ export const PracticePage: React.FC = () => {
   useEffect(() => {
     if (skipFirstParamResetRef.current) {
       skipFirstParamResetRef.current = false;
-      if (restoredPractice?.dailyStage) {
-        // Re-seed daily guide snapshot so DailyMindfulnessGuide picks it up on mount
-        writeContinuitySection('practice', restoredPractice);
-      }
       return;
     }
     if (dailyParam) {
@@ -212,6 +207,7 @@ export const PracticePage: React.FC = () => {
     return (
       <DailyMindfulnessGuide
         exercise={selectedDaily}
+        restoredSnapshot={restoredPractice?.dailyId === selectedDaily.id ? restoredPractice : null}
         onBack={() => {
           setSelectedDaily(null);
           setSearchParams({});

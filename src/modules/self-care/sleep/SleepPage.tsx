@@ -116,9 +116,7 @@ export const SleepPage: React.FC = () => {
   const [routineSecondsLeft, setRoutineSecondsLeft] = useState(
     () => restoredSleep?.routineSecondsLeft ?? 0
   );
-  const [routinePaused, setRoutinePaused] = useState(
-    () => Boolean(restoredSleep?.routineRunning)
-  );
+  const [routinePaused, setRoutinePaused] = useState(false);
   const [routineMessage, setRoutineMessage] = useState<string | null>(null);
   const routineSecondsRef = useRef(restoredSleep?.routineSecondsLeft ?? 0);
 
