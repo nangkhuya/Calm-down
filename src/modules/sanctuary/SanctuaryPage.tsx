@@ -1,4 +1,5 @@
 import React, { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import {
@@ -14,6 +15,7 @@ import {
   Play,
   Plus,
   Trash2,
+  X,
 } from 'lucide-react';
 import { KoiPondIcon, TeaIcon } from '../../components/artwork/index.ts';
 import { VI_COPY } from '../../i18n/vi-VN.ts';
@@ -76,6 +78,7 @@ export const SanctuaryPage: React.FC = () => {
   );
   const [spaceMenuOpen, setSpaceMenuOpen] = useState(false);
   const spaceMenuRef = useRef<HTMLDivElement | null>(null);
+  const [calligraphyLightboxIndex, setCalligraphyLightboxIndex] = useState<number | null>(null);
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
   const [addSoundModalOpen, setAddSoundModalOpen] = useState(false);
   const [shadeModalTargetTrackId, setShadeModalTargetTrackId] = useState<string | null>(null);
@@ -130,6 +133,9 @@ export const SanctuaryPage: React.FC = () => {
       setSanctuaryTab('sounds');
     }
     setSpaceMenuOpen(false);
+    if (tabParam !== 'calligraphy') {
+      setCalligraphyLightboxIndex(null);
+    }
   }, [tabParam]);
 
   useEffect(() => {
@@ -203,6 +209,9 @@ export const SanctuaryPage: React.FC = () => {
     setSanctuaryTab(nextTab);
     setSearchParams({ tab: nextTab });
     setSpaceMenuOpen(false);
+    if (nextTab !== 'calligraphy') {
+      setCalligraphyLightboxIndex(null);
+    }
   };
 
   const prefersReduced =
@@ -416,22 +425,34 @@ export const SanctuaryPage: React.FC = () => {
               id="sanctuary-space-menu"
               role="menu"
               aria-label="Không gian Bình yên"
-              className="animate-view-enter zen-notification-surface absolute left-0 top-full z-40 mt-2.5 w-[min(330px,calc(100vw-2rem))] rounded-2xl border p-3 shadow-[0_18px_42px_-12px_rgba(43,42,38,0.24)] dark:shadow-[0_18px_42px_-12px_rgba(0,0,0,0.68)] sm:w-[356px]"
+              className="animate-view-enter zen-notification-surface absolute left-0 top-full z-40 mt-2.5 w-[min(330px,calc(100vw-2rem))] rounded-2xl border p-2.5 shadow-[0_18px_42px_-12px_rgba(43,42,38,0.24)] dark:shadow-[0_18px_42px_-12px_rgba(0,0,0,0.68)] sm:w-[356px] sm:p-3"
             >
-              <div className="grid grid-cols-2 gap-x-4 gap-y-2">
+              <div className="grid grid-cols-2 gap-x-3 gap-y-1.5">
                 <button
                   type="button"
                   role="menuitemradio"
                   aria-checked={sanctuaryTab === 'sutra'}
                   onClick={() => handleSelectSanctuaryTab('sutra')}
-                  className={`inline-flex min-h-[38px] w-full cursor-pointer items-center gap-2 whitespace-nowrap bg-transparent px-1 py-1 text-left text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sage-deep)] ${
-                    sanctuaryTab === 'sutra'
-                      ? 'font-semibold text-sage-deep'
-                      : 'font-medium text-ink-soft hover:text-ink'
-                  }`}
+                  className="group inline-flex min-h-[38px] w-full cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl bg-transparent px-2 py-1 text-left text-[13px] transition-all duration-150 hover:bg-white/75 hover:shadow-[0_2px_10px_-3px_rgba(255,255,255,0.85)] fresh:hover:bg-white/85 dark:hover:bg-white/12 dark:hover:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sage-deep)]"
                 >
-                  <BookOpen className="h-4 w-4 shrink-0" strokeWidth={1.6} aria-hidden="true" />
-                  <span>{VI_COPY.sanctuary.oneSutraPage.buttonLabel}</span>
+                  <BookOpen
+                    className={`h-4 w-4 shrink-0 transition-colors ${
+                      sanctuaryTab === 'sutra'
+                        ? 'text-[#7D1E2E] dark:text-[#DF7A84]'
+                        : 'text-ink-soft group-hover:text-ink dark:group-hover:text-[#F5EFE4]'
+                    }`}
+                    strokeWidth={1.6}
+                    aria-hidden="true"
+                  />
+                  <span
+                    className={`transition-colors ${
+                      sanctuaryTab === 'sutra'
+                        ? 'font-semibold text-[#7D1E2E] dark:text-[#DF7A84]'
+                        : 'font-medium text-ink-soft group-hover:text-ink dark:group-hover:text-[#F5EFE4]'
+                    }`}
+                  >
+                    {VI_COPY.sanctuary.oneSutraPage.buttonLabel}
+                  </span>
                 </button>
 
                 <button
@@ -439,14 +460,26 @@ export const SanctuaryPage: React.FC = () => {
                   role="menuitemradio"
                   aria-checked={sanctuaryTab === 'calligraphy'}
                   onClick={() => handleSelectSanctuaryTab('calligraphy')}
-                  className={`inline-flex min-h-[38px] w-full cursor-pointer items-center gap-2 whitespace-nowrap bg-transparent px-1 py-1 text-left text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sage-deep)] ${
-                    sanctuaryTab === 'calligraphy'
-                      ? 'font-semibold text-sage-deep'
-                      : 'font-medium text-ink-soft hover:text-ink'
-                  }`}
+                  className="group inline-flex min-h-[38px] w-full cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl bg-transparent px-2 py-1 text-left text-[13px] transition-all duration-150 hover:bg-white/75 hover:shadow-[0_2px_10px_-3px_rgba(255,255,255,0.85)] fresh:hover:bg-white/85 dark:hover:bg-white/12 dark:hover:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sage-deep)]"
                 >
-                  <Feather className="h-4 w-4 shrink-0" strokeWidth={1.6} aria-hidden="true" />
-                  <span>Thư pháp</span>
+                  <Feather
+                    className={`h-4 w-4 shrink-0 transition-colors ${
+                      sanctuaryTab === 'calligraphy'
+                        ? 'text-[#7D1E2E] dark:text-[#DF7A84]'
+                        : 'text-ink-soft group-hover:text-ink dark:group-hover:text-[#F5EFE4]'
+                    }`}
+                    strokeWidth={1.6}
+                    aria-hidden="true"
+                  />
+                  <span
+                    className={`transition-colors ${
+                      sanctuaryTab === 'calligraphy'
+                        ? 'font-semibold text-[#7D1E2E] dark:text-[#DF7A84]'
+                        : 'font-medium text-ink-soft group-hover:text-ink dark:group-hover:text-[#F5EFE4]'
+                    }`}
+                  >
+                    Thư pháp
+                  </span>
                 </button>
 
                 <button
@@ -454,13 +487,17 @@ export const SanctuaryPage: React.FC = () => {
                   role="menuitemradio"
                   aria-checked={sanctuaryTab === 'sounds'}
                   onClick={() => handleSelectSanctuaryTab('sounds')}
-                  className={`inline-flex min-h-[38px] w-full cursor-pointer items-center gap-2 whitespace-nowrap bg-transparent px-1 py-1 text-left text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sage-deep)] ${
-                    sanctuaryTab === 'sounds'
-                      ? 'font-semibold text-sage-deep'
-                      : 'font-medium text-ink-soft hover:text-ink'
-                  }`}
+                  className="group inline-flex min-h-[38px] w-full cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl bg-transparent px-2 py-1 text-left text-[13px] transition-all duration-150 hover:bg-white/75 hover:shadow-[0_2px_10px_-3px_rgba(255,255,255,0.85)] fresh:hover:bg-white/85 dark:hover:bg-white/12 dark:hover:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sage-deep)]"
                 >
-                  <span>Thanh âm đất trời</span>
+                  <span
+                    className={`transition-colors ${
+                      sanctuaryTab === 'sounds'
+                        ? 'font-semibold text-[#7D1E2E] dark:text-[#DF7A84]'
+                        : 'font-medium text-ink-soft group-hover:text-ink dark:group-hover:text-[#F5EFE4]'
+                    }`}
+                  >
+                    Thanh âm đất trời
+                  </span>
                 </button>
 
                 <button
@@ -468,14 +505,18 @@ export const SanctuaryPage: React.FC = () => {
                   role="menuitemradio"
                   aria-checked={sanctuaryTab === 'koi'}
                   onClick={() => handleSelectSanctuaryTab('koi')}
-                  className={`inline-flex min-h-[38px] w-full cursor-pointer items-center gap-2 whitespace-nowrap bg-transparent px-1 py-1 text-left text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sage-deep)] ${
-                    sanctuaryTab === 'koi'
-                      ? 'font-semibold text-sage-deep'
-                      : 'font-medium text-ink-soft hover:text-ink'
-                  }`}
+                  className="group inline-flex min-h-[38px] w-full cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl bg-transparent px-2 py-1 text-left text-[13px] transition-all duration-150 hover:bg-white/75 hover:shadow-[0_2px_10px_-3px_rgba(255,255,255,0.85)] fresh:hover:bg-white/85 dark:hover:bg-white/12 dark:hover:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sage-deep)]"
                 >
                   <KoiPondIcon className="h-4 w-4 shrink-0" />
-                  <span>Hồ Koi</span>
+                  <span
+                    className={`transition-colors ${
+                      sanctuaryTab === 'koi'
+                        ? 'font-semibold text-[#7D1E2E] dark:text-[#DF7A84]'
+                        : 'font-medium text-ink-soft group-hover:text-ink dark:group-hover:text-[#F5EFE4]'
+                    }`}
+                  >
+                    Hồ Koi
+                  </span>
                 </button>
               </div>
             </div>
@@ -549,8 +590,21 @@ export const SanctuaryPage: React.FC = () => {
                     if (!isActiveSlide) {
                       scrollToCalligraphyCard(idx);
                     }
+                    setCalligraphyLightboxIndex(idx);
                   }}
-                  className={`w-[68%] shrink-0 snap-center transition-[transform,opacity] ${
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault();
+                      if (!isActiveSlide) {
+                        scrollToCalligraphyCard(idx);
+                      }
+                      setCalligraphyLightboxIndex(idx);
+                    }
+                  }}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Phóng to thư pháp ${item.title}`}
+                  className={`w-[68%] shrink-0 snap-center cursor-pointer transition-[transform,opacity] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--sage-deep)] ${
                     prefersReduced ? 'duration-0' : 'duration-300 ease-out'
                   } sm:w-[50%] md:w-[44%] lg:w-[36%] ${
                     isActiveSlide
@@ -842,6 +896,26 @@ export const SanctuaryPage: React.FC = () => {
         trackTitle={tracks.find((t) => t.id === shadeModalTargetTrackId)?.title}
         onClose={() => setShadeModalTargetTrackId(null)}
       />
+
+      {calligraphyLightboxIndex !== null && (
+        <CalligraphyLightboxModal
+          items={ZEN_CALLIGRAPHY_ITEMS}
+          initialIndex={calligraphyLightboxIndex}
+          prefersReduced={prefersReduced}
+          brokenImages={brokenImages}
+          onImageError={(itemId) =>
+            setBrokenImages((prev) => ({
+              ...prev,
+              [`calligraphy-${itemId}`]: true,
+            }))
+          }
+          onSyncIndex={(idx) => {
+            setActiveCalligraphyIndex(idx);
+            scrollToCalligraphyCard(idx, true);
+          }}
+          onClose={() => setCalligraphyLightboxIndex(null)}
+        />
+      )}
     </div>
   );
 };
@@ -922,6 +996,294 @@ const CalligraphyCard: React.FC<CalligraphyCardProps> = ({
       </div>
     </article>
   );
+};
+
+interface CalligraphyLightboxModalProps {
+  items: readonly ZenCalligraphyItem[];
+  initialIndex: number;
+  prefersReduced: boolean;
+  brokenImages: Record<string, boolean>;
+  onImageError: (itemId: string) => void;
+  onSyncIndex: (index: number) => void;
+  onClose: () => void;
+}
+
+const CalligraphyLightboxModal: React.FC<CalligraphyLightboxModalProps> = ({
+  items,
+  initialIndex,
+  prefersReduced,
+  brokenImages,
+  onImageError,
+  onSyncIndex,
+  onClose,
+}) => {
+  const [currentIndex, setCurrentIndex] = useState(initialIndex);
+  const [isDragging, setIsDragging] = useState(false);
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const scrollRafRef = useRef<number | null>(null);
+  const suppressBackdropClickRef = useRef(false);
+  const dragRef = useRef<{
+    active: boolean;
+    startX: number;
+    startScrollLeft: number;
+    moved: boolean;
+  }>({ active: false, startX: 0, startScrollLeft: 0, moved: false });
+
+  useLayoutEffect(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    el.scrollLeft = initialIndex * el.clientWidth;
+    setCurrentIndex(initialIndex);
+  }, [initialIndex]);
+
+  useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleResize = () => {
+      const el = trackRef.current;
+      if (!el) return;
+      el.scrollLeft = currentIndex * el.clientWidth;
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onClose();
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        scrollToSlide(currentIndex + 1);
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        scrollToSlide(currentIndex - 1);
+      }
+    };
+
+    window.addEventListener('resize', handleResize);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentIndex, onClose]);
+
+  useEffect(() => {
+    return () => {
+      if (scrollRafRef.current !== null) {
+        window.cancelAnimationFrame(scrollRafRef.current);
+      }
+    };
+  }, []);
+
+  const scrollToSlide = (targetIdx: number, instant = false) => {
+    const clamped = Math.max(0, Math.min(items.length - 1, targetIdx));
+    const el = trackRef.current;
+    setCurrentIndex(clamped);
+    onSyncIndex(clamped);
+    if (!el) return;
+    const targetLeft = clamped * el.clientWidth;
+    if (instant || prefersReduced) {
+      el.scrollLeft = targetLeft;
+      return;
+    }
+    el.scrollTo({
+      left: targetLeft,
+      behavior: 'smooth',
+    });
+  };
+
+  const handleTrackScroll = () => {
+    if (scrollRafRef.current !== null) {
+      window.cancelAnimationFrame(scrollRafRef.current);
+    }
+    scrollRafRef.current = window.requestAnimationFrame(() => {
+      scrollRafRef.current = null;
+      const el = trackRef.current;
+      if (!el || el.clientWidth === 0) return;
+      const nearest = Math.max(
+        0,
+        Math.min(items.length - 1, Math.round(el.scrollLeft / el.clientWidth))
+      );
+      setCurrentIndex((prev) => {
+        if (prev !== nearest) {
+          onSyncIndex(nearest);
+        }
+        return nearest;
+      });
+    });
+  };
+
+  const handleMouseDown = (event: React.MouseEvent<HTMLDivElement>) => {
+    if (event.button !== 0) return;
+    const target = event.target as HTMLElement | null;
+    if (target?.closest('button')) return;
+    const el = trackRef.current;
+    if (!el) return;
+    dragRef.current = {
+      active: true,
+      startX: event.clientX,
+      startScrollLeft: el.scrollLeft,
+      moved: false,
+    };
+  };
+
+  useEffect(() => {
+    const handleMouseMove = (event: MouseEvent) => {
+      const drag = dragRef.current;
+      const el = trackRef.current;
+      if (!drag.active || !el) return;
+      const deltaX = event.clientX - drag.startX;
+      if (!drag.moved && Math.abs(deltaX) > 6) {
+        drag.moved = true;
+        setIsDragging(true);
+      }
+      if (drag.moved) {
+        el.scrollLeft = drag.startScrollLeft - deltaX;
+      }
+    };
+
+    const handleMouseUp = () => {
+      const drag = dragRef.current;
+      if (!drag.active) return;
+      const didMove = drag.moved;
+      drag.active = false;
+      drag.moved = false;
+      setIsDragging(false);
+
+      if (didMove && trackRef.current && trackRef.current.clientWidth > 0) {
+        suppressBackdropClickRef.current = true;
+        window.setTimeout(() => {
+          suppressBackdropClickRef.current = false;
+        }, 80);
+        const nearest = Math.max(
+          0,
+          Math.min(
+            items.length - 1,
+            Math.round(trackRef.current.scrollLeft / trackRef.current.clientWidth)
+          )
+        );
+        scrollToSlide(nearest);
+      }
+    };
+
+    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mouseup', handleMouseUp);
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('mouseup', handleMouseUp);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items.length, prefersReduced]);
+
+  const activeItem = items[currentIndex] ?? items[0];
+
+  const modalContent = (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Xem thư pháp: ${activeItem.title}`}
+      onClick={() => {
+        if (suppressBackdropClickRef.current) return;
+        onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/58 p-3 backdrop-blur-md sm:p-6 dark:bg-black/78"
+    >
+      <div
+        onClick={(event) => event.stopPropagation()}
+        className="animate-view-enter relative flex max-h-[92dvh] w-full max-w-[min(94vw,620px)] flex-col overflow-hidden rounded-[22px] border border-white/75 bg-[linear-gradient(155deg,rgba(255,253,248,0.94)_0%,rgba(235,226,211,0.88)_100%)] p-3 shadow-[0_28px_72px_-16px_rgba(20,16,12,0.52)] backdrop-blur-2xl fresh:border-white/90 fresh:bg-[linear-gradient(155deg,rgba(255,255,255,0.96)_0%,rgba(227,238,247,0.92)_100%)] dark:border-white/15 dark:bg-[linear-gradient(155deg,rgba(46,43,37,0.95)_0%,rgba(26,24,20,0.96)_100%)] sm:rounded-[26px] sm:p-5"
+      >
+        {/* Top bar: counter + close */}
+        <div className="mb-2 flex items-center justify-between gap-2 sm:mb-3">
+          <span className="min-w-[44px] font-mono-tabular text-xs tracking-wider text-ink-soft">
+            {currentIndex + 1}/{items.length}
+          </span>
+
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => scrollToSlide(currentIndex - 1)}
+              disabled={currentIndex <= 0}
+              aria-label="Thư pháp trước"
+              className="zen-btn-glass inline-flex !min-h-[34px] !min-w-[34px] !p-0 text-ink-soft hover:text-ink disabled:pointer-events-none disabled:opacity-30"
+            >
+              <ChevronLeft className="h-4 w-4" strokeWidth={1.7} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToSlide(currentIndex + 1)}
+              disabled={currentIndex >= items.length - 1}
+              aria-label="Thư pháp tiếp theo"
+              className="zen-btn-glass inline-flex !min-h-[34px] !min-w-[34px] !p-0 text-ink-soft hover:text-ink disabled:pointer-events-none disabled:opacity-30"
+            >
+              <ChevronRight className="h-4 w-4" strokeWidth={1.7} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Đóng xem thư pháp"
+              className="zen-btn-glass inline-flex !min-h-[34px] !min-w-[34px] !p-0 text-ink-soft hover:text-ink"
+            >
+              <X className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+
+        {/* Swipeable horizontal track */}
+        <div
+          ref={trackRef}
+          onScroll={handleTrackScroll}
+          onMouseDown={handleMouseDown}
+          aria-roledescription="carousel"
+          aria-label="Vuốt ngang để xem thư pháp khác"
+          className={`no-scrollbar flex w-full overflow-x-auto overscroll-x-contain ${
+            isDragging ? 'cursor-grabbing select-none snap-none' : 'snap-x snap-mandatory cursor-grab'
+          }`}
+        >
+          {items.map((item) => {
+            const imgFailed = Boolean(brokenImages[`calligraphy-${item.id}`]);
+            return (
+              <div
+                key={item.id}
+                className="flex w-full shrink-0 snap-center flex-col items-center justify-center px-0.5"
+              >
+                <div className="mx-auto flex max-h-[calc(92dvh-9.5rem)] w-fit max-w-full items-center justify-center overflow-hidden rounded-[16px] bg-[#FAF7F0] p-1.5 shadow-[0_14px_32px_-12px_rgba(48,38,24,0.28)] ring-1 ring-black/10 fresh:shadow-[0_14px_32px_-12px_rgba(15,28,46,0.18)] dark:bg-[#24221E] dark:ring-white/10 sm:rounded-[18px] sm:p-2">
+                  {!imgFailed ? (
+                    <img
+                      src={resolveAssetSrc(item.imageSrc)}
+                      alt={item.imageAlt}
+                      draggable={false}
+                      onError={() => onImageError(item.id)}
+                      className="block max-h-[calc(92dvh-10.5rem)] w-auto max-w-full select-none rounded-[12px] object-contain dark:brightness-[0.92] dark:contrast-[1.03]"
+                    />
+                  ) : (
+                    <div className="flex aspect-[4/4.5] max-h-[calc(92dvh-10.5rem)] w-full items-center justify-center rounded-[12px] bg-gradient-to-br from-[var(--media-bg-from)] to-[var(--media-bg)] p-6 text-center text-[var(--media-ink)]">
+                      <span className="font-serif-zen text-2xl">{item.title}</span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="mt-2.5 flex flex-col items-center text-center sm:mt-3">
+                  <h2 className="font-serif-zen text-lg font-medium leading-snug text-ink sm:text-xl">
+                    {item.title}
+                  </h2>
+                  {item.subtitle && (
+                    <p className="mt-0.5 text-xs text-ink-soft sm:text-[13px]">
+                      ({item.subtitle.charAt(0).toLowerCase() + item.subtitle.slice(1)})
+                    </p>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+
+  if (typeof document === 'undefined') return null;
+  return createPortal(modalContent, document.body);
 };
 
 interface SoundTrackCardProps {
