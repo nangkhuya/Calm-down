@@ -73,51 +73,29 @@ export const PWAUpdatePrompt: React.FC = () => {
         >
           <div className="zen-notification-surface overflow-hidden rounded-[18px] border shadow-[0_18px_42px_-14px_rgba(43,42,38,0.22),0_4px_12px_-4px_rgba(43,42,38,0.08)] backdrop-blur-2xl dark:shadow-[0_20px_44px_-12px_rgba(0,0,0,0.65),0_4px_14px_-4px_rgba(0,0,0,0.38)]">
             {/* Compact notification header aligned with ReminderBanner */}
-            <div className="flex items-center gap-2 px-3.5 pt-2.5">
-              <span
-                aria-hidden="true"
-                className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[8px] border border-sage/30 bg-surface/85 text-sage-deep"
-              >
-                <RefreshCw
-                  className={`h-3 w-3 ${isApplyingRestart ? 'animate-spin' : ''}`}
-                  strokeWidth={1.75}
-                />
-              </span>
-              <div className="flex min-w-0 items-center gap-1.5 text-[10.5px] text-ink-faint">
-                <span className="shrink-0 whitespace-nowrap font-semibold uppercase tracking-[0.14em] text-ink-soft">
+            <div className="flex items-center justify-between gap-2 px-3.5 pt-2.5">
+              <div className="flex min-w-0 items-center gap-2">
+                <span
+                  aria-hidden="true"
+                  className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[8px] border border-sage/30 bg-surface/85 text-sage-deep"
+                >
+                  <RefreshCw
+                    className={`h-3 w-3 ${isApplyingRestart ? 'animate-spin' : ''}`}
+                    strokeWidth={1.75}
+                  />
+                </span>
+                <span className="shrink-0 whitespace-nowrap text-[10.5px] font-semibold uppercase tracking-[0.14em] text-ink-soft">
                   AN TÂM
                 </span>
-                <span className="shrink-0" aria-hidden="true">·</span>
-                <span className="font-mono-tabular truncate">
-                  {pendingVersion ? `v${pendingVersion}` : 'Cập nhật'}
-                </span>
               </div>
-            </div>
 
-            {/* Compact body */}
-            <div className="px-3.5 pb-3 pt-1.5">
-              <h2
-                id="app-restart-update-title"
-                className="font-serif-zen text-[1.0625rem] font-semibold leading-snug text-[#7D1E2E] dark:text-[#DF7A84]"
-              >
-                {isErrorRecovery ? 'Cần đồng bộ lại phiên bản' : 'Đã có phiên bản mới'}
-              </h2>
-              <p
-                id="app-restart-update-desc"
-                className="mt-0.5 text-[12px] leading-relaxed text-ink-soft"
-              >
-                {isErrorRecovery
-                  ? 'Khởi động lại để đồng bộ bản mới. Dữ liệu vẫn được giữ nguyên.'
-                  : 'Dữ liệu trên thiết bị vẫn được giữ nguyên.'}
-              </p>
-
-              <div className="mt-2.5 flex items-center justify-end gap-1.5">
+              <div className="flex shrink-0 items-center gap-1">
                 {!isErrorRecovery && (
                   <button
                     type="button"
                     disabled={isApplyingRestart}
                     onClick={dismissRestartPrompt}
-                    className="zen-btn-secondary !min-h-[32px] whitespace-nowrap px-3 py-1 text-[11.5px] disabled:opacity-50"
+                    className="zen-btn-secondary !min-h-[26px] whitespace-nowrap !px-2.5 !py-0.5 text-[11px] disabled:opacity-50"
                   >
                     Để sau
                   </button>
@@ -127,11 +105,41 @@ export const PWAUpdatePrompt: React.FC = () => {
                   disabled={isApplyingRestart}
                   onClick={() => void confirmRestartUpdate()}
                   aria-label="OK — Cập nhật ngay và khởi động lại ứng dụng"
-                  className="zen-btn-primary !min-h-[32px] min-w-[64px] whitespace-nowrap px-3.5 py-1 text-[11.5px] disabled:opacity-70"
+                  className="zen-btn-primary !min-h-[26px] min-w-[40px] whitespace-nowrap !px-2.5 !py-0.5 text-[11px] disabled:opacity-70"
                 >
                   {isApplyingRestart ? 'Đang cập nhật…' : 'OK'}
                 </button>
               </div>
+            </div>
+
+            {/* Compact body */}
+            <div className="px-3.5 pb-3 pt-2">
+              <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+                <h2
+                  id="app-restart-update-title"
+                  className="font-serif-zen text-[1.0625rem] font-semibold leading-snug text-[#7D1E2E] dark:text-[#DF7A84]"
+                >
+                  {isErrorRecovery ? 'Cần đồng bộ lại phiên bản' : 'Có phiên bản mới'}
+                </h2>
+                {(pendingVersion || !isErrorRecovery) && (
+                  <>
+                    <span className="shrink-0 text-[11px] text-ink-faint" aria-hidden="true">
+                      ·
+                    </span>
+                    <span className="font-mono-tabular shrink-0 text-[11px] text-ink-faint">
+                      {pendingVersion ? `v${pendingVersion}` : 'Cập nhật'}
+                    </span>
+                  </>
+                )}
+              </div>
+              <p
+                id="app-restart-update-desc"
+                className="mt-0.5 text-[12px] leading-relaxed text-ink-soft"
+              >
+                {isErrorRecovery
+                  ? 'Khởi động lại để đồng bộ bản mới. Dữ liệu vẫn được giữ nguyên.'
+                  : 'Dữ liệu trên thiết bị vẫn được giữ nguyên.'}
+              </p>
             </div>
           </div>
         </motion.aside>
