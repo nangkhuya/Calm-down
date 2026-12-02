@@ -18,11 +18,21 @@ import {
 import { notifyServiceWorkerWidgetRefresh } from '../../services/app/pwaWidgetService.ts';
 import { listEmotionCheckIns } from '../../services/storage/therapyStorage.ts';
 import { PRACTICE_EXERCISES } from '../mindful-practice/practiceEngine.ts';
+import { HomeAvatarSwitcherModal } from './HomeAvatarSwitcherModal.tsx';
 import { HomeTodayWidgetCard } from './HomeTodayWidgetCard.tsx';
 import {
   PracticeDockGrid,
   type PracticeVisualConfig,
 } from './PracticeDockGrid.tsx';
+import {
+  HOME_AVATAR_UPDATED_EVENT,
+  readHomeAvatarState,
+  resolveActiveHomeVisual,
+  switchHomeAvatarDisplayMode,
+  writeHomeAvatarState,
+  type HomeAvatarDisplayMode,
+  type HomeAvatarPreferenceState,
+} from './homeAvatarStorage.ts';
 import {
   HOME_MONK_ROTATION_INTERVAL_MS,
   formatLatestCheckInLine,
@@ -92,6 +102,10 @@ export const HomePage: React.FC = () => {
   const [monkIndex, setMonkIndex] = useState(() =>
     getInitialHomeMonkIndex(new Date())
   );
+  const [avatarState, setAvatarState] = useState<HomeAvatarPreferenceState>(() =>
+    readHomeAvatarState()
+  );
+  const [avatarModalOpen, setAvatarModalOpen] = useState(false);
 
   const dateMeta = useMemo(() => getHomeDateMeta(now), [now]);
   const greetingDate = useMemo(
@@ -106,6 +120,10 @@ export const HomePage: React.FC = () => {
     [greetingSlot, greetingDayKey]
   );
   const monkVisual = useMemo(() => getHomeMonkByIndex(monkIndex), [monkIndex]);
+  const activeHomeVisual = useMemo(
+    () => resolveActiveHomeVisual(avatarState, monkVisual),
+    [avatarState, monkVisual]
+  );
   const dailyVerse = useMemo(() => getDailyDhammapadaVerse(now), [now]);
   const activeContemplation =
     MN10_CONTEMPLATIONS[mn10Index] ?? MN10_CONTEMPLATIONS[0];
@@ -160,6 +178,25 @@ export const HomePage: React.FC = () => {
     setDhammapadaOpen(true);
   };
 
+  useEffect(() => {
+    const syncAvatarState = () => {
+      setAvatarState(readHomeAvatarState());
+    };
+    window.addEventListener(HOME_AVATAR_UPDATED_EVENT, syncAvatarState);
+    window.addEventListener('storage', syncAvatarState);
+    return () => {
+      window.removeEventListener(HOME_AVATAR_UPDATED_EVENT, syncAvatarState);
+      window.removeEventListener('storage', syncAvatarState);
+    };
+  }, []);
+
+  const handleSelectAvatarMode = (nextMode: HomeAvatarDisplayMode) => {
+    const nextState = writeHomeAvatarState(
+      switchHomeAvatarDisplayMode(avatarState, nextMode)
+    );
+    setAvatarState(nextState);
+  };
+
   const handleAdvanceContemplation = () => {
     setMn10Index((prev) => {
       const next = getNextMn10Index(prev);
@@ -195,7 +232,9 @@ export const HomePage: React.FC = () => {
           style={staggerStyle(0)}
           dateMeta={dateMeta}
           greeting={greeting}
-          monkVisual={monkVisual}
+          monkVisual={activeHomeVisual}
+          isCustomAvatar={activeHomeVisual.kind === 'custom'}
+          onOpenAvatarOptions={() => setAvatarModalOpen(true)}
           activeContemplation={activeContemplation}
           mn10Index={mn10Index}
           onAdvanceContemplation={handleAdvanceContemplation}
@@ -334,6 +373,14 @@ export const HomePage: React.FC = () => {
         verse={dailyVerse}
         dateLabel={`${dateMeta.solarLabel} ${dateMeta.lunarLabel}`}
         onClose={() => setDhammapadaOpen(false)}
+      />
+
+      <HomeAvatarSwitcherModal
+        open={avatarModalOpen}
+        avatarState={avatarState}
+        monkPreview={monkVisual}
+        onSelectMode={handleSelectAvatarMode}
+        onClose={() => setAvatarModalOpen(false)}
       />
     </div>
   );

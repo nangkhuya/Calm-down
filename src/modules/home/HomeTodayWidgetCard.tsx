@@ -1,5 +1,6 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import { Plus } from 'lucide-react';
 import { SealProgressRing } from '../../components/artwork/index.ts';
 import {
   MN10_ROTATION_INTERVAL_MS,
@@ -13,6 +14,8 @@ interface HomeTodayWidgetCardProps {
   dateMeta: HomeDateMeta;
   greeting: string;
   monkVisual: HomeMonkGalleryItem;
+  isCustomAvatar?: boolean;
+  onOpenAvatarOptions?: () => void;
   activeContemplation: Mn10ContemplationItem;
   mn10Index: number;
   onAdvanceContemplation: () => void;
@@ -27,6 +30,8 @@ export const HomeTodayWidgetCard: React.FC<HomeTodayWidgetCardProps> = ({
   dateMeta,
   greeting,
   monkVisual,
+  isCustomAvatar = false,
+  onOpenAvatarOptions,
   activeContemplation,
   mn10Index,
   onAdvanceContemplation,
@@ -221,7 +226,11 @@ export const HomeTodayWidgetCard: React.FC<HomeTodayWidgetCardProps> = ({
             type="button"
             onClick={onOpenDailySutra}
             aria-label="Mở Kinh Pháp Cú hôm nay"
-            title="Chạm vào chú tiểu để xem Kinh Pháp Cú hôm nay"
+            title={
+              isCustomAvatar
+                ? 'Chạm vào avatar để xem Kinh Pháp Cú hôm nay'
+                : 'Chạm vào chú tiểu để xem Kinh Pháp Cú hôm nay'
+            }
             className="group relative flex h-full w-full cursor-pointer items-center justify-center rounded-2xl transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98]"
           >
             <AnimatePresence mode="wait">
@@ -237,9 +246,13 @@ export const HomeTodayWidgetCard: React.FC<HomeTodayWidgetCardProps> = ({
                 transition={
                   prefersReduced ? { duration: 0.01 } : { duration: 0.45, ease: 'easeOut' }
                 }
-                className={`max-h-full max-w-full object-contain transition-[filter] duration-300 dark:drop-shadow-[0_0_12px_rgba(237,230,216,0.14)] ${
-                  monkVisual.darkInvert ? 'dark:invert-[0.88] dark:sepia-[0.1]' : ''
-                }`}
+                className={
+                  isCustomAvatar
+                    ? 'aspect-square h-20 w-20 rounded-full border border-hairline object-cover shadow-sm sm:h-32 sm:w-32 md:h-36 md:w-36'
+                    : `max-h-full max-w-full object-contain transition-[filter] duration-300 dark:drop-shadow-[0_0_12px_rgba(237,230,216,0.14)] ${
+                        monkVisual.darkInvert ? 'dark:invert-[0.88] dark:sepia-[0.1]' : ''
+                      }`
+                }
               />
             </AnimatePresence>
           </button>
@@ -257,11 +270,27 @@ export const HomeTodayWidgetCard: React.FC<HomeTodayWidgetCardProps> = ({
               transition={
                 prefersReduced ? { duration: 0.01 } : { duration: 0.45, ease: 'easeOut' }
               }
-              className={`max-h-full max-w-full object-contain transition-[filter] duration-300 dark:drop-shadow-[0_0_12px_rgba(237,230,216,0.14)] ${
-                monkVisual.darkInvert ? 'dark:invert-[0.88] dark:sepia-[0.1]' : ''
-              }`}
+              className={
+                isCustomAvatar
+                  ? 'aspect-square h-20 w-20 rounded-full border border-hairline object-cover shadow-sm sm:h-28 sm:w-28'
+                  : `max-h-full max-w-full object-contain transition-[filter] duration-300 dark:drop-shadow-[0_0_12px_rgba(237,230,216,0.14)] ${
+                      monkVisual.darkInvert ? 'dark:invert-[0.88] dark:sepia-[0.1]' : ''
+                    }`
+              }
             />
           </AnimatePresence>
+        )}
+
+        {onOpenAvatarOptions && (
+          <button
+            type="button"
+            onClick={onOpenAvatarOptions}
+            aria-label="Tùy chọn hiển thị chú tiểu hoặc avatar cá nhân"
+            title="Tùy chọn hiển thị & avatar cá nhân"
+            className="absolute -left-1 -top-1 z-20 flex h-7 w-7 cursor-pointer items-center justify-center bg-transparent p-0 text-ink opacity-80 transition-all hover:scale-105 hover:opacity-100 active:scale-95 sm:left-0 sm:top-0 sm:h-8 sm:w-8"
+          >
+            <Plus className="h-4 w-4 sm:h-[18px] sm:w-[18px]" strokeWidth={1.85} aria-hidden="true" />
+          </button>
         )}
 
         <AnimatePresence>

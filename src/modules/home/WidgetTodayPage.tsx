@@ -10,6 +10,12 @@ import { usePreferences } from '../../hooks/usePreferences.tsx';
 import { notifyServiceWorkerWidgetRefresh } from '../../services/app/pwaWidgetService.ts';
 import { HomeTodayWidgetCard } from './HomeTodayWidgetCard.tsx';
 import {
+  HOME_AVATAR_UPDATED_EVENT,
+  readHomeAvatarState,
+  resolveActiveHomeVisual,
+  type HomeAvatarPreferenceState,
+} from './homeAvatarStorage.ts';
+import {
   HOME_MONK_ROTATION_INTERVAL_MS,
   getHomeDateMeta,
   getHomeMonkByIndex,
@@ -26,6 +32,9 @@ export const WidgetTodayPage: React.FC = () => {
   const [now, setNow] = useState(() => new Date());
   const [monkIndex, setMonkIndex] = useState(() => getInitialHomeMonkIndex(new Date()));
   const [mn10Index, setMn10Index] = useState(0);
+  const [avatarState, setAvatarState] = useState<HomeAvatarPreferenceState>(() =>
+    readHomeAvatarState()
+  );
 
   const prefersReduced =
     preferences.reducedOtherMotion ||
@@ -45,6 +54,10 @@ export const WidgetTodayPage: React.FC = () => {
     [greetingSlot, greetingDayKey]
   );
   const monkVisual = useMemo(() => getHomeMonkByIndex(monkIndex), [monkIndex]);
+  const activeHomeVisual = useMemo(
+    () => resolveActiveHomeVisual(avatarState, monkVisual),
+    [avatarState, monkVisual]
+  );
   const activeContemplation =
     MN10_CONTEMPLATIONS[mn10Index] ?? MN10_CONTEMPLATIONS[0];
 
@@ -71,6 +84,18 @@ export const WidgetTodayPage: React.FC = () => {
     }, HOME_MONK_ROTATION_INTERVAL_MS);
     return () => window.clearTimeout(timer);
   }, [monkIndex]);
+
+  useEffect(() => {
+    const syncAvatarState = () => {
+      setAvatarState(readHomeAvatarState());
+    };
+    window.addEventListener(HOME_AVATAR_UPDATED_EVENT, syncAvatarState);
+    window.addEventListener('storage', syncAvatarState);
+    return () => {
+      window.removeEventListener(HOME_AVATAR_UPDATED_EVENT, syncAvatarState);
+      window.removeEventListener('storage', syncAvatarState);
+    };
+  }, []);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -135,7 +160,8 @@ export const WidgetTodayPage: React.FC = () => {
           variant="widget"
           dateMeta={dateMeta}
           greeting={greeting}
-          monkVisual={monkVisual}
+          monkVisual={activeHomeVisual}
+          isCustomAvatar={activeHomeVisual.kind === 'custom'}
           activeContemplation={activeContemplation}
           mn10Index={mn10Index}
           onAdvanceContemplation={handleAdvanceContemplation}
