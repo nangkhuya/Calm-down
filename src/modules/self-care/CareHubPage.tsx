@@ -92,13 +92,14 @@ export const CareHubPage: React.FC = () => {
 
       <section aria-labelledby="care-tools-heading" className="space-y-4 border-t border-hairline pt-7 sm:pt-8">
         <div className="flex flex-col items-center gap-1 text-center">
-          <div className="inline-flex items-center justify-center gap-1.5 text-sage-deep">
-            <GardenIcon className="h-4 w-4 shrink-0" />
-            <h2 id="care-tools-heading" className="font-sans text-xs font-medium text-ink-faint">
-              Thực hành tự chăm sóc · Lưu hoàn toàn trên thiết bị
-            </h2>
-          </div>
-          <p className="text-xs text-ink-faint">Không gửi máy chủ · Không đánh giá</p>
+          <h2
+            id="care-tools-heading"
+            className="font-serif-zen inline-flex items-center justify-center gap-2 text-[1.0625rem] font-semibold leading-snug text-[#7D1E2E] dark:text-[#DF7A84] sm:text-[1.125rem]"
+          >
+            <GardenIcon className="h-[18px] w-[18px] shrink-0" />
+            <span>Thực hành tự chăm sóc</span>
+          </h2>
+          <p className="text-xs text-ink-faint">Lưu hoàn toàn trên thiết bị</p>
         </div>
         <HorizontalCardCarousel
           items={enabledTools.map((tool) => ({ ...tool, label: tool.title }))}
