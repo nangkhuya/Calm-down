@@ -230,9 +230,7 @@ export const NowClock: React.FC<NowClockProps> = ({ className = '' }) => {
   return (
     <div
       style={{ color: 'var(--ink)', transition: 'color 0.3s ease' }}
-      className={`now-clock-root relative z-10 aspect-square w-full select-none text-ink ${
-        reducedMotion ? '' : 'animate-clock-breathe'
-      } ${className}`}
+      className={`now-clock-root relative z-10 aspect-square w-full select-none text-ink ${className}`}
     >
       <svg
         viewBox="0 0 300 300"

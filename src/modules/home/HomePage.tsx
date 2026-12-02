@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Cloud, Feather, Heart, Wind } from 'lucide-react';
+import { ArrowRight, Cloud, Feather, Heart, Wind } from 'lucide-react';
 import { GardenIcon, MeditationIcon, NowClock } from '../../components/artwork/index.ts';
 import { DhammapadaModal } from '../../components/dhammapada/DhammapadaModal.tsx';
 import { getDailyDhammapadaVerse } from '../../data/dhammapada.ts';
@@ -34,7 +34,6 @@ import {
   type HomeAvatarPreferenceState,
 } from './homeAvatarStorage.ts';
 import {
-  BREATH_PULSE_REPEAT,
   HOME_MONK_ROTATION_INTERVAL_MS,
   formatLatestCheckInLine,
   getHomeDateMeta,
@@ -44,11 +43,9 @@ import {
   getNextHomeMonkIndex,
   getTimeSlot,
   hasOpenedDailyDhammapadaToday,
-  markBreathPulseClicked,
   markDailyDhammapadaOpenedToday,
   pickGreeting,
   resolveGreetingDate,
-  shouldShowBreathPulse,
 } from './homeHelpers.ts';
 
 const PRACTICE_VISUALS: Record<string, PracticeVisualConfig> = {
@@ -87,9 +84,6 @@ export const HomePage: React.FC = () => {
   );
   const [showDailySutraHint, setShowDailySutraHint] = useState<boolean>(
     () => !hasOpenedDailyDhammapadaToday()
-  );
-  const [breathPulseActive, setBreathPulseActive] = useState<boolean>(
-    () => shouldShowBreathPulse()
   );
   const [mn10Index, setMn10Index] = useState(() => restoredHome?.mn10Index ?? 0);
 
@@ -176,22 +170,11 @@ export const HomePage: React.FC = () => {
   const currentDateKey = getHomeLocalDateKey(now);
   useEffect(() => {
     setShowDailySutraHint(!hasOpenedDailyDhammapadaToday(now));
-    setBreathPulseActive(shouldShowBreathPulse(now));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentDateKey]);
 
   const handleActivateHeroBreathing = () => {
-    const clickTime = new Date();
-    setBreathPulseActive(false);
-    markBreathPulseClicked(clickTime);
     navigate(`/practice?exercise=${heroExercise.id}`);
-  };
-
-  const handleHeroKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      handleActivateHeroBreathing();
-    }
   };
 
   const handleOpenDailySutra = () => {
@@ -265,42 +248,29 @@ export const HomePage: React.FC = () => {
           prefersReduced={prefersReduced}
         />
 
-        {/* 2. Thẻ tiêu điểm lớn "Điều nhỏ cho lúc này" (toàn bộ thẻ có thể bấm, có hiệu ứng thở lần đầu trong ngày) */}
+        {/* 2. Thẻ tiêu điểm lớn "Điều nhỏ cho lúc này" */}
         <div style={staggerStyle(1)} className="animate-stagger-enter">
           <section
-            role="button"
-            tabIndex={0}
-            aria-label="Trở về hơi thở – Một phút dừng lại giữa guồng quay"
-            onClick={handleActivateHeroBreathing}
-            onKeyDown={handleHeroKeyDown}
-            className={[
-              'hero-focus-card relative cursor-pointer select-none overflow-hidden rounded-[20px] border border-sage/20 bg-[color-mix(in_srgb,var(--mist)_56%,var(--surface))] transition-[transform,background-color,border-color,box-shadow] duration-[120ms] hover:border-sage/35 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sage-deep)] sm:rounded-[24px]',
-              breathPulseActive ? 'hero-focus-card--breath-active' : '',
-              breathPulseActive && prefersReduced ? 'hero-focus-card--breath-static' : '',
-            ]
-              .filter(Boolean)
-              .join(' ')}
+            aria-labelledby="hero-focus-heading"
+            className="hero-focus-card relative overflow-hidden rounded-[20px] border border-sage/20 bg-[color-mix(in_srgb,var(--mist)_56%,var(--surface))] sm:rounded-[24px]"
           >
-            {breathPulseActive && !prefersReduced && (
-              <span
-                aria-hidden="true"
-                className="hero-breath-glow"
-                style={{
-                  animationIterationCount:
-                    BREATH_PULSE_REPEAT === Infinity ? 'infinite' : BREATH_PULSE_REPEAT,
-                }}
-              />
-            )}
-
             <div className="hero-focus-grid">
               <div className="hero-focus-content">
                 <p className="hero-focus-eyebrow zen-label">Điều nhỏ cho lúc này</p>
 
-                <h2
-                  id="hero-focus-heading"
-                  className="hero-focus-title font-serif-zen font-medium text-ink"
-                >
-                  Trở về hơi thở
+                <h2 id="hero-focus-heading" className="hero-focus-title-wrap">
+                  <button
+                    type="button"
+                    onClick={handleActivateHeroBreathing}
+                    className="hero-focus-title-btn group font-serif-zen font-medium text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sage-deep)]"
+                  >
+                    <span>Trở về hơi thở</span>
+                    <ArrowRight
+                      className="h-4 w-4 shrink-0 text-sage-deep transition-transform duration-200 group-hover:translate-x-0.5 sm:h-[18px] sm:w-[18px]"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
+                  </button>
                 </h2>
 
                 <p className="hero-focus-desc text-ink-soft">

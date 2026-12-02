@@ -859,36 +859,62 @@ export const MindGardenTreeCover: React.FC<MindGardenTreeCoverProps> = ({
         aria-label="Cổng đá Vườn Tâm — bấm để vào thăm vườn tâm"
         className="relative flex h-[310px] w-full cursor-pointer select-none items-center justify-center overflow-visible rounded-[28px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sage-deep)] sm:h-[365px] md:h-[410px]"
       >
-        {/* Multi-axis soft feathering so all edges of the ink illustration melt seamlessly into the page surface */}
+        {/* Multi-axis soft feathering + optical edge blur so the illustration melts seamlessly into var(--paper) */}
         <div
           style={{
             WebkitMaskImage:
-              'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.72) 7%, black 18%, black 78%, rgba(0,0,0,0.52) 89%, transparent 96%)',
+              'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.08) 5%, rgba(0,0,0,0.34) 11%, rgba(0,0,0,0.72) 18%, rgba(0,0,0,0.95) 26%, black 34%, black 68%, rgba(0,0,0,0.88) 76%, rgba(0,0,0,0.56) 84%, rgba(0,0,0,0.22) 90%, rgba(0,0,0,0.04) 94%, transparent 97%)',
             maskImage:
-              'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.72) 7%, black 18%, black 78%, rgba(0,0,0,0.52) 89%, transparent 96%)',
+              'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.08) 5%, rgba(0,0,0,0.34) 11%, rgba(0,0,0,0.72) 18%, rgba(0,0,0,0.95) 26%, black 34%, black 68%, rgba(0,0,0,0.88) 76%, rgba(0,0,0,0.56) 84%, rgba(0,0,0,0.22) 90%, rgba(0,0,0,0.04) 94%, transparent 97%)',
           }}
           className="pointer-events-none flex h-full items-center justify-center"
         >
           <div
             style={{
               WebkitMaskImage:
-                'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.75) 8%, black 19%, black 83%, rgba(0,0,0,0.65) 92%, transparent 99%)',
+                'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.08) 5%, rgba(0,0,0,0.34) 12%, rgba(0,0,0,0.74) 20%, black 29%, black 75%, rgba(0,0,0,0.72) 84%, rgba(0,0,0,0.32) 91%, rgba(0,0,0,0.07) 96%, transparent 100%)',
               maskImage:
-                'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.75) 8%, black 19%, black 83%, rgba(0,0,0,0.65) 92%, transparent 99%)',
+                'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.08) 5%, rgba(0,0,0,0.34) 12%, rgba(0,0,0,0.74) 20%, black 29%, black 75%, rgba(0,0,0,0.72) 84%, rgba(0,0,0,0.32) 91%, rgba(0,0,0,0.07) 96%, transparent 100%)',
             }}
-            className="flex h-full items-center justify-center"
+            className="relative flex h-full items-center justify-center"
           >
+            {/* Soft blurred halo copy creates a natural watercolor border blur around the outer perimeter */}
+            <img
+              src={GATEWAY_IMAGE_SRC}
+              alt=""
+              aria-hidden="true"
+              draggable={false}
+              style={{
+                WebkitMaskImage:
+                  'radial-gradient(ellipse 50% 49% at 50% 48%, rgba(0,0,0,0.85) 45%, rgba(0,0,0,0.45) 72%, rgba(0,0,0,0) 98%)',
+                maskImage:
+                  'radial-gradient(ellipse 50% 49% at 50% 48%, rgba(0,0,0,0.85) 45%, rgba(0,0,0,0.45) 72%, rgba(0,0,0,0) 98%)',
+              }}
+              className="pointer-events-none absolute inset-0 mx-auto h-full w-auto max-w-full scale-[1.03] select-none object-contain opacity-65 blur-[11px] transition-[filter,opacity] duration-500 dark:opacity-45 dark:brightness-[0.82]"
+            />
+
+            {/* Crisp center illustration fading smoothly into the blurred halo */}
             <img
               src={GATEWAY_IMAGE_SRC}
               alt="Cổng vòm đá phủ dây leo xanh dẫn vào Vườn Tâm"
               draggable={false}
               style={{
                 WebkitMaskImage:
-                  'radial-gradient(ellipse 49% 48% at 51% 48%, rgba(0,0,0,1) 52%, rgba(0,0,0,0.66) 76%, rgba(0,0,0,0) 99%)',
+                  'radial-gradient(ellipse 47% 46% at 50% 48%, rgba(0,0,0,1) 36%, rgba(0,0,0,0.84) 56%, rgba(0,0,0,0.48) 74%, rgba(0,0,0,0.14) 88%, rgba(0,0,0,0) 98%)',
                 maskImage:
-                  'radial-gradient(ellipse 49% 48% at 51% 48%, rgba(0,0,0,1) 52%, rgba(0,0,0,0.66) 76%, rgba(0,0,0,0) 99%)',
+                  'radial-gradient(ellipse 47% 46% at 50% 48%, rgba(0,0,0,1) 36%, rgba(0,0,0,0.84) 56%, rgba(0,0,0,0.48) 74%, rgba(0,0,0,0.14) 88%, rgba(0,0,0,0) 98%)',
               }}
-              className="mx-auto h-full w-auto max-w-full select-none object-contain transition-[filter,opacity] duration-500 dark:opacity-88 dark:brightness-[0.84] dark:contrast-[1.06]"
+              className="relative z-[1] mx-auto h-full w-auto max-w-full select-none object-contain transition-[filter,opacity] duration-500 dark:opacity-88 dark:brightness-[0.84] dark:contrast-[1.06]"
+            />
+
+            {/* Soft paper-color radial vignette ensures zero tonal seam against the page background */}
+            <div
+              aria-hidden="true"
+              style={{
+                background:
+                  'radial-gradient(ellipse 48% 47% at 50% 48%, rgba(0,0,0,0) 48%, color-mix(in srgb, var(--paper) 40%, transparent) 72%, color-mix(in srgb, var(--paper) 86%, transparent) 89%, var(--paper) 99%)',
+              }}
+              className="pointer-events-none absolute inset-0 z-[2]"
             />
           </div>
         </div>

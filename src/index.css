@@ -456,16 +456,53 @@
     margin-bottom: 8px;
   }
 
-  .hero-focus-title {
+  .hero-focus-title-wrap {
+    margin: 0;
     min-width: 0;
-    font-size: clamp(24px, 6.2vw, 32px);
     line-height: 1.15;
-    text-wrap: balance;
+  }
+
+  .hero-focus-title-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    max-width: 100%;
+    min-height: 44px;
+    padding: 0.375rem 0.95rem 0.375rem 1.05rem;
+    border-radius: 9999px;
+    border: 1px solid color-mix(in srgb, var(--sage) 30%, transparent);
+    background-image: var(--glass-secondary-bg);
+    box-shadow: var(--glass-secondary-shadow);
+    backdrop-filter: blur(12px) saturate(135%);
+    -webkit-backdrop-filter: blur(12px) saturate(135%);
+    font-size: clamp(1.1875rem, 5vw, 1.625rem);
+    line-height: 1.18;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-image 220ms ease,
+      border-color 220ms ease,
+      box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .hero-focus-title-btn:hover {
+    border-color: color-mix(in srgb, var(--sage) 52%, transparent);
+    background-image: var(--glass-secondary-bg-hover);
+    box-shadow: var(--glass-secondary-shadow-hover);
+    transform: translateY(-1px);
+  }
+
+  .hero-focus-title-btn:active {
+    transform: translateY(1px) scale(0.985);
+    box-shadow: var(--glass-secondary-shadow);
   }
 
   @media (max-width: 360px) {
-    .hero-focus-title {
-      font-size: 22px;
+    .hero-focus-title-btn {
+      font-size: 1.125rem;
+      padding: 0.3125rem 0.85rem 0.3125rem 0.95rem;
     }
   }
 
@@ -544,9 +581,11 @@
       margin-bottom: 10px;
     }
 
-    .hero-focus-title {
-      font-size: 2.25rem;
+    .hero-focus-title-btn {
+      padding: 0.45rem 1.25rem 0.45rem 1.35rem;
+      font-size: 1.875rem;
       line-height: 1.16;
+      gap: 0.55rem;
     }
 
     .hero-focus-desc {
@@ -805,19 +844,7 @@
   animation: sealFadeIn 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-@keyframes nowClockBreathe {
-  0%, 100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.015);
-  }
-}
 
-.animate-clock-breathe {
-  animation: nowClockBreathe 6s ease-in-out infinite;
-  will-change: transform;
-}
 
 @keyframes welcomeOrbitSpin {
   0% {
@@ -1248,93 +1275,4 @@
   will-change: transform, opacity;
 }
 
-@keyframes heroBreathPulse {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.6);
-  }
-  44% {
-    opacity: 0.42;
-    transform: translate(-50%, -50%) scale(1.1);
-  }
-  56% {
-    opacity: 0.42;
-    transform: translate(-50%, -50%) scale(1.1);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.6);
-  }
-}
 
-.hero-breath-glow {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 115%;
-  height: 165%;
-  border-radius: 9999px;
-  pointer-events: none;
-  z-index: 0;
-  background: radial-gradient(
-    circle at center,
-    rgba(255, 243, 196, 0.96) 0%,
-    rgba(255, 233, 160, 0.72) 42%,
-    rgba(255, 233, 160, 0) 74%
-  );
-  animation-name: heroBreathPulse;
-  animation-duration: 4.5s;
-  animation-timing-function: ease-in-out;
-  animation-iteration-count: infinite;
-  will-change: transform, opacity;
-}
-
-.dark .hero-breath-glow {
-  background: radial-gradient(
-    circle at center,
-    rgba(255, 243, 196, 0.36) 0%,
-    rgba(255, 233, 160, 0.2) 44%,
-    rgba(255, 233, 160, 0) 74%
-  );
-}
-
-.hero-focus-card--breath-static {
-  background-color: color-mix(in srgb, #fff3c4 38%, color-mix(in srgb, var(--mist) 56%, var(--surface)));
-  border-color: color-mix(in srgb, #e5c66c 72%, var(--sage));
-}
-
-.dark .hero-focus-card--breath-static {
-  background-color: color-mix(in srgb, #ffe9a0 9%, color-mix(in srgb, var(--mist) 56%, var(--surface)));
-  border-color: rgba(255, 233, 160, 0.38);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-breath-glow {
-    display: none;
-  }
-
-  .hero-focus-card--breath-active {
-    background-color: color-mix(in srgb, #fff3c4 38%, color-mix(in srgb, var(--mist) 56%, var(--surface)));
-    border-color: color-mix(in srgb, #e5c66c 72%, var(--sage));
-  }
-
-  .dark .hero-focus-card--breath-active {
-    background-color: color-mix(in srgb, #ffe9a0 9%, color-mix(in srgb, var(--mist) 56%, var(--surface)));
-    border-color: rgba(255, 233, 160, 0.38);
-  }
-}
-
-.reduced-motion .hero-breath-glow {
-  display: none;
-}
-
-.reduced-motion .hero-focus-card--breath-active {
-  background-color: color-mix(in srgb, #fff3c4 38%, color-mix(in srgb, var(--mist) 56%, var(--surface)));
-  border-color: color-mix(in srgb, #e5c66c 72%, var(--sage));
-}
-
-.dark.reduced-motion .hero-focus-card--breath-active,
-.reduced-motion .dark .hero-focus-card--breath-active {
-  background-color: color-mix(in srgb, #ffe9a0 9%, color-mix(in srgb, var(--mist) 56%, var(--surface)));
-  border-color: rgba(255, 233, 160, 0.38);
-}
