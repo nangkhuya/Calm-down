@@ -45,6 +45,7 @@ interface OneSutraPageContextValue {
   isActive: boolean;
   isMinimized: boolean;
   isMiniPlayerTucked: boolean;
+  isPaused: boolean;
   selectedSourceId: string;
   allSources: readonly OneSutraSource[];
   customSources: readonly OneSutraSource[];
@@ -70,6 +71,9 @@ interface OneSutraPageContextValue {
   minimizeSession: () => void;
   tuckMiniPlayer: () => void;
   untuckMiniPlayer: () => void;
+  pauseSession: () => void;
+  resumeSession: () => void;
+  togglePauseSession: () => void;
   expandSession: () => void;
   closeSession: () => void;
   retryEmbed: () => void;
@@ -161,6 +165,7 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const [isMiniPlayerTucked, setIsMiniPlayerTucked] = useState(
     () => restoredOneSutra?.isMiniPlayerTucked ?? false
   );
+  const [isPaused, setIsPaused] = useState(() => restoredOneSutra?.isPaused ?? false);
   const [selectedSourceId, setSelectedSourceId] = useState<string>(() => {
     if (restoredOneSutra?.selectedSourceId) {
       return getOneSutraSourceById(restoredOneSutra.selectedSourceId, [
@@ -187,6 +192,7 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
       isActive,
       isMinimized,
       isMiniPlayerTucked,
+      isPaused,
       selectedSourceId,
       selectedMode,
     });
@@ -289,7 +295,7 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
 
   // 10s iframe load timeout fallback
   useEffect(() => {
-    if (!isActive || embedCheckState !== 'ready' || iframeLoaded || iframeError) {
+    if (!isActive || isPaused || embedCheckState !== 'ready' || iframeLoaded || iframeError) {
       return;
     }
 
@@ -298,7 +304,7 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
     }, ONE_SUTRA_PAGE_CONFIG.embedLoadTimeoutMs);
 
     return () => window.clearTimeout(timer);
-  }, [isActive, embedCheckState, iframeLoaded, iframeError]);
+  }, [isActive, isPaused, embedCheckState, iframeLoaded, iframeError]);
 
   const registerInlineSlot = useCallback((el: HTMLElement | null) => {
     setInlineSlotEl((prev) => (prev === el ? prev : el));
@@ -321,6 +327,7 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
     setIsActive(false);
     setIsMinimized(false);
     setIsMiniPlayerTucked(false);
+    setIsPaused(false);
     setEmbedCheckState('idle');
     setIframeLoaded(false);
     setIframeError(false);
@@ -343,6 +350,11 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
       if (isActive && selectedMode === mode) {
         setIsMinimized(false);
         setIsMiniPlayerTucked(false);
+        if (isPaused) {
+          setIsPaused(false);
+          setIframeLoaded(false);
+          setIframeError(false);
+        }
         return;
       }
 
@@ -353,9 +365,10 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
       setIsActive(true);
       setIsMinimized(false);
       setIsMiniPlayerTucked(false);
+      setIsPaused(false);
       audioBridgeRef.current?.onModeSelected?.(mode);
     },
-    [activeSource, isActive, selectedMode]
+    [activeSource, isActive, isPaused, selectedMode]
   );
 
   const switchMode = useCallback(
@@ -365,6 +378,7 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
       setSelectedMode(nextMode);
       setRememberedMode(nextMode);
       writeStoredMode(nextMode);
+      setIsPaused(false);
       setRetryNonce((prev) => prev + 1);
       audioBridgeRef.current?.onModeSelected?.(nextMode);
     },
@@ -375,6 +389,7 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
     (source: OneSutraSource) => {
       setSelectedSourceId(source.id);
       writeStoredSourceId(source.id);
+      setIsPaused(false);
 
       if (!getOneSutraSourceUrl(source, selectedMode)) {
         const fallbackMode: OneSutraMode = selectedMode === 'read' ? 'listen' : 'read';
@@ -405,6 +420,7 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
 
       setSelectedSourceId(built.source.id);
       writeStoredSourceId(built.source.id);
+      setIsPaused(false);
 
       if (!getOneSutraSourceUrl(built.source, selectedMode)) {
         const fallbackMode: OneSutraMode = selectedMode === 'read' ? 'listen' : 'read';
@@ -434,6 +450,7 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
         const fallbackSource = ONE_SUTRA_SOURCES[0];
         setSelectedSourceId(fallbackSource.id);
         writeStoredSourceId(fallbackSource.id);
+        setIsPaused(false);
 
         if (!getOneSutraSourceUrl(fallbackSource, selectedMode)) {
           const fallbackMode: OneSutraMode = selectedMode === 'read' ? 'listen' : 'read';
@@ -466,16 +483,43 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
     setIsMiniPlayerTucked(false);
   }, []);
 
+  const pauseSession = useCallback(() => {
+    if (!isActive) return;
+    setIsPaused(true);
+  }, [isActive]);
+
+  const resumeSession = useCallback(() => {
+    if (!isActive) return;
+    setIsPaused(false);
+    setIframeLoaded(false);
+    setIframeError(false);
+  }, [isActive]);
+
+  const togglePauseSession = useCallback(() => {
+    if (!isActive) return;
+    if (isPaused) {
+      resumeSession();
+    } else {
+      pauseSession();
+    }
+  }, [isActive, isPaused, pauseSession, resumeSession]);
+
   const expandSession = useCallback(() => {
     if (!isActive) return;
     setIsMinimized(false);
     setIsMiniPlayerTucked(false);
+    if (isPaused) {
+      setIsPaused(false);
+      setIframeLoaded(false);
+      setIframeError(false);
+    }
     if (!isOnSutraTab) {
       navigate('/sanctuary?tab=sutra');
     }
-  }, [isActive, isOnSutraTab, navigate]);
+  }, [isActive, isOnSutraTab, isPaused, navigate]);
 
   const retryEmbed = useCallback(() => {
+    setIsPaused(false);
     setRetryNonce((prev) => prev + 1);
   }, []);
 
@@ -492,6 +536,7 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
       isActive,
       isMinimized,
       isMiniPlayerTucked,
+      isPaused,
       selectedSourceId,
       allSources,
       customSources,
@@ -517,6 +562,9 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
       minimizeSession,
       tuckMiniPlayer,
       untuckMiniPlayer,
+      pauseSession,
+      resumeSession,
+      togglePauseSession,
       expandSession,
       closeSession,
       retryEmbed,
@@ -527,6 +575,7 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
       isActive,
       isMinimized,
       isMiniPlayerTucked,
+      isPaused,
       selectedSourceId,
       allSources,
       customSources,
@@ -552,6 +601,9 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
       minimizeSession,
       tuckMiniPlayer,
       untuckMiniPlayer,
+      pauseSession,
+      resumeSession,
+      togglePauseSession,
       expandSession,
       closeSession,
       retryEmbed,

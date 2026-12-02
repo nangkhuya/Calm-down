@@ -9,6 +9,8 @@ import {
   Loader2,
   Maximize2,
   Minimize2,
+  Pause,
+  Play,
   Plus,
   RotateCw,
   X,
@@ -51,6 +53,7 @@ export const OneSutraSessionHost: React.FC = () => {
     isActive,
     isMinimized,
     isMiniPlayerTucked,
+    isPaused,
     allSources,
     activeSource,
     selectedMode,
@@ -67,6 +70,7 @@ export const OneSutraSessionHost: React.FC = () => {
     minimizeSession,
     tuckMiniPlayer,
     untuckMiniPlayer,
+    togglePauseSession,
     expandSession,
     closeSession,
     retryEmbed,
@@ -174,7 +178,7 @@ export const OneSutraSessionHost: React.FC = () => {
     (embedCheckState === 'ready' && !iframeLoaded && !iframeError);
 
   const showFallbackCard = embedCheckState === 'blocked' || iframeError;
-  const shouldMountIframe = embedCheckState === 'ready' && !iframeError;
+  const shouldMountIframe = embedCheckState === 'ready' && !iframeError && !isPaused;
 
   const ActiveModeIcon = selectedMode === 'read' ? BookOpen : Headphones;
 
@@ -408,11 +412,19 @@ export const OneSutraSessionHost: React.FC = () => {
           onClick={untuckMiniPlayer}
           style={{ bottom: miniBottomCss }}
           aria-label={copy.controls.peekExpandAria}
-          title={`${copy.modalTitle} · ${copy.modes[selectedMode].label}`}
+          title={
+            isPaused
+              ? `${copy.modalTitle} · ${copy.modes[selectedMode].label} (${copy.controls.pausedHint})`
+              : `${copy.modalTitle} · ${copy.modes[selectedMode].label}`
+          }
           className="fixed right-0 z-[45] inline-flex h-11 cursor-pointer items-center gap-1 rounded-l-full border border-r-0 border-sage/35 bg-surface/94 pl-2 pr-1.5 text-ink shadow-[0_10px_26px_-8px_rgba(43,42,38,0.28)] backdrop-blur-xl transition-transform duration-200 hover:-translate-x-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sage-deep)] dark:border-white/15 dark:shadow-[0_12px_28px_-8px_rgba(0,0,0,0.65)]"
         >
           <ChevronLeft className="h-3.5 w-3.5 text-ink-soft" strokeWidth={1.8} aria-hidden="true" />
-          <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-sage/30 bg-mist/70 text-sage-deep dark:bg-white/10">
+          <span
+            className={`inline-flex h-7 w-7 items-center justify-center rounded-full border border-sage/30 bg-mist/70 text-sage-deep dark:bg-white/10 ${
+              isPaused ? 'opacity-65' : ''
+            }`}
+          >
             <ActiveModeIcon className="h-3.5 w-3.5" strokeWidth={1.7} aria-hidden="true" />
           </span>
         </button>
@@ -440,6 +452,25 @@ export const OneSutraSessionHost: React.FC = () => {
               <span className="whitespace-nowrap">
                 {copy.controls.expand} · {copy.modes[selectedMode].label}
               </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={togglePauseSession}
+              aria-pressed={isPaused}
+              aria-label={isPaused ? copy.controls.resume : copy.controls.pause}
+              title={isPaused ? copy.controls.resume : copy.controls.pause}
+              className={`inline-flex min-h-[38px] min-w-[36px] cursor-pointer items-center justify-center rounded-full transition-colors sm:min-h-[40px] sm:min-w-[38px] ${
+                isPaused
+                  ? 'bg-sage/15 text-sage-deep hover:bg-sage/25 dark:bg-white/12'
+                  : 'text-ink-soft hover:bg-black/5 hover:text-ink dark:hover:bg-white/10'
+              }`}
+            >
+              {isPaused ? (
+                <Play className="h-4 w-4 translate-x-[0.5px]" strokeWidth={1.75} aria-hidden="true" />
+              ) : (
+                <Pause className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              )}
             </button>
 
             <button

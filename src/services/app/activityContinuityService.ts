@@ -35,6 +35,7 @@ export interface OneSutraContinuitySnapshot {
   isActive: boolean;
   isMinimized: boolean;
   isMiniPlayerTucked: boolean;
+  isPaused?: boolean;
   selectedSourceId: string;
   selectedMode: 'read' | 'listen';
 }
