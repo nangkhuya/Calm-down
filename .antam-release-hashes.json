@@ -1,5 +1,5 @@
 {
-  "lastUpdatedAt": "2026-12-02T10:27:03.270Z",
+  "lastUpdatedAt": "2026-12-02T10:40:27.050Z",
   "autoChanges": [
     {
       "id": "auto-1796125049664-0-e73942",
@@ -462,6 +462,55 @@
       "summary": "Cập nhật SanctuaryPage.",
       "date": "02/12/2026",
       "level": "patch"
+    },
+    {
+      "id": "auto-1796207760843-0-8b21cf",
+      "area": "Bình yên",
+      "summary": "Cập nhật SanctuaryPage.",
+      "date": "02/12/2026",
+      "level": "patch"
+    },
+    {
+      "id": "auto-1796207915048-0-7d058b",
+      "area": "Hệ thống",
+      "summary": "Cập nhật embedCheck.",
+      "date": "02/12/2026",
+      "level": "patch"
+    },
+    {
+      "id": "auto-1796207915048-1-636d43",
+      "area": "Ứng dụng",
+      "summary": "Cập nhật oneSutraPageConfig, vi-VN.",
+      "date": "02/12/2026",
+      "level": "patch"
+    },
+    {
+      "id": "auto-1796207940027-0-5d020b",
+      "area": "Bình yên",
+      "summary": "Bổ sung OneSutraInlineView.",
+      "date": "02/12/2026",
+      "level": "minor"
+    },
+    {
+      "id": "auto-1796208015023-0-4156d2",
+      "area": "Ứng dụng",
+      "summary": "Cập nhật App, globalSearch.",
+      "date": "02/12/2026",
+      "level": "patch"
+    },
+    {
+      "id": "auto-1796208015023-1-b4b5e7",
+      "area": "Bình yên",
+      "summary": "Cập nhật SanctuaryPage; tinh gọn OneSutraPageModal.",
+      "date": "02/12/2026",
+      "level": "patch"
+    },
+    {
+      "id": "auto-1796208027050-0-1ac850",
+      "area": "Ứng dụng",
+      "summary": "Tinh gọn useOneSutraPage.",
+      "date": "02/12/2026",
+      "level": "patch"
     }
   ],
   "fileHashes": {
@@ -477,10 +526,10 @@
     "server/middleware/rate-limit.ts": "c3a8488b07f7",
     "server/middleware/validation.ts": "f3c5272220a8",
     "server/routes/ai.ts": "ff6dd0cac920",
-    "server/routes/embedCheck.ts": "93aa09d6d811",
+    "server/routes/embedCheck.ts": "0d5eb679ee13",
     "server/services/gemini.ts": "25bb576e791a",
     "server/services/safety.ts": "ea437490039f",
-    "src/App.tsx": "131ed040dc82",
+    "src/App.tsx": "b61ebb198fbf",
     "src/components/FeedbackWidget.tsx": "868b0742dbb0",
     "src/components/artwork/Cairn.tsx": "8bb9d5751d1a",
     "src/components/artwork/Enso.tsx": "b7e01a663563",
@@ -515,7 +564,7 @@
     "src/components/search/GlobalSearchBar.tsx": "18b2d191a38f",
     "src/components/welcome/WelcomeScreen.tsx": "9d469746fe7a",
     "src/config/mindfulnessBellConfig.ts": "e57a458d63e5",
-    "src/config/oneSutraPageConfig.ts": "3d3f31a995bf",
+    "src/config/oneSutraPageConfig.ts": "a3b1976b7764",
     "src/config/safetyConfig.ts": "a92480a858b9",
     "src/config/themeConfig.ts": "dbce3cba3c51",
     "src/data/dailyMindfulness.ts": "d111d9954966",
@@ -525,13 +574,12 @@
     "src/hooks/useAppUpdate.tsx": "998ff3a0fe0f",
     "src/hooks/useMindfulnessBell.tsx": "8c45c5e7ee37",
     "src/hooks/useNarrationSettings.ts": "0d565888fcfb",
-    "src/hooks/useOneSutraPage.tsx": "2f5176cf2904",
     "src/hooks/useOnlineStatus.ts": "8829d034155b",
     "src/hooks/usePWAInstall.ts": "d877eb8e385f",
     "src/hooks/usePreferences.tsx": "0613d62b832c",
     "src/hooks/useReminders.tsx": "24544b807c7e",
     "src/hooks/useWelcome.tsx": "9048c5c8ed6d",
-    "src/i18n/vi-VN.ts": "ec6851cdb104",
+    "src/i18n/vi-VN.ts": "71abb1c53069",
     "src/index.css": "d5f430850242",
     "src/main.tsx": "30d02ee59cb6",
     "src/modules/ai-companion/CompanionPage.tsx": "71036763a91e",
@@ -558,8 +606,8 @@
     "src/modules/reminders/notificationService.ts": "11adfd484d18",
     "src/modules/reminders/reminderEngine.ts": "6e88c17107e9",
     "src/modules/reminders/reminderSoundService.ts": "cd9fb7afd3de",
-    "src/modules/sanctuary/OneSutraPageModal.tsx": "97687d39a545",
-    "src/modules/sanctuary/SanctuaryPage.tsx": "5ee3f25ad9cb",
+    "src/modules/sanctuary/OneSutraInlineView.tsx": "0ab83bde1410",
+    "src/modules/sanctuary/SanctuaryPage.tsx": "32aca986fc8e",
     "src/modules/sanctuary/koi-pond/KoiPondEngine.ts": "7e16d15c0c0b",
     "src/modules/sanctuary/koi-pond/KoiPondView.tsx": "8f768629edb5",
     "src/modules/sanctuary/koi-pond/koiAudio.ts": "fd9698382bd3",
@@ -643,7 +691,7 @@
     "src/services/privacy/exportService.ts": "69ee605f9f58",
     "src/services/privacy/journalExportService.ts": "948618d4c716",
     "src/services/privacy/pinLockService.ts": "6f73e512c4c0",
-    "src/services/search/globalSearch.ts": "6a2c96d2b9ad",
+    "src/services/search/globalSearch.ts": "9c8e10dcd250",
     "src/services/search/localRecordsSearch.ts": "58da34f7ca09",
     "src/services/storage/db.ts": "b07b18db4cee",
     "src/services/storage/mindfulnessJournalStorage.ts": "611e60503228",

@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import {
+  ALLOWED_ONE_SUTRA_DOMAINS,
   ALLOWED_ONE_SUTRA_URLS,
   ONE_SUTRA_PAGE_CONFIG,
 } from '../../src/config/oneSutraPageConfig.ts';
@@ -24,10 +25,9 @@ const embedCheckLimiter = createRateLimiter({
 });
 
 const ALLOWLIST_SET = new Set<string>(ALLOWED_ONE_SUTRA_URLS);
-const ALLOWED_REDIRECT_HOSTS = new Set<string>([
-  ONE_SUTRA_PAGE_CONFIG.domain,
-  `www.${ONE_SUTRA_PAGE_CONFIG.domain}`,
-]);
+const ALLOWED_REDIRECT_HOSTS = new Set<string>(
+  ALLOWED_ONE_SUTRA_DOMAINS.flatMap((domain) => [domain, `www.${domain}`])
+);
 
 const embedCache = new Map<string, CacheEntry>();
 

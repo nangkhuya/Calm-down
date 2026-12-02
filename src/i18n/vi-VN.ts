@@ -145,6 +145,9 @@ export const VI_COPY = {
       modalTitle: 'Một trang kinh',
       modalSubtitle: 'Dừng lại một chút. Bạn muốn đọc hay lắng nghe?',
       modalFootnotePrefix: 'Nội dung từ ',
+      sourceMenuLabel: 'Chọn nguồn đọc và nghe',
+      sourceMenuTitle: 'Nguồn nội dung',
+      sourceUnavailableHint: 'Nguồn này hiện chưa hỗ trợ chế độ này.',
       lastChoiceHint: 'Gợi ý lần trước',
       modes: {
         read: {

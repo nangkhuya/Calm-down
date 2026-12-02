@@ -1,7 +1,7 @@
 // Auto-maintained by scripts/releaseSnapshotSync.ts during Vite dev/build.
 import type { AppChangeEntry } from './appReleaseNotes.ts';
 
-export const RELEASE_SNAPSHOT_LAST_UPDATED_AT = "2026-12-02T10:27:03.270Z";
+export const RELEASE_SNAPSHOT_LAST_UPDATED_AT = "2026-12-02T10:40:27.050Z";
 
 export const AUTO_RELEASE_CHANGES: readonly AppChangeEntry[] = [
   {
@@ -463,6 +463,55 @@ export const AUTO_RELEASE_CHANGES: readonly AppChangeEntry[] = [
     "id": "auto-1796207223270-0-9d4181",
     "area": "Bình yên",
     "summary": "Cập nhật SanctuaryPage.",
+    "date": "02/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796207760843-0-8b21cf",
+    "area": "Bình yên",
+    "summary": "Cập nhật SanctuaryPage.",
+    "date": "02/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796207915048-0-7d058b",
+    "area": "Hệ thống",
+    "summary": "Cập nhật embedCheck.",
+    "date": "02/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796207915048-1-636d43",
+    "area": "Ứng dụng",
+    "summary": "Cập nhật oneSutraPageConfig, vi-VN.",
+    "date": "02/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796207940027-0-5d020b",
+    "area": "Bình yên",
+    "summary": "Bổ sung OneSutraInlineView.",
+    "date": "02/12/2026",
+    "level": "minor"
+  },
+  {
+    "id": "auto-1796208015023-0-4156d2",
+    "area": "Ứng dụng",
+    "summary": "Cập nhật App, globalSearch.",
+    "date": "02/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796208015023-1-b4b5e7",
+    "area": "Bình yên",
+    "summary": "Cập nhật SanctuaryPage; tinh gọn OneSutraPageModal.",
+    "date": "02/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796208027050-0-1ac850",
+    "area": "Ứng dụng",
+    "summary": "Tinh gọn useOneSutraPage.",
     "date": "02/12/2026",
     "level": "patch"
   }

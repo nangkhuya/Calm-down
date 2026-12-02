@@ -205,6 +205,15 @@ function buildStaticDocuments(): SearchDocument[] {
       popularity: 93,
     },
     {
+      id: 'page-one-sutra',
+      category: 'Bình yên',
+      title: 'Một trang kinh · Đọc & Nghe',
+      subtitle: VI_COPY.sanctuary.oneSutraPage.modalSubtitle,
+      keywords: ['1 trang kinh', 'mot trang kinh', 'doc kinh', 'nghe kinh', 'nhuvaytoinghe'],
+      action: { kind: 'route', to: '/sanctuary?tab=sutra' },
+      popularity: 89,
+    },
+    {
       id: 'page-koi',
       category: 'Bình yên',
       title: 'Hồ Koi tĩnh lặng',
