@@ -3,8 +3,10 @@ import test from 'node:test';
 import {
   computeResumeIframeState,
   controlIframeMedia,
+  isSameOriginProxyErrorDocument,
   resolveClientSutraProxyUrl,
   resolveEffectiveIframeUrl,
+  resolveVerifiedProxyFrameUrl,
   shouldKeepIframeMounted,
   supportsSameOriginMediaBridge,
   SUTRA_FRAME_PROXY_PREFIX,
@@ -147,4 +149,43 @@ test('controlIframeMedia invokes synchronous bridge pause/resume and posts fallb
     { type: 'antam:sutra-pause' },
     { type: 'antam:sutra-resume' },
   ]);
+});
+
+test('resolveVerifiedProxyFrameUrl returns proxy path only when explicitly verified by backend', () => {
+  assert.equal(resolveVerifiedProxyFrameUrl(null), null);
+  assert.equal(resolveVerifiedProxyFrameUrl({ embeddable: 'unknown' }), null);
+  assert.equal(resolveVerifiedProxyFrameUrl({ embeddable: false, frameUrl: `${SUTRA_FRAME_PROXY_PREFIX}/` }), null);
+  assert.equal(resolveVerifiedProxyFrameUrl({ embeddable: true, frameUrl: 'https://evil.example/' }), null);
+  assert.equal(
+    resolveVerifiedProxyFrameUrl({ embeddable: true, frameUrl: `${SUTRA_FRAME_PROXY_PREFIX}/` }),
+    `${SUTRA_FRAME_PROXY_PREFIX}/`
+  );
+});
+
+test('isSameOriginProxyErrorDocument detects Vercel 404, proxy errors, and app-shell fallbacks', () => {
+  assert.equal(isSameOriginProxyErrorDocument(null), false);
+  assert.equal(
+    isSameOriginProxyErrorDocument({
+      title: '404: This page could not be found.',
+      body: { innerText: "This page doesn't exist\n404 NOT_FOUND\nhkg1::wjqsb" },
+      getElementById: () => null,
+    } as unknown as Document),
+    true
+  );
+  assert.equal(
+    isSameOriginProxyErrorDocument({
+      title: 'AN TÂM — Một khoảng lặng dành cho tâm trí',
+      body: { innerText: 'AN TÂM' },
+      getElementById: (id: string) => (id === 'root' ? {} : null),
+    } as unknown as Document),
+    true
+  );
+  assert.equal(
+    isSameOriginProxyErrorDocument({
+      title: 'Như Vậy Tôi Nghe — Thư viện Kinh điển',
+      body: { innerText: 'Kinh Trung Bộ · Đọc và nghe kinh' },
+      getElementById: () => null,
+    } as unknown as Document),
+    false
+  );
 });

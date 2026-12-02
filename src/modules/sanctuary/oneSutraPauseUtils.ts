@@ -44,6 +44,40 @@ export function supportsSameOriginMediaBridge(effectiveIframeUrl: string): boole
   return effectiveIframeUrl.startsWith(SUTRA_FRAME_PROXY_PREFIX);
 }
 
+export function resolveVerifiedProxyFrameUrl(
+  payload: { embeddable?: boolean | 'unknown'; frameUrl?: string } | null | undefined
+): string | null {
+  if (!payload || payload.embeddable === false) {
+    return null;
+  }
+  if (
+    typeof payload.frameUrl === 'string' &&
+    payload.frameUrl.startsWith(SUTRA_FRAME_PROXY_PREFIX)
+  ) {
+    return payload.frameUrl;
+  }
+  return null;
+}
+
+export function isSameOriginProxyErrorDocument(doc: Document | null | undefined): boolean {
+  if (!doc) return false;
+  try {
+    const title = (doc.title ?? '').trim();
+    if (title.includes('AN TÂM') && doc.getElementById('root')) {
+      return true;
+    }
+    const text = (doc.body?.innerText ?? doc.body?.textContent ?? '').slice(0, 1500);
+    if (!text) return false;
+    return (
+      /404\s*NOT_FOUND/i.test(text) ||
+      /UPSTREAM_UNAVAILABLE|UPSTREAM_REDIRECT_FAILED|METHOD_NOT_ALLOWED/.test(text) ||
+      (/This page doesn['’]t exist/i.test(text) && /404|NOT_FOUND/i.test(text))
+    );
+  } catch {
+    return false;
+  }
+}
+
 export function shouldKeepIframeMounted(options: {
   embedCheckState: SutraEmbedCheckState;
   iframeError: boolean;

@@ -30,8 +30,8 @@ import {
   computeResumeIframeState,
   resolveClientSutraProxyUrl,
   resolveEffectiveIframeUrl,
+  resolveVerifiedProxyFrameUrl,
   supportsSameOriginMediaBridge,
-  SUTRA_FRAME_PROXY_PREFIX,
 } from '../modules/sanctuary/oneSutraPauseUtils.ts';
 import { useMindfulnessBellDeferral } from './useMindfulnessBell.tsx';
 
@@ -93,6 +93,7 @@ interface OneSutraPageContextValue {
   expandSession: () => void;
   closeSession: () => void;
   retryEmbed: () => void;
+  fallbackToDirectUrl: () => void;
   markIframeLoaded: () => void;
   markIframeError: () => void;
 }
@@ -271,14 +272,16 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
     }
   }, [isActive, isMinimized, isOnSutraTab, location.pathname, location.search]);
 
-  // Probe /api/embed-check only for allowlisted built-in URLs; user-added sources mount directly with 10s fallback
+  // Probe /api/embed-check for allowlisted URLs (and proxy availability for custom nhuvaytoinghe URLs).
+  // Never assume /api/sutra-frame exists on static deployments (e.g., Vercel) unless backend confirms it.
   useEffect(() => {
     if (!isActive) return;
 
-    const clientProxyFallback = resolveClientSutraProxyUrl(currentUrl);
+    const clientProxyPath = resolveClientSutraProxyUrl(currentUrl);
+    const isAllowlisted = ALLOWED_ONE_SUTRA_URLS.includes(currentUrl);
 
-    if (!ALLOWED_ONE_SUTRA_URLS.includes(currentUrl)) {
-      setProxiedFrameUrl(clientProxyFallback);
+    if (!isAllowlisted && !clientProxyPath) {
+      setProxiedFrameUrl(null);
       setIframeLoaded(false);
       setIframeError(false);
       setEmbedCheckState('ready');
@@ -291,12 +294,13 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
       controller.abort();
     }, ONE_SUTRA_PAGE_CONFIG.embedCheckTimeoutMs);
 
-    setProxiedFrameUrl(clientProxyFallback);
+    setProxiedFrameUrl(null);
     setEmbedCheckState('checking');
     setIframeLoaded(false);
     setIframeError(false);
 
-    const checkUrl = `${ONE_SUTRA_PAGE_CONFIG.embedCheckEndpoint}?url=${encodeURIComponent(currentUrl)}&frame=1`;
+    const probeTargetUrl = isAllowlisted ? currentUrl : ONE_SUTRA_PAGE_CONFIG.urls.read;
+    const checkUrl = `${ONE_SUTRA_PAGE_CONFIG.embedCheckEndpoint}?url=${encodeURIComponent(probeTargetUrl)}&frame=1`;
 
     fetch(checkUrl, {
       method: 'GET',
@@ -304,27 +308,27 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
       signal: controller.signal,
     })
       .then(async (resp) => {
-        if (!resp.ok) return { embeddable: 'unknown' as const };
+        if (!resp.ok) return null;
+        const contentType = (resp.headers.get('content-type') ?? '').toLowerCase();
+        if (!contentType.includes('application/json')) return null;
         return (await resp.json()) as { embeddable?: boolean | 'unknown'; frameUrl?: string };
       })
       .then((data) => {
         if (cancelled) return;
-        if (data?.embeddable === false) {
+        if (isAllowlisted && data?.embeddable === false) {
           setProxiedFrameUrl(null);
           setEmbedCheckState('blocked');
-        } else {
-          const nextFrameUrl =
-            typeof data?.frameUrl === 'string' &&
-            data.frameUrl.startsWith(SUTRA_FRAME_PROXY_PREFIX)
-              ? data.frameUrl
-              : clientProxyFallback;
-          setProxiedFrameUrl(nextFrameUrl);
-          setEmbedCheckState('ready');
+          return;
         }
+        const verifiedProxy = resolveVerifiedProxyFrameUrl(data);
+        setProxiedFrameUrl(
+          verifiedProxy ? (isAllowlisted ? verifiedProxy : clientProxyPath) : null
+        );
+        setEmbedCheckState('ready');
       })
       .catch(() => {
         if (cancelled) return;
-        setProxiedFrameUrl(clientProxyFallback);
+        setProxiedFrameUrl(null);
         setEmbedCheckState('ready');
       })
       .finally(() => {
@@ -610,6 +614,12 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
     setRetryNonce((prev) => prev + 1);
   }, []);
 
+  const fallbackToDirectUrl = useCallback(() => {
+    setProxiedFrameUrl(null);
+    setIframeLoaded(false);
+    setIframeError(false);
+  }, []);
+
   const markIframeLoaded = useCallback(() => {
     setIframeLoaded(true);
   }, []);
@@ -658,6 +668,7 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
       expandSession,
       closeSession,
       retryEmbed,
+      fallbackToDirectUrl,
       markIframeLoaded,
       markIframeError,
     }),
@@ -700,6 +711,7 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
       expandSession,
       closeSession,
       retryEmbed,
+      fallbackToDirectUrl,
       markIframeLoaded,
       markIframeError,
     ]

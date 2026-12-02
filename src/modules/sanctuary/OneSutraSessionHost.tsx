@@ -26,6 +26,7 @@ import { OneSutraAddSourceModal } from './OneSutraAddSourceModal.tsx';
 import { SourceMenuDropdown } from './OneSutraSourceMenu.tsx';
 import {
   controlIframeMedia,
+  isSameOriginProxyErrorDocument,
   shouldKeepIframeMounted,
 } from './oneSutraPauseUtils.ts';
 
@@ -81,6 +82,7 @@ export const OneSutraSessionHost: React.FC = () => {
     expandSession,
     closeSession,
     retryEmbed,
+    fallbackToDirectUrl,
     markIframeLoaded,
     markIframeError,
   } = useOneSutraPage();
@@ -370,6 +372,13 @@ export const OneSutraSessionHost: React.FC = () => {
               allow="autoplay; fullscreen; clipboard-write"
               sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-presentation"
               onLoad={() => {
+                if (
+                  supportsLiveMediaPause &&
+                  isSameOriginProxyErrorDocument(iframeRef.current?.contentDocument)
+                ) {
+                  fallbackToDirectUrl();
+                  return;
+                }
                 markIframeLoaded();
                 if (isPaused) {
                   controlIframeMedia(iframeRef.current, 'pause');
