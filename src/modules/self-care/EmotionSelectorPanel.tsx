@@ -155,7 +155,7 @@ export const EmotionSelectorPanel: React.FC<EmotionSelectorPanelProps> = ({
     return () => media.removeEventListener('change', handleChange);
   }, []);
 
-  const prefersReduced = preferences.reducedMotion || osReducedMotion;
+  const prefersReduced = preferences.reducedOtherMotion || osReducedMotion;
   const { isMobile, isTablet, isDesktop, isLandscape } = useViewportState();
 
   const [undoStack, setUndoStack] = useState<UndoSnapshot[]>([]);

@@ -53,7 +53,7 @@ export const ReminderBanner: React.FC = () => {
   const { settings: narrationSettings } = useNarrationSettings();
 
   const prefersReduced =
-    preferences.reducedMotion ||
+    preferences.reducedOtherMotion ||
     (typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 

@@ -19,6 +19,7 @@ export const DEFAULT_PREFERENCES: AppPreferences = {
   id: 'user-prefs',
   theme: DEFAULT_THEME,
   reducedMotion: true,
+  reducedOtherMotion: false,
   largeText: false,
   masterVolume: 0.75,
   aiNoticeAccepted: false,
@@ -186,6 +187,8 @@ export async function getPreferences(): Promise<AppPreferences> {
       ...DEFAULT_PREFERENCES,
       ...stored,
       theme: normalizeThemePreference(stored.theme),
+      reducedMotion: stored.reducedMotion ?? DEFAULT_PREFERENCES.reducedMotion,
+      reducedOtherMotion: Boolean(stored.reducedOtherMotion),
       largeText: Boolean(stored.largeText),
     };
   }

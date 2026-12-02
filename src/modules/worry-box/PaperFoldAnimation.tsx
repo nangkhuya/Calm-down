@@ -15,7 +15,7 @@ export const PaperFoldAnimation: React.FC<PaperFoldAnimationProps> = ({
   const [stage, setStage] = useState<'creasing' | 'origami' | 'into_box' | 'closed'>('creasing');
 
   const prefersReduced =
-    preferences.reducedMotion ||
+    preferences.reducedOtherMotion ||
     (typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 

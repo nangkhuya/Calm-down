@@ -145,7 +145,7 @@ export const PracticeDockGrid: React.FC<PracticeDockGridProps> = ({
     return () => media.removeEventListener('change', handleChange);
   }, []);
 
-  const reducedMotion = preferences.reducedMotion || osReducedMotion;
+  const reducedMotion = preferences.reducedOtherMotion || osReducedMotion;
 
   const mouseX = useMotionValue(Infinity);
   const mouseY = useMotionValue(Infinity);

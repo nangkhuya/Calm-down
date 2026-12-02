@@ -63,7 +63,7 @@ export const PreferencesProvider: React.FC<{ children: React.ReactNode }> = ({ c
       writeThemePreferenceMirror(normalizedTheme);
 
       const root = document.documentElement;
-      if (prefs.reducedMotion) {
+      if (prefs.reducedOtherMotion) {
         root.classList.add('reduced-motion');
       } else {
         root.classList.remove('reduced-motion');

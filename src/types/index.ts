@@ -45,6 +45,7 @@ export interface AppPreferences {
   id: 'user-prefs';
   theme: ThemePreference;
   reducedMotion: boolean;
+  reducedOtherMotion: boolean;
   largeText: boolean;
   masterVolume: number;
   aiNoticeAccepted: boolean;

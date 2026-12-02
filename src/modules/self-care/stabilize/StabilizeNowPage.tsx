@@ -93,7 +93,7 @@ export const StabilizeNowPage: React.FC = () => {
   const [showSafetyPlanGentleReminder, setShowSafetyPlanGentleReminder] = useState(false);
 
   const prefersReduced =
-    preferences.reducedMotion ||
+    preferences.reducedOtherMotion ||
     (typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 

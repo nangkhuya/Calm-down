@@ -34,7 +34,7 @@ export const GlobalSearchBar: React.FC = () => {
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const prefersReduced =
-    preferences.reducedMotion ||
+    preferences.reducedOtherMotion ||
     (typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 

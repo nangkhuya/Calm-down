@@ -58,8 +58,8 @@ export const CompanionPage: React.FC = () => {
   const bottomRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: preferences.reducedMotion ? 'auto' : 'smooth' });
-  }, [messages, isSending, preferences.reducedMotion]);
+    bottomRef.current?.scrollIntoView({ behavior: preferences.reducedOtherMotion ? 'auto' : 'smooth' });
+  }, [messages, isSending, preferences.reducedOtherMotion]);
 
   const handleAcceptNotice = () => {
     void updatePreferences({ aiNoticeAccepted: true });

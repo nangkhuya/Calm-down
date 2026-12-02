@@ -76,7 +76,7 @@ const KoiPondView: React.FC<KoiPondViewProps> = ({ onClose }) => {
     const el = containerRef.current;
     if (!el) return;
 
-    const engine = new KoiPondEngine(el, preset, preferences.reducedMotion, {
+    const engine = new KoiPondEngine(el, preset, preferences.reducedOtherMotion, {
       onModeStateUpdate: (patch) => {
         if (typeof patch.pelletsUsedInSession === 'number') {
           setPelletsUsed(patch.pelletsUsedInSession);
@@ -119,8 +119,8 @@ const KoiPondView: React.FC<KoiPondViewProps> = ({ onClose }) => {
   }, [preset]);
 
   useEffect(() => {
-    engineRef.current?.setReducedMotion(preferences.reducedMotion);
-  }, [preferences.reducedMotion]);
+    engineRef.current?.setReducedMotion(preferences.reducedOtherMotion);
+  }, [preferences.reducedOtherMotion]);
 
   useEffect(() => {
     engineRef.current?.setBreathingGuide(breathEnabled, breathCadence);

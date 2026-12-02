@@ -86,7 +86,7 @@ export const BehavioralActivationPage: React.FC = () => {
   const [taskToDelete, setTaskToDelete] = useState<BehavioralTaskEntry | null>(null);
 
   const prefersReduced =
-    preferences.reducedMotion ||
+    preferences.reducedOtherMotion ||
     (typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 

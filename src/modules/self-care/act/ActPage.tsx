@@ -66,7 +66,7 @@ export const ActPage: React.FC = () => {
   const [logToDelete, setLogToDelete] = useState<ActDefusionLog | null>(null);
 
   const prefersReduced =
-    preferences.reducedMotion ||
+    preferences.reducedOtherMotion ||
     (typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 

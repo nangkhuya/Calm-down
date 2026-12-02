@@ -153,7 +153,7 @@ export const PrivacyPage: React.FC = () => {
   const widgetContemplation =
     MN10_CONTEMPLATIONS[widgetMn10Index] ?? MN10_CONTEMPLATIONS[0];
   const prefersReduced =
-    preferences.reducedMotion ||
+    preferences.reducedOtherMotion ||
     (typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
@@ -938,10 +938,10 @@ export const PrivacyPage: React.FC = () => {
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-hairline pb-4">
               <div>
                 <label htmlFor="reduced-motion-toggle" className="block text-sm font-medium text-ink">
-                  Giảm chuyển động (Reduced Motion)
+                  Giảm chuyển động chuyển trang
                 </label>
                 <p className="text-xs text-ink-soft">
-                  Thu gọn hiệu ứng gấp giấy, cuộn chữ và chuyển cảnh để tạo cảm giác tĩnh hơn.
+                  Thu gọn hiệu ứng lật trang khi chuyển qua lại giữa các trang, giữ chuyển cảnh nhẹ nhàng và mượt mà.
                 </p>
               </div>
               <button
@@ -949,8 +949,35 @@ export const PrivacyPage: React.FC = () => {
                 type="button"
                 role="switch"
                 aria-checked={preferences.reducedMotion}
-                aria-label="Giảm chuyển động"
+                aria-label="Giảm chuyển động chuyển trang"
                 onClick={() => void updatePreferences({ reducedMotion: !preferences.reducedMotion })}
+                className="zen-switch"
+              >
+                <span className="zen-switch-thumb" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-hairline pb-4">
+              <div>
+                <label
+                  htmlFor="reduced-other-motion-toggle"
+                  className="block text-sm font-medium text-ink"
+                >
+                  Giảm chuyển động khác trong ứng dụng
+                </label>
+                <p className="text-xs text-ink-soft">
+                  Thu gọn hiệu ứng vòng tròn thở, Vườn Tâm, hồ cá Koi, gấp giấy và các hoạt ảnh khác.
+                </p>
+              </div>
+              <button
+                id="reduced-other-motion-toggle"
+                type="button"
+                role="switch"
+                aria-checked={preferences.reducedOtherMotion}
+                aria-label="Giảm chuyển động khác trong ứng dụng"
+                onClick={() =>
+                  void updatePreferences({ reducedOtherMotion: !preferences.reducedOtherMotion })
+                }
                 className="zen-switch"
               >
                 <span className="zen-switch-thumb" aria-hidden="true" />

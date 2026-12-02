@@ -135,7 +135,7 @@ export const NowClock: React.FC<NowClockProps> = ({ className = '' }) => {
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   });
 
-  const reducedMotion = preferences.reducedMotion || osReducedMotion;
+  const reducedMotion = preferences.reducedOtherMotion || osReducedMotion;
 
   const initialAngles = useMemo(
     () => computeClockState(new Date(), reducedMotion),

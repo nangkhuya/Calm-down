@@ -11,7 +11,7 @@ export const MindfulnessBellPopup: React.FC = () => {
   const { popupOpen, popupAudioLocked, closePopup } = useMindfulnessBell();
 
   const prefersReduced =
-    preferences.reducedMotion ||
+    preferences.reducedOtherMotion ||
     (typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 

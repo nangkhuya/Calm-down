@@ -57,7 +57,7 @@ export const RemindersQuickBell: React.FC<RemindersQuickBellProps> = ({
   const [drawerHeight, setDrawerHeight] = useState(0);
 
   const prefersReduced =
-    preferences.reducedMotion ||
+    preferences.reducedOtherMotion ||
     (typeof window !== 'undefined' &&
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches);

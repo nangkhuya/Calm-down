@@ -181,12 +181,12 @@ export const SanctuaryPage: React.FC = () => {
     const cardEl = idx >= 0 ? cardRefs.current[idx] : document.getElementById(`sanctuary-track-${trackParam}`);
     if (cardEl) {
       cardEl.scrollIntoView({
-        behavior: preferences.reducedMotion ? 'auto' : 'smooth',
+        behavior: preferences.reducedOtherMotion ? 'auto' : 'smooth',
         block: 'nearest',
         inline: 'center',
       });
     }
-  }, [trackParam, sanctuaryTab, preferences.reducedMotion]);
+  }, [trackParam, sanctuaryTab, preferences.reducedOtherMotion]);
 
   useEffect(() => {
     const engine = new SanctuaryAudioEngine(VI_COPY.sanctuary.tracks, preferences.masterVolume);
@@ -393,7 +393,7 @@ export const SanctuaryPage: React.FC = () => {
   };
 
   const prefersReduced =
-    preferences.reducedMotion ||
+    preferences.reducedOtherMotion ||
     (typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 

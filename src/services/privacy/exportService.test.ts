@@ -13,6 +13,7 @@ test('buildExportBundle creates structured bundle without internal preference ke
       id: 'user-prefs',
       theme: 'dark',
       reducedMotion: false,
+      reducedOtherMotion: false,
       largeText: false,
       masterVolume: 0.75,
       aiNoticeAccepted: true,

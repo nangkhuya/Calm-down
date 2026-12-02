@@ -67,7 +67,7 @@ export const BookPageTransition: React.FC<{ children: React.ReactNode }> = ({
 
     if (prefersReduced) {
       setActiveTurn(null);
-      setHasNavigated(false);
+      setHasNavigated(true);
       return;
     }
 
@@ -99,11 +99,17 @@ export const BookPageTransition: React.FC<{ children: React.ReactNode }> = ({
     }, PAGE_TURN_DURATION_MS);
   }, [location.pathname, navigationType, prefersReduced]);
 
+  const contentTransitionClass = !hasNavigated
+    ? ''
+    : prefersReduced
+      ? 'book-page-gentle-enter'
+      : 'book-page-content-reveal';
+
   return (
     <>
       <div
-        key={`${location.pathname}-${turnCounterRef.current}`}
-        className={!prefersReduced && hasNavigated ? 'book-page-content-reveal' : ''}
+        key={location.pathname}
+        className={contentTransitionClass}
       >
         {children}
       </div>

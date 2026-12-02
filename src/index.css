@@ -697,7 +697,9 @@
   }
 }
 
-.reduced-motion *, .reduced-motion *::before, .reduced-motion *::after {
+.reduced-motion *:not(.book-page-gentle-enter):not(.book-page-leaf):not(.book-page-ambient-shadow):not(.book-page-content-reveal),
+.reduced-motion *::before,
+.reduced-motion *::after {
   animation-duration: 0.01ms !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
@@ -1022,8 +1024,22 @@
   will-change: transform, opacity;
 }
 
+@keyframes bookPageGentleEnter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 .book-page-content-reveal {
   animation: bookPageSoftReveal 640ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.book-page-gentle-enter {
+  animation: bookPageGentleEnter 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: opacity;
 }
 
 @keyframes mn10SealProgressSweep {

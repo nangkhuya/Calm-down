@@ -123,7 +123,7 @@ export const MindGardenSection: React.FC = () => {
   const isDark = resolvedTheme === 'dark';
 
   const prefersReduced =
-    preferences.reducedMotion ||
+    preferences.reducedOtherMotion ||
     (typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 

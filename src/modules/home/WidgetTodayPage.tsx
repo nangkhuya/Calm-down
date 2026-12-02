@@ -28,7 +28,7 @@ export const WidgetTodayPage: React.FC = () => {
   const [mn10Index, setMn10Index] = useState(0);
 
   const prefersReduced =
-    preferences.reducedMotion ||
+    preferences.reducedOtherMotion ||
     (typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 

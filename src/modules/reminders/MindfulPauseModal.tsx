@@ -32,7 +32,7 @@ export const MindfulPauseModal: React.FC = () => {
   const [running, setRunning] = useState(false);
 
   const prefersReduced =
-    preferences.reducedMotion ||
+    preferences.reducedOtherMotion ||
     (typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
