@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -71,6 +72,7 @@ export interface BookshelfNoteModalProps {
   ) => Promise<void>;
   onDeleteNote: (noteId: string) => Promise<void>;
   onClose: () => void;
+  prefersReduced?: boolean;
 }
 
 const ReadOnlyBlockList: React.FC<{
@@ -207,7 +209,11 @@ export const BookshelfNoteModal: React.FC<BookshelfNoteModalProps> = ({
   onUpdateNote,
   onDeleteNote,
   onClose,
+  prefersReduced,
 }) => {
+  const osReducedMotion = useReducedMotion();
+  const shouldReduceMotion = Boolean(prefersReduced || osReducedMotion);
+
   const [innerMode, setInnerMode] = useState<'create' | 'view' | 'edit'>(mode);
   const [title, setTitle] = useState('');
   const [blocks, setBlocks] = useState<BookshelfBlock[]>([createEmptyBlock()]);
@@ -221,14 +227,34 @@ export const BookshelfNoteModal: React.FC<BookshelfNoteModalProps> = ({
   const [exportStatusHint, setExportStatusHint] = useState<string | null>(null);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [leafTurnCycle, setLeafTurnCycle] = useState(0);
 
   const appearanceSectionRef = useRef<HTMLDivElement | null>(null);
   const exportMenuRef = useRef<HTMLDivElement | null>(null);
   const limitNoticeTimerRef = useRef<number | null>(null);
   const draftTimerRef = useRef<number | null>(null);
+  const prevOpenNoteRef = useRef<{ open: boolean; noteId: string | null }>({
+    open: false,
+    noteId: null,
+  });
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      prevOpenNoteRef.current = { open: false, noteId: null };
+      return;
+    }
+
+    const currentNoteId = note?.id ?? null;
+    const isFreshBookOpen =
+      mode === 'view' &&
+      currentNoteId !== null &&
+      (!prevOpenNoteRef.current.open || prevOpenNoteRef.current.noteId !== currentNoteId);
+    prevOpenNoteRef.current = { open: true, noteId: currentNoteId };
+
+    if (isFreshBookOpen) {
+      setLeafTurnCycle((c) => c + 1);
+    }
+
     setInnerMode(mode);
     setExportMenuOpen(false);
     setExportStatusHint(null);
@@ -355,7 +381,7 @@ export const BookshelfNoteModal: React.FC<BookshelfNoteModalProps> = ({
     }, 3600);
   };
 
-  if (!open || typeof document === 'undefined') return null;
+  if (typeof document === 'undefined') return null;
 
   const isFormMode = innerMode === 'create' || innerMode === 'edit';
   const canSave = totalLetters <= MAX_BOOKSHELF_NOTE_LETTERS && !isSaving;
@@ -446,30 +472,66 @@ export const BookshelfNoteModal: React.FC<BookshelfNoteModalProps> = ({
   const activeColorInPresets = BOOKSHELF_PASTEL_COLORS.some(
     (c) => c.hex.toLowerCase() === color.toLowerCase()
   );
+  const animateBookOpen = innerMode === 'view' && !shouldReduceMotion;
 
   return createPortal(
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={
-        innerMode === 'create'
-          ? 'Thêm ghi chú mới lên kệ'
-          : note?.title || 'Ghi chú trên kệ sách'
-      }
-      className="fixed inset-0 z-[75] flex items-end justify-center bg-[var(--backdrop-scrim)] backdrop-blur-[2px] sm:items-center sm:p-4"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) {
-          onClose();
-        }
-      }}
-    >
-      <div className="relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-3xl border border-hairline bg-surface text-ink shadow-[0_24px_60px_-14px_rgba(25,22,16,0.38)] dark:border-white/15 dark:shadow-[0_24px_60px_-14px_rgba(0,0,0,0.75)] sm:max-h-[88dvh] sm:max-w-xl sm:rounded-3xl">
-        {/* Top subtle spine color accent bar */}
-        <div
-          aria-hidden="true"
-          style={{ backgroundColor: color }}
-          className="h-1.5 w-full shrink-0 transition-colors"
-        />
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          key="bookshelf-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label={
+            innerMode === 'create'
+              ? 'Thêm ghi chú mới lên kệ'
+              : note?.title || 'Ghi chú trên kệ sách'
+          }
+          initial={shouldReduceMotion ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={shouldReduceMotion ? undefined : { opacity: 0 }}
+          transition={{ duration: shouldReduceMotion ? 0 : 0.2 }}
+          style={{ perspective: 1500 }}
+          className="fixed inset-0 z-[75] flex items-end justify-center bg-[var(--backdrop-scrim)] backdrop-blur-[2px] sm:items-center sm:p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              onClose();
+            }
+          }}
+        >
+          <motion.div
+            key={animateBookOpen ? `book-open-${note?.id ?? 'view'}-${leafTurnCycle}` : 'book-sheet'}
+            initial={
+              shouldReduceMotion
+                ? false
+                : animateBookOpen
+                  ? { opacity: 0.3, rotateY: -20, scale: 0.94, y: 14 }
+                  : { opacity: 0, y: 18 }
+            }
+            animate={{ opacity: 1, rotateY: 0, scale: 1, y: 0 }}
+            exit={
+              shouldReduceMotion
+                ? undefined
+                : animateBookOpen
+                  ? { opacity: 0, rotateY: -10, scale: 0.96, y: 8 }
+                  : { opacity: 0, y: 14 }
+            }
+            transition={{
+              duration: shouldReduceMotion ? 0 : animateBookOpen ? 0.44 : 0.24,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+            style={
+              animateBookOpen
+                ? { transformOrigin: 'left center', transformStyle: 'preserve-3d' }
+                : undefined
+            }
+            className="relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-3xl border border-hairline bg-surface text-ink shadow-[0_24px_60px_-14px_rgba(25,22,16,0.38)] dark:border-white/15 dark:shadow-[0_24px_60px_-14px_rgba(0,0,0,0.75)] sm:max-h-[88dvh] sm:max-w-xl sm:rounded-3xl"
+          >
+            {/* Top subtle spine color accent bar */}
+            <div
+              aria-hidden="true"
+              style={{ backgroundColor: color }}
+              className="h-1.5 w-full shrink-0 transition-colors"
+            />
 
         {/* Mobile bottom-sheet drag handle */}
         <div aria-hidden="true" className="flex justify-center pt-2.5 sm:hidden">
@@ -745,14 +807,118 @@ export const BookshelfNoteModal: React.FC<BookshelfNoteModalProps> = ({
               </div>
             </>
           ) : (
-            /* View Mode */
+            /* View Mode — open book reading page with tactile leaf-turn reveal */
             <div className="space-y-4">
               {note && (
-                <div className="rounded-2xl border border-hairline bg-paper/55 px-4 py-4 dark:bg-white/[0.02]">
-                  <ReadOnlyBlockList
-                    blocks={note.content}
-                    onToggleChecklist={handleToggleViewChecklist}
+                <div
+                  style={{ perspective: 1400 }}
+                  className="relative overflow-hidden rounded-2xl border border-hairline bg-paper/75 px-5 py-4 shadow-[inset_10px_0_20px_-14px_rgba(43,42,38,0.22)] dark:bg-white/[0.03] dark:shadow-[inset_10px_0_20px_-14px_rgba(0,0,0,0.65)]"
+                >
+                  {/* Subtle inner spine gutter crease */}
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-black/[0.06] to-transparent dark:from-black/30"
                   />
+
+                  {/* Revealed book page content */}
+                  <motion.div
+                    key={`page-content-${note.id}-${leafTurnCycle}`}
+                    initial={
+                      shouldReduceMotion || leafTurnCycle === 0
+                        ? false
+                        : { opacity: 0, x: 8 }
+                    }
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{
+                      duration: shouldReduceMotion ? 0 : 0.36,
+                      delay: shouldReduceMotion || leafTurnCycle === 0 ? 0 : 0.18,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                  >
+                    <ReadOnlyBlockList
+                      blocks={note.content}
+                      onToggleChecklist={handleToggleViewChecklist}
+                    />
+                  </motion.div>
+
+                  {/* Book Leaf Turn overlays (inner parchment leaf + outer book cover turning open to the left) */}
+                  {!shouldReduceMotion && leafTurnCycle > 0 && (
+                    <div
+                      key={`leaf-turn-stage-${note.id}-${leafTurnCycle}`}
+                      aria-hidden="true"
+                      style={{ perspective: 1400 }}
+                      className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl"
+                    >
+                      {/* Sweeping soft page shadow across the text page */}
+                      <motion.div
+                        initial={{ opacity: 0.28, x: '0%' }}
+                        animate={{ opacity: 0, x: '-55%' }}
+                        transition={{ duration: 0.56, ease: [0.28, 0.08, 0.22, 1] }}
+                        className="absolute inset-0 bg-gradient-to-r from-black/25 via-black/10 to-transparent"
+                      />
+
+                      {/* Inner parchment paper leaf turning slightly behind the cover */}
+                      <motion.div
+                        initial={{ rotateY: -3, opacity: 0.94 }}
+                        animate={{
+                          rotateY: -104,
+                          opacity: [0.94, 0.9, 0.55, 0],
+                        }}
+                        transition={{
+                          duration: 0.56,
+                          delay: 0.08,
+                          times: [0, 0.48, 0.82, 1],
+                          ease: [0.3, 0.06, 0.22, 1],
+                        }}
+                        style={{
+                          transformOrigin: 'left center',
+                          transformStyle: 'preserve-3d',
+                        }}
+                        className="absolute inset-0 rounded-2xl border-r border-black/15 bg-surface shadow-[10px_0_24px_-8px_rgba(35,30,24,0.22)] dark:border-white/15 dark:bg-[#2C2A23]"
+                      >
+                        <div className="h-full w-full bg-gradient-to-r from-black/[0.06] via-transparent to-black/[0.04]" />
+                      </motion.div>
+
+                      {/* Outer book cover leaf tinted with the book's own color, icon & title */}
+                      <motion.div
+                        initial={{ rotateY: 0, opacity: 1 }}
+                        animate={{
+                          rotateY: -112,
+                          opacity: [1, 0.98, 0.65, 0],
+                        }}
+                        transition={{
+                          duration: 0.6,
+                          times: [0, 0.45, 0.8, 1],
+                          ease: [0.32, 0.04, 0.22, 1],
+                        }}
+                        style={{
+                          transformOrigin: 'left center',
+                          transformStyle: 'preserve-3d',
+                          backgroundColor: color,
+                          color: previewInk,
+                        }}
+                        className="absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-2xl border border-black/15 px-6 text-center shadow-[12px_0_28px_-6px_rgba(32,26,18,0.28)]"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-black/15 to-transparent"
+                        />
+                        <span
+                          aria-hidden="true"
+                          className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-current/25 bg-white/15"
+                        >
+                          <BookshelfIconGlyph
+                            iconId={icon}
+                            color={previewInk}
+                            sizeClass="h-5 w-5 text-lg"
+                          />
+                        </span>
+                        <span className="line-clamp-2 max-w-[240px] font-serif-zen text-lg font-semibold leading-snug opacity-90">
+                          {title || 'Ghi chú nhỏ'}
+                        </span>
+                      </motion.div>
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -954,8 +1120,10 @@ export const BookshelfNoteModal: React.FC<BookshelfNoteModalProps> = ({
             </div>
           )}
         </div>
-      </div>
-    </div>,
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>,
     document.body
   );
 };

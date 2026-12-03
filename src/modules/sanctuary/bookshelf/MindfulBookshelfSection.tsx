@@ -973,6 +973,7 @@ export const MindfulBookshelfSection: React.FC<MindfulBookshelfSectionProps> = (
         onUpdateNote={handleUpdateNote}
         onDeleteNote={handleDeleteNote}
         onClose={() => setModalState((prev) => ({ ...prev, open: false }))}
+        prefersReduced={prefersReduced}
       />
     </section>
   );
