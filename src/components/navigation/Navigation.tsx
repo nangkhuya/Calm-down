@@ -204,25 +204,25 @@ export const TopNavigation: React.FC = () => {
           <span>{VI_COPY.brand.name}</span>
         </Link>
 
-        {/* Desktop Floating Pill Navigation */}
+        {/* Desktop Navigation */}
         <div className="hidden shrink-0 items-center gap-2 lg:flex">
           <nav
             ref={navRef}
             aria-label="Điều hướng chính"
-            className="relative flex shrink-0 items-center gap-0.5 rounded-full border border-[#2B2A26]/8 bg-[#FDFBF7]/95 px-1.5 py-1 text-[13.5px] shadow-[0_10px_26px_-10px_rgba(43,42,38,0.18),0_2px_6px_-2px_rgba(43,42,38,0.06)] fresh:border-[#0F1C2E]/10 fresh:bg-[#F7FAFC]/95 fresh:shadow-[0_10px_26px_-10px_rgba(15,28,46,0.14),0_2px_6px_-2px_rgba(15,28,46,0.05)] dark:border-white/10 dark:bg-[#2B2923]/95 dark:shadow-[0_10px_26px_-10px_rgba(0,0,0,0.48)] xl:gap-1 xl:px-2 xl:text-sm"
+            className="relative flex shrink-0 items-center gap-1 text-[13.5px] xl:gap-2 xl:text-sm"
           >
-            {/* Sliding elevated active tab highlight + bottom crimson underline */}
+            {/* Sliding bottom crimson underline for active tab */}
             <span
               aria-hidden="true"
               style={{
                 width: `${indicator.width}px`,
                 transform: `translate3d(${indicator.left}px, 0, 0)`,
               }}
-              className={`pointer-events-none absolute inset-y-1 left-0 z-0 rounded-xl bg-white shadow-[0_3px_10px_-3px_rgba(43,42,38,0.12),0_1px_2px_rgba(43,42,38,0.05)] transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] fresh:bg-white fresh:shadow-[0_3px_10px_-3px_rgba(15,28,46,0.12),0_1px_2px_rgba(15,28,46,0.05)] dark:bg-[#38352E] dark:shadow-[0_3px_10px_-3px_rgba(0,0,0,0.38)] ${
+              className={`pointer-events-none absolute inset-y-0 left-0 z-0 transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 indicator.visible ? 'opacity-100' : 'opacity-0'
               }`}
             >
-              <span className="absolute bottom-0 left-1 right-1 h-[3px] rounded-full bg-[var(--seal)]" />
+              <span className="absolute bottom-0.5 left-2 right-2 h-[2.5px] rounded-full bg-[var(--seal)]" />
             </span>
 
             {PRIMARY_NAV_LINKS.map((item) => {
@@ -242,7 +242,7 @@ export const TopNavigation: React.FC = () => {
                       : item.label
                   }
                   className={() =>
-                    `relative z-10 inline-flex min-h-[38px] shrink-0 items-center justify-center whitespace-nowrap rounded-xl px-3 py-1.5 transition-colors duration-200 xl:px-3.5 ${
+                    `relative z-10 inline-flex min-h-[38px] shrink-0 items-center justify-center whitespace-nowrap px-2.5 py-1.5 transition-colors duration-200 xl:px-3 ${
                       isItemActive
                         ? 'font-medium text-seal-text'
                         : 'font-normal text-ink-soft hover:text-ink'
@@ -653,7 +653,7 @@ export const TabletSidebarNavigation: React.FC = () => {
         </button>
       </div>
 
-      {/* Danh sách điều hướng với hiệu ứng thẻ nổi & vạch đỏ son */}
+      {/* Danh sách điều hướng với vạch đỏ son */}
       <nav
         ref={navRef}
         aria-label="Điều hướng chính trên máy tính bảng"
@@ -665,12 +665,12 @@ export const TabletSidebarNavigation: React.FC = () => {
             height: `${indicator.height}px`,
             transform: `translate3d(0, ${indicator.top}px, 0)`,
           }}
-          className={`pointer-events-none absolute inset-x-2.5 top-0 z-0 rounded-2xl bg-white shadow-[0_6px_18px_-6px_rgba(43,42,38,0.14),0_1px_3px_rgba(43,42,38,0.06)] transition-[transform,height,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] fresh:bg-white fresh:shadow-[0_6px_18px_-6px_rgba(15,28,46,0.12),0_1px_3px_rgba(15,28,46,0.05)] dark:bg-[#38352E] dark:shadow-[0_6px_18px_-6px_rgba(0,0,0,0.44)] ${
+          className={`pointer-events-none absolute inset-x-2.5 top-0 z-0 transition-[transform,height,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             indicator.visible ? 'opacity-100' : 'opacity-0'
           }`}
         >
           <span
-            className={`absolute bottom-0 h-[3px] rounded-full bg-[var(--seal)] ${
+            className={`absolute bottom-0.5 h-[2.5px] rounded-full bg-[var(--seal)] ${
               collapsed ? 'left-2.5 right-2.5' : 'left-3.5 right-3.5'
             }`}
           />
@@ -686,12 +686,12 @@ export const TabletSidebarNavigation: React.FC = () => {
           title={collapsed ? VI_COPY.nav.home : undefined}
           aria-label={VI_COPY.nav.home}
           className={() =>
-            `relative z-10 flex min-h-[44px] items-center rounded-2xl transition-colors duration-200 ${
+            `relative z-10 flex min-h-[44px] items-center transition-colors duration-200 ${
               collapsed ? 'justify-center px-0 py-2.5' : 'gap-3 px-3.5 py-2.5'
             } ${
               activeRoute === '/'
                 ? 'font-medium text-seal-text'
-                : 'font-normal text-ink-soft hover:bg-paper/65 hover:text-ink'
+                : 'font-normal text-ink-soft hover:text-ink'
             }`
           }
         >
@@ -726,12 +726,12 @@ export const TabletSidebarNavigation: React.FC = () => {
                   : item.label
               }
               className={() =>
-                `relative z-10 flex min-h-[44px] items-center rounded-2xl transition-colors duration-200 ${
+                `relative z-10 flex min-h-[44px] items-center transition-colors duration-200 ${
                   collapsed ? 'justify-center px-0 py-2.5' : 'gap-3 px-3.5 py-2.5'
                 } ${
                   isItemActive
                     ? 'font-medium text-seal-text'
-                    : 'font-normal text-ink-soft hover:bg-paper/65 hover:text-ink'
+                    : 'font-normal text-ink-soft hover:text-ink'
                 }`
               }
             >
@@ -771,12 +771,12 @@ export const TabletSidebarNavigation: React.FC = () => {
           onClick={() => void handleSidebarShare()}
           title={collapsed ? (shareCopied ? 'Đã sao chép link' : 'Share') : undefined}
           aria-label="Chia sẻ liên kết ứng dụng AN TÂM"
-          className={`relative z-10 flex min-h-[44px] w-full cursor-pointer items-center rounded-2xl transition-colors duration-200 ${
+          className={`relative z-10 flex min-h-[44px] w-full cursor-pointer items-center transition-colors duration-200 ${
             collapsed ? 'justify-center px-0 py-2.5' : 'gap-3 px-3.5 py-2.5'
           } ${
             shareCopied
-              ? 'bg-mist/50 font-medium text-sage-deep'
-              : 'font-normal text-ink-soft hover:bg-paper/65 hover:text-ink'
+              ? 'font-medium text-sage-deep'
+              : 'font-normal text-ink-soft hover:text-ink'
           }`}
         >
           {shareCopied ? (
