@@ -676,8 +676,8 @@ export const BodyAtlasStage: React.FC<BodyAtlasStageProps> = React.memo(
 
     return (
       <div className="flex h-full flex-col justify-between rounded-2xl border border-hairline/90 bg-paper/65 p-3 sm:p-4 dark:bg-white/[0.025]">
-        {/* TOP STRIP: Dedicated, unobscured "Cận cảnh" specimen header + layer toggles */}
-        <div className="flex shrink-0 items-center justify-between gap-2.5 border-b border-hairline/75 pb-2.5">
+        {/* TOP STRIP: Enlarged, unobscured "Cận cảnh" specimen plate + stacked layer toggles */}
+        <div className="flex shrink-0 items-stretch justify-between gap-2.5 border-b border-hairline/75 pb-2.5">
           <MicroAnatomyLoupe
             part={previewPart}
             isDark={isDark}
@@ -687,19 +687,19 @@ export const BodyAtlasStage: React.FC<BodyAtlasStageProps> = React.memo(
             className="min-w-0 flex-1"
           />
 
-          <div className="flex shrink-0 flex-col gap-1">
+          <div className="flex shrink-0 flex-col justify-between gap-1.5">
             <button
               type="button"
               aria-pressed={compositeAll}
               onClick={onToggleCompositeAll}
               title="Hiện đồng thời tất cả 5 lớp giải phẫu"
-              className={`inline-flex h-[22px] min-w-[64px] cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-md border px-2 text-[10.5px] font-medium transition-colors ${
+              className={`inline-flex flex-1 min-w-[76px] cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 text-[11px] font-medium transition-colors ${
                 compositeAll
                   ? 'border-sage bg-mist/85 text-ink'
                   : 'border-hairline bg-surface text-ink-soft hover:border-sage/45 hover:text-ink'
               }`}
             >
-              <Layers className="h-3 w-3 text-sage-deep" strokeWidth={1.7} aria-hidden="true" />
+              <Layers className="h-3.5 w-3.5 text-sage-deep" strokeWidth={1.7} aria-hidden="true" />
               <span>5 lớp</span>
             </button>
             <button
@@ -707,13 +707,13 @@ export const BodyAtlasStage: React.FC<BodyAtlasStageProps> = React.memo(
               aria-pressed={showAllPins}
               onClick={onToggleShowAllPins}
               title="Hiện/ẩn toàn bộ mã số 1–32 trên cơ thể"
-              className={`inline-flex h-[22px] min-w-[64px] cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-md border px-2 text-[10.5px] font-medium transition-colors ${
+              className={`inline-flex flex-1 min-w-[76px] cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 text-[11px] font-medium transition-colors ${
                 showAllPins
                   ? 'border-sage bg-mist/85 text-ink'
                   : 'border-hairline bg-surface text-ink-soft hover:border-sage/45 hover:text-ink'
               }`}
             >
-              <Hash className="h-3 w-3 text-sage-deep" strokeWidth={1.7} aria-hidden="true" />
+              <Hash className="h-3.5 w-3.5 text-sage-deep" strokeWidth={1.7} aria-hidden="true" />
               <span>Số</span>
             </button>
           </div>

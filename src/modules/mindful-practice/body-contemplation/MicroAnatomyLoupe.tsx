@@ -63,8 +63,8 @@ export const MicroAnatomyLoupe: React.FC<MicroAnatomyLoupeProps> = React.memo(
       case 'body-hair':
         return (
           <>
-            <rect x="0" y="34" width="108" height="10" fill={c.skin} />
-            <rect x="0" y="44" width="108" height="28" fill={c.dermis} fillOpacity="0.6" />
+            <rect x="-160" y="34" width="428" height="10" fill={c.skin} />
+            <rect x="-160" y="44" width="428" height="28" fill={c.dermis} fillOpacity="0.6" />
             <path d="M 38 60 Q 42 42 52 10" stroke={c.ink} strokeWidth={part.loupeKind === 'hair' ? 3 : 1.7} fill="none" strokeLinecap="round" />
             <path d="M 56 60 Q 60 40 70 8" stroke={c.accent} strokeWidth={part.loupeKind === 'hair' ? 3.2 : 2} fill="none" strokeLinecap="round" />
             <ellipse cx="38" cy="60" rx="4" ry="5.5" fill={c.ink} fillOpacity="0.55" />
@@ -102,8 +102,8 @@ export const MicroAnatomyLoupe: React.FC<MicroAnatomyLoupeProps> = React.memo(
       case 'sebum':
         return (
           <>
-            <rect x="0" y="34" width="108" height="10" fill={c.skin} />
-            <rect x="0" y="44" width="108" height="28" fill={c.dermis} fillOpacity="0.55" />
+            <rect x="-160" y="34" width="428" height="10" fill={c.skin} />
+            <rect x="-160" y="44" width="428" height="28" fill={c.dermis} fillOpacity="0.55" />
             <path d="M 54 34 L 54 54 C 46 56 48 64 56 62 C 63 60 61 52 54 54" fill="none" stroke={part.loupeKind === 'sweat' ? c.water : c.fat} strokeWidth="2.4" />
             {[36, 54, 72].map((dx, i) => (
               <path
@@ -192,7 +192,7 @@ export const MicroAnatomyLoupe: React.FC<MicroAnatomyLoupeProps> = React.memo(
       case 'pus':
         return (
           <>
-            <rect x="0" y="38" width="108" height="34" fill={c.skin} />
+            <rect x="-160" y="38" width="428" height="34" fill={c.skin} />
             <path d="M 32 38 Q 54 18 76 38 Z" fill={c.tissue} fillOpacity="0.55" />
             <circle cx="54" cy="34" r="10" fill={c.pus} stroke={c.accent} strokeWidth="1.2" />
             <circle cx="50" cy="32" r="2.2" fill={c.bone} />
@@ -304,44 +304,25 @@ export const MicroAnatomyLoupe: React.FC<MicroAnatomyLoupeProps> = React.memo(
   };
 
   const code = String(part.id).padStart(2, '0');
-  const elementLabel = part.element === 'earth' ? 'Địa đại' : 'Thủy đại';
+  const ariaTitle = `${isPreviewing ? 'Đang rọi' : 'Cận cảnh'} ${code}. ${part.name} (${part.pali})${layerLabel ? ` · ${layerLabel}` : ''}`;
 
   if (resolvedVariant === 'header') {
     return (
-      <div className={`flex min-w-0 items-center gap-2.5 ${className}`.trim()}>
-        <div className="relative shrink-0 overflow-hidden rounded-lg border border-hairline bg-surface p-0.5 shadow-2xs">
+      <div
+        title={ariaTitle}
+        className={`min-w-0 overflow-hidden rounded-xl border border-hairline bg-surface p-1 shadow-2xs ${className}`.trim()}
+      >
+        <div className="h-[68px] w-full overflow-hidden rounded-[8px] border border-hairline/55 sm:h-[76px]">
           <svg
             viewBox="0 0 108 72"
-            aria-hidden="true"
-            className="block h-[38px] w-[57px] rounded-[5px]"
+            preserveAspectRatio="xMidYMid meet"
+            role="img"
+            aria-label={ariaTitle}
+            className="block h-full w-full overflow-visible"
           >
-            <rect width="108" height="72" fill={c.bg} />
+            <rect x="-260" y="-10" width="628" height="92" fill={c.bg} />
             {renderGlyph()}
           </svg>
-        </div>
-        <div className="min-w-0 leading-tight">
-          <div className="flex min-w-0 items-baseline gap-1.5">
-            <span className="font-mono-tabular shrink-0 text-[11px] font-semibold text-[#7D1E2E] dark:text-[#DF7A84]">
-              {code}
-            </span>
-            <span className="truncate text-[13px] font-medium text-ink">
-              {part.name}
-            </span>
-            <span className="hidden truncate text-[11px] italic text-ink-soft sm:inline">
-              {part.pali}
-            </span>
-          </div>
-          <p className="mt-0.5 truncate font-mono-tabular text-[10px] text-ink-faint">
-            <span>{isPreviewing ? 'Đang rọi' : 'Cận cảnh'}</span>
-            <span aria-hidden="true" className="mx-1">·</span>
-            <span>{elementLabel}</span>
-            {layerLabel ? (
-              <>
-                <span aria-hidden="true" className="mx-1">·</span>
-                <span>{layerLabel}</span>
-              </>
-            ) : null}
-          </p>
         </div>
       </div>
     );
