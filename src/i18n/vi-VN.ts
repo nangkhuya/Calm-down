@@ -9,10 +9,10 @@ export const VI_COPY = {
   },
   welcome: {
     title: 'An Tâm',
-    greetingPrefix: 'Xứ xở của ',
+    greetingPrefix: 'Xứ sở của ',
     greetingEmphasis: 'giây phút hiện tại',
-    greetingSuffix: ' chào đón bạn',
-    orbitPhrase: 'Xứ xở của giây phút hiện tại chào đón bạn',
+    greetingSuffix: 'chào đón bạn',
+    orbitPhrase: 'Xứ sở của giây phút hiện tại chào đón bạn',
     threeMarks: ['vô thường', 'bất toại', 'vô ngã'] as const,
     enterAction: 'Bước vào khoảng lặng',
   },

@@ -362,13 +362,15 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onEnter, onPrepare
         </h1>
 
         <p
-          className={`mx-auto mt-4 max-w-[26ch] text-center font-serif-zen text-[clamp(21px,5.6vw,26px)] font-normal leading-[1.45] text-balance text-[var(--text-secondary)] transition-opacity duration-500 sm:mt-5 ${
+          className={`mx-auto mt-4 w-full text-center font-serif-zen text-[clamp(19px,5.2vw,26px)] font-normal leading-[1.45] text-[var(--text-secondary)] transition-opacity duration-500 sm:mt-5 ${
             isUnlocking ? 'opacity-35' : 'opacity-100'
           }`}
         >
-          {VI_COPY.welcome.greetingPrefix}
-          <em className="italic text-sage-deep">{VI_COPY.welcome.greetingEmphasis}</em>
-          {VI_COPY.welcome.greetingSuffix}
+          <span className="block sm:whitespace-nowrap">
+            {VI_COPY.welcome.greetingPrefix}
+            <em className="italic text-sage-deep">{VI_COPY.welcome.greetingEmphasis}</em>
+          </span>
+          <span className="block">{VI_COPY.welcome.greetingSuffix.trim()}</span>
         </p>
       </main>
     </motion.div>
