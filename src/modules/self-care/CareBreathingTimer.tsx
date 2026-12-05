@@ -190,10 +190,10 @@ export const CareBreathingTimer: React.FC = () => {
       <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-12 md:gap-8">
         {/* Visual Breathing Orb + Ring */}
         <div className="flex flex-col items-center justify-center md:col-span-5">
-          <div className="relative flex h-[220px] w-[220px] items-center justify-center sm:h-[232px] sm:w-[232px]">
+          <div className="relative flex h-[220px] w-[220px] shrink-0 items-center justify-center sm:h-[232px] sm:w-[232px]">
             <svg
               viewBox={`0 0 ${SVG_SIZE} ${SVG_SIZE}`}
-              className="h-full w-full -rotate-90"
+              className="pointer-events-none absolute inset-0 h-full w-full -rotate-90"
               aria-hidden="true"
             >
               <circle
@@ -224,7 +224,7 @@ export const CareBreathingTimer: React.FC = () => {
               style={{
                 transform: `scale(${visualOrbScale.toFixed(4)})`,
               }}
-              className={`pointer-events-none absolute inset-4 rounded-full border border-sage/25 bg-mist/90 shadow-[inset_0_0_24px_rgba(95,122,107,0.12)] ${
+              className={`pointer-events-none absolute inset-4 rounded-full border border-sage/25 bg-mist/90 shadow-[inset_0_0_24px_rgba(95,122,107,0.12)] origin-center ${
                 isRunning || prefersReduced ? '' : 'transition-transform duration-300 ease-out'
               }`}
             >
@@ -238,14 +238,14 @@ export const CareBreathingTimer: React.FC = () => {
             </div>
 
             {/* Central Readout */}
-            <div className="relative z-10 flex flex-col items-center text-center">
-              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-sage-deep">
+            <div className="pointer-events-none relative z-10 flex flex-col items-center justify-center px-4 text-center">
+              <span className="whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.14em] text-sage-deep">
                 {displayTitle}
               </span>
-              <span className="mt-1 font-mono-tabular text-4xl font-semibold tracking-tight text-ink">
+              <span className="mt-1 font-mono-tabular text-4xl font-semibold leading-none tracking-tight text-ink">
                 {displayCountdown}
               </span>
-              <span className="mt-1 font-mono-tabular text-xs text-ink-soft">
+              <span className="mt-1.5 whitespace-nowrap font-mono-tabular text-xs text-ink-soft">
                 {cycleSubLabel}
               </span>
             </div>

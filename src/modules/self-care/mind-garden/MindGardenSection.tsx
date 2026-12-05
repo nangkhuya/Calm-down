@@ -838,6 +838,7 @@ export const MindGardenSection: React.FC = () => {
       {!gardenEntered ? (
         <MindGardenTreeCover
           onEnterGarden={() => setGardenEntered(true)}
+          theme={resolvedTheme}
           isDark={isDark}
           reducedMotion={prefersReduced}
         />

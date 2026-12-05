@@ -1,7 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import type { ResolvedTheme } from '../../../config/themeConfig.ts';
+import { resolveAssetSrc } from '../../../utils/standaloneAssets.ts';
 import { isWebGLSupported } from './GardenCanvas3D.tsx';
+import { renderThemeBlendedGatewayUrl } from './gatewayArtworkBlend.ts';
 import {
   createBrownSquirrelRig,
   createWhiteRabbitRig,
@@ -13,6 +16,7 @@ import {
 
 interface MindGardenTreeCoverProps {
   onEnterGarden: () => void;
+  theme?: ResolvedTheme;
   isDark?: boolean;
   reducedMotion?: boolean;
 }
@@ -228,17 +232,26 @@ interface CaveCritterActor {
 
 export const MindGardenTreeCover: React.FC<MindGardenTreeCoverProps> = ({
   onEnterGarden,
+  theme,
   isDark = false,
   reducedMotion = false,
 }) => {
+  const effectiveTheme: ResolvedTheme = theme ?? (isDark ? 'dark' : 'light');
+  const effectiveDark = effectiveTheme === 'dark';
+  const baseImageSrc = resolveAssetSrc(GATEWAY_IMAGE_SRC);
+
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [webglReady, setWebglReady] = useState<boolean>(() => isWebGLSupported());
   const [isHovered, setIsHovered] = useState(false);
+  const [blendedImageSrc, setBlendedImageSrc] = useState<string | null>(null);
+  const [blendFallbackReady, setBlendFallbackReady] = useState(false);
 
   const isHoveredRef = useRef(false);
   isHoveredRef.current = isHovered;
-  const isDarkRef = useRef(isDark);
-  isDarkRef.current = isDark;
+  const themeRef = useRef<ResolvedTheme>(effectiveTheme);
+  themeRef.current = effectiveTheme;
+  const isDarkRef = useRef(effectiveDark);
+  isDarkRef.current = effectiveDark;
   const reducedMotionRef = useRef(reducedMotion);
   reducedMotionRef.current = reducedMotion;
 
@@ -247,6 +260,34 @@ export const MindGardenTreeCover: React.FC<MindGardenTreeCoverProps> = ({
   useEffect(() => {
     hoverSyncRef.current?.(isHovered);
   }, [isHovered]);
+
+  useEffect(() => {
+    let cancelled = false;
+    setBlendFallbackReady(false);
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = () => {
+      if (cancelled) return;
+      const processed = renderThemeBlendedGatewayUrl(img, baseImageSrc, effectiveTheme);
+      if (processed) {
+        setBlendedImageSrc(processed);
+      } else {
+        setBlendedImageSrc(null);
+        setBlendFallbackReady(true);
+      }
+    };
+    img.onerror = () => {
+      if (!cancelled) {
+        setBlendedImageSrc(null);
+        setBlendFallbackReady(true);
+      }
+    };
+    img.src = baseImageSrc;
+
+    return () => {
+      cancelled = true;
+    };
+  }, [baseImageSrc, effectiveTheme]);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -685,7 +726,8 @@ export const MindGardenTreeCover: React.FC<MindGardenTreeCoverProps> = ({
         1,
         (actor.kind === 'rabbit' ? 1.28 : 1.15) * (scale / actor.restScale) * hopShrink
       );
-      actor.shadowMat.opacity = 0.72 * alpha * Math.max(0.35, 1 - hopY * 2.1);
+      const baseShadowOpacity = themeRef.current === 'dark' ? 0.86 : 0.62;
+      actor.shadowMat.opacity = baseShadowOpacity * alpha * Math.max(0.35, 1 - hopY * 2.1);
 
       // Expressive secondary limb, ear & tail motion
       if (actor.kind === 'rabbit' && 'earL' in rig) {
@@ -749,10 +791,35 @@ export const MindGardenTreeCover: React.FC<MindGardenTreeCoverProps> = ({
       const elapsed = clock.elapsedTime;
       const reduced = reducedMotionRef.current;
 
-      const dark = isDarkRef.current;
-      hemiLight.intensity = dark ? 0.84 : 1.02;
-      keyLight.intensity = dark ? 1.15 : 1.38;
-      scene.environmentIntensity = dark ? 0.34 : 0.45;
+      const activeTheme = themeRef.current;
+      if (activeTheme === 'dark') {
+        hemiLight.color.setHex(0xd2dbd0);
+        hemiLight.groundColor.setHex(0x3a3d35);
+        hemiLight.intensity = 0.72;
+        keyLight.color.setHex(0xece4cf);
+        keyLight.intensity = 0.96;
+        rimLight.color.setHex(0x8ea69a);
+        rimLight.intensity = 0.42;
+        scene.environmentIntensity = 0.28;
+      } else if (activeTheme === 'fresh') {
+        hemiLight.color.setHex(0xf3faff);
+        hemiLight.groundColor.setHex(0x8fa8b8);
+        hemiLight.intensity = 1.04;
+        keyLight.color.setHex(0xf8fcff);
+        keyLight.intensity = 1.32;
+        rimLight.color.setHex(0xd0e9f7);
+        rimLight.intensity = 0.52;
+        scene.environmentIntensity = 0.44;
+      } else {
+        hemiLight.color.setHex(0xfffdf6);
+        hemiLight.groundColor.setHex(0x9aa896);
+        hemiLight.intensity = 1.02;
+        keyLight.color.setHex(0xfff6e3);
+        keyLight.intensity = 1.38;
+        rimLight.color.setHex(0xd9eee2);
+        rimLight.intensity = 0.46;
+        scene.environmentIntensity = 0.45;
+      }
 
       updateCritter(squirrelActor, squirrelRig, dt, elapsed, reduced);
       updateCritter(rabbitActor, rabbitRig, dt, elapsed, reduced);
@@ -834,6 +901,24 @@ export const MindGardenTreeCover: React.FC<MindGardenTreeCoverProps> = ({
   const handleEnterHover = () => setIsHovered(true);
   const handleLeaveHover = () => setIsHovered(false);
 
+  const portalAuraBackground =
+    effectiveTheme === 'dark'
+      ? 'radial-gradient(ellipse 25% 32% at 39% 55%, rgba(206, 210, 194, 0.14) 0%, rgba(168, 178, 160, 0.05) 52%, transparent 100%)'
+      : effectiveTheme === 'fresh'
+        ? 'radial-gradient(ellipse 27% 34% at 39% 55%, rgba(255, 255, 255, 0.72) 0%, rgba(226, 240, 249, 0.24) 55%, transparent 100%)'
+        : 'radial-gradient(ellipse 27% 34% at 39% 55%, rgba(255, 252, 240, 0.72) 0%, rgba(246, 241, 231, 0.2) 55%, transparent 100%)';
+
+  const thresholdShadowBackground =
+    effectiveTheme === 'dark'
+      ? 'radial-gradient(ellipse 36% 100% at 45% 50%, rgba(8, 8, 6, 0.52) 0%, rgba(8, 8, 6, 0.18) 56%, transparent 100%)'
+      : effectiveTheme === 'fresh'
+        ? 'radial-gradient(ellipse 36% 100% at 45% 50%, rgba(43, 75, 92, 0.10) 0%, rgba(43, 75, 92, 0.03) 58%, transparent 100%)'
+        : 'radial-gradient(ellipse 36% 100% at 45% 50%, rgba(82, 72, 54, 0.11) 0%, rgba(82, 72, 54, 0.03) 58%, transparent 100%)';
+
+  const displaySrc = blendedImageSrc ?? baseImageSrc;
+  const imageVisible = Boolean(blendedImageSrc) || blendFallbackReady;
+  const usingFallbackCssBlend = !blendedImageSrc && blendFallbackReady;
+
   return (
     <div
       onMouseEnter={handleEnterHover}
@@ -857,66 +942,51 @@ export const MindGardenTreeCover: React.FC<MindGardenTreeCoverProps> = ({
           }
         }}
         aria-label="Cổng đá Vườn Tâm — bấm để vào thăm vườn tâm"
-        className="relative flex h-[310px] w-full cursor-pointer select-none items-center justify-center overflow-visible rounded-[28px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sage-deep)] sm:h-[365px] md:h-[410px]"
+        className="group relative flex h-[310px] w-full cursor-pointer select-none items-center justify-center overflow-visible rounded-[28px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sage-deep)] sm:h-[365px] md:h-[410px]"
       >
-        {/* Multi-axis soft feathering + optical edge blur so the illustration melts seamlessly into var(--paper) */}
-        <div
-          style={{
-            WebkitMaskImage:
-              'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.08) 5%, rgba(0,0,0,0.34) 11%, rgba(0,0,0,0.72) 18%, rgba(0,0,0,0.95) 26%, black 34%, black 68%, rgba(0,0,0,0.88) 76%, rgba(0,0,0,0.56) 84%, rgba(0,0,0,0.22) 90%, rgba(0,0,0,0.04) 94%, transparent 97%)',
-            maskImage:
-              'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.08) 5%, rgba(0,0,0,0.34) 11%, rgba(0,0,0,0.72) 18%, rgba(0,0,0,0.95) 26%, black 34%, black 68%, rgba(0,0,0,0.88) 76%, rgba(0,0,0,0.56) 84%, rgba(0,0,0,0.22) 90%, rgba(0,0,0,0.04) 94%, transparent 97%)',
-          }}
-          className="pointer-events-none flex h-full items-center justify-center"
-        >
+        <div className="pointer-events-none relative flex h-full items-center justify-center">
+          {/* Subtle atmospheric glow breathing behind the stone archway opening */}
           <div
+            aria-hidden="true"
+            style={{ background: portalAuraBackground }}
+            className="absolute inset-0 z-0 transition-opacity duration-500 group-hover:opacity-100 opacity-90"
+          />
+
+          {/* Theme-blended watercolor & ink artwork preserving full aspect alignment for 3D critters */}
+          <img
+            src={displaySrc}
+            alt="Cổng vòm đá phủ dây leo xanh dẫn vào Vườn Tâm"
+            draggable={false}
+            referrerPolicy="no-referrer"
+            style={
+              usingFallbackCssBlend
+                ? {
+                    WebkitMaskImage:
+                      'radial-gradient(ellipse 46% 45% at 50% 48%, rgba(0,0,0,1) 34%, rgba(0,0,0,0.75) 60%, rgba(0,0,0,0) 94%)',
+                    maskImage:
+                      'radial-gradient(ellipse 46% 45% at 50% 48%, rgba(0,0,0,1) 34%, rgba(0,0,0,0.75) 60%, rgba(0,0,0,0) 94%)',
+                  }
+                : undefined
+            }
+            className={`relative z-[1] mx-auto h-full w-auto max-w-full select-none object-contain transition-[opacity,transform,filter] duration-300 ease-out group-hover:scale-[1.008] ${
+              imageVisible ? 'opacity-100' : 'opacity-0'
+            } ${usingFallbackCssBlend && effectiveDark ? 'brightness-[0.76] contrast-[1.08]' : ''}`}
+          />
+
+          {/* Soft ground contact anchor + smooth bottom threshold mist into var(--paper) */}
+          <div
+            aria-hidden="true"
+            style={{ background: thresholdShadowBackground }}
+            className="pointer-events-none absolute inset-x-[12%] bottom-[11.5%] z-[2] h-5 blur-[6px]"
+          />
+          <div
+            aria-hidden="true"
             style={{
-              WebkitMaskImage:
-                'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.08) 5%, rgba(0,0,0,0.34) 12%, rgba(0,0,0,0.74) 20%, black 29%, black 75%, rgba(0,0,0,0.72) 84%, rgba(0,0,0,0.32) 91%, rgba(0,0,0,0.07) 96%, transparent 100%)',
-              maskImage:
-                'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.08) 5%, rgba(0,0,0,0.34) 12%, rgba(0,0,0,0.74) 20%, black 29%, black 75%, rgba(0,0,0,0.72) 84%, rgba(0,0,0,0.32) 91%, rgba(0,0,0,0.07) 96%, transparent 100%)',
+              background:
+                'linear-gradient(to top, var(--paper) 0%, color-mix(in srgb, var(--paper) 55%, transparent) 42%, transparent 100%)',
             }}
-            className="relative flex h-full items-center justify-center"
-          >
-            {/* Soft blurred halo copy creates a natural watercolor border blur around the outer perimeter */}
-            <img
-              src={GATEWAY_IMAGE_SRC}
-              alt=""
-              aria-hidden="true"
-              draggable={false}
-              style={{
-                WebkitMaskImage:
-                  'radial-gradient(ellipse 50% 49% at 50% 48%, rgba(0,0,0,0.85) 45%, rgba(0,0,0,0.45) 72%, rgba(0,0,0,0) 98%)',
-                maskImage:
-                  'radial-gradient(ellipse 50% 49% at 50% 48%, rgba(0,0,0,0.85) 45%, rgba(0,0,0,0.45) 72%, rgba(0,0,0,0) 98%)',
-              }}
-              className="pointer-events-none absolute inset-0 mx-auto h-full w-auto max-w-full scale-[1.03] select-none object-contain opacity-65 blur-[11px] transition-[filter,opacity] duration-500 dark:opacity-45 dark:brightness-[0.82]"
-            />
-
-            {/* Crisp center illustration fading smoothly into the blurred halo */}
-            <img
-              src={GATEWAY_IMAGE_SRC}
-              alt="Cổng vòm đá phủ dây leo xanh dẫn vào Vườn Tâm"
-              draggable={false}
-              style={{
-                WebkitMaskImage:
-                  'radial-gradient(ellipse 47% 46% at 50% 48%, rgba(0,0,0,1) 36%, rgba(0,0,0,0.84) 56%, rgba(0,0,0,0.48) 74%, rgba(0,0,0,0.14) 88%, rgba(0,0,0,0) 98%)',
-                maskImage:
-                  'radial-gradient(ellipse 47% 46% at 50% 48%, rgba(0,0,0,1) 36%, rgba(0,0,0,0.84) 56%, rgba(0,0,0,0.48) 74%, rgba(0,0,0,0.14) 88%, rgba(0,0,0,0) 98%)',
-              }}
-              className="relative z-[1] mx-auto h-full w-auto max-w-full select-none object-contain transition-[filter,opacity] duration-500 dark:opacity-88 dark:brightness-[0.84] dark:contrast-[1.06]"
-            />
-
-            {/* Soft paper-color radial vignette ensures zero tonal seam against the page background */}
-            <div
-              aria-hidden="true"
-              style={{
-                background:
-                  'radial-gradient(ellipse 48% 47% at 50% 48%, rgba(0,0,0,0) 48%, color-mix(in srgb, var(--paper) 40%, transparent) 72%, color-mix(in srgb, var(--paper) 86%, transparent) 89%, var(--paper) 99%)',
-              }}
-              className="pointer-events-none absolute inset-0 z-[2]"
-            />
-          </div>
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-[3] h-[13%]"
+          />
         </div>
 
         {webglReady ? (
@@ -947,11 +1017,11 @@ export const MindGardenTreeCover: React.FC<MindGardenTreeCoverProps> = ({
         )}
       </div>
 
-      <div className="relative z-10 -mt-4 pb-2 sm:-mt-5">
+      <div className="relative z-10 -mt-3 pb-2 sm:-mt-4">
         <button
           type="button"
           onClick={onEnterGarden}
-          className="cursor-pointer rounded-full px-4 py-1.5 font-serif-zen text-base italic text-sage-deep transition-colors hover:bg-surface/65 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sage-deep)] sm:text-lg"
+          className="min-h-[44px] cursor-pointer rounded-full px-5 py-2 font-serif-zen text-base italic text-sage-deep transition-colors hover:bg-surface/75 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sage-deep)] sm:text-lg"
         >
           (vào thăm vườn tâm)
         </button>
