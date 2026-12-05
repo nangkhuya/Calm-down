@@ -208,6 +208,7 @@ export const BodyAtlasSvg: React.FC<BodyAtlasSvgProps> = React.memo(
       : { transition: 'opacity 260ms cubic-bezier(0.16, 1, 0.3, 1)' };
 
     const bindPart = (id: number) => ({
+      'data-part-id': id,
       role: 'button' as const,
       tabIndex: -1,
       className: 'cursor-pointer outline-none',
@@ -383,7 +384,11 @@ export const BodyAtlasSvg: React.FC<BodyAtlasSvgProps> = React.memo(
             =================================================================== */}
         <g
           transform={`translate(${parallax.surface.toFixed(2)}, 0)`}
-          style={{ opacity: layerOpacities.surface, ...transitionStyle }}
+          style={{
+            opacity: layerOpacities.surface,
+            pointerEvents: layerOpacities.surface < 0.08 ? 'none' : undefined,
+            ...transitionStyle,
+          }}
         >
           {/* #5 Da (skin envelope) */}
           <g {...bindPart(5)}>
@@ -573,7 +578,11 @@ export const BodyAtlasSvg: React.FC<BodyAtlasSvgProps> = React.memo(
         <g
           clipPath={`url(#${uid}-body-clip)`}
           transform={`translate(${parallax.muscle.toFixed(2)}, 0)`}
-          style={{ opacity: layerOpacities.muscle, ...transitionStyle }}
+          style={{
+            opacity: layerOpacities.muscle,
+            pointerEvents: layerOpacities.muscle < 0.08 ? 'none' : undefined,
+            ...transitionStyle,
+          }}
         >
           {/* #6 Thịt (striated skeletal muscle groups) */}
           <g {...bindPart(6)}>
@@ -707,7 +716,11 @@ export const BodyAtlasSvg: React.FC<BodyAtlasSvgProps> = React.memo(
             =================================================================== */}
         <g
           transform={`translate(${parallax.skeleton.toFixed(2)}, 0)`}
-          style={{ opacity: layerOpacities.skeleton, ...transitionStyle }}
+          style={{
+            opacity: layerOpacities.skeleton,
+            pointerEvents: layerOpacities.skeleton < 0.08 ? 'none' : undefined,
+            ...transitionStyle,
+          }}
         >
           {/* #8 Xương (articulated skull, spine, ribs, pelvis, limb bones) */}
           <g {...bindPart(8)}>
@@ -959,7 +972,11 @@ export const BodyAtlasSvg: React.FC<BodyAtlasSvgProps> = React.memo(
             =================================================================== */}
         <g
           transform={`translate(${parallax.organs.toFixed(2)}, 0)`}
-          style={{ opacity: layerOpacities.organs, ...transitionStyle }}
+          style={{
+            opacity: layerOpacities.organs,
+            pointerEvents: layerOpacities.organs < 0.08 ? 'none' : undefined,
+            ...transitionStyle,
+          }}
         >
           {/* #32 Óc / não tủy (folded cerebral hemispheres inside skull vault) */}
           <g {...bindPart(32)}>
@@ -1173,7 +1190,11 @@ export const BodyAtlasSvg: React.FC<BodyAtlasSvgProps> = React.memo(
             =================================================================== */}
         <g
           transform={`translate(${parallax.fluids.toFixed(2)}, 0)`}
-          style={{ opacity: layerOpacities.fluids, ...transitionStyle }}
+          style={{
+            opacity: layerOpacities.fluids,
+            pointerEvents: layerOpacities.fluids < 0.08 ? 'none' : undefined,
+            ...transitionStyle,
+          }}
         >
           {/* #23 Máu (arterial & venous branching network) */}
           <g {...bindPart(23)}>

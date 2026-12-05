@@ -463,14 +463,6 @@ export const BodyAtlasStage: React.FC<BodyAtlasStageProps> = React.memo(
           pointerType: e.pointerType,
           primaryId: e.pointerId,
         };
-
-        if (!needsTouchAxisLock) {
-          try {
-            e.currentTarget.setPointerCapture(e.pointerId);
-          } catch {
-            // Ignore synthetic events
-          }
-        }
       }
     };
 
@@ -555,14 +547,21 @@ export const BodyAtlasStage: React.FC<BodyAtlasStageProps> = React.memo(
       if (session.axisLocked === 'vertical') return;
 
       session.movedPx = Math.max(session.movedPx, Math.hypot(totalDx, totalDy));
+      if (session.movedPx <= 5) return;
+
       session.lastX = e.clientX;
       session.lastY = e.clientY;
       session.lastTime = now;
 
-      if (session.movedPx > 5) {
-        if (!isInteracting) setIsInteracting(true);
-        suppressClickRef.current = true;
+      if (!e.currentTarget.hasPointerCapture(e.pointerId)) {
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {
+          // Ignore synthetic events
+        }
       }
+      if (!isInteracting) setIsInteracting(true);
+      suppressClickRef.current = true;
 
       if (session.mode === 'pan') {
         setFocusFollow(false);
@@ -688,28 +687,27 @@ export const BodyAtlasStage: React.FC<BodyAtlasStageProps> = React.memo(
             className="min-w-0 flex-1"
           />
 
-          <div className="flex shrink-0 items-center gap-1">
+          <div className="flex shrink-0 flex-col gap-1">
             <button
               type="button"
               aria-pressed={compositeAll}
               onClick={onToggleCompositeAll}
               title="Hiện đồng thời tất cả 5 lớp giải phẫu"
-              className={`inline-flex min-h-[30px] cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg border px-2 py-0.5 text-[11px] font-medium transition-colors ${
+              className={`inline-flex h-[22px] min-w-[64px] cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-md border px-2 text-[10.5px] font-medium transition-colors ${
                 compositeAll
                   ? 'border-sage bg-mist/85 text-ink'
                   : 'border-hairline bg-surface text-ink-soft hover:border-sage/45 hover:text-ink'
               }`}
             >
               <Layers className="h-3 w-3 text-sage-deep" strokeWidth={1.7} aria-hidden="true" />
-              <span className="hidden sm:inline">5 lớp</span>
-              <span className="sm:hidden">Lớp</span>
+              <span>5 lớp</span>
             </button>
             <button
               type="button"
               aria-pressed={showAllPins}
               onClick={onToggleShowAllPins}
               title="Hiện/ẩn toàn bộ mã số 1–32 trên cơ thể"
-              className={`inline-flex min-h-[30px] cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg border px-2 py-0.5 text-[11px] font-medium transition-colors ${
+              className={`inline-flex h-[22px] min-w-[64px] cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-md border px-2 text-[10.5px] font-medium transition-colors ${
                 showAllPins
                   ? 'border-sage bg-mist/85 text-ink'
                   : 'border-hairline bg-surface text-ink-soft hover:border-sage/45 hover:text-ink'

@@ -581,9 +581,13 @@ export const BodyContemplationSection: React.FC = () => {
 
   const handleAtlasSelectPart = useCallback(
     (id: number) => {
-      selectPart(id, true);
+      const part = getBodyPartById(id);
+      if (groupFilter !== 'all' && part.group !== groupFilter) {
+        setGroupFilter('all');
+      }
+      selectPart(part.id, true);
     },
-    [selectPart]
+    [groupFilter, selectPart]
   );
 
   const renderAtlasStage = (variant: 'inline' | 'fullscreen') => (
