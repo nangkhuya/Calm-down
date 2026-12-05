@@ -20,6 +20,7 @@ import {
 } from '../../data/dailyMindfulness.ts';
 import { DailyMindfulnessGuide } from './DailyMindfulnessGuide.tsx';
 import { MindfulnessJournalCard } from './MindfulnessJournalCard.tsx';
+import { BodyContemplationSection } from './body-contemplation/BodyContemplationSection.tsx';
 import { PostSessionJournalPrompt } from './PostSessionJournalPrompt.tsx';
 import { PracticeExerciseCard, type PracticeCardTone } from './PracticeExerciseCard.tsx';
 import { getBreathingCycleTimings, getBreathingPhaseState } from './breathingCadence.ts';
@@ -126,9 +127,16 @@ export const PracticePage: React.FC = () => {
   }, [exerciseParam, dailyParam, restoredPractice]);
 
   useEffect(() => {
-    if (location.hash !== '#mindfulness-journal' || selected || selectedDaily) return;
+    if (selected || selectedDaily) return;
+    const targetId =
+      location.hash === '#mindfulness-journal'
+        ? 'mindfulness-journal'
+        : location.hash === '#body-contemplation-32'
+          ? 'body-contemplation-32'
+          : null;
+    if (!targetId) return;
     const timer = window.setTimeout(() => {
-      document.getElementById('mindfulness-journal')?.scrollIntoView({
+      document.getElementById(targetId)?.scrollIntoView({
         behavior: prefersReduced ? 'auto' : 'smooth',
         block: 'start',
       });
@@ -303,6 +311,10 @@ export const PracticePage: React.FC = () => {
 
         <div className="relative z-10 pt-2">
           <MindfulnessJournalCard />
+        </div>
+
+        <div className="relative z-10 pt-1">
+          <BodyContemplationSection />
         </div>
       </div>
     );

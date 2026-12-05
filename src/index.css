@@ -1360,3 +1360,24 @@
     animation: none;
   }
 }
+
+/* Soft contemplative spotlight breathing halo inside Quán 32 thể trược SVG atlas */
+@keyframes bodyAtlasHaloPulse {
+  0%, 100% {
+    opacity: 0.62;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.body-atlas-halo {
+  animation: bodyAtlasHaloPulse 3.4s ease-in-out infinite;
+  will-change: opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .body-atlas-halo {
+    animation: none;
+  }
+}
