@@ -4,6 +4,8 @@ import type { BodyPartItem } from './bodyContemplationData.ts';
 interface MicroAnatomyLoupeProps {
   part: BodyPartItem;
   isDark: boolean;
+  compact?: boolean;
+  className?: string;
 }
 
 /**
@@ -11,7 +13,8 @@ interface MicroAnatomyLoupeProps {
  * tissue structure of the currently selected part (skin pore, hair follicle, sweat/sebum,
  * marrow cavity, synovial capsule, brain gyri, tooth, nail plate, bile duct, etc.).
  */
-export const MicroAnatomyLoupe: React.FC<MicroAnatomyLoupeProps> = React.memo(({ part, isDark }) => {
+export const MicroAnatomyLoupe: React.FC<MicroAnatomyLoupeProps> = React.memo(
+  ({ part, isDark, compact = false, className = '' }) => {
   const c = isDark
     ? {
         bg: '#23221D',
@@ -288,14 +291,41 @@ export const MicroAnatomyLoupe: React.FC<MicroAnatomyLoupeProps> = React.memo(({
     }
   };
 
+  if (compact) {
+    return (
+      <div
+        className={`flex items-center gap-2 rounded-xl border border-hairline/90 bg-surface/95 p-1.5 shadow-xs backdrop-blur-sm ${className}`.trim()}
+      >
+        <svg
+          viewBox="0 0 108 72"
+          aria-hidden="true"
+          className="h-9 w-[54px] shrink-0 overflow-hidden rounded-md border border-hairline/70"
+        >
+          <rect width="108" height="72" fill={c.bg} />
+          {renderGlyph()}
+        </svg>
+        <div className="min-w-0 pr-1 leading-tight">
+          <p className="font-mono-tabular text-[9.5px] text-ink-faint">
+            Cận cảnh · #{String(part.id).padStart(2, '0')}
+          </p>
+          <p className="max-w-[92px] truncate text-[11px] font-medium text-ink">
+            {part.name}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="flex items-center gap-2.5 rounded-xl border border-hairline bg-surface/95 p-2 shadow-xs">
+    <div
+      className={`flex items-center gap-2.5 rounded-xl border border-hairline bg-surface/95 p-2 shadow-xs ${className}`.trim()}
+    >
       <svg
         viewBox="0 0 108 72"
         aria-hidden="true"
         className="h-12 w-[72px] shrink-0 overflow-hidden rounded-lg border border-hairline/70"
-        style={{ backgroundColor: c.bg }}
       >
+        <rect width="108" height="72" fill={c.bg} />
         {renderGlyph()}
       </svg>
       <div className="min-w-0 pr-1">
@@ -307,6 +337,7 @@ export const MicroAnatomyLoupe: React.FC<MicroAnatomyLoupeProps> = React.memo(({
       </div>
     </div>
   );
-});
+  }
+);
 
 MicroAnatomyLoupe.displayName = 'MicroAnatomyLoupe';

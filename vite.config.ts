@@ -302,7 +302,7 @@ export default defineConfig(() => {
           importScripts: ['/sw-widgets.js'],
           globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,json,mp3,woff,woff2}'],
           globIgnores: ['assets/aistudio/**/*.mp3', 'version.json', 'widgets/mindful-today-data.json'],
-          maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+          maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
           navigateFallback: '/index.html',
           navigateFallbackDenylist: [
             /^\/api\//,
