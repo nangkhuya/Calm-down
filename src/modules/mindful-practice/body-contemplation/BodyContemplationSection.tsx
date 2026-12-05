@@ -316,7 +316,14 @@ export const BodyContemplationSection: React.FC = () => {
     const scrollChildIntoVerticalParent = (el: HTMLElement | null) => {
       if (!el || el.offsetParent === null) return;
       let parent = el.parentElement;
-      while (parent && parent.scrollHeight <= parent.clientHeight + 2) {
+      while (parent && parent !== document.documentElement && parent !== document.body) {
+        const overflowY = window.getComputedStyle(parent).overflowY;
+        if (
+          (overflowY === 'auto' || overflowY === 'scroll') &&
+          parent.scrollHeight > parent.clientHeight + 2
+        ) {
+          break;
+        }
         parent = parent.parentElement;
       }
       if (!parent || parent === document.documentElement || parent === document.body) return;
@@ -531,13 +538,15 @@ export const BodyContemplationSection: React.FC = () => {
       <div
         role="group"
         aria-label="Lọc theo nhóm thể trược"
-        className="zen-scrollbar flex max-w-full items-center gap-0.5 overflow-x-auto text-[11px]"
+        className="zen-scrollbar inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-xl border border-hairline/85 bg-[#EFE9DD]/55 p-0.5 text-[11px] fresh:bg-[#E2ECF4]/70 dark:bg-white/[0.04]"
       >
         <button
           type="button"
           onClick={() => handleChangeGroupFilter('all')}
-          className={`min-h-[28px] shrink-0 cursor-pointer whitespace-nowrap rounded-md px-2 py-0.5 font-medium transition-colors ${
-            groupFilter === 'all' ? 'bg-mist text-ink' : 'text-ink-faint hover:text-ink'
+          className={`min-h-[28px] shrink-0 cursor-pointer whitespace-nowrap rounded-lg px-2.5 py-0.5 font-medium transition-colors ${
+            groupFilter === 'all'
+              ? 'bg-white text-ink shadow-xs dark:bg-[#38352E] dark:text-[#EDE6D8]'
+              : 'text-ink-soft hover:text-ink'
           }`}
         >
           Tất cả
@@ -547,8 +556,11 @@ export const BodyContemplationSection: React.FC = () => {
             key={g.id}
             type="button"
             onClick={() => handleChangeGroupFilter(g.id)}
-            className={`min-h-[28px] shrink-0 cursor-pointer whitespace-nowrap rounded-md px-2 py-0.5 font-mono-tabular font-medium transition-colors ${
-              groupFilter === g.id ? 'bg-mist text-ink' : 'text-ink-faint hover:text-ink'
+            title={g.title}
+            className={`min-h-[28px] shrink-0 cursor-pointer whitespace-nowrap rounded-lg px-2.5 py-0.5 font-mono-tabular font-medium transition-colors ${
+              groupFilter === g.id
+                ? 'bg-white text-ink shadow-xs dark:bg-[#38352E] dark:text-[#EDE6D8]'
+                : 'text-ink-soft hover:text-ink'
             }`}
           >
             {g.rangeLabel}
@@ -564,23 +576,21 @@ export const BodyContemplationSection: React.FC = () => {
 
     return (
       <div
-        className={`flex flex-col justify-between rounded-2xl border border-hairline/90 bg-paper/65 p-2.5 sm:p-3.5 dark:bg-white/[0.025] ${
-          isFull ? 'h-full' : 'md:h-[472px] lg:h-[496px]'
-        }`}
+        className={`flex h-full flex-col justify-between rounded-2xl border border-hairline/90 bg-paper/65 p-3 sm:p-4 dark:bg-white/[0.025]`}
       >
         {/* Slim top atlas overlay */}
-        <div className="flex shrink-0 items-center justify-between gap-2 pb-1">
+        <div className="flex shrink-0 items-center justify-between gap-2 pb-1.5">
           <span className="truncate font-mono-tabular text-[11px] text-ink-faint">
             {compositeAll ? 'Tổng hợp 5 lớp' : `${nearestLayer.label} · ${Math.round(depthPercent)}%`}
           </span>
-          <div className="flex shrink-0 items-center gap-1">
+          <div className="flex shrink-0 items-center gap-1.5">
             <button
               type="button"
               aria-pressed={compositeAll}
               onClick={() => setCompositeAll((prev) => !prev)}
-              className={`inline-flex min-h-[28px] cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg border px-2 py-0.5 text-[11px] font-medium transition-colors ${
+              className={`inline-flex min-h-[30px] cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg border px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
                 compositeAll
-                  ? 'border-sage bg-mist/80 text-ink'
+                  ? 'border-sage bg-mist/85 text-ink'
                   : 'border-hairline bg-surface text-ink-soft hover:border-sage/45 hover:text-ink'
               }`}
             >
@@ -591,9 +601,9 @@ export const BodyContemplationSection: React.FC = () => {
               type="button"
               aria-pressed={showAllPins}
               onClick={() => setShowAllPins((prev) => !prev)}
-              className={`inline-flex min-h-[28px] cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg border px-2 py-0.5 text-[11px] font-medium transition-colors ${
+              className={`inline-flex min-h-[30px] cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg border px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
                 showAllPins
-                  ? 'border-sage bg-mist/80 text-ink'
+                  ? 'border-sage bg-mist/85 text-ink'
                   : 'border-hairline bg-surface text-ink-soft hover:border-sage/45 hover:text-ink'
               }`}
             >
@@ -606,7 +616,9 @@ export const BodyContemplationSection: React.FC = () => {
         {/* Standing anatomical SVG with floating corner micro-loupe on sm+ */}
         <div
           className={`relative mx-auto flex min-h-0 w-full flex-1 items-center justify-center ${
-            isFull ? 'h-[340px] sm:h-[440px] lg:h-[490px]' : 'h-[296px] sm:h-[340px] md:h-auto'
+            isFull
+              ? 'h-[340px] sm:h-[440px] lg:h-[490px]'
+              : 'h-[296px] sm:h-[348px] md:h-[372px] lg:h-[404px]'
           }`}
         >
           <BodyAtlasSvg
@@ -621,7 +633,7 @@ export const BodyContemplationSection: React.FC = () => {
             reducedMotion={prefersReduced}
             onSelectPart={(id) => selectPart(id, true)}
             onHoverPart={setHoveredPartId}
-            className="max-h-full max-w-[330px] lg:max-w-[350px]"
+            className="max-h-full max-w-[330px] lg:max-w-[356px]"
           />
 
           {/* Compact micro anatomy loupe floated into open bottom-right corner on sm+ */}
@@ -631,8 +643,8 @@ export const BodyContemplationSection: React.FC = () => {
         </div>
 
         {/* Compact continuous depth-peel control (Ngoài → Trong) */}
-        <div className="mt-1.5 shrink-0 space-y-1 border-t border-hairline/75 pt-2">
-          <div className="flex items-center justify-between gap-2 text-[10.5px]">
+        <div className="mt-2 shrink-0 space-y-1.5 border-t border-hairline/75 pt-2.5">
+          <div className="flex items-center justify-between gap-2 text-[11px]">
             <label htmlFor={sliderId} className="font-medium text-ink-soft">
               Bóc lớp · Ngoài → Trong
             </label>
@@ -654,7 +666,7 @@ export const BodyContemplationSection: React.FC = () => {
             aria-label="Thanh trượt bóc tách lớp cơ thể từ ngoài vào trong"
             className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-hairline accent-[var(--sage-deep)]"
           />
-          <div className="grid grid-cols-5 gap-0.5">
+          <div className="grid grid-cols-5 gap-1">
             {ANATOMY_LAYERS.map((layer) => {
               const isLayerActive = !compositeAll && nearestLayer.id === layer.id;
               return (
@@ -665,7 +677,7 @@ export const BodyContemplationSection: React.FC = () => {
                     setCompositeAll(false);
                     setDepthPercent(layer.depthPercent);
                   }}
-                  className={`min-h-[26px] cursor-pointer truncate rounded-md px-1 text-center text-[10px] font-medium transition-colors ${
+                  className={`min-h-[28px] cursor-pointer truncate rounded-lg px-1 text-center text-[10.5px] font-medium transition-colors ${
                     isLayerActive
                       ? 'bg-mist text-ink'
                       : 'text-ink-faint hover:bg-mist/45 hover:text-ink-soft'
@@ -681,7 +693,7 @@ export const BodyContemplationSection: React.FC = () => {
     );
   };
 
-  const renderPartRow = (part: BodyPartItem, stepNumber?: number) => {
+  const renderPartRow = (part: BodyPartItem, stepNumber?: number, compact = false) => {
     const isActive = part.id === activePartId;
     const isDone = contemplatedSet.has(part.id);
     return (
@@ -693,35 +705,39 @@ export const BodyContemplationSection: React.FC = () => {
         onMouseEnter={() => setHoveredPartId(part.id)}
         onMouseLeave={() => setHoveredPartId(null)}
         aria-current={isActive ? 'true' : undefined}
-        className={`flex min-h-[36px] w-full cursor-pointer items-center justify-between gap-1.5 rounded-lg border px-2 py-1 text-left transition-colors ${
+        className={`group flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border text-left transition-all ${
+          compact ? 'min-h-[38px] px-2 py-1.5' : 'min-h-[44px] px-3 py-1.5'
+        } ${
           isActive
-            ? 'border-sage bg-mist/85 text-ink'
-            : 'border-transparent bg-paper/60 text-ink-soft hover:border-hairline hover:bg-paper hover:text-ink dark:bg-white/[0.03]'
+            ? 'border-sage bg-mist/90 text-ink shadow-2xs'
+            : 'border-hairline/75 bg-paper/55 text-ink-soft hover:border-sage/50 hover:bg-paper hover:text-ink dark:bg-white/[0.025] dark:hover:bg-white/[0.05]'
         }`}
       >
-        <div className="flex min-w-0 items-center gap-1.5">
+        <div className="flex min-w-0 items-center gap-2">
           <span
-            className={`font-mono-tabular w-5 shrink-0 text-[10.5px] font-medium ${
-              isActive ? 'text-[#7D1E2E] dark:text-[#DF7A84]' : 'text-ink-faint'
+            className={`font-mono-tabular w-5 shrink-0 text-[11px] font-medium ${
+              isActive
+                ? 'text-[#7D1E2E] dark:text-[#DF7A84]'
+                : 'text-ink-faint group-hover:text-ink-soft'
             }`}
           >
             {String(part.id).padStart(2, '0')}
           </span>
           <div className="min-w-0 leading-tight">
             <span
-              className={`block truncate text-[11.5px] font-medium ${
+              className={`block truncate text-[12px] font-medium ${
                 isActive ? 'text-ink' : 'text-ink/90'
               }`}
             >
               {part.name}
             </span>
-            <span className="block truncate text-[10px] italic text-ink-faint">
+            <span className="block truncate text-[10.5px] italic text-ink-faint">
               {part.pali}
               {stepNumber !== undefined ? ` · #${stepNumber}` : ''}
             </span>
           </div>
         </div>
-        <span className="flex shrink-0 items-center gap-1">
+        <span className="flex shrink-0 items-center">
           {isDone ? (
             <Check
               className="h-3.5 w-3.5 text-sage-deep"
@@ -731,7 +747,7 @@ export const BodyContemplationSection: React.FC = () => {
           ) : (
             <span
               aria-hidden="true"
-              className="font-mono-tabular text-[9px] text-ink-faint/65"
+              className="font-mono-tabular text-[9.5px] text-ink-faint/65"
               title={part.element === 'earth' ? 'Địa đại' : 'Thủy đại'}
             >
               {part.element === 'earth' ? 'Đ' : 'T'}
@@ -742,40 +758,80 @@ export const BodyContemplationSection: React.FC = () => {
     );
   };
 
-  const renderDirectoryList = () => (
-    <div className="zen-scrollbar min-h-0 flex-1 space-y-2.5 overflow-y-auto pr-1">
-      {groupedCanonicalView ? (
-        (persisted.scanOrder === 'canonical-desc'
-          ? [...BODY_PART_GROUPS].reverse()
-          : BODY_PART_GROUPS
-        ).map((group) => {
-          const items = visibleParts.filter((p) => p.group === group.id);
-          if (items.length === 0) return null;
-          return (
-            <div key={group.id} className="space-y-1">
-              <p className="sticky top-0 z-10 bg-surface/95 px-1 py-0.5 text-[10.5px] font-medium text-ink-faint">
-                {group.title}
-              </p>
-              <div className="grid grid-cols-2 gap-1">
-                {items.map((part) => renderPartRow(part))}
+  const renderDirectoryList = (variant: 'full' | 'mobile') => {
+    const isMobile = variant === 'mobile';
+    const orderedGroups =
+      persisted.scanOrder === 'canonical-desc'
+        ? [...BODY_PART_GROUPS].reverse()
+        : BODY_PART_GROUPS;
+
+    const gridColsClass = isMobile
+      ? 'grid grid-cols-2 gap-1.5'
+      : persisted.scanOrder === 'taca-pancaka'
+        ? 'grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5'
+        : 'grid grid-cols-2 gap-1.5 md:grid-cols-3 lg:grid-cols-4';
+
+    return (
+      <div
+        className={
+          isMobile
+            ? 'zen-scrollbar max-h-[280px] space-y-3 overflow-y-auto pr-1'
+            : 'space-y-4'
+        }
+      >
+        {groupedCanonicalView ? (
+          orderedGroups.map((group) => {
+            const items = visibleParts.filter((p) => p.group === group.id);
+            if (items.length === 0) return null;
+            const groupDoneCount = items.filter((p) => contemplatedSet.has(p.id)).length;
+            const isSingleBrainGroup = group.id === 'brain' && items.length === 1;
+
+            return (
+              <div key={group.id} className="space-y-1.5">
+                <div
+                  className={`flex items-baseline justify-between gap-2 px-0.5 ${
+                    isMobile ? 'sticky top-0 z-10 bg-surface/95 py-0.5' : ''
+                  }`}
+                >
+                  <p className="text-[11px] font-medium text-ink-soft">
+                    {group.title}
+                  </p>
+                  <span className="font-mono-tabular shrink-0 text-[10.5px] text-ink-faint">
+                    {groupDoneCount}/{items.length}
+                  </span>
+                </div>
+
+                {isSingleBrainGroup && !isMobile ? (
+                  <div className="grid grid-cols-1 items-center gap-2 md:grid-cols-3 lg:grid-cols-4">
+                    {renderPartRow(items[0], undefined, false)}
+                    <p className="px-1 text-[11.5px] italic text-ink-faint md:col-span-2 lg:col-span-3">
+                      {group.subtitle}
+                    </p>
+                  </div>
+                ) : (
+                  <div className={gridColsClass}>
+                    {items.map((part) => renderPartRow(part, undefined, isMobile))}
+                  </div>
+                )}
               </div>
-            </div>
-          );
-        })
-      ) : (
-        <div className="grid grid-cols-2 gap-1">
-          {visibleParts.map((part, idx) =>
-            renderPartRow(
-              part,
-              persisted.scanOrder === 'head-to-toe' || persisted.scanOrder === 'outside-to-inside'
-                ? idx + 1
-                : undefined
-            )
-          )}
-        </div>
-      )}
-    </div>
-  );
+            );
+          })
+        ) : (
+          <div className={gridColsClass}>
+            {visibleParts.map((part, idx) =>
+              renderPartRow(
+                part,
+                persisted.scanOrder === 'head-to-toe' || persisted.scanOrder === 'outside-to-inside'
+                  ? idx + 1
+                  : undefined,
+                isMobile
+              )
+            )}
+          </div>
+        )}
+      </div>
+    );
+  };
 
   const renderHorizontalQuickStrip = (targetRef: React.RefObject<HTMLButtonElement | null>) => (
     <div
@@ -796,7 +852,7 @@ export const BodyContemplationSection: React.FC = () => {
             onClick={() => selectPart(part.id, true)}
             className={`inline-flex min-h-[36px] shrink-0 snap-center cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border px-2.5 py-1 text-xs transition-colors ${
               isActive
-                ? 'border-sage bg-mist text-ink font-medium'
+                ? 'border-sage bg-mist font-medium text-ink'
                 : 'border-hairline bg-surface text-ink-soft hover:border-sage/45 hover:text-ink'
             }`}
           >
@@ -817,205 +873,212 @@ export const BodyContemplationSection: React.FC = () => {
     </div>
   );
 
-  const renderActiveInfoBand = (isFullscreen = false) => (
+  const renderActiveInfoPanel = (isFullscreen = false) => (
     <div
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      className={`relative border-t border-hairline pt-4 ${isFullscreen ? 'border-t-0 pt-0' : ''}`}
+      className={
+        isFullscreen
+          ? 'flex flex-col justify-between space-y-4'
+          : 'flex h-full flex-col justify-between rounded-2xl border border-hairline/90 bg-surface p-4 sm:p-5 lg:p-6'
+      }
     >
-      {/* Guided step hairline progress gliding along the top edge */}
-      {isGuidedRunning && (
-        <div
-          className={
-            isFullscreen
-              ? 'mb-4 space-y-1'
-              : 'mb-3.5 space-y-1'
-          }
-        >
-          <div className="flex items-center justify-between text-[11px] text-ink-faint">
-            <span>Đang quán tự động · “{activePart.name}”</span>
-            <span className="font-mono-tabular text-sage-deep">
-              {Math.max(1, persisted.paceSeconds - secondsInStep)}s
-            </span>
-          </div>
-          <div className="h-1 w-full overflow-hidden rounded-full bg-hairline">
-            <div
-              style={{ width: `${stepProgressPct}%` }}
-              className="h-full rounded-full bg-sage transition-[width] duration-700 ease-linear"
-            />
-          </div>
-        </div>
-      )}
-
-      <div
-        className={
-          isFullscreen
-            ? 'space-y-4'
-            : `grid grid-cols-1 gap-4 ${
-                !persisted.bareNoting && showAttributes
-                  ? 'md:grid-cols-[minmax(0,1.18fr)_minmax(0,0.82fr)] md:items-start md:gap-6'
-                  : ''
-              }`
-        }
-      >
-        {/* Primary contemplation column */}
-        <div className="min-w-0 space-y-2.5">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0 space-y-1">
-              <p className="font-mono-tabular text-[11px] text-ink-faint">
-                <span>Phần {String(activePart.id).padStart(2, '0')}/32</span>
-                <span aria-hidden="true" className="mx-1.5">·</span>
-                <span>{activePart.element === 'earth' ? 'Địa đại' : 'Thủy đại'}</span>
-                <span aria-hidden="true" className="mx-1.5">·</span>
-                <span>{BODY_REGION_LABELS[activePart.region]}</span>
-                <span aria-hidden="true" className="mx-1.5">·</span>
-                <span>{activeGroupMeta.rangeLabel}</span>
-              </p>
-
-              <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                <h3
-                  className={`font-serif-zen font-medium text-ink ${
-                    isFullscreen ? 'text-3xl sm:text-4xl' : 'text-2xl sm:text-[1.75rem]'
-                  }`}
-                >
-                  {activePart.fullName}
-                </h3>
-                <span className="font-serif-zen text-base italic text-[#7D1E2E] dark:text-[#DF7A84] sm:text-lg">
-                  {activePart.pali}
-                </span>
-                <span className="text-xs text-ink-faint">({activePart.english})</span>
-              </div>
-            </div>
-
-            {/* Inline compact micro loupe on narrow mobile (< sm) */}
-            <div className="shrink-0 sm:hidden">
-              <MicroAnatomyLoupe part={activePart} isDark={isDark} compact />
-            </div>
-          </div>
-
-          {/* Contemplation cue or bare noting */}
-          {!persisted.bareNoting ? (
-            <div aria-live="polite" className="space-y-1.5">
-              <p
-                className={`font-serif-zen italic leading-relaxed text-ink ${
-                  isFullscreen ? 'text-xl sm:text-2xl' : 'text-[1.08rem] sm:text-[1.18rem]'
-                }`}
-              >
-                “{activePart.cue}”
-              </p>
-              <p className="text-xs leading-relaxed text-ink-soft">
-                <span className="font-medium text-sage-deep">Hít vào:</span> {activePart.inhaleNote}
-                <span aria-hidden="true" className="mx-2 text-ink-faint">·</span>
-                <span className="font-medium text-sage-deep">Thở ra:</span> {activePart.exhaleNote}
-              </p>
-            </div>
-          ) : (
-            <div aria-live="polite" className="py-1.5">
-              <p className="font-serif-zen text-2xl italic text-ink">
-                {activePart.pali} — {activePart.name.toLowerCase()}
-              </p>
-              <p className="mt-0.5 text-xs text-ink-faint">
-                Chế độ ghi nhận thuần · Thở chậm và quán sát rõ ràng
-              </p>
-            </div>
-          )}
-
-          {/* Thumb-friendly step & mark bar */}
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => handleStep(-1)}
-                aria-label="Phần thân thể trước"
-                className="inline-flex min-h-[38px] cursor-pointer items-center gap-1 whitespace-nowrap rounded-xl border border-hairline bg-surface px-3 py-1.5 text-xs font-medium text-ink-soft transition-colors hover:border-sage/45 hover:text-ink"
-              >
-                <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Trước</span>
-              </button>
-              <span className="font-mono-tabular px-1 text-[11px] text-ink-faint">
-                {activeIndexInSequence + 1}/{visibleParts.length}
+      {/* Top & middle contemplation content */}
+      <div className="min-w-0 space-y-3.5 sm:space-y-4">
+        {/* Guided step hairline progress gliding along the top edge */}
+        {isGuidedRunning && (
+          <div className="space-y-1">
+            <div className="flex items-center justify-between text-[11px] text-ink-faint">
+              <span>Đang quán tự động · “{activePart.name}”</span>
+              <span className="font-mono-tabular text-sage-deep">
+                {Math.max(1, persisted.paceSeconds - secondsInStep)}s
               </span>
-              <button
-                type="button"
-                onClick={() => handleStep(1)}
-                aria-label="Phần thân thể tiếp theo"
-                className="inline-flex min-h-[38px] cursor-pointer items-center gap-1 whitespace-nowrap rounded-xl border border-hairline bg-surface px-3 py-1.5 text-xs font-medium text-ink-soft transition-colors hover:border-sage/45 hover:text-ink"
-              >
-                <span>Sau</span>
-                <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
             </div>
+            <div className="h-1 w-full overflow-hidden rounded-full bg-hairline">
+              <div
+                style={{ width: `${stepProgressPct}%` }}
+                className="h-full rounded-full bg-sage transition-[width] duration-700 ease-linear"
+              />
+            </div>
+          </div>
+        )}
 
-            <div className="flex items-center gap-1.5">
-              {!persisted.bareNoting && !isFullscreen && (
-                <button
-                  type="button"
-                  onClick={() => setShowAttributes((v) => !v)}
-                  aria-expanded={showAttributes}
-                  className="inline-flex min-h-[38px] cursor-pointer items-center gap-1 whitespace-nowrap rounded-xl border border-hairline bg-surface px-2.5 py-1.5 text-[11.5px] font-medium text-ink-soft transition-colors hover:text-ink"
-                >
-                  <span>{showAttributes ? 'Ẩn chi tiết' : 'Chi tiết'}</span>
-                  <ChevronDown
-                    className={`h-3 w-3 transition-transform duration-200 ${
-                      showAttributes ? 'rotate-180' : ''
-                    }`}
-                    aria-hidden="true"
-                  />
-                </button>
-              )}
+        {/* Metadata line + Hero identity */}
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0 space-y-1.5">
+            <p className="font-mono-tabular flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-ink-faint">
+              <span>Phần {String(activePart.id).padStart(2, '0')}/32</span>
+              <span aria-hidden="true">·</span>
+              <span>{activePart.element === 'earth' ? 'Địa đại' : 'Thủy đại'}</span>
+              <span aria-hidden="true">·</span>
+              <span>{BODY_REGION_LABELS[activePart.region]}</span>
+              <span aria-hidden="true">·</span>
+              <span>{activeGroupMeta.rangeLabel}</span>
+            </p>
 
-              <button
-                type="button"
-                onClick={() =>
-                  setPersisted((prev) => toggleContemplatedPart(prev, activePart.id, Date.now()))
-                }
-                aria-pressed={isCurrentDone}
-                className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors ${
-                  isCurrentDone
-                    ? 'border-sage bg-mist/85 text-sage-deep'
-                    : 'border-hairline bg-surface text-ink-soft hover:border-sage/45 hover:text-ink'
+            <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+              <h3
+                className={`font-serif-zen font-medium leading-[1.18] text-ink ${
+                  isFullscreen ? 'text-3xl sm:text-4xl' : 'text-[1.65rem] sm:text-[1.95rem]'
                 }`}
               >
-                <Check className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
-                <span>{isCurrentDone ? 'Đã quán' : 'Đánh dấu'}</span>
-              </button>
+                {activePart.fullName}
+              </h3>
+              <span className="font-serif-zen text-base italic text-[#7D1E2E] dark:text-[#DF7A84] sm:text-[1.15rem]">
+                {activePart.pali}
+              </span>
+              <span className="text-xs text-ink-faint">({activePart.english})</span>
             </div>
           </div>
 
-          {roundNotice && (
-            <p role="status" className="pt-0.5 text-xs leading-relaxed text-sage-deep">
-              {roundNotice}
-            </p>
-          )}
+          {/* Inline compact micro loupe on narrow mobile (< sm) */}
+          <div className="shrink-0 sm:hidden">
+            <MicroAnatomyLoupe part={activePart} isDark={isDark} compact />
+          </div>
         </div>
+
+        {/* Contemplation cue & structured breath guidance OR bare noting */}
+        {!persisted.bareNoting ? (
+          <div aria-live="polite" className="space-y-3">
+            <p
+              className={`font-serif-zen italic leading-[1.58] text-ink ${
+                isFullscreen ? 'text-xl sm:text-2xl' : 'text-[1.08rem] sm:text-[1.2rem]'
+              }`}
+            >
+              “{activePart.cue}”
+            </p>
+
+            <div className="space-y-1.5 rounded-xl border border-hairline/75 bg-paper/65 px-3.5 py-2.5 text-[12.5px] leading-snug text-ink-soft dark:bg-white/[0.03]">
+              <p className="flex items-baseline gap-2">
+                <span className="w-[54px] shrink-0 whitespace-nowrap font-medium text-sage-deep">
+                  Hít vào
+                </span>
+                <span className="min-w-0 text-ink/90">{activePart.inhaleNote}</span>
+              </p>
+              <p className="flex items-baseline gap-2 border-t border-hairline/55 pt-1.5">
+                <span className="w-[54px] shrink-0 whitespace-nowrap font-medium text-sage-deep">
+                  Thở ra
+                </span>
+                <span className="min-w-0 text-ink/90">{activePart.exhaleNote}</span>
+              </p>
+            </div>
+          </div>
+        ) : (
+          <div aria-live="polite" className="py-4">
+            <p className="font-serif-zen text-2xl italic text-ink sm:text-[1.75rem]">
+              {activePart.pali} — {activePart.name.toLowerCase()}
+            </p>
+            <p className="mt-1.5 text-xs leading-relaxed text-ink-faint">
+              Chế độ ghi nhận thuần · Thở chậm, nhận biết rõ ràng không thêm lời bình
+            </p>
+          </div>
+        )}
 
         {/* Visuddhimagga 4-aspect contemplative details */}
         {!persisted.bareNoting && showAttributes && (
-          <dl
-            className={`grid grid-cols-2 gap-x-4 gap-y-2.5 text-xs ${
-              isFullscreen
-                ? 'border-t border-hairline/75 pt-4'
-                : 'border-t border-hairline/75 pt-3 md:border-t-0 md:border-l md:border-hairline/75 md:pt-0 md:pl-5'
-            }`}
-          >
+          <dl className="grid grid-cols-1 gap-x-5 gap-y-3 border-t border-hairline/75 pt-3.5 text-xs sm:grid-cols-2">
             <div>
-              <dt className="text-[10.5px] font-medium text-ink-faint">Màu sắc</dt>
-              <dd className="mt-0.5 leading-snug text-ink-soft">{activePart.colorNote}</dd>
+              <dt className="text-[10.5px] font-medium tracking-[0.02em] text-ink-faint">
+                Màu sắc
+              </dt>
+              <dd className="mt-0.5 text-[12.5px] leading-relaxed text-ink-soft">
+                {activePart.colorNote}
+              </dd>
             </div>
             <div>
-              <dt className="text-[10.5px] font-medium text-ink-faint">Hình dáng</dt>
-              <dd className="mt-0.5 leading-snug text-ink-soft">{activePart.shapeNote}</dd>
+              <dt className="text-[10.5px] font-medium tracking-[0.02em] text-ink-faint">
+                Hình dáng
+              </dt>
+              <dd className="mt-0.5 text-[12.5px] leading-relaxed text-ink-soft">
+                {activePart.shapeNote}
+              </dd>
             </div>
             <div>
-              <dt className="text-[10.5px] font-medium text-ink-faint">Vị trí</dt>
-              <dd className="mt-0.5 leading-snug text-ink-soft">{activePart.locationNote}</dd>
+              <dt className="text-[10.5px] font-medium tracking-[0.02em] text-ink-faint">
+                Vị trí
+              </dt>
+              <dd className="mt-0.5 text-[12.5px] leading-relaxed text-ink-soft">
+                {activePart.locationNote}
+              </dd>
             </div>
             <div>
-              <dt className="text-[10.5px] font-medium text-ink-faint">Bản chất</dt>
-              <dd className="mt-0.5 leading-snug text-ink-soft">{activePart.natureNote}</dd>
+              <dt className="text-[10.5px] font-medium tracking-[0.02em] text-ink-faint">
+                Bản chất
+              </dt>
+              <dd className="mt-0.5 text-[12.5px] leading-relaxed text-ink-soft">
+                {activePart.natureNote}
+              </dd>
             </div>
           </dl>
         )}
+
+        {roundNotice && (
+          <p role="status" className="text-xs leading-relaxed text-sage-deep">
+            {roundNotice}
+          </p>
+        )}
+      </div>
+
+      {/* Pinned thumb-friendly step & mark bar (steady vertical position across all 32 parts) */}
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-hairline/75 pt-3.5">
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => handleStep(-1)}
+            aria-label="Phần thân thể trước"
+            className="inline-flex min-h-[40px] cursor-pointer items-center gap-1 whitespace-nowrap rounded-xl border border-hairline bg-paper/70 px-3 py-1.5 text-xs font-medium text-ink-soft transition-colors hover:border-sage/50 hover:bg-paper hover:text-ink dark:bg-white/[0.04]"
+          >
+            <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Trước</span>
+          </button>
+          <span className="font-mono-tabular min-w-[44px] text-center text-[11.5px] text-ink-faint">
+            {String(activeIndexInSequence + 1).padStart(2, '0')}/{visibleParts.length}
+          </span>
+          <button
+            type="button"
+            onClick={() => handleStep(1)}
+            aria-label="Phần thân thể tiếp theo"
+            className="inline-flex min-h-[40px] cursor-pointer items-center gap-1 whitespace-nowrap rounded-xl border border-hairline bg-paper/70 px-3 py-1.5 text-xs font-medium text-ink-soft transition-colors hover:border-sage/50 hover:bg-paper hover:text-ink dark:bg-white/[0.04]"
+          >
+            <span>Sau</span>
+            <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className="flex items-center gap-1.5">
+          {!persisted.bareNoting && !isFullscreen && (
+            <button
+              type="button"
+              onClick={() => setShowAttributes((v) => !v)}
+              aria-expanded={showAttributes}
+              className="inline-flex min-h-[40px] cursor-pointer items-center gap-1 whitespace-nowrap rounded-xl border border-hairline bg-surface px-2.5 py-1.5 text-[11.5px] font-medium text-ink-soft transition-colors hover:border-sage/45 hover:text-ink"
+            >
+              <span>{showAttributes ? 'Ẩn chi tiết' : 'Chi tiết'}</span>
+              <ChevronDown
+                className={`h-3 w-3 transition-transform duration-200 ${
+                  showAttributes ? 'rotate-180' : ''
+                }`}
+                aria-hidden="true"
+              />
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() =>
+              setPersisted((prev) => toggleContemplatedPart(prev, activePart.id, Date.now()))
+            }
+            aria-pressed={isCurrentDone}
+            className={`inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border px-3.5 py-1.5 text-xs font-medium transition-colors ${
+              isCurrentDone
+                ? 'border-sage bg-mist/90 text-sage-deep'
+                : 'border-hairline bg-surface text-ink hover:border-sage/55 hover:bg-mist/40'
+            }`}
+          >
+            <Check className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
+            <span>{isCurrentDone ? 'Đã quán' : 'Đánh dấu'}</span>
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -1076,7 +1139,7 @@ export const BodyContemplationSection: React.FC = () => {
       </header>
 
       {/* BAND 1B: Unified single-row options & guided control bar */}
-      <div className="mt-3 flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
+      <div className="mt-3.5 flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
         {renderScanOrderTabs(false)}
 
         <div className="flex flex-wrap items-center justify-between gap-2 lg:justify-end">
@@ -1086,7 +1149,7 @@ export const BodyContemplationSection: React.FC = () => {
               onClick={handleToggleGuided}
               className={
                 isGuidedRunning
-                  ? 'zen-btn-secondary !min-h-[34px] whitespace-nowrap px-3 py-1 text-xs'
+                  ? 'zen-btn-secondary !min-h-[34px] whitespace-nowrap px-3.5 py-1 text-xs'
                   : 'zen-btn-primary !min-h-[34px] whitespace-nowrap px-3.5 py-1 text-xs'
               }
             >
@@ -1120,7 +1183,10 @@ export const BodyContemplationSection: React.FC = () => {
           </div>
 
           {/* Always visible inline on sm+ */}
-          <div className="hidden sm:block">{renderOptionsCluster()}</div>
+          <div className="hidden items-center gap-2 sm:flex">
+            <span aria-hidden="true" className="h-4 w-px bg-hairline" />
+            {renderOptionsCluster()}
+          </div>
         </div>
 
         {/* Collapsible secondary options drawer on narrow mobile (< sm) */}
@@ -1131,69 +1197,72 @@ export const BodyContemplationSection: React.FC = () => {
         )}
       </div>
 
-      {/* BAND 2: Matched-height side-by-side primary pair [ Anatomy | 32 thể trược ] on md+ */}
-      <div className="mt-3.5 grid grid-cols-1 gap-3.5 md:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] md:items-stretch md:gap-4 lg:gap-5">
+      {/* BAND 2: Matched-height side-by-side primary pair [ Anatomy | Active Info Panel ] on md+ */}
+      <div className="mt-4 grid grid-cols-1 gap-3.5 md:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] md:items-stretch md:gap-4 lg:gap-5">
         {/* LEFT: Interactive 5-layer standing human anatomy */}
         {renderAtlasStage('inline')}
 
-        {/* RIGHT (md+ tablet & desktop): Full matched-height 32-part directory */}
-        <div className="hidden min-h-0 flex-col rounded-2xl border border-hairline/90 bg-surface p-3 md:flex md:h-[472px] lg:h-[496px]">
-          <div className="mb-2 flex shrink-0 items-center justify-between gap-2">
-            <span className="font-mono-tabular whitespace-nowrap text-[11px] font-medium text-ink">
+        {/* RIGHT: Active part contemplation info & pinned navigation controls */}
+        {renderActiveInfoPanel(false)}
+      </div>
+
+      {/* BAND 3: Full-width scannable 32 thể trược directory BELOW */}
+      <div className="mt-5 border-t border-hairline pt-4 sm:pt-5">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex items-center gap-3">
+            <h3 className="font-mono-tabular whitespace-nowrap text-xs font-medium text-ink">
               {persisted.scanOrder === 'taca-pancaka'
                 ? `Ngũ phần da · ${sequenceProgress.done}/5`
-                : `32 thể trược · ${overallProgress.percent}%`}
-            </span>
-            {renderGroupFilterBar()}
-          </div>
-
-          <div className="mb-2.5 h-1 w-full shrink-0 overflow-hidden rounded-full bg-hairline/80">
+                : `Danh sách 32 thể trược · ${overallProgress.done}/32 (${overallProgress.percent}%)`}
+            </h3>
             <div
-              style={{ width: `${activeBarPercent}%` }}
-              className="h-full rounded-full bg-sage transition-[width] duration-300"
-            />
+              aria-hidden="true"
+              className="hidden h-1.5 w-24 overflow-hidden rounded-full bg-hairline/85 sm:block"
+            >
+              <div
+                style={{ width: `${activeBarPercent}%` }}
+                className="h-full rounded-full bg-sage transition-[width] duration-300"
+              />
+            </div>
           </div>
 
-          {renderDirectoryList()}
+          {/* Desktop/Tablet group filter tabs */}
+          <div className="hidden md:block">{renderGroupFilterBar()}</div>
 
-          <p className="mt-2 shrink-0 border-t border-hairline/65 pt-1.5 text-[10px] text-ink-faint">
-            Rê chuột để rọi vị trí · <span className="font-mono-tabular">Đ</span> Địa đại ·{' '}
-            <span className="font-mono-tabular">T</span> Thủy đại · Phím ← / →
+          {/* Mobile expand/collapse full 32-item grid button */}
+          <button
+            type="button"
+            onClick={() => setMobileGridOpen((v) => !v)}
+            aria-expanded={mobileGridOpen}
+            className="inline-flex min-h-[32px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-hairline bg-surface px-2.5 py-1 text-[11px] font-medium text-ink-soft transition-colors hover:border-sage/45 hover:text-ink md:hidden"
+          >
+            <List className="h-3.5 w-3.5 text-sage-deep" aria-hidden="true" />
+            <span>{mobileGridOpen ? 'Thu gọn danh sách' : 'Mở đủ 32'}</span>
+          </button>
+        </div>
+
+        {/* Desktop & Tablet (md+): Full-width 3–4 column directory with zero scroll trap */}
+        <div className="hidden md:block">
+          {renderDirectoryList('full')}
+          <p className="mt-3 text-[10.5px] text-ink-faint">
+            Rê chuột lên từng mục để rọi vị trí trên cơ thể ·{' '}
+            <span className="font-mono-tabular">Đ</span> Địa đại ·{' '}
+            <span className="font-mono-tabular">T</span> Thủy đại · Phím ← / → chuyển nhanh
           </p>
         </div>
 
-        {/* MOBILE (< md): Instant swipeable 32-part quick strip + expandable full list */}
-        <div className="space-y-2 md:hidden">
-          <div className="flex items-center justify-between gap-2">
-            <span className="font-mono-tabular text-[11px] text-ink-faint">
-              {persisted.scanOrder === 'taca-pancaka'
-                ? `Ngũ phần da · ${sequenceProgress.done}/5`
-                : `32 thể · ${overallProgress.done}/32 (${overallProgress.percent}%)`}
-            </span>
-            <button
-              type="button"
-              onClick={() => setMobileGridOpen((v) => !v)}
-              aria-expanded={mobileGridOpen}
-              className="inline-flex min-h-[30px] cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg border border-hairline bg-surface px-2 py-0.5 text-[11px] font-medium text-ink-soft hover:text-ink"
-            >
-              <List className="h-3 w-3 text-sage-deep" aria-hidden="true" />
-              <span>{mobileGridOpen ? 'Thu gọn danh sách' : 'Mở đủ 32'}</span>
-            </button>
-          </div>
-
+        {/* Mobile (< md): Snappy horizontal quick-strip + expandable 2-col full list */}
+        <div className="space-y-2.5 md:hidden">
           {renderHorizontalQuickStrip(activeStripRef)}
 
           {mobileGridOpen && (
-            <div className="space-y-2 rounded-2xl border border-hairline bg-surface p-2.5">
+            <div className="space-y-2.5 rounded-2xl border border-hairline bg-surface p-2.5">
               {renderGroupFilterBar()}
-              <div className="flex max-h-[260px] flex-col">{renderDirectoryList()}</div>
+              {renderDirectoryList('mobile')}
             </div>
           )}
         </div>
       </div>
-
-      {/* BAND 3: Full-width spacious contemplation info panel BELOW */}
-      <div className="mt-4">{renderActiveInfoBand(false)}</div>
 
       {/* Quiet scholarly attribution line */}
       <p className="mt-4 border-t border-hairline/65 pt-2.5 text-[11px] leading-relaxed text-ink-faint">
@@ -1265,10 +1334,10 @@ export const BodyContemplationSection: React.FC = () => {
               {/* Modal body */}
               <div className="zen-scrollbar min-h-0 flex-1 overflow-y-auto p-3.5 sm:p-5">
                 <div className="mb-3 md:hidden">{renderScanOrderTabs(true)}</div>
-                <div className="grid grid-cols-1 items-center gap-5 lg:grid-cols-[minmax(0,0.98fr)_minmax(0,1.02fr)]">
+                <div className="grid grid-cols-1 items-center gap-5 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
                   {renderAtlasStage('fullscreen')}
                   <div className="space-y-4">
-                    {renderActiveInfoBand(true)}
+                    {renderActiveInfoPanel(true)}
                     <div className="border-t border-hairline/75 pt-3">{renderOptionsCluster()}</div>
                   </div>
                 </div>
