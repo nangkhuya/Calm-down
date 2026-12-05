@@ -4,6 +4,11 @@ import {
   type BodyPartItem,
 } from './bodyContemplationData.ts';
 import type { LayerOpacities } from './bodyContemplationEngine.ts';
+import {
+  ATLAS_VIEWBOX_W,
+  computeLayerParallaxX,
+  getAtlasOrientation,
+} from './atlasViewport.ts';
 
 interface BodyAtlasSvgProps {
   activePart: BodyPartItem;
@@ -15,6 +20,10 @@ interface BodyAtlasSvgProps {
   isGuidedRunning: boolean;
   isDark: boolean;
   reducedMotion: boolean;
+  /** Continuous horizontal azimuth in degrees [0, 360). 0 = Anterior, 180 = Posterior */
+  yawDeg?: number;
+  /** Current zoom scale so stroke/pin accents stay crisp */
+  zoomScale?: number;
   onSelectPart: (partId: number) => void;
   onHoverPart: (partId: number | null) => void;
   className?: string;
@@ -87,16 +96,23 @@ export const BodyAtlasSvg: React.FC<BodyAtlasSvgProps> = React.memo(
     isGuidedRunning,
     isDark,
     reducedMotion,
+    yawDeg = 0,
+    zoomScale = 1,
     onSelectPart,
     onHoverPart,
     className = '',
   }) => {
     const uid = useId().replace(/:/g, '');
+    const orientation = getAtlasOrientation(yawDeg);
+    const { isPosterior, lateralWeight, sinYaw } = orientation;
+    const parallax = computeLayerParallaxX(sinYaw, isPosterior);
+    const screenAnchorX = (ax: number) => (isPosterior ? ATLAS_VIEWBOX_W - ax : ax);
     const focusedId = hoveredPartId ?? activePart.id;
     const focusedPart =
       hoveredPartId !== null
         ? (BODY_PARTS_32.find((p) => p.id === hoveredPartId) ?? activePart)
         : activePart;
+    const focusedScreenX = screenAnchorX(focusedPart.anchorX);
 
     const palette = isDark
       ? {
@@ -208,15 +224,27 @@ export const BodyAtlasSvg: React.FC<BodyAtlasSvgProps> = React.memo(
       strokeWidth: isFocused(id) ? baseWidth + 1.35 : baseWidth,
     });
 
-    // Smart callout box position (tucked left or right without overlapping figure)
-    const onLeft = focusedPart.calloutSide === 'left';
-    const boxW = 122;
-    const boxH = 38;
-    const boxX = onLeft ? 8 : 380 - boxW - 8;
+    // Smart auto-sized callout plate (flips side with posterior rotation, always un-mirrored)
+    const onLeft = isPosterior
+      ? focusedPart.calloutSide === 'right'
+      : focusedPart.calloutSide === 'left';
+    const shortCalloutName =
+      focusedPart.name.length > 14 ? `${focusedPart.name.slice(0, 13)}…` : focusedPart.name;
+    const codeText = String(focusedPart.id).padStart(2, '0');
+    const subText = `${focusedPart.pali} · ${focusedPart.element === 'earth' ? 'Địa' : 'Thủy'}`;
+    const estTitlePx = 28 + shortCalloutName.length * 5.6;
+    const estSubPx = 16 + subText.length * 4.2;
+    const boxW = Math.max(92, Math.min(126, Math.ceil(Math.max(estTitlePx, estSubPx))));
+    const boxH = 35;
+    const boxX = onLeft ? 6 : ATLAS_VIEWBOX_W - boxW - 6;
     const boxY = Math.max(12, Math.min(680 - boxH - 12, focusedPart.anchorY - boxH / 2));
-    const elbowX = onLeft ? boxX + boxW + 10 : boxX - 10;
+    const boxCenterY = boxY + boxH / 2;
+    const elbowX = onLeft ? boxX + boxW + 8 : boxX - 8;
     const lineStartX = onLeft ? boxX + boxW : boxX;
-    const lineStartY = boxY + boxH / 2;
+    const lineStartY = boxCenterY;
+    // Gently scale down pins slightly when zoomed deep in so anatomy shows clearly
+    const pinScale = zoomScale > 1.8 ? 0.84 : 1;
+    const depthOffset = lateralWeight * (sinYaw >= 0 ? -7 : 7);
 
     return (
       <svg
@@ -271,28 +299,31 @@ export const BodyAtlasSvg: React.FC<BodyAtlasSvgProps> = React.memo(
             strokeWidth="0.75"
             strokeDasharray="2 5"
           />
-          {REGION_TICKS.map((tick) => (
-            <g key={tick.label}>
-              <line
-                x1="12"
-                y1={tick.yTop}
-                x2="38"
-                y2={tick.yTop}
-                stroke={palette.rulerLine}
-                strokeWidth="0.75"
-              />
-              <text
-                x="12"
-                y={tick.yMid}
-                fill={palette.rulerText}
-                fontSize="8.5"
-                fontWeight="500"
-                letterSpacing="0.06em"
-              >
-                {tick.label}
-              </text>
-            </g>
-          ))}
+          {REGION_TICKS.map((tick) => {
+            const overlapsCallout = onLeft && Math.abs(tick.yMid - boxCenterY) < 28;
+            return (
+              <g key={tick.label} opacity={overlapsCallout ? 0.14 : 1}>
+                <line
+                  x1="10"
+                  y1={tick.yTop}
+                  x2="34"
+                  y2={tick.yTop}
+                  stroke={palette.rulerLine}
+                  strokeWidth="0.75"
+                />
+                <text
+                  x="10"
+                  y={tick.yMid}
+                  fill={palette.rulerText}
+                  fontSize="8.2"
+                  fontWeight="500"
+                  letterSpacing="0.06em"
+                >
+                  {tick.label}
+                </text>
+              </g>
+            );
+          })}
           <ellipse cx="190" cy="655" rx="76" ry="10" fill={`url(#${uid}-ground-shadow)`} />
         </g>
 
@@ -324,6 +355,20 @@ export const BodyAtlasSvg: React.FC<BodyAtlasSvgProps> = React.memo(
           </g>
         )}
 
+        {/* Sculptural lateral thickness cue while rotating near ±90° */}
+        {lateralWeight > 0.04 && (
+          <path
+            d={BODY_SILHOUETTE_PATH}
+            transform={`translate(${depthOffset.toFixed(2)}, 0)`}
+            fill={palette.outline}
+            fillOpacity={lateralWeight * (isDark ? 0.22 : 0.14)}
+            stroke={palette.outlineGhost}
+            strokeWidth="0.8"
+          />
+        )}
+
+        {/* Anatomically mirrored container when viewing Posterior (Mặt sau) */}
+        <g transform={isPosterior ? `translate(${ATLAS_VIEWBOX_W}, 0) scale(-1, 1)` : undefined}>
         {/* Always-present ultra-soft translucent silhouette backdrop for orientation */}
         <path
           d={BODY_SILHOUETTE_PATH}
@@ -336,7 +381,10 @@ export const BodyAtlasSvg: React.FC<BodyAtlasSvgProps> = React.memo(
         {/* ===================================================================
             LAYER 1: SURFACE — Da (5), Tóc (1), Lông (2), Móng (3)
             =================================================================== */}
-        <g style={{ opacity: layerOpacities.surface, ...transitionStyle }}>
+        <g
+          transform={`translate(${parallax.surface.toFixed(2)}, 0)`}
+          style={{ opacity: layerOpacities.surface, ...transitionStyle }}
+        >
           {/* #5 Da (skin envelope) */}
           <g {...bindPart(5)}>
             <path
@@ -344,81 +392,133 @@ export const BodyAtlasSvg: React.FC<BodyAtlasSvgProps> = React.memo(
               fill={`url(#${uid}-skin-grad)`}
               {...strokeFor(5, palette.outline, 1.15)}
             />
-            {/* Gentle meditative facial features & anatomical collar/navel lines */}
-            <path
-              d="M 171 67 Q 177 64 182 67 M 198 67 Q 203 64 209 67"
-              fill="none"
-              stroke={palette.outline}
-              strokeOpacity="0.48"
-              strokeWidth="1.0"
-              strokeLinecap="round"
-            />
-            <path
-              d="M 172 72 Q 177 75 182 72 M 198 72 Q 203 75 208 72"
-              fill="none"
-              stroke={palette.outline}
-              strokeOpacity="0.65"
-              strokeWidth="1.1"
-              strokeLinecap="round"
-            />
-            <path
-              d="M 190 74 L 188 84 Q 190 86 193 84"
-              fill="none"
-              stroke={palette.outline}
-              strokeOpacity="0.42"
-              strokeWidth="0.9"
-              strokeLinecap="round"
-            />
-            <path
-              d="M 182 95 Q 190 99 198 95"
-              fill="none"
-              stroke={palette.outline}
-              strokeOpacity="0.52"
-              strokeWidth="1.05"
-              strokeLinecap="round"
-            />
-            {/* Clavicle, pectoralis & navel contour cues */}
-            <path
-              d="M 152 154 Q 172 160 185 156 M 228 154 Q 208 160 195 156"
-              fill="none"
-              stroke={palette.outline}
-              strokeOpacity="0.32"
-              strokeWidth="1"
-              strokeLinecap="round"
-            />
-            <path
-              d="M 149 208 Q 168 218 186 208 M 231 208 Q 212 218 194 208"
-              fill="none"
-              stroke={palette.outline}
-              strokeOpacity="0.2"
-              strokeWidth="0.95"
-              strokeLinecap="round"
-            />
-            <circle cx="190" cy="311" r="2.2" fill={palette.outline} fillOpacity="0.35" />
-            {/* Knee creases */}
-            <path
-              d="M 150 500 Q 159 494 168 500 M 212 500 Q 221 494 230 500"
-              fill="none"
-              stroke={palette.outline}
-              strokeOpacity="0.22"
-              strokeWidth="0.9"
-            />
+            {isPosterior ? (
+              /* Posterior surface contours: dorsal spine furrow, scapulae, gluteals, back of knees */
+              <g
+                fill="none"
+                stroke={palette.outline}
+                strokeLinecap="round"
+              >
+                <path d="M 190 124 L 190 342" strokeOpacity="0.34" strokeWidth="1.05" />
+                <path
+                  d="M 150 168 C 147 192 156 212 174 218 M 230 168 C 233 192 224 212 206 218"
+                  strokeOpacity="0.28"
+                  strokeWidth="1"
+                />
+                <path
+                  d="M 141 372 Q 165 390 190 384 Q 215 390 239 372 M 190 346 L 190 386"
+                  strokeOpacity="0.28"
+                  strokeWidth="0.95"
+                />
+                <path
+                  d="M 149 502 Q 159 506 169 502 M 211 502 Q 221 506 231 502"
+                  strokeOpacity="0.24"
+                  strokeWidth="0.85"
+                />
+                <path
+                  d="M 161 598 L 160 632 M 219 598 L 220 632"
+                  strokeOpacity="0.26"
+                  strokeWidth="0.9"
+                />
+              </g>
+            ) : (
+              <>
+                {/* Gentle meditative facial features & anatomical collar/navel lines */}
+                <path
+                  d="M 171 67 Q 177 64 182 67 M 198 67 Q 203 64 209 67"
+                  fill="none"
+                  stroke={palette.outline}
+                  strokeOpacity="0.48"
+                  strokeWidth="1.0"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M 172 72 Q 177 75 182 72 M 198 72 Q 203 75 208 72"
+                  fill="none"
+                  stroke={palette.outline}
+                  strokeOpacity="0.65"
+                  strokeWidth="1.1"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M 190 74 L 188 84 Q 190 86 193 84"
+                  fill="none"
+                  stroke={palette.outline}
+                  strokeOpacity="0.42"
+                  strokeWidth="0.9"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M 182 95 Q 190 99 198 95"
+                  fill="none"
+                  stroke={palette.outline}
+                  strokeOpacity="0.52"
+                  strokeWidth="1.05"
+                  strokeLinecap="round"
+                />
+                {/* Clavicle, pectoralis & navel contour cues */}
+                <path
+                  d="M 152 154 Q 172 160 185 156 M 228 154 Q 208 160 195 156"
+                  fill="none"
+                  stroke={palette.outline}
+                  strokeOpacity="0.32"
+                  strokeWidth="1"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M 149 208 Q 168 218 186 208 M 231 208 Q 212 218 194 208"
+                  fill="none"
+                  stroke={palette.outline}
+                  strokeOpacity="0.2"
+                  strokeWidth="0.95"
+                  strokeLinecap="round"
+                />
+                <circle cx="190" cy="311" r="2.2" fill={palette.outline} fillOpacity="0.35" />
+                {/* Knee creases */}
+                <path
+                  d="M 150 500 Q 159 494 168 500 M 212 500 Q 221 494 230 500"
+                  fill="none"
+                  stroke={palette.outline}
+                  strokeOpacity="0.22"
+                  strokeWidth="0.9"
+                />
+              </>
+            )}
           </g>
 
-          {/* #1 Tóc (head hair crown & fine strands) */}
+          {/* #1 Tóc (head hair crown & fine strands — full occipital drape on back view) */}
           <g {...bindPart(1)}>
-            <path
-              d="M 157 62 C 155 37 170 22 190 22 C 210 22 225 37 223 62 C 221 51 215 44 207 42 C 197 45 183 45 173 42 C 165 44 159 51 157 62 Z"
-              fill={palette.hair}
-              {...strokeFor(1, palette.hairStroke, 0.9)}
-            />
-            <path
-              d="M 166 40 Q 178 28 190 27 Q 204 28 214 40 M 174 42 Q 186 32 199 34"
-              fill="none"
-              stroke={palette.hairStroke}
-              strokeOpacity="0.55"
-              strokeWidth="0.7"
-            />
+            {isPosterior ? (
+              <>
+                <path
+                  d="M 157 68 C 155 38 170 22 190 22 C 210 22 225 38 223 68 C 222 86 216 100 206 108 C 196 104 184 104 174 108 C 164 100 158 86 157 68 Z"
+                  fill={palette.hair}
+                  {...strokeFor(1, palette.hairStroke, 0.9)}
+                />
+                <path
+                  d="M 166 44 Q 190 30 214 44 M 164 62 Q 190 50 216 62 M 168 82 Q 190 74 212 82 M 190 28 L 190 100"
+                  fill="none"
+                  stroke={palette.hairStroke}
+                  strokeOpacity="0.48"
+                  strokeWidth="0.7"
+                />
+              </>
+            ) : (
+              <>
+                <path
+                  d="M 157 62 C 155 37 170 22 190 22 C 210 22 225 37 223 62 C 221 51 215 44 207 42 C 197 45 183 45 173 42 C 165 44 159 51 157 62 Z"
+                  fill={palette.hair}
+                  {...strokeFor(1, palette.hairStroke, 0.9)}
+                />
+                <path
+                  d="M 166 40 Q 178 28 190 27 Q 204 28 214 40 M 174 42 Q 186 32 199 34"
+                  fill="none"
+                  stroke={palette.hairStroke}
+                  strokeOpacity="0.55"
+                  strokeWidth="0.7"
+                />
+              </>
+            )}
           </g>
 
           {/* #2 Lông (fine body hair strokes on forearms & lower legs) */}
@@ -472,6 +572,7 @@ export const BodyAtlasSvg: React.FC<BodyAtlasSvgProps> = React.memo(
             =================================================================== */}
         <g
           clipPath={`url(#${uid}-body-clip)`}
+          transform={`translate(${parallax.muscle.toFixed(2)}, 0)`}
           style={{ opacity: layerOpacities.muscle, ...transitionStyle }}
         >
           {/* #6 Thịt (striated skeletal muscle groups) */}
@@ -604,7 +705,10 @@ export const BodyAtlasSvg: React.FC<BodyAtlasSvgProps> = React.memo(
         {/* ===================================================================
             LAYER 3: SKELETON & MARROW — Xương (8), Răng (4), Tủy xương (9)
             =================================================================== */}
-        <g style={{ opacity: layerOpacities.skeleton, ...transitionStyle }}>
+        <g
+          transform={`translate(${parallax.skeleton.toFixed(2)}, 0)`}
+          style={{ opacity: layerOpacities.skeleton, ...transitionStyle }}
+        >
           {/* #8 Xương (articulated skull, spine, ribs, pelvis, limb bones) */}
           <g {...bindPart(8)}>
             {/* Skull cranium & jaw */}
@@ -614,10 +718,32 @@ export const BodyAtlasSvg: React.FC<BodyAtlasSvgProps> = React.memo(
               fillOpacity="0.88"
               {...strokeFor(8, palette.boneShade, 0.95)}
             />
-            {/* Eye sockets & nasal aperture */}
-            <ellipse cx="178" cy="72" rx="7.2" ry="5.6" fill={palette.outline} fillOpacity="0.28" />
-            <ellipse cx="202" cy="72" rx="7.2" ry="5.6" fill={palette.outline} fillOpacity="0.28" />
-            <path d="M 190 76 L 186 86 L 194 86 Z" fill={palette.outline} fillOpacity="0.28" />
+            {isPosterior ? (
+              /* Posterior occipital suture + scapulae shoulder blades */
+              <>
+                <path
+                  d="M 171 78 Q 190 66 209 78 M 190 36 L 190 68"
+                  fill="none"
+                  stroke={palette.boneShade}
+                  strokeOpacity="0.5"
+                  strokeWidth="0.8"
+                  strokeDasharray="2 2"
+                />
+                <path
+                  d="M 140 162 L 176 166 L 166 216 Q 150 212 140 162 Z M 240 162 L 204 166 L 214 216 Q 230 212 240 162 Z"
+                  fill={palette.bone}
+                  fillOpacity="0.92"
+                  {...strokeFor(8, palette.boneShade, 0.9)}
+                />
+              </>
+            ) : (
+              <>
+                {/* Eye sockets & nasal aperture */}
+                <ellipse cx="178" cy="72" rx="7.2" ry="5.6" fill={palette.outline} fillOpacity="0.28" />
+                <ellipse cx="202" cy="72" rx="7.2" ry="5.6" fill={palette.outline} fillOpacity="0.28" />
+                <path d="M 190 76 L 186 86 L 194 86 Z" fill={palette.outline} fillOpacity="0.28" />
+              </>
+            )}
 
             {/* Cervical, thoracic & lumbar spine */}
             {Array.from({ length: 18 }, (_, i) => {
@@ -654,12 +780,25 @@ export const BodyAtlasSvg: React.FC<BodyAtlasSvgProps> = React.memo(
               strokeLinecap="round"
             />
 
-            {/* Sternum */}
-            <path
-              d="M 185 154 L 195 154 L 194 218 L 190 227 L 186 218 Z"
-              fill={palette.bone}
-              {...strokeFor(8, palette.boneShade, 0.75)}
-            />
+            {/* Sternum (anterior) or spinous process dorsal ridge (posterior) */}
+            {!isPosterior ? (
+              <path
+                d="M 185 154 L 195 154 L 194 218 L 190 227 L 186 218 Z"
+                fill={palette.bone}
+                {...strokeFor(8, palette.boneShade, 0.75)}
+              />
+            ) : (
+              <line
+                x1="190"
+                y1="120"
+                x2="190"
+                y2="342"
+                stroke={isFocused(8) ? palette.accent : palette.boneShade}
+                strokeWidth="2.1"
+                strokeDasharray="4 8.6"
+                strokeLinecap="round"
+              />
+            )}
 
             {/* 9 visible graceful curved rib pairs */}
             {[
@@ -818,7 +957,10 @@ export const BodyAtlasSvg: React.FC<BodyAtlasSvgProps> = React.memo(
             Gan (12), Lá lách (14), Thận (10), Bao tử (18), Ruột già (16),
             Ruột non/màng ruột (17), Phân (19)
             =================================================================== */}
-        <g style={{ opacity: layerOpacities.organs, ...transitionStyle }}>
+        <g
+          transform={`translate(${parallax.organs.toFixed(2)}, 0)`}
+          style={{ opacity: layerOpacities.organs, ...transitionStyle }}
+        >
           {/* #32 Óc / não tủy (folded cerebral hemispheres inside skull vault) */}
           <g {...bindPart(32)}>
             <path
@@ -1029,7 +1171,10 @@ export const BodyAtlasSvg: React.FC<BodyAtlasSvgProps> = React.memo(
         {/* ===================================================================
             LAYER 5: FLUIDS & SECRETIONS (Thủy đại 20–31)
             =================================================================== */}
-        <g style={{ opacity: layerOpacities.fluids, ...transitionStyle }}>
+        <g
+          transform={`translate(${parallax.fluids.toFixed(2)}, 0)`}
+          style={{ opacity: layerOpacities.fluids, ...transitionStyle }}
+        >
           {/* #23 Máu (arterial & venous branching network) */}
           <g {...bindPart(23)}>
             <g
@@ -1223,15 +1368,18 @@ export const BodyAtlasSvg: React.FC<BodyAtlasSvgProps> = React.memo(
             />
           </g>
         </g>
+        </g>
 
         {/* ===================================================================
-            OPTIONAL ALL 1–32 STUDY PIN OVERLAY (when user turns on "Hiện số")
+            OPTIONAL ALL 1–32 STUDY PIN OVERLAY (always un-mirrored in screen coords)
             =================================================================== */}
         {showAllPins && (
           <g>
             {BODY_PARTS_32.map((part) => {
               const active = focusedId === part.id;
               const done = contemplatedSet.has(part.id);
+              const px = screenAnchorX(part.anchorX);
+              const r = (active ? 8.4 : 6.1) * pinScale;
               return (
                 <g
                   key={part.id}
@@ -1239,9 +1387,9 @@ export const BodyAtlasSvg: React.FC<BodyAtlasSvgProps> = React.memo(
                   aria-label={`${part.id}. ${part.name}`}
                 >
                   <circle
-                    cx={part.anchorX}
+                    cx={px}
                     cy={part.anchorY}
-                    r={active ? 8.5 : 6.4}
+                    r={r}
                     fill={
                       active
                         ? palette.accent
@@ -1250,13 +1398,13 @@ export const BodyAtlasSvg: React.FC<BodyAtlasSvgProps> = React.memo(
                           : palette.calloutBg
                     }
                     stroke={active ? '#FFFDF8' : done ? palette.sage : palette.outline}
-                    strokeWidth={active ? 1.4 : 0.85}
+                    strokeWidth={active ? 1.35 : 0.8}
                   />
                   <text
-                    x={part.anchorX}
-                    y={part.anchorY + 2.6}
+                    x={px}
+                    y={part.anchorY + 2.4 * pinScale}
                     textAnchor="middle"
-                    fontSize={active ? '7.5' : '6.3'}
+                    fontSize={(active ? 7.3 : 6.1) * pinScale}
                     fontWeight="700"
                     fill={active || done ? '#FFFFFF' : palette.calloutInk}
                     className="font-mono-tabular pointer-events-none"
@@ -1270,73 +1418,70 @@ export const BodyAtlasSvg: React.FC<BodyAtlasSvgProps> = React.memo(
         )}
 
         {/* ===================================================================
-            ACTIVE / HOVERED SPOTLIGHT RING & PRECISION LEADER-LINE CALLOUT
+            ACTIVE / HOVERED SPOTLIGHT RING & COMPACT UN-MIRRORED LEADER CALLOUT
             =================================================================== */}
         <g className="pointer-events-none">
           {/* Ambient focus halo */}
           <circle
-            cx={focusedPart.anchorX}
+            cx={focusedScreenX}
             cy={focusedPart.anchorY}
-            r="24"
+            r="23"
             fill={`url(#${uid}-focus-halo)`}
             className={!reducedMotion ? 'body-atlas-halo' : undefined}
           />
           <circle
-            cx={focusedPart.anchorX}
+            cx={focusedScreenX}
             cy={focusedPart.anchorY}
-            r="10.5"
+            r="10"
             fill="none"
             stroke={palette.accent}
-            strokeWidth="1.25"
-            strokeOpacity="0.8"
+            strokeWidth="1.2"
+            strokeOpacity="0.82"
           />
           <circle
-            cx={focusedPart.anchorX}
+            cx={focusedScreenX}
             cy={focusedPart.anchorY}
-            r="3.4"
+            r="3.2"
             fill={palette.accent}
             stroke="#FFFDF8"
-            strokeWidth="1.2"
+            strokeWidth="1.15"
           />
 
           {/* Elbow leader line */}
           <polyline
-            points={`${lineStartX},${lineStartY} ${elbowX},${lineStartY} ${focusedPart.anchorX},${focusedPart.anchorY}`}
+            points={`${lineStartX},${lineStartY} ${elbowX},${lineStartY} ${focusedScreenX},${focusedPart.anchorY}`}
             fill="none"
             stroke={palette.accent}
-            strokeWidth="1.15"
-            strokeOpacity="0.82"
+            strokeWidth="1.1"
+            strokeOpacity="0.8"
           />
 
-          {/* Clean floating callout plate on outer margin (never blocks organs) */}
+          {/* Auto-sized archival callout plate on outer margin (never mirrors or blocks organs) */}
           <g transform={`translate(${boxX}, ${boxY})`}>
             <rect
               x="0"
               y="0"
               width={boxW}
               height={boxH}
-              rx="8"
+              rx="7.5"
               fill={palette.calloutBg}
               stroke={palette.calloutBorder}
-              strokeWidth="1"
+              strokeWidth="0.95"
             />
-            <text
-              x="9"
-              y="15.5"
-              fill={palette.calloutInk}
-              fontSize="10.2"
-              fontWeight="600"
-            >
-              {String(focusedPart.id).padStart(2, '0')}. {focusedPart.name.length > 14 ? `${focusedPart.name.slice(0, 13)}…` : focusedPart.name}
+            <text x="8" y="14.5" fontSize="9.8" fontWeight="600">
+              <tspan fill={palette.accent} className="font-mono-tabular">
+                {codeText}
+              </tspan>
+              <tspan fill={palette.calloutInk}> {shortCalloutName}</tspan>
             </text>
             <text
-              x="9"
-              y="29"
+              x="8"
+              y="27"
               fill={palette.calloutSub}
-              fontSize="9"
+              fontSize="8.5"
               fontStyle="italic"
             >
-              {focusedPart.pali} · {focusedPart.element === 'earth' ? 'Địa' : 'Thủy'}
+              {subText}
             </text>
           </g>
         </g>

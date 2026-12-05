@@ -8,8 +8,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Eye,
-  Hash,
-  Layers,
   List,
   Maximize2,
   Pause,
@@ -23,7 +21,6 @@ import { usePreferences } from '../../../hooks/usePreferences.tsx';
 import { mindfulnessBellAudio } from '../../../services/bell/mindfulnessBellAudio.ts';
 import { recordPracticeSession } from '../../../services/storage/db.ts';
 import {
-  ANATOMY_LAYERS,
   BODY_PARTS_32,
   BODY_PART_GROUPS,
   BODY_REGION_LABELS,
@@ -48,8 +45,7 @@ import {
   type GuidedPaceSeconds,
   type ScanOrderMode,
 } from './bodyContemplationEngine.ts';
-import { BodyAtlasSvg } from './BodyAtlasSvg.tsx';
-import { MicroAnatomyLoupe } from './MicroAnatomyLoupe.tsx';
+import { BodyAtlasStage } from './BodyAtlasStage.tsx';
 
 const ELEMENT_COUNTS = getElementCounts(BODY_PARTS_32);
 
@@ -570,128 +566,49 @@ export const BodyContemplationSection: React.FC = () => {
     );
   };
 
-  const renderAtlasStage = (variant: 'inline' | 'fullscreen') => {
-    const isFull = variant === 'fullscreen';
-    const sliderId = isFull ? 'body-depth-slider-full' : 'body-depth-slider';
+  const handleToggleCompositeAll = useCallback(() => {
+    setCompositeAll((prev) => !prev);
+  }, []);
 
-    return (
-      <div
-        className={`flex h-full flex-col justify-between rounded-2xl border border-hairline/90 bg-paper/65 p-3 sm:p-4 dark:bg-white/[0.025]`}
-      >
-        {/* Slim top atlas overlay */}
-        <div className="flex shrink-0 items-center justify-between gap-2 pb-1.5">
-          <span className="truncate font-mono-tabular text-[11px] text-ink-faint">
-            {compositeAll ? 'Tổng hợp 5 lớp' : `${nearestLayer.label} · ${Math.round(depthPercent)}%`}
-          </span>
-          <div className="flex shrink-0 items-center gap-1.5">
-            <button
-              type="button"
-              aria-pressed={compositeAll}
-              onClick={() => setCompositeAll((prev) => !prev)}
-              className={`inline-flex min-h-[30px] cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg border px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
-                compositeAll
-                  ? 'border-sage bg-mist/85 text-ink'
-                  : 'border-hairline bg-surface text-ink-soft hover:border-sage/45 hover:text-ink'
-              }`}
-            >
-              <Layers className="h-3 w-3 text-sage-deep" strokeWidth={1.7} aria-hidden="true" />
-              <span>Tất cả lớp</span>
-            </button>
-            <button
-              type="button"
-              aria-pressed={showAllPins}
-              onClick={() => setShowAllPins((prev) => !prev)}
-              className={`inline-flex min-h-[30px] cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg border px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
-                showAllPins
-                  ? 'border-sage bg-mist/85 text-ink'
-                  : 'border-hairline bg-surface text-ink-soft hover:border-sage/45 hover:text-ink'
-              }`}
-            >
-              <Hash className="h-3 w-3 text-sage-deep" strokeWidth={1.7} aria-hidden="true" />
-              <span>Số</span>
-            </button>
-          </div>
-        </div>
+  const handleToggleShowAllPins = useCallback(() => {
+    setShowAllPins((prev) => !prev);
+  }, []);
 
-        {/* Standing anatomical SVG with floating corner micro-loupe on sm+ */}
-        <div
-          className={`relative mx-auto flex min-h-0 w-full flex-1 items-center justify-center ${
-            isFull
-              ? 'h-[340px] sm:h-[440px] lg:h-[490px]'
-              : 'h-[296px] sm:h-[348px] md:h-[372px] lg:h-[404px]'
-          }`}
-        >
-          <BodyAtlasSvg
-            activePart={activePart}
-            hoveredPartId={hoveredPartId}
-            contemplatedSet={contemplatedSet}
-            layerOpacities={layerOpacities}
-            showAllPins={showAllPins}
-            showScanLine={persisted.scanOrder === 'head-to-toe' || isGuidedRunning}
-            isGuidedRunning={isGuidedRunning}
-            isDark={isDark}
-            reducedMotion={prefersReduced}
-            onSelectPart={(id) => selectPart(id, true)}
-            onHoverPart={setHoveredPartId}
-            className="max-h-full max-w-[330px] lg:max-w-[356px]"
-          />
+  const handleChangeDepthPercent = useCallback((next: number) => {
+    setCompositeAll(false);
+    setDepthPercent(next);
+  }, []);
 
-          {/* Compact micro anatomy loupe floated into open bottom-right corner on sm+ */}
-          <div className="pointer-events-none absolute right-0.5 bottom-0.5 hidden sm:block">
-            <MicroAnatomyLoupe part={previewPart} isDark={isDark} compact />
-          </div>
-        </div>
+  const handleAtlasSelectPart = useCallback(
+    (id: number) => {
+      selectPart(id, true);
+    },
+    [selectPart]
+  );
 
-        {/* Compact continuous depth-peel control (Ngoài → Trong) */}
-        <div className="mt-2 shrink-0 space-y-1.5 border-t border-hairline/75 pt-2.5">
-          <div className="flex items-center justify-between gap-2 text-[11px]">
-            <label htmlFor={sliderId} className="font-medium text-ink-soft">
-              Bóc lớp · Ngoài → Trong
-            </label>
-            <span className="font-mono-tabular text-sage-deep">
-              {compositeAll ? 'Tổng hợp' : `${Math.round(depthPercent)}%`}
-            </span>
-          </div>
-          <input
-            id={sliderId}
-            type="range"
-            min={0}
-            max={100}
-            step={1}
-            value={Math.round(depthPercent)}
-            onChange={(e) => {
-              setCompositeAll(false);
-              setDepthPercent(Number(e.target.value));
-            }}
-            aria-label="Thanh trượt bóc tách lớp cơ thể từ ngoài vào trong"
-            className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-hairline accent-[var(--sage-deep)]"
-          />
-          <div className="grid grid-cols-5 gap-1">
-            {ANATOMY_LAYERS.map((layer) => {
-              const isLayerActive = !compositeAll && nearestLayer.id === layer.id;
-              return (
-                <button
-                  key={layer.id}
-                  type="button"
-                  onClick={() => {
-                    setCompositeAll(false);
-                    setDepthPercent(layer.depthPercent);
-                  }}
-                  className={`min-h-[28px] cursor-pointer truncate rounded-lg px-1 text-center text-[10.5px] font-medium transition-colors ${
-                    isLayerActive
-                      ? 'bg-mist text-ink'
-                      : 'text-ink-faint hover:bg-mist/45 hover:text-ink-soft'
-                  }`}
-                >
-                  {layer.shortLabel}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-    );
-  };
+  const renderAtlasStage = (variant: 'inline' | 'fullscreen') => (
+    <BodyAtlasStage
+      variant={variant}
+      activePart={activePart}
+      previewPart={previewPart}
+      hoveredPartId={hoveredPartId}
+      contemplatedSet={contemplatedSet}
+      layerOpacities={layerOpacities}
+      nearestLayer={nearestLayer}
+      depthPercent={depthPercent}
+      compositeAll={compositeAll}
+      showAllPins={showAllPins}
+      showScanLine={persisted.scanOrder === 'head-to-toe' || isGuidedRunning}
+      isGuidedRunning={isGuidedRunning}
+      isDark={isDark}
+      reducedMotion={prefersReduced}
+      onSelectPart={handleAtlasSelectPart}
+      onHoverPart={setHoveredPartId}
+      onToggleCompositeAll={handleToggleCompositeAll}
+      onToggleShowAllPins={handleToggleShowAllPins}
+      onChangeDepthPercent={handleChangeDepthPercent}
+    />
+  );
 
   const renderPartRow = (part: BodyPartItem, stepNumber?: number, compact = false) => {
     const isActive = part.id === activePartId;
@@ -903,37 +820,49 @@ export const BodyContemplationSection: React.FC = () => {
           </div>
         )}
 
-        {/* Metadata line + Hero identity */}
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0 space-y-1.5">
-            <p className="font-mono-tabular flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-ink-faint">
-              <span>Phần {String(activePart.id).padStart(2, '0')}/32</span>
-              <span aria-hidden="true">·</span>
+        {/* Space-efficient archival identity lockup: code + title + Pali + metadata */}
+        <div className="space-y-1.5">
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 font-mono-tabular text-[11px] text-ink-faint">
+            <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
               <span>{activePart.element === 'earth' ? 'Địa đại' : 'Thủy đại'}</span>
               <span aria-hidden="true">·</span>
               <span>{BODY_REGION_LABELS[activePart.region]}</span>
               <span aria-hidden="true">·</span>
-              <span>{activeGroupMeta.rangeLabel}</span>
+              <span>Nhóm {activeGroupMeta.rangeLabel}</span>
             </p>
+            {isCurrentDone && (
+              <span className="inline-flex items-center gap-1 text-[10.5px] font-medium text-sage-deep">
+                <Check className="h-3 w-3" strokeWidth={2.2} aria-hidden="true" />
+                <span>Đã quán</span>
+              </span>
+            )}
+          </div>
 
-            <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+          <div className="flex items-start gap-3">
+            <div className="mt-0.5 shrink-0 border-r border-hairline pr-3 leading-none">
+              <span className="font-mono-tabular block text-[1.5rem] font-medium tracking-tight text-[#7D1E2E] dark:text-[#DF7A84] sm:text-[1.8rem]">
+                {String(activePart.id).padStart(2, '0')}
+              </span>
+              <span className="font-mono-tabular mt-0.5 block text-[9.5px] text-ink-faint">
+                / 32
+              </span>
+            </div>
+
+            <div className="min-w-0 flex-1">
               <h3
-                className={`font-serif-zen font-medium leading-[1.18] text-ink ${
-                  isFullscreen ? 'text-3xl sm:text-4xl' : 'text-[1.65rem] sm:text-[1.95rem]'
+                className={`font-serif-zen font-medium leading-[1.16] text-ink ${
+                  isFullscreen ? 'text-2xl sm:text-[2.1rem]' : 'text-[1.48rem] sm:text-[1.82rem]'
                 }`}
               >
                 {activePart.fullName}
               </h3>
-              <span className="font-serif-zen text-base italic text-[#7D1E2E] dark:text-[#DF7A84] sm:text-[1.15rem]">
-                {activePart.pali}
-              </span>
-              <span className="text-xs text-ink-faint">({activePart.english})</span>
+              <p className="mt-0.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                <span className="font-serif-zen text-[15px] italic text-[#7D1E2E] dark:text-[#DF7A84] sm:text-[17px]">
+                  {activePart.pali}
+                </span>
+                <span className="text-xs text-ink-faint">· {activePart.english}</span>
+              </p>
             </div>
-          </div>
-
-          {/* Inline compact micro loupe on narrow mobile (< sm) */}
-          <div className="shrink-0 sm:hidden">
-            <MicroAnatomyLoupe part={activePart} isDark={isDark} compact />
           </div>
         </div>
 

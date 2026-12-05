@@ -5,6 +5,9 @@ interface MicroAnatomyLoupeProps {
   part: BodyPartItem;
   isDark: boolean;
   compact?: boolean;
+  variant?: 'default' | 'compact' | 'header';
+  isPreviewing?: boolean;
+  layerLabel?: string;
   className?: string;
 }
 
@@ -14,7 +17,16 @@ interface MicroAnatomyLoupeProps {
  * marrow cavity, synovial capsule, brain gyri, tooth, nail plate, bile duct, etc.).
  */
 export const MicroAnatomyLoupe: React.FC<MicroAnatomyLoupeProps> = React.memo(
-  ({ part, isDark, compact = false, className = '' }) => {
+  ({
+    part,
+    isDark,
+    compact = false,
+    variant,
+    isPreviewing = false,
+    layerLabel,
+    className = '',
+  }) => {
+  const resolvedVariant = variant ?? (compact ? 'compact' : 'default');
   const c = isDark
     ? {
         bg: '#23221D',
@@ -291,7 +303,51 @@ export const MicroAnatomyLoupe: React.FC<MicroAnatomyLoupeProps> = React.memo(
     }
   };
 
-  if (compact) {
+  const code = String(part.id).padStart(2, '0');
+  const elementLabel = part.element === 'earth' ? 'Địa đại' : 'Thủy đại';
+
+  if (resolvedVariant === 'header') {
+    return (
+      <div className={`flex min-w-0 items-center gap-2.5 ${className}`.trim()}>
+        <div className="relative shrink-0 overflow-hidden rounded-lg border border-hairline bg-surface p-0.5 shadow-2xs">
+          <svg
+            viewBox="0 0 108 72"
+            aria-hidden="true"
+            className="block h-[38px] w-[57px] rounded-[5px]"
+          >
+            <rect width="108" height="72" fill={c.bg} />
+            {renderGlyph()}
+          </svg>
+        </div>
+        <div className="min-w-0 leading-tight">
+          <div className="flex min-w-0 items-baseline gap-1.5">
+            <span className="font-mono-tabular shrink-0 text-[11px] font-semibold text-[#7D1E2E] dark:text-[#DF7A84]">
+              {code}
+            </span>
+            <span className="truncate text-[13px] font-medium text-ink">
+              {part.name}
+            </span>
+            <span className="hidden truncate text-[11px] italic text-ink-soft sm:inline">
+              {part.pali}
+            </span>
+          </div>
+          <p className="mt-0.5 truncate font-mono-tabular text-[10px] text-ink-faint">
+            <span>{isPreviewing ? 'Đang rọi' : 'Cận cảnh'}</span>
+            <span aria-hidden="true" className="mx-1">·</span>
+            <span>{elementLabel}</span>
+            {layerLabel ? (
+              <>
+                <span aria-hidden="true" className="mx-1">·</span>
+                <span>{layerLabel}</span>
+              </>
+            ) : null}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (resolvedVariant === 'compact') {
     return (
       <div
         className={`flex items-center gap-2 rounded-xl border border-hairline/90 bg-surface/95 p-1.5 shadow-xs backdrop-blur-sm ${className}`.trim()}
@@ -306,7 +362,7 @@ export const MicroAnatomyLoupe: React.FC<MicroAnatomyLoupeProps> = React.memo(
         </svg>
         <div className="min-w-0 pr-1 leading-tight">
           <p className="font-mono-tabular text-[9.5px] text-ink-faint">
-            Cận cảnh · #{String(part.id).padStart(2, '0')}
+            Cận cảnh · {code}
           </p>
           <p className="max-w-[92px] truncate text-[11px] font-medium text-ink">
             {part.name}
@@ -330,7 +386,7 @@ export const MicroAnatomyLoupe: React.FC<MicroAnatomyLoupeProps> = React.memo(
       </svg>
       <div className="min-w-0 pr-1">
         <p className="font-mono-tabular text-[10px] text-ink-faint">
-          Cận cảnh · #{String(part.id).padStart(2, '0')}
+          Cận cảnh · {code}
         </p>
         <p className="truncate text-xs font-medium text-ink">{part.name}</p>
         <p className="truncate text-[10.5px] italic text-ink-soft">{part.pali}</p>
