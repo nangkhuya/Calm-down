@@ -1,5 +1,5 @@
 {
-  "lastUpdatedAt": "2026-12-05T14:18:55.604Z",
+  "lastUpdatedAt": "2026-12-05T19:32:01.695Z",
   "autoChanges": [
     {
       "id": "auto-1796125049664-0-e73942",
@@ -721,6 +721,34 @@
       "summary": "Cập nhật HomeHeroFocusCard, HomePage, homeHelpers.",
       "date": "05/12/2026",
       "level": "patch"
+    },
+    {
+      "id": "auto-1796497099933-0-051568",
+      "area": "Ứng dụng",
+      "summary": "Cập nhật WelcomeScreen, vi-VN.",
+      "date": "05/12/2026",
+      "level": "patch"
+    },
+    {
+      "id": "auto-1796497099933-1-ec1717",
+      "area": "Vườn Tâm",
+      "summary": "Bổ sung gatewayArtworkBlend; cập nhật CareBreathingTimer, MindGardenSection, MindGardenTreeCover.",
+      "date": "05/12/2026",
+      "level": "minor"
+    },
+    {
+      "id": "auto-1796499121695-0-e33b9d",
+      "area": "Giao diện",
+      "summary": "Cập nhật index.",
+      "date": "05/12/2026",
+      "level": "patch"
+    },
+    {
+      "id": "auto-1796499121695-1-ba958e",
+      "area": "Vườn Tâm",
+      "summary": "Bổ sung GardenShearsIcon, gardenOvergrowth, gardenOvergrowth3D; cập nhật GardenCanvas3D, MindGardenSection, gardenAudio.",
+      "date": "05/12/2026",
+      "level": "minor"
     }
   ],
   "fileHashes": {
@@ -778,7 +806,7 @@
     "src/components/safety/PinLockScreen.tsx": "89b2d08621b3",
     "src/components/safety/SafetyNotice.tsx": "45ccc6b3110b",
     "src/components/search/GlobalSearchBar.tsx": "49de152329ee",
-    "src/components/welcome/WelcomeScreen.tsx": "9d469746fe7a",
+    "src/components/welcome/WelcomeScreen.tsx": "04247679f86e",
     "src/config/mindfulnessBellConfig.ts": "e57a458d63e5",
     "src/config/oneSutraPageConfig.ts": "c74a10fce7d8",
     "src/config/safetyConfig.ts": "a92480a858b9",
@@ -799,8 +827,8 @@
     "src/hooks/useReminders.tsx": "24544b807c7e",
     "src/hooks/useSanctuaryAudio.tsx": "1a890e308442",
     "src/hooks/useWelcome.tsx": "18ee3caee232",
-    "src/i18n/vi-VN.ts": "fdb835af46de",
-    "src/index.css": "22a6d3f57cc6",
+    "src/i18n/vi-VN.ts": "e390474d23e5",
+    "src/index.css": "ee7b33355581",
     "src/main.tsx": "30d02ee59cb6",
     "src/modules/ai-companion/CompanionPage.tsx": "85879cc78077",
     "src/modules/home/HomeAvatarSwitcherModal.tsx": "88b8acaef6fd",
@@ -858,7 +886,7 @@
     "src/modules/sanctuary/koi-pond/shaders/pondFloorShader.ts": "a215ad3b43fd",
     "src/modules/sanctuary/koi-pond/shaders/waterSurfaceShader.ts": "a47a8fe7f3f9",
     "src/modules/sanctuary/oneSutraPauseUtils.ts": "8bb70a3d00ba",
-    "src/modules/self-care/CareBreathingTimer.tsx": "aa4499eef8a4",
+    "src/modules/self-care/CareBreathingTimer.tsx": "a97fe4566491",
     "src/modules/self-care/CareHubPage.tsx": "96ba34e185d9",
     "src/modules/self-care/CareToolCard.tsx": "edd4b4912011",
     "src/modules/self-care/CheckInTrendsView.tsx": "286da959681f",
@@ -881,14 +909,18 @@
     "src/modules/self-care/cbt/cognitiveTrapsData.ts": "eb5778fd0e26",
     "src/modules/self-care/cbt/thoughtRecordData.ts": "2e7787c449c4",
     "src/modules/self-care/emotionCatalog.ts": "1235034ee1e4",
-    "src/modules/self-care/mind-garden/GardenCanvas3D.tsx": "1693952ba617",
-    "src/modules/self-care/mind-garden/MindGardenSection.tsx": "6944cb97aea2",
-    "src/modules/self-care/mind-garden/MindGardenTreeCover.tsx": "cccc1d9fe291",
-    "src/modules/self-care/mind-garden/gardenAudio.ts": "246abbac0fae",
+    "src/modules/self-care/mind-garden/GardenCanvas3D.tsx": "bef8c3b7cb42",
+    "src/modules/self-care/mind-garden/GardenShearsIcon.tsx": "0a1b6471fe41",
+    "src/modules/self-care/mind-garden/MindGardenSection.tsx": "42aab39cba14",
+    "src/modules/self-care/mind-garden/MindGardenTreeCover.tsx": "0ad60df0d562",
+    "src/modules/self-care/mind-garden/gardenAudio.ts": "14c323f0697c",
     "src/modules/self-care/mind-garden/gardenEngine.ts": "d4a66f413bc7",
+    "src/modules/self-care/mind-garden/gardenOvergrowth.ts": "537b6d8bc4b5",
+    "src/modules/self-care/mind-garden/gardenOvergrowth3D.ts": "c05a5bd3ad75",
     "src/modules/self-care/mind-garden/gardenParticles.ts": "26d2c29477a2",
     "src/modules/self-care/mind-garden/gardenStorage.ts": "9cecf1a04276",
     "src/modules/self-care/mind-garden/gardenVisitors.ts": "19191c0e78e6",
+    "src/modules/self-care/mind-garden/gatewayArtworkBlend.ts": "54fb51171575",
     "src/modules/self-care/mind-garden/mindGardenTreeModels.ts": "f5e60d9bade5",
     "src/modules/self-care/mind-garden/plantModels.ts": "df6bb61c43e0",
     "src/modules/self-care/mind-garden/types.ts": "5b257c98a795",

@@ -1285,4 +1285,78 @@
   will-change: transform, opacity;
 }
 
+/* Garden shears rhythmic 3-beat suggestive wiggle + articulated blade snip (compositor-only) */
+@keyframes gardenShearsBtnNudge {
+  0%, 14%, 44%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  17% {
+    transform: translate3d(-1.5px, -1.5px, 0) rotate(-6deg);
+  }
+  21% {
+    transform: translate3d(1.5px, -1px, 0) rotate(6deg);
+  }
+  26% {
+    transform: translate3d(-1.5px, -2px, 0) rotate(-5deg);
+  }
+  30% {
+    transform: translate3d(1.5px, -1px, 0) rotate(5deg);
+  }
+  35% {
+    transform: translate3d(-1px, -1px, 0) rotate(-3.5deg);
+  }
+  39% {
+    transform: translate3d(1px, 0, 0) rotate(2.5deg);
+  }
+}
 
+@keyframes gardenShearsSnipA {
+  0%, 14%, 44%, 100% {
+    transform: rotate(0deg);
+  }
+  18%, 27%, 36% {
+    transform: rotate(-16deg);
+  }
+  22%, 31%, 40% {
+    transform: rotate(2deg);
+  }
+}
+
+@keyframes gardenShearsSnipB {
+  0%, 14%, 44%, 100% {
+    transform: rotate(0deg);
+  }
+  18%, 27%, 36% {
+    transform: rotate(16deg);
+  }
+  22%, 31%, 40% {
+    transform: rotate(-2deg);
+  }
+}
+
+.garden-shears-nudge-btn {
+  animation: gardenShearsBtnNudge 4.2s cubic-bezier(0.36, 0.07, 0.19, 0.97) 0.55s infinite;
+  will-change: transform;
+}
+
+.garden-shears-blade-a,
+.garden-shears-blade-b {
+  transform-origin: 14px 14px;
+  will-change: transform;
+}
+
+.garden-shears-blade-a {
+  animation: gardenShearsSnipA 4.2s ease-in-out 0.55s infinite;
+}
+
+.garden-shears-blade-b {
+  animation: gardenShearsSnipB 4.2s ease-in-out 0.55s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .garden-shears-nudge-btn,
+  .garden-shears-blade-a,
+  .garden-shears-blade-b {
+    animation: none;
+  }
+}

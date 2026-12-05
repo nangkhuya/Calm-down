@@ -1,7 +1,7 @@
 // Auto-maintained by scripts/releaseSnapshotSync.ts during Vite dev/build.
 import type { AppChangeEntry } from './appReleaseNotes.ts';
 
-export const RELEASE_SNAPSHOT_LAST_UPDATED_AT = "2026-12-05T14:18:55.604Z";
+export const RELEASE_SNAPSHOT_LAST_UPDATED_AT = "2026-12-05T19:32:01.695Z";
 
 export const AUTO_RELEASE_CHANGES: readonly AppChangeEntry[] = [
   {
@@ -724,5 +724,33 @@ export const AUTO_RELEASE_CHANGES: readonly AppChangeEntry[] = [
     "summary": "Cập nhật HomeHeroFocusCard, HomePage, homeHelpers.",
     "date": "05/12/2026",
     "level": "patch"
+  },
+  {
+    "id": "auto-1796497099933-0-051568",
+    "area": "Ứng dụng",
+    "summary": "Cập nhật WelcomeScreen, vi-VN.",
+    "date": "05/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796497099933-1-ec1717",
+    "area": "Vườn Tâm",
+    "summary": "Bổ sung gatewayArtworkBlend; cập nhật CareBreathingTimer, MindGardenSection, MindGardenTreeCover.",
+    "date": "05/12/2026",
+    "level": "minor"
+  },
+  {
+    "id": "auto-1796499121695-0-e33b9d",
+    "area": "Giao diện",
+    "summary": "Cập nhật index.",
+    "date": "05/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796499121695-1-ba958e",
+    "area": "Vườn Tâm",
+    "summary": "Bổ sung GardenShearsIcon, gardenOvergrowth, gardenOvergrowth3D; cập nhật GardenCanvas3D, MindGardenSection, gardenAudio.",
+    "date": "05/12/2026",
+    "level": "minor"
   }
 ];

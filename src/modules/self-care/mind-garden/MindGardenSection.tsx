@@ -17,6 +17,7 @@ import {
   Minimize2,
   Mountain,
   RotateCcw,
+  Scissors,
   SlidersHorizontal,
   Sparkles,
   Sprout,
@@ -67,7 +68,20 @@ import {
   parseGardenBackupJson,
   saveMindGardenState,
 } from './gardenStorage.ts';
-import { playGardenChime } from './gardenAudio.ts';
+import { playGardenChime, playGardenSnip } from './gardenAudio.ts';
+import {
+  applyTrimmedCells,
+  completeOvergrowthClearing,
+  computeOvergrowthProgress,
+  createSimulatedOvergrowthState,
+  formatAbsentDaysNotice,
+  loadGardenOvergrowthState,
+  recordGardenGatewayEntry,
+  saveGardenOvergrowthState,
+  trimNextBatchOfCells,
+  type GardenOvergrowthState,
+} from './gardenOvergrowth.ts';
+import { GardenShearsIcon } from './GardenShearsIcon.tsx';
 import { GardenCanvas3D, isWebGLSupported } from './GardenCanvas3D.tsx';
 import { MindGardenTreeCover } from './MindGardenTreeCover.tsx';
 import type {
@@ -150,6 +164,11 @@ export const MindGardenSection: React.FC = () => {
   const [mindDiagramExpanded, setMindDiagramExpanded] = useState(false);
   const [gardenMenuOpen, setGardenMenuOpen] = useState(false);
   const [legendOpen, setLegendOpen] = useState(false);
+  const [overgrowth, setOvergrowth] = useState<GardenOvergrowthState>(() =>
+    loadGardenOvergrowthState()
+  );
+  const [trimMode, setTrimMode] = useState(false);
+  const [sweepTriggerId, setSweepTriggerId] = useState(0);
 
   // Sow form state
   const [sowType, setSowType] = useState<PlantType>(
@@ -167,8 +186,42 @@ export const MindGardenSection: React.FC = () => {
   const [weedPushing, setWeedPushing] = useState<'Vẫn còn' | 'Đã lắng dịu'>('Vẫn còn');
   const [careNote, setCareNote] = useState(() => restoredGarden?.careNote ?? '');
 
+  const overgrowthRef = useRef(overgrowth);
+  overgrowthRef.current = overgrowth;
+  const overgrowthSaveTimerRef = useRef<number | null>(null);
+
+  const flushOvergrowthSave = useCallback((stateToSave?: GardenOvergrowthState) => {
+    if (overgrowthSaveTimerRef.current !== null) {
+      window.clearTimeout(overgrowthSaveTimerRef.current);
+      overgrowthSaveTimerRef.current = null;
+    }
+    saveGardenOvergrowthState(stateToSave ?? overgrowthRef.current);
+  }, []);
+
+  const scheduleOvergrowthSave = useCallback((nextState: GardenOvergrowthState) => {
+    overgrowthRef.current = nextState;
+    if (overgrowthSaveTimerRef.current !== null) {
+      window.clearTimeout(overgrowthSaveTimerRef.current);
+    }
+    overgrowthSaveTimerRef.current = window.setTimeout(() => {
+      overgrowthSaveTimerRef.current = null;
+      saveGardenOvergrowthState(overgrowthRef.current);
+    }, 360);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (overgrowthSaveTimerRef.current !== null) {
+        window.clearTimeout(overgrowthSaveTimerRef.current);
+        overgrowthSaveTimerRef.current = null;
+        saveGardenOvergrowthState(overgrowthRef.current);
+      }
+    };
+  }, []);
+
   useSaveContinuitySnapshot(() => {
     saveMindGardenState(garden);
+    flushOvergrowthSave();
     writeContinuitySection('garden', {
       selectedPlot,
       prefer2DView,
@@ -220,6 +273,18 @@ export const MindGardenSection: React.FC = () => {
     window.addEventListener('keydown', onKeyDown, true);
     return () => window.removeEventListener('keydown', onKeyDown, true);
   }, [mindDiagramOpen]);
+
+  useEffect(() => {
+    if (!trimMode) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopImmediatePropagation();
+        setTrimMode(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
+  }, [trimMode]);
 
   useEffect(() => {
     if (selectedPlot === null) return;
@@ -287,8 +352,95 @@ export const MindGardenSection: React.FC = () => {
     []
   );
 
+  const handleEnterGarden = useCallback(() => {
+    const { state: nextOvergrowth, newlyTriggered } = recordGardenGatewayEntry(Date.now());
+    overgrowthRef.current = nextOvergrowth;
+    setOvergrowth(nextOvergrowth);
+    setTrimMode(false);
+    if (newlyTriggered || nextOvergrowth.active) {
+      setSelectedPlot(null);
+    }
+    setGardenEntered(true);
+  }, []);
+
+  const handleToggleTrimMode = useCallback((next: boolean) => {
+    setTrimMode(next);
+    if (next) {
+      setSelectedPlot(null);
+      setGardenMenuOpen(false);
+      setLegendOpen(false);
+    }
+  }, []);
+
+  const finalizeOvergrowthClean = useCallback(
+    (cleanedState: GardenOvergrowthState) => {
+      overgrowthRef.current = cleanedState;
+      flushOvergrowthSave(cleanedState);
+      setTrimMode(false);
+      playGardenChime('clean');
+      setStatusMessage('Mảnh đất tâm đã quang đãng, nhẹ nhàng trở lại.');
+    },
+    [flushOvergrowthSave]
+  );
+
+  const handleTrimCells = useCallback(
+    (clearedIndices: number[]) => {
+      if (clearedIndices.length === 0) return;
+      const result = applyTrimmedCells(overgrowthRef.current, clearedIndices, Date.now());
+      if (!result.changed) return;
+      setOvergrowth(result.state);
+      if (result.completed) {
+        finalizeOvergrowthClean(result.state);
+      } else {
+        scheduleOvergrowthSave(result.state);
+      }
+    },
+    [finalizeOvergrowthClean, scheduleOvergrowthSave]
+  );
+
+  const handleCompleteOvergrowth = useCallback(() => {
+    if (!overgrowthRef.current.active) return;
+    const cleaned = completeOvergrowthClearing(overgrowthRef.current, Date.now());
+    setOvergrowth(cleaned);
+    finalizeOvergrowthClean(cleaned);
+  }, [finalizeOvergrowthClean]);
+
+  const handleRequestQuickSweep = useCallback(() => {
+    if (!overgrowthRef.current.active) return;
+    setSweepTriggerId((id) => id + 1);
+  }, []);
+
+  const handleTrim2DBatch = useCallback(() => {
+    const result = trimNextBatchOfCells(overgrowthRef.current, 16, Date.now());
+    if (!result.changed) return;
+    playGardenSnip(0.9);
+    setOvergrowth(result.state);
+    if (result.completed) {
+      finalizeOvergrowthClean(result.state);
+    } else {
+      flushOvergrowthSave(result.state);
+    }
+  }, [finalizeOvergrowthClean, flushOvergrowthSave]);
+
+  const handleSimulateOvergrowth = useCallback(() => {
+    const simulated = createSimulatedOvergrowthState(overgrowthRef.current, Date.now(), 7);
+    overgrowthRef.current = simulated;
+    flushOvergrowthSave(simulated);
+    setOvergrowth(simulated);
+    setTrimMode(false);
+    setSelectedPlot(null);
+    setStatusMessage(null);
+    setErrorMessage(null);
+  }, [flushOvergrowthSave]);
+
+  const overgrowthProgress = useMemo(
+    () => (overgrowth.active ? computeOvergrowthProgress(overgrowth.cellMask) : null),
+    [overgrowth]
+  );
+
   const openPlot = useCallback(
     (plotIndex: number, scrollGardenIntoView = false) => {
+      setTrimMode(false);
       setErrorMessage(null);
       setCareNote('');
       setSowNote('');
@@ -679,6 +831,25 @@ export const MindGardenSection: React.FC = () => {
 
           <div className="my-1.5 border-t border-hairline/70" />
 
+          {!overgrowth.active && (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setGardenMenuOpen(false);
+                handleSimulateOvergrowth();
+              }}
+              className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-ink transition-colors hover:bg-mist/55"
+            >
+              <Scissors
+                className="h-4 w-4 shrink-0 text-sage-deep"
+                strokeWidth={1.6}
+                aria-hidden="true"
+              />
+              <span>Thử vườn sau 7 ngày</span>
+            </button>
+          )}
+
           <button
             type="button"
             role="menuitem"
@@ -778,6 +949,17 @@ export const MindGardenSection: React.FC = () => {
                   <span>Bất thiện nhen nhóm; chỉ cần gọi tên và nhận biết nhẹ nhàng.</span>
                 </p>
               </div>
+              <div className="flex items-start gap-2">
+                <Scissors
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sage-deep"
+                  strokeWidth={1.6}
+                  aria-hidden="true"
+                />
+                <p className="min-w-0">
+                  <strong className="font-medium text-ink">Sau 7 ngày vắng mặt:</strong>{' '}
+                  <span>Cỏ dại và côn trùng sẽ mọc phủ mảnh đất; chạm kéo bên cạnh rồi lướt nhẹ để dọn vườn.</span>
+                </p>
+              </div>
             </div>
 
             <p className="border-t border-hairline/75 pt-2 text-[11px] text-ink-faint">
@@ -837,7 +1019,7 @@ export const MindGardenSection: React.FC = () => {
       {/* Chế độ mặc định: chỉ hiển thị cây + (vào thăm vườn tâm); bấm vào để mở mảnh vườn tâm */}
       {!gardenEntered ? (
         <MindGardenTreeCover
-          onEnterGarden={() => setGardenEntered(true)}
+          onEnterGarden={handleEnterGarden}
           theme={resolvedTheme}
           isDark={isDark}
           reducedMotion={prefersReduced}
@@ -903,6 +1085,13 @@ export const MindGardenSection: React.FC = () => {
                 isDark={isDark}
                 reducedMotion={prefersReduced}
                 lastFx={lastFx}
+                overgrowth={overgrowth}
+                trimMode={trimMode}
+                sweepTriggerId={sweepTriggerId}
+                onToggleTrimMode={handleToggleTrimMode}
+                onTrimCells={handleTrimCells}
+                onRequestQuickSweep={handleRequestQuickSweep}
+                onCompleteOvergrowth={handleCompleteOvergrowth}
                 onSelectPlot={(idx) => openPlot(idx, false)}
                 onOpenMindDiagram={() => {
                   setMindDiagramExpanded(false);
@@ -942,6 +1131,57 @@ export const MindGardenSection: React.FC = () => {
                   : 'Đang hiển thị danh sách 8 ô đất dạng thẻ 2D dễ đọc.'}
               </span>
               {gardenOptionsMenu(false)}
+            </div>
+          )}
+
+          {/* Thẻ dọn cỏ dại cho chế độ 2D dự phòng khi vắng >= 7 ngày */}
+          {!show3D && overgrowth.active && overgrowthProgress && (
+            <div
+              role="region"
+              aria-label="Cắt cỏ dọn vườn tâm"
+              className="mt-3 flex flex-col gap-3 rounded-2xl border border-sage/40 bg-surface px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <div className="flex items-start gap-3">
+                <span
+                  className={`mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-sage/40 bg-mist/70 text-sage-deep ${
+                    !prefersReduced ? 'garden-shears-nudge-btn' : ''
+                  }`}
+                >
+                  <GardenShearsIcon className="h-5 w-5" nudging={!prefersReduced} />
+                </span>
+                <div className="min-w-0 space-y-1">
+                  <p className="text-sm font-medium text-ink">
+                    {formatAbsentDaysNotice(overgrowth.absentDays)} · Cỏ dại & côn trùng đã phủ kín vườn
+                  </p>
+                  <div className="flex items-center gap-2">
+                    <div className="h-1.5 w-36 overflow-hidden rounded-full bg-hairline sm:w-44">
+                      <div
+                        style={{ width: `${overgrowthProgress.clearedPercent}%` }}
+                        className="h-full rounded-full bg-sage transition-[width] duration-200"
+                      />
+                    </div>
+                    <span className="font-mono-tabular text-[11px] text-sage-deep">
+                      {overgrowthProgress.clearedPercent}%
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleTrim2DBatch}
+                  className="zen-btn-primary min-h-[36px] px-3.5 py-1.5 text-xs"
+                >
+                  Cắt một khoảng
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCompleteOvergrowth}
+                  className="zen-btn-secondary min-h-[36px] px-3 py-1.5 text-xs"
+                >
+                  Dọn sạch vườn
+                </button>
+              </div>
             </div>
           )}
 
@@ -1561,8 +1801,30 @@ export const MindGardenSection: React.FC = () => {
         </div>
       )}
 
+      {/* Gợi ý nhẹ khi cỏ dại mọc phủ sau >= 7 ngày vắng mặt (ở chế độ 3D) */}
+      {show3D && overgrowth.active && overgrowthProgress && (
+        <p className="text-xs leading-relaxed text-ink-soft">
+          {trimMode ? (
+            <>
+              <span className="font-medium text-ink">Đang cầm kéo</span> — chạm hoặc kéo lướt trên thảm cỏ để cắt gọn · Đã dọn{' '}
+              <span className="font-mono-tabular font-medium text-sage-deep">
+                {overgrowthProgress.clearedPercent}%
+              </span>
+              .
+            </>
+          ) : (
+            <>
+              <span className="font-medium text-ink">
+                {formatAbsentDaysNotice(overgrowth.absentDays)}
+              </span>{' '}
+              — cỏ dại và côn trùng đã mọc phủ khắp mảnh đất; chạm vào <span className="font-medium text-ink">kéo cắt cỏ</span> bên cạnh để dọn vườn.
+            </>
+          )}
+        </p>
+      )}
+
       {/* Lời mời nhẹ khi khu vườn đang trống mở */}
-      {isGardenEmpty && selectedPlot === null && (
+      {isGardenEmpty && selectedPlot === null && !overgrowth.active && (
         <p className="text-xs leading-relaxed text-ink-soft">
           Mảnh đất đang mở rộng chờ bạn — hãy chạm vào bất kỳ ô đất nào trên thảm cỏ để tự tay gieo{' '}
           <span className="font-medium text-ink">Núi đồi, Trăng · Trời, Suối · Thác, Cây to, Hoa</span>{' '}

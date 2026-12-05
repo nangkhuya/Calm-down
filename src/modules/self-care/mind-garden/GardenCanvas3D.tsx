@@ -9,6 +9,7 @@ import {
   LayoutGrid,
   Leaf,
   Mountain,
+  Sparkles,
   Sprout,
   SunMoon,
   Trees,
@@ -30,6 +31,17 @@ import {
 import { PlantMeshFactory } from './plantModels.ts';
 import { GardenParticleSystem } from './gardenParticles.ts';
 import { GardenVisitorsManager } from './gardenVisitors.ts';
+import {
+  computeOvergrowthProgress,
+  type GardenOvergrowthState,
+} from './gardenOvergrowth.ts';
+import {
+  DEFAULT_TRIM_RADIUS,
+  GardenOvergrowth3DManager,
+  MEADOW_TOP_Y,
+} from './gardenOvergrowth3D.ts';
+import { GardenShearsIcon } from './GardenShearsIcon.tsx';
+import { playGardenSnip } from './gardenAudio.ts';
 
 interface GardenCanvas3DProps {
   plots: Array<GardenPlant | null>;
@@ -37,6 +49,13 @@ interface GardenCanvas3DProps {
   isDark: boolean;
   reducedMotion: boolean;
   lastFx: GardenVisualFxEvent | null;
+  overgrowth?: GardenOvergrowthState;
+  trimMode?: boolean;
+  sweepTriggerId?: number;
+  onToggleTrimMode?: (next: boolean) => void;
+  onTrimCells?: (clearedIndices: number[]) => void;
+  onRequestQuickSweep?: () => void;
+  onCompleteOvergrowth?: () => void;
   onSelectPlot: (plotIndex: number) => void;
   onOpenMindDiagram?: () => void;
   onWebGLUnavailable: () => void;
@@ -92,7 +111,9 @@ const THEME_DARK = {
 
 // Pre-allocated scratch math objects (zero allocations inside animation loop)
 const _vec3 = new THREE.Vector3();
+const _hitPt = new THREE.Vector3();
 const _ndc = new THREE.Vector2();
+const _meadowPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -MEADOW_TOP_Y);
 const _tempColorA = new THREE.Color();
 const _tempColorB = new THREE.Color();
 
@@ -168,6 +189,13 @@ export const GardenCanvas3D: React.FC<GardenCanvas3DProps> = ({
   isDark,
   reducedMotion,
   lastFx,
+  overgrowth,
+  trimMode = false,
+  sweepTriggerId = 0,
+  onToggleTrimMode,
+  onTrimCells,
+  onRequestQuickSweep,
+  onCompleteOvergrowth,
   onSelectPlot,
   onOpenMindDiagram,
   onWebGLUnavailable,
@@ -176,8 +204,10 @@ export const GardenCanvas3D: React.FC<GardenCanvas3DProps> = ({
   const plotMenuRef = useRef<HTMLDivElement | null>(null);
   const [hoveredPlot, setHoveredPlot] = useState<number | null>(null);
   const [hoverPos, setHoverPos] = useState<{ x: number; y: number } | null>(null);
+  const [shearsHoverPos, setShearsHoverPos] = useState<{ x: number; y: number } | null>(null);
   const [contextLost, setContextLost] = useState(false);
   const [plotMenuOpen, setPlotMenuOpen] = useState(false);
+  const [isSweepingUi, setIsSweepingUi] = useState(false);
 
   const plotsRef = useRef(plots);
   plotsRef.current = plots;
@@ -187,13 +217,29 @@ export const GardenCanvas3D: React.FC<GardenCanvas3DProps> = ({
   isDarkRef.current = isDark;
   const reducedMotionRef = useRef(reducedMotion);
   reducedMotionRef.current = reducedMotion;
+  const overgrowthRef = useRef(overgrowth);
+  overgrowthRef.current = overgrowth;
+  const trimModeRef = useRef(trimMode);
+  trimModeRef.current = trimMode;
+  const onToggleTrimModeRef = useRef(onToggleTrimMode);
+  onToggleTrimModeRef.current = onToggleTrimMode;
+  const onTrimCellsRef = useRef(onTrimCells);
+  onTrimCellsRef.current = onTrimCells;
+  const onCompleteOvergrowthRef = useRef(onCompleteOvergrowth);
+  onCompleteOvergrowthRef.current = onCompleteOvergrowth;
   const onSelectPlotRef = useRef(onSelectPlot);
   onSelectPlotRef.current = onSelectPlot;
   const onUnavailableRef = useRef(onWebGLUnavailable);
   onUnavailableRef.current = onWebGLUnavailable;
+  const prevOvergrowthActiveRef = useRef<boolean>(Boolean(overgrowth?.active));
+  const lastSweepIdRef = useRef<number>(sweepTriggerId);
 
   const sceneSyncRef = useRef<{
     syncPlants: () => void;
+    syncOvergrowth: () => void;
+    syncTrimMode: () => void;
+    startSweep: () => void;
+    emitCleanSparkles: () => void;
     triggerFx: (fx: GardenVisualFxEvent) => void;
   } | null>(null);
 
@@ -566,8 +612,10 @@ export const GardenCanvas3D: React.FC<GardenCanvas3DProps> = ({
     const plantFactory = new PlantMeshFactory();
     const particles = new GardenParticleSystem();
     const visitors = new GardenVisitorsManager(PLOT_COORDS);
+    const overgrowth3D = new GardenOvergrowth3DManager(isSoftwareGl);
     scene.add(particles.points);
     scene.add(visitors.rootGroup);
+    scene.add(overgrowth3D.rootGroup);
 
     const syncPlants = () => {
       const currentPlots = plotsRef.current;
@@ -634,15 +682,80 @@ export const GardenCanvas3D: React.FC<GardenCanvas3DProps> = ({
       }
     };
 
+    const syncOvergrowth = () => {
+      const og = overgrowthRef.current;
+      if (og) {
+        overgrowth3D.syncState(og.active, og.seed, og.cellMask);
+      } else {
+        overgrowth3D.syncState(false, 1, []);
+      }
+      overgrowth3D.setThemeBlend(themeBlend);
+    };
+
+    const syncTrimMode = () => {
+      const activeTrim = Boolean(trimModeRef.current && overgrowthRef.current?.active);
+      overgrowth3D.setTrimMode(activeTrim);
+      controls.enabled = !activeTrim;
+      canvas.style.cursor = activeTrim ? 'crosshair' : 'grab';
+      if (activeTrim) {
+        setHoveredPlot(null);
+        setHoverPos(null);
+        setShearsHoverPos(null);
+      }
+    };
+
+    const emitCleanSparkles = () => {
+      const spots: ReadonlyArray<readonly [number, number]> = [
+        [-1.8, -1.2],
+        [0, -1.6],
+        [1.8, -1.0],
+        [-1.6, 1.3],
+        [0.2, 0.2],
+        [1.7, 1.4],
+      ];
+      for (const [sx, sz] of spots) {
+        particles.emitBloomSparkle(sx, MEADOW_TOP_Y + 0.14, sz);
+      }
+    };
+
+    const startSweep = () => {
+      if (!overgrowthRef.current?.active) return;
+      setIsSweepingUi(true);
+      overgrowth3D.startSweepClear(
+        () => playGardenSnip(0.75),
+        () => {
+          setIsSweepingUi(false);
+          emitCleanSparkles();
+          onCompleteOvergrowthRef.current?.();
+        }
+      );
+    };
+
     syncPlants();
-    sceneSyncRef.current = { syncPlants, triggerFx };
+    syncOvergrowth();
+    syncTrimMode();
+    sceneSyncRef.current = {
+      syncPlants,
+      syncOvergrowth,
+      syncTrimMode,
+      startSweep,
+      emitCleanSparkles,
+      triggerFx,
+    };
 
     // -------------------------------------------------------------------------
     // 5. RAYCASTER INTERACTION (hỗ trợ chạm trực tiếp ô đất hoặc chạm vùng cỏ gần nhất)
     // -------------------------------------------------------------------------
     const raycaster = new THREE.Raycaster();
     let localHoveredIndex: number | null = null;
+    let localShearsHovered = false;
     let pointerDownPos: { x: number; y: number } | null = null;
+    let isPointerTrimming = false;
+    let activeTrimPointerId: number | null = null;
+    let lastTrimX = 0;
+    let lastTrimZ = 0;
+    let hasLastTrimPt = false;
+    let lastHapticAt = 0;
     let lastHoverCheck = 0;
 
     const updateNdcFromPointer = (clientX: number, clientY: number) => {
@@ -651,6 +764,87 @@ export const GardenCanvas3D: React.FC<GardenCanvas3DProps> = ({
       _ndc.x = ((clientX - box.left) / box.width) * 2 - 1;
       _ndc.y = -((clientY - box.top) / box.height) * 2 + 1;
       return true;
+    };
+
+    const intersectMeadowPlane = (clientX: number, clientY: number): boolean => {
+      if (!updateNdcFromPointer(clientX, clientY)) return false;
+      raycaster.setFromCamera(_ndc, camera);
+      const hit = raycaster.ray.intersectPlane(_meadowPlane, _hitPt);
+      if (!hit) return false;
+      return Math.abs(_hitPt.x) <= 4.15 && Math.abs(_hitPt.z) <= 4.15;
+    };
+
+    const hitTestRestingShears = (clientX: number, clientY: number): boolean => {
+      if (!overgrowthRef.current?.active || trimModeRef.current) return false;
+      if (!updateNdcFromPointer(clientX, clientY)) return false;
+      raycaster.setFromCamera(_ndc, camera);
+      return raycaster.intersectObject(overgrowth3D.shearsHitbox, false).length > 0;
+    };
+
+    const projectShearsLabelPos = () => {
+      const box = canvas.getBoundingClientRect();
+      _vec3.copy(overgrowth3D.shearsHitbox.position);
+      _vec3.y += 0.58;
+      _vec3.project(camera);
+      const x = ((_vec3.x + 1) / 2) * box.width;
+      const y = ((-_vec3.y + 1) / 2) * box.height;
+      return {
+        x: Math.max(76, Math.min(box.width - 76, x)),
+        y: Math.max(36, Math.min(box.height - 40, y)),
+      };
+    };
+
+    const triggerSoftHaptic = (pointerType: string) => {
+      if (pointerType !== 'touch' && pointerType !== 'pen') return;
+      const now = performance.now();
+      if (now - lastHapticAt < 120) return;
+      lastHapticAt = now;
+      try {
+        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+          navigator.vibrate(7);
+        }
+      } catch {
+        // Ignore unsupported haptics
+      }
+    };
+
+    const applyTrimStrokeTo = (tx: number, tz: number, pointerType: string, forceSingle: boolean) => {
+      if (!overgrowthRef.current?.active || overgrowth3D.isSweeping()) return;
+      const clearedAll: number[] = [];
+      let totalCut = 0;
+
+      if (forceSingle || !hasLastTrimPt) {
+        const res = overgrowth3D.trimAt(tx, tz, DEFAULT_TRIM_RADIUS);
+        totalCut += res.cutBladeCount;
+        for (let i = 0; i < res.newlyClearedCells.length; i += 1) {
+          clearedAll.push(res.newlyClearedCells[i]);
+        }
+      } else {
+        const dx = tx - lastTrimX;
+        const dz = tz - lastTrimZ;
+        const dist = Math.hypot(dx, dz);
+        const steps = Math.min(12, Math.max(1, Math.ceil(dist / 0.36)));
+        for (let s = 1; s <= steps; s += 1) {
+          const f = s / steps;
+          const res = overgrowth3D.trimAt(lastTrimX + dx * f, lastTrimZ + dz * f, DEFAULT_TRIM_RADIUS);
+          totalCut += res.cutBladeCount;
+          for (let i = 0; i < res.newlyClearedCells.length; i += 1) {
+            clearedAll.push(res.newlyClearedCells[i]);
+          }
+        }
+      }
+
+      lastTrimX = tx;
+      lastTrimZ = tz;
+      hasLastTrimPt = true;
+
+      if (totalCut > 0) {
+        playGardenSnip(Math.min(1.15, 0.55 + totalCut * 0.04));
+        triggerSoftHaptic(pointerType);
+      }
+      if (clearedAll.length > 0) {
+        onTrimCellsRef.current?.(clearedAll);
+      }
     };
 
     const pickPlot = (clientX: number, clientY: number, allowMeadowSnap: boolean): number | null => {
@@ -697,13 +891,61 @@ export const GardenCanvas3D: React.FC<GardenCanvas3DProps> = ({
     };
 
     const onPointerDown = (e: PointerEvent) => {
+      if (trimModeRef.current && overgrowthRef.current?.active) {
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        isPointerTrimming = true;
+        activeTrimPointerId = e.pointerId;
+        hasLastTrimPt = false;
+        try {
+          canvas.setPointerCapture(e.pointerId);
+        } catch {
+          // Ignore if capture is rejected
+        }
+        if (intersectMeadowPlane(e.clientX, e.clientY)) {
+          overgrowth3D.setPointerWorld(_hitPt.x, _hitPt.z, true);
+          applyTrimStrokeTo(_hitPt.x, _hitPt.z, e.pointerType, true);
+        }
+        return;
+      }
       pointerDownPos = { x: e.clientX, y: e.clientY };
     };
 
     const onPointerMove = (e: PointerEvent) => {
+      if (trimModeRef.current && overgrowthRef.current?.active) {
+        if (intersectMeadowPlane(e.clientX, e.clientY)) {
+          overgrowth3D.setPointerWorld(_hitPt.x, _hitPt.z, true);
+          if (isPointerTrimming && (activeTrimPointerId === null || activeTrimPointerId === e.pointerId)) {
+            applyTrimStrokeTo(_hitPt.x, _hitPt.z, e.pointerType, false);
+          }
+        } else {
+          overgrowth3D.setPointerWorld(0, 0, false);
+          hasLastTrimPt = false;
+        }
+        return;
+      }
+
       const now = performance.now();
       if (now - lastHoverCheck < 45) return;
       lastHoverCheck = now;
+
+      if (hitTestRestingShears(e.clientX, e.clientY)) {
+        if (!localShearsHovered) {
+          localShearsHovered = true;
+          overgrowth3D.setShearsHovered(true);
+          canvas.style.cursor = 'pointer';
+        }
+        if (localHoveredIndex !== null) {
+          localHoveredIndex = null;
+          setHoveredPlot(null);
+          setHoverPos(null);
+        }
+        setShearsHoverPos(projectShearsLabelPos());
+        return;
+      } else if (localShearsHovered) {
+        localShearsHovered = false;
+        overgrowth3D.setShearsHovered(false);
+        setShearsHoverPos(null);
+      }
 
       const idx = pickPlot(e.clientX, e.clientY, false);
       if (idx !== localHoveredIndex) {
@@ -718,18 +960,51 @@ export const GardenCanvas3D: React.FC<GardenCanvas3DProps> = ({
       }
     };
 
+    const endTrimPointer = (pointerId?: number) => {
+      if (pointerId !== undefined && activeTrimPointerId === pointerId) {
+        try {
+          if (canvas.hasPointerCapture(pointerId)) {
+            canvas.releasePointerCapture(pointerId);
+          }
+        } catch {
+          // Ignore
+        }
+      }
+      isPointerTrimming = false;
+      activeTrimPointerId = null;
+      hasLastTrimPt = false;
+    };
+
     const onPointerLeave = () => {
       localHoveredIndex = null;
+      localShearsHovered = false;
+      overgrowth3D.setShearsHovered(false);
+      overgrowth3D.setPointerWorld(0, 0, false);
       setHoveredPlot(null);
       setHoverPos(null);
-      canvas.style.cursor = 'grab';
+      setShearsHoverPos(null);
+      if (!isPointerTrimming) {
+        canvas.style.cursor = trimModeRef.current && overgrowthRef.current?.active ? 'crosshair' : 'grab';
+      }
     };
 
     const onPointerUp = (e: PointerEvent) => {
+      if (isPointerTrimming) {
+        endTrimPointer(e.pointerId);
+        return;
+      }
       if (!pointerDownPos) return;
       const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
       pointerDownPos = null;
       if (dist > 7) return;
+
+      if (hitTestRestingShears(e.clientX, e.clientY)) {
+        localShearsHovered = false;
+        overgrowth3D.setShearsHovered(false);
+        setShearsHoverPos(null);
+        onToggleTrimModeRef.current?.(true);
+        return;
+      }
 
       const idx = pickPlot(e.clientX, e.clientY, true);
       if (idx !== null) {
@@ -740,10 +1015,16 @@ export const GardenCanvas3D: React.FC<GardenCanvas3DProps> = ({
       }
     };
 
+    const onPointerCancel = (e: PointerEvent) => {
+      endTrimPointer(e.pointerId);
+      pointerDownPos = null;
+    };
+
     canvas.addEventListener('pointerdown', onPointerDown);
     canvas.addEventListener('pointermove', onPointerMove);
     canvas.addEventListener('pointerleave', onPointerLeave);
     canvas.addEventListener('pointerup', onPointerUp);
+    canvas.addEventListener('pointercancel', onPointerCancel);
 
     const resizeObserver = new ResizeObserver((entries) => {
       const entry = entries[0];
@@ -818,6 +1099,7 @@ export const GardenCanvas3D: React.FC<GardenCanvas3DProps> = ({
       stoneRimMat.color.copy(THEME_LIGHT.stoneRim).lerp(THEME_DARK.stoneRim, blend);
       grooveMat.color.copy(THEME_LIGHT.stoneGroove).lerp(THEME_DARK.stoneGroove, blend);
       meadowMat.color.copy(THEME_LIGHT.meadow).lerp(THEME_DARK.meadow, blend);
+      overgrowth3D.setThemeBlend(blend);
     };
 
     applyThemeLerp(themeBlend);
@@ -930,6 +1212,7 @@ export const GardenCanvas3D: React.FC<GardenCanvas3DProps> = ({
 
       particles.update(dt, reduced);
       visitors.update(dt, elapsedSec, reduced);
+      overgrowth3D.update(dt, elapsedSec, reduced);
 
       if (localHoveredIndex !== null) {
         const pos = projectPlotLabelPos(localHoveredIndex);
@@ -988,6 +1271,7 @@ export const GardenCanvas3D: React.FC<GardenCanvas3DProps> = ({
       canvas.removeEventListener('pointermove', onPointerMove);
       canvas.removeEventListener('pointerleave', onPointerLeave);
       canvas.removeEventListener('pointerup', onPointerUp);
+      canvas.removeEventListener('pointercancel', onPointerCancel);
       canvas.removeEventListener('webglcontextlost', handleContextLost);
       canvas.removeEventListener('webglcontextrestored', handleContextRestored);
 
@@ -995,6 +1279,7 @@ export const GardenCanvas3D: React.FC<GardenCanvas3DProps> = ({
       plantFactory.dispose();
       particles.dispose();
       visitors.dispose();
+      overgrowth3D.dispose();
       disposableGeos.forEach((g) => g.dispose());
       disposableMats.forEach((m) => m.dispose());
       envTarget.dispose();
@@ -1016,6 +1301,28 @@ export const GardenCanvas3D: React.FC<GardenCanvas3DProps> = ({
       sceneSyncRef.current?.triggerFx(lastFx);
     }
   }, [lastFx]);
+
+  useEffect(() => {
+    const isNowActive = Boolean(overgrowth?.active);
+    if (prevOvergrowthActiveRef.current && !isNowActive) {
+      sceneSyncRef.current?.emitCleanSparkles();
+      setIsSweepingUi(false);
+    }
+    prevOvergrowthActiveRef.current = isNowActive;
+    sceneSyncRef.current?.syncOvergrowth();
+    sceneSyncRef.current?.syncTrimMode();
+  }, [overgrowth]);
+
+  useEffect(() => {
+    sceneSyncRef.current?.syncTrimMode();
+  }, [trimMode]);
+
+  useEffect(() => {
+    if (sweepTriggerId > 0 && sweepTriggerId !== lastSweepIdRef.current) {
+      lastSweepIdRef.current = sweepTriggerId;
+      sceneSyncRef.current?.startSweep();
+    }
+  }, [sweepTriggerId]);
 
   useEffect(() => {
     if (!plotMenuOpen) return;
@@ -1040,14 +1347,32 @@ export const GardenCanvas3D: React.FC<GardenCanvas3DProps> = ({
 
   const activeHoverPlant = hoveredPlot !== null ? plots[hoveredPlot] : null;
   const activeHoverWilt = activeHoverPlant ? getFlowerWiltState(activeHoverPlant) : null;
+  const isOvergrown = Boolean(overgrowth?.active);
+  const overgrowthProgress = overgrowth?.active
+    ? computeOvergrowthProgress(overgrowth.cellMask)
+    : null;
 
   return (
     <div
       ref={mountRef}
       className="relative h-[320px] w-full select-none overflow-hidden rounded-[22px] border border-hairline bg-[#DBE8D3] dark:bg-[#16221A] sm:h-[395px] md:h-[435px]"
     >
+      {/* Floating minimal label when hovering the 3D garden shears on the stone rim */}
+      {shearsHoverPos && isOvergrown && !trimMode && !contextLost && (
+        <div
+          style={{
+            left: `${shearsHoverPos.x}px`,
+            top: `${shearsHoverPos.y}px`,
+            transform: 'translate(-50%, -100%)',
+          }}
+          className="pointer-events-none absolute z-10 whitespace-nowrap rounded-lg border border-hairline bg-surface/95 px-2.5 py-1 text-xs font-medium text-ink shadow-sm"
+        >
+          Chạm để cầm kéo cắt cỏ
+        </div>
+      )}
+
       {/* Floating minimal label ONLY on hover/touch */}
-      {hoveredPlot !== null && hoverPos && !contextLost && (
+      {hoveredPlot !== null && hoverPos && !trimMode && !contextLost && (
         <div
           style={{
             left: `${hoverPos.x}px`,
@@ -1076,6 +1401,71 @@ export const GardenCanvas3D: React.FC<GardenCanvas3DProps> = ({
             <span className="whitespace-nowrap text-ink-soft">
               Ô đất {hoveredPlot + 1} · Chạm để gieo hạt
             </span>
+          )}
+        </div>
+      )}
+
+      {/* Kéo cắt cỏ đặt gọn bên cạnh khu vườn khi cỏ dại mọc phủ sau >= 7 ngày */}
+      {isOvergrown && !contextLost && onToggleTrimMode && (
+        <div
+          onPointerDown={(e) => e.stopPropagation()}
+          onPointerUp={(e) => e.stopPropagation()}
+          className="absolute top-1/2 right-3 z-20 flex -translate-y-1/2 flex-col items-end gap-1.5"
+        >
+          <button
+            type="button"
+            disabled={isSweepingUi}
+            onClick={() => onToggleTrimMode(!trimMode)}
+            aria-pressed={trimMode}
+            aria-label={
+              trimMode
+                ? 'Cất kéo cắt cỏ để quay lại xoay vườn'
+                : 'Cầm kéo cắt cỏ dọn vườn tâm'
+            }
+            title={
+              trimMode
+                ? 'Nhấn để cất kéo (Esc)'
+                : 'Cầm kéo cắt cỏ dọn vườn'
+            }
+            className={`group flex cursor-pointer flex-col items-center gap-1 rounded-2xl border px-2.5 py-2 text-xs font-medium shadow-sm transition-colors ${
+              trimMode
+                ? 'border-sage bg-mist text-ink'
+                : 'border-sage/55 bg-surface/95 text-ink hover:border-sage'
+            } ${!trimMode && !reducedMotion && !isSweepingUi ? 'garden-shears-nudge-btn' : ''}`}
+          >
+            <GardenShearsIcon
+              className="h-5 w-5 text-sage-deep sm:h-6 sm:w-6"
+              nudging={!trimMode && !reducedMotion && !isSweepingUi}
+              active={trimMode}
+            />
+            <span className="whitespace-nowrap text-[11px] leading-none">
+              {isSweepingUi ? 'Đang dọn' : trimMode ? 'Cất kéo' : 'Cắt cỏ'}
+            </span>
+            {overgrowthProgress && (trimMode || overgrowthProgress.clearedPercent > 0) && (
+              <span className="w-full space-y-0.5 pt-0.5">
+                <span className="block text-center font-mono-tabular text-[10px] leading-none text-sage-deep">
+                  {overgrowthProgress.clearedPercent}%
+                </span>
+                <span className="block h-1 w-full overflow-hidden rounded-full bg-hairline">
+                  <span
+                    style={{ width: `${overgrowthProgress.clearedPercent}%` }}
+                    className="block h-full rounded-full bg-sage transition-[width] duration-150"
+                  />
+                </span>
+              </span>
+            )}
+          </button>
+
+          {trimMode && !isSweepingUi && onRequestQuickSweep && (
+            <button
+              type="button"
+              onClick={onRequestQuickSweep}
+              aria-label="Dọn nhanh phần cỏ còn lại"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-hairline bg-surface/95 px-2 py-1 text-[10.5px] font-medium text-ink-soft shadow-sm transition-colors hover:border-sage/45 hover:text-ink"
+            >
+              <Sparkles className="h-3 w-3 text-sage-deep" strokeWidth={1.7} aria-hidden="true" />
+              <span>Dọn nhanh</span>
+            </button>
           )}
         </div>
       )}
