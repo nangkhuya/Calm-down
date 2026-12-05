@@ -15,6 +15,7 @@ import {
   THERAPY_STORAGE_SCHEMA_VERSION,
 } from '../../services/storage/therapyStorage.ts';
 import { HorizontalCardCarousel } from '../../components/layout/HorizontalCardCarousel.tsx';
+import { CareBreathingTimer } from './CareBreathingTimer.tsx';
 import { CareToolCard } from './CareToolCard.tsx';
 import { CARE_TOOLS } from './careToolsData.ts';
 import { MindGardenSection } from './mind-garden/MindGardenSection.tsx';
@@ -89,6 +90,8 @@ export const CareHubPage: React.FC = () => {
   return (
     <div className="animate-view-enter space-y-8 overflow-x-clip sm:space-y-10">
       <MindGardenSection />
+
+      <CareBreathingTimer />
 
       <section aria-labelledby="care-tools-heading" className="space-y-4 border-t border-hairline pt-7 sm:pt-8">
         <div className="flex flex-col items-center gap-1 text-center">
