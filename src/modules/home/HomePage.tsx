@@ -331,6 +331,7 @@ export const HomePage: React.FC = () => {
           <div className="order-1 lg:order-1 lg:col-span-7">
             <HomeHeroFocusCard
               style={staggerStyle(1)}
+              date={greetingDate}
               onStartBreathing={handleActivateHeroBreathing}
             />
           </div>

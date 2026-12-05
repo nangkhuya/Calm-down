@@ -1,7 +1,7 @@
 // Auto-maintained by scripts/releaseSnapshotSync.ts during Vite dev/build.
 import type { AppChangeEntry } from './appReleaseNotes.ts';
 
-export const RELEASE_SNAPSHOT_LAST_UPDATED_AT = "2026-12-05T13:33:20.694Z";
+export const RELEASE_SNAPSHOT_LAST_UPDATED_AT = "2026-12-05T14:18:55.604Z";
 
 export const AUTO_RELEASE_CHANGES: readonly AppChangeEntry[] = [
   {
@@ -673,6 +673,55 @@ export const AUTO_RELEASE_CHANGES: readonly AppChangeEntry[] = [
     "id": "auto-1796477600694-0-2dbd42",
     "area": "Hệ thống",
     "summary": "Cập nhật sutraFrameProxy.",
+    "date": "05/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796480140805-0-4ed943",
+    "area": "Hệ thống",
+    "summary": "Cập nhật sutraFrameProxy.",
+    "date": "05/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796480140805-1-25af6a",
+    "area": "Giao diện",
+    "summary": "Cập nhật AppShell.",
+    "date": "05/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796480140805-2-fbd5b5",
+    "area": "Ứng dụng",
+    "summary": "Cập nhật useOneSutraPage.",
+    "date": "05/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796480140805-3-e55bfa",
+    "area": "Trang chủ",
+    "summary": "Bổ sung HomeGardenSummaryCard, HomeHeroFocusCard, HomeMoodCard và 1 tệp khác; cập nhật HomePage, HomeTodayWidgetCard, PracticeDockGrid và 1 tệp khác.",
+    "date": "05/12/2026",
+    "level": "minor"
+  },
+  {
+    "id": "auto-1796480140805-4-0268e9",
+    "area": "Bình yên",
+    "summary": "Cập nhật OneSutraSessionHost.",
+    "date": "05/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796480140805-5-74b9c3",
+    "area": "Vườn Tâm",
+    "summary": "Bổ sung CareBreathingTimer, breathingTimerUtils; cập nhật CareHubPage.",
+    "date": "05/12/2026",
+    "level": "minor"
+  },
+  {
+    "id": "auto-1796480335604-0-9f3981",
+    "area": "Trang chủ",
+    "summary": "Cập nhật HomeHeroFocusCard, HomePage, homeHelpers.",
     "date": "05/12/2026",
     "level": "patch"
   }

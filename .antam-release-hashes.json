@@ -1,5 +1,5 @@
 {
-  "lastUpdatedAt": "2026-12-05T13:33:20.694Z",
+  "lastUpdatedAt": "2026-12-05T14:18:55.604Z",
   "autoChanges": [
     {
       "id": "auto-1796125049664-0-e73942",
@@ -672,6 +672,55 @@
       "summary": "Cập nhật sutraFrameProxy.",
       "date": "05/12/2026",
       "level": "patch"
+    },
+    {
+      "id": "auto-1796480140805-0-4ed943",
+      "area": "Hệ thống",
+      "summary": "Cập nhật sutraFrameProxy.",
+      "date": "05/12/2026",
+      "level": "patch"
+    },
+    {
+      "id": "auto-1796480140805-1-25af6a",
+      "area": "Giao diện",
+      "summary": "Cập nhật AppShell.",
+      "date": "05/12/2026",
+      "level": "patch"
+    },
+    {
+      "id": "auto-1796480140805-2-fbd5b5",
+      "area": "Ứng dụng",
+      "summary": "Cập nhật useOneSutraPage.",
+      "date": "05/12/2026",
+      "level": "patch"
+    },
+    {
+      "id": "auto-1796480140805-3-e55bfa",
+      "area": "Trang chủ",
+      "summary": "Bổ sung HomeGardenSummaryCard, HomeHeroFocusCard, HomeMoodCard và 1 tệp khác; cập nhật HomePage, HomeTodayWidgetCard, PracticeDockGrid và 1 tệp khác.",
+      "date": "05/12/2026",
+      "level": "minor"
+    },
+    {
+      "id": "auto-1796480140805-4-0268e9",
+      "area": "Bình yên",
+      "summary": "Cập nhật OneSutraSessionHost.",
+      "date": "05/12/2026",
+      "level": "patch"
+    },
+    {
+      "id": "auto-1796480140805-5-74b9c3",
+      "area": "Vườn Tâm",
+      "summary": "Bổ sung CareBreathingTimer, breathingTimerUtils; cập nhật CareHubPage.",
+      "date": "05/12/2026",
+      "level": "minor"
+    },
+    {
+      "id": "auto-1796480335604-0-9f3981",
+      "area": "Trang chủ",
+      "summary": "Cập nhật HomeHeroFocusCard, HomePage, homeHelpers.",
+      "date": "05/12/2026",
+      "level": "patch"
     }
   ],
   "fileHashes": {
@@ -693,7 +742,7 @@
     "server/middleware/validation.ts": "f3c5272220a8",
     "server/routes/ai.ts": "ff6dd0cac920",
     "server/routes/embedCheck.ts": "374d4e659e24",
-    "server/routes/sutraFrameProxy.ts": "1ea7045f6dab",
+    "server/routes/sutraFrameProxy.ts": "1d6a753228ec",
     "server/services/gemini.ts": "25bb576e791a",
     "server/services/safety.ts": "ea437490039f",
     "src/App.tsx": "238473ca1a4e",
@@ -718,7 +767,7 @@
     "src/components/feedback/OfflineIndicator.tsx": "845c2da0c8a2",
     "src/components/feedback/PWAInstallButton.tsx": "e6bbb79d18b4",
     "src/components/feedback/PWAUpdatePrompt.tsx": "c8a68cfd3b6e",
-    "src/components/layout/AppShell.tsx": "71814a41cef7",
+    "src/components/layout/AppShell.tsx": "1b7a2b213655",
     "src/components/layout/BookPageTransition.tsx": "00017fe66ec7",
     "src/components/layout/HorizontalCardCarousel.tsx": "76ab550ad760",
     "src/components/navigation/EmotionMoodCalendar.tsx": "3e120dff9dbe",
@@ -743,7 +792,7 @@
     "src/hooks/useFloatingEdgeDock.tsx": "326ae28c3c15",
     "src/hooks/useMindfulnessBell.tsx": "8c45c5e7ee37",
     "src/hooks/useNarrationSettings.ts": "0d565888fcfb",
-    "src/hooks/useOneSutraPage.tsx": "d0c898018131",
+    "src/hooks/useOneSutraPage.tsx": "702144fd1c28",
     "src/hooks/useOnlineStatus.ts": "8829d034155b",
     "src/hooks/usePWAInstall.ts": "d877eb8e385f",
     "src/hooks/usePreferences.tsx": "555f79e3d92b",
@@ -755,13 +804,17 @@
     "src/main.tsx": "30d02ee59cb6",
     "src/modules/ai-companion/CompanionPage.tsx": "85879cc78077",
     "src/modules/home/HomeAvatarSwitcherModal.tsx": "88b8acaef6fd",
-    "src/modules/home/HomePage.tsx": "3dceec460af9",
-    "src/modules/home/HomeTodayWidgetCard.tsx": "5a88fe89ca22",
-    "src/modules/home/PracticeDockGrid.tsx": "9214be3609c1",
+    "src/modules/home/HomeGardenSummaryCard.tsx": "fd2c7accf4ae",
+    "src/modules/home/HomeHeroFocusCard.tsx": "10ad67fd98d6",
+    "src/modules/home/HomeMoodCard.tsx": "401538e2735b",
+    "src/modules/home/HomePage.tsx": "18a27a5a3d11",
+    "src/modules/home/HomeTodayWidgetCard.tsx": "832ada5d4493",
+    "src/modules/home/PracticeDockGrid.tsx": "0499632b200b",
     "src/modules/home/WidgetTodayPage.tsx": "8d02a56eede8",
     "src/modules/home/greetings.ts": "c9405db78a47",
     "src/modules/home/homeAvatarStorage.ts": "1713f1942d43",
-    "src/modules/home/homeHelpers.ts": "fca005db2681",
+    "src/modules/home/homeHelpers.ts": "ec4bc803d13e",
+    "src/modules/home/homeMoodQuickOptions.ts": "f66674c7702d",
     "src/modules/mindful-practice/DailyMindfulnessGuide.tsx": "19c3876a8280",
     "src/modules/mindful-practice/JournalLinksEditor.tsx": "6777931589f3",
     "src/modules/mindful-practice/MindfulnessJournalCard.tsx": "0be3dbce8816",
@@ -781,7 +834,7 @@
     "src/modules/reminders/reminderSoundService.ts": "cd9fb7afd3de",
     "src/modules/sanctuary/OneSutraAddSourceModal.tsx": "8038881c0064",
     "src/modules/sanctuary/OneSutraInlineView.tsx": "aba6e411f42b",
-    "src/modules/sanctuary/OneSutraSessionHost.tsx": "ebea9d524468",
+    "src/modules/sanctuary/OneSutraSessionHost.tsx": "70fe3b458e68",
     "src/modules/sanctuary/OneSutraSourceMenu.tsx": "eff61606736f",
     "src/modules/sanctuary/SanctuaryCustomAudioModals.tsx": "897d62eccd23",
     "src/modules/sanctuary/SanctuaryPage.tsx": "23cf5f303882",
@@ -805,7 +858,8 @@
     "src/modules/sanctuary/koi-pond/shaders/pondFloorShader.ts": "a215ad3b43fd",
     "src/modules/sanctuary/koi-pond/shaders/waterSurfaceShader.ts": "a47a8fe7f3f9",
     "src/modules/sanctuary/oneSutraPauseUtils.ts": "8bb70a3d00ba",
-    "src/modules/self-care/CareHubPage.tsx": "61ad36f30ce5",
+    "src/modules/self-care/CareBreathingTimer.tsx": "aa4499eef8a4",
+    "src/modules/self-care/CareHubPage.tsx": "96ba34e185d9",
     "src/modules/self-care/CareToolCard.tsx": "edd4b4912011",
     "src/modules/self-care/CheckInTrendsView.tsx": "286da959681f",
     "src/modules/self-care/EmotionIcon.tsx": "9314362a807d",
@@ -818,6 +872,7 @@
     "src/modules/self-care/behavioral-activation/BehavioralActivationPage.tsx": "498425b528ed",
     "src/modules/self-care/behavioral-activation/baUtils.ts": "9f323e06d9d9",
     "src/modules/self-care/behavioral-activation/behavioralActivationData.ts": "52b1d561e873",
+    "src/modules/self-care/breathingTimerUtils.ts": "c15e467aa66b",
     "src/modules/self-care/careToolsData.ts": "3eab74afbe55",
     "src/modules/self-care/cbt/CognitiveTrapSelector.tsx": "e5a73a9ce9e1",
     "src/modules/self-care/cbt/CognitiveTrapsPage.tsx": "ec26bb8b5857",

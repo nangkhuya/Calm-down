@@ -223,7 +223,7 @@ test('formatLatestCheckInLine caps emotion labels at 2 and returns null when emp
   );
 });
 
-import { summarizeMindGardenForHome } from './homeHelpers.ts';
+import { getHeroSkyPhase, summarizeMindGardenForHome } from './homeHelpers.ts';
 
 test('summarizeMindGardenForHome handles empty gardens and active flower/weed states', () => {
   const empty = summarizeMindGardenForHome([null, null]);
@@ -244,4 +244,29 @@ test('summarizeMindGardenForHome handles empty gardens and active flower/weed st
     populated.summaryLine,
     '2 mầm lành đang nuôi dưỡng · 1 đã nở rộ · 1 điều đang được nhận diện'
   );
+});
+
+test('getHeroSkyPhase maps morning, noon, sunset, and night boundaries accurately', () => {
+  const at = (h: number, m: number) => new Date(2026, 11, 5, h, m, 0);
+
+  // Sáng (04:30 - 10:59)
+  assert.equal(getHeroSkyPhase(at(4, 30)), 'morning');
+  assert.equal(getHeroSkyPhase(at(6, 15)), 'morning');
+  assert.equal(getHeroSkyPhase(at(10, 59)), 'morning');
+
+  // Trưa (11:00 - 14:59)
+  assert.equal(getHeroSkyPhase(at(11, 0)), 'noon');
+  assert.equal(getHeroSkyPhase(at(12, 30)), 'noon');
+  assert.equal(getHeroSkyPhase(at(14, 59)), 'noon');
+
+  // Chiều / Hoàng hôn (15:00 - 18:59)
+  assert.equal(getHeroSkyPhase(at(15, 0)), 'sunset');
+  assert.equal(getHeroSkyPhase(at(17, 30)), 'sunset');
+  assert.equal(getHeroSkyPhase(at(18, 59)), 'sunset');
+
+  // Tối / Đêm (19:00 - 04:29)
+  assert.equal(getHeroSkyPhase(at(19, 0)), 'night');
+  assert.equal(getHeroSkyPhase(at(22, 15)), 'night');
+  assert.equal(getHeroSkyPhase(at(0, 0)), 'night');
+  assert.equal(getHeroSkyPhase(at(4, 29)), 'night');
 });

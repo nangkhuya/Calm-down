@@ -62,6 +62,29 @@ export function getHomeGreetingByHour(hour: number): string {
   return entry?.primary ?? 'Đêm yên';
 }
 
+export type HeroSkyPhase = 'morning' | 'noon' | 'sunset' | 'night';
+
+/**
+ * Ánh xạ khung giờ trong ngày sang 4 cảnh nền núi trời cho HomeHeroFocusCard:
+ * - morning (04:30 - 10:59): mặt trời sau núi
+ * - noon    (11:00 - 14:59): mặt trời và mây trên núi
+ * - sunset  (15:00 - 18:59): hoàng hôn
+ * - night   (19:00 - 04:29): trăng, sao
+ */
+export function getHeroSkyPhase(date: Date = new Date()): HeroSkyPhase {
+  const minutes = date.getHours() * 60 + date.getMinutes();
+  if (minutes >= 4 * 60 + 30 && minutes < 11 * 60) {
+    return 'morning';
+  }
+  if (minutes >= 11 * 60 && minutes < 15 * 60) {
+    return 'noon';
+  }
+  if (minutes >= 15 * 60 && minutes < 19 * 60) {
+    return 'sunset';
+  }
+  return 'night';
+}
+
 export interface HomeMonkGalleryItem {
   src: string;
   alt: string;
