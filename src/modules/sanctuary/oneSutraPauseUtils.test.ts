@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   computeResumeIframeState,
+  computeResumeOutcome,
   controlIframeMedia,
   isSameOriginProxyErrorDocument,
   resolveClientSutraProxyUrl,
@@ -129,14 +130,100 @@ test('computeResumeIframeState avoids resetting iframeLoaded when resuming a mou
   );
 });
 
-test('controlIframeMedia invokes synchronous bridge pause/resume and posts fallback message', () => {
+test('computeResumeOutcome handles bridged, pending-load, no-media, and cross-origin listen resumes', () => {
+  assert.deepEqual(
+    computeResumeOutcome({
+      supportsLiveMediaPause: true,
+      mode: 'listen',
+      isMinimized: true,
+      bridgeInvoked: true,
+      iframeLoaded: true,
+    }),
+    {
+      shouldAutoExpand: false,
+      nextPausedState: false,
+      awaitPlaybackConfirm: true,
+      pendingResumeOnLoad: false,
+    }
+  );
+
+  assert.deepEqual(
+    computeResumeOutcome({
+      supportsLiveMediaPause: true,
+      mode: 'listen',
+      isMinimized: true,
+      bridgeInvoked: false,
+      iframeLoaded: true,
+    }),
+    {
+      shouldAutoExpand: true,
+      nextPausedState: true,
+      awaitPlaybackConfirm: false,
+      pendingResumeOnLoad: false,
+      reason: 'no_media',
+    }
+  );
+
+  assert.deepEqual(
+    computeResumeOutcome({
+      supportsLiveMediaPause: true,
+      mode: 'listen',
+      isMinimized: true,
+      bridgeInvoked: false,
+      iframeLoaded: false,
+    }),
+    {
+      shouldAutoExpand: false,
+      nextPausedState: false,
+      awaitPlaybackConfirm: true,
+      pendingResumeOnLoad: true,
+    }
+  );
+
+  assert.deepEqual(
+    computeResumeOutcome({
+      supportsLiveMediaPause: false,
+      mode: 'listen',
+      isMinimized: true,
+      bridgeInvoked: false,
+      iframeLoaded: false,
+    }),
+    {
+      shouldAutoExpand: true,
+      nextPausedState: false,
+      awaitPlaybackConfirm: false,
+      pendingResumeOnLoad: false,
+      reason: 'cross_origin_listen',
+    }
+  );
+
+  assert.deepEqual(
+    computeResumeOutcome({
+      supportsLiveMediaPause: false,
+      mode: 'read',
+      isMinimized: true,
+      bridgeInvoked: false,
+      iframeLoaded: true,
+    }),
+    {
+      shouldAutoExpand: false,
+      nextPausedState: false,
+      awaitPlaybackConfirm: false,
+      pendingResumeOnLoad: false,
+    }
+  );
+});
+
+test('controlIframeMedia invokes synchronous bridge pause/resume, respects false return, and replays ended media', () => {
   const calls: string[] = [];
   const posted: unknown[] = [];
   const fakeIframe = {
     contentWindow: {
       __antamSutraBridge: {
         pause: () => calls.push('bridge:pause'),
-        resume: () => calls.push('bridge:resume'),
+        resume: () => {
+          calls.push('bridge:resume');
+        },
       },
       postMessage: (msg: unknown) => posted.push(msg),
     },
@@ -149,6 +236,41 @@ test('controlIframeMedia invokes synchronous bridge pause/resume and posts fallb
     { type: 'antam:sutra-pause' },
     { type: 'antam:sutra-resume' },
   ]);
+
+  const noMediaIframe = {
+    contentWindow: {
+      __antamSutraBridge: {
+        pause: () => true,
+        resume: () => false,
+      },
+      postMessage: () => {},
+    },
+  } as unknown as HTMLIFrameElement;
+  assert.equal(controlIframeMedia(noMediaIframe, 'resume'), false);
+
+  let playCalls = 0;
+  const fakeEndedMedia = {
+    paused: true,
+    ended: true,
+    currentTime: 42,
+    muted: true,
+    src: 'https://audio.nhuvaytoinghe.vn/track.mp3',
+    dataset: { antamPausedByHost: '1' },
+    play: () => {
+      playCalls += 1;
+      return Promise.resolve();
+    },
+  };
+  const docFallbackIframe = {
+    contentWindow: { postMessage: () => {} },
+    contentDocument: {
+      querySelectorAll: () => [fakeEndedMedia],
+    },
+  } as unknown as HTMLIFrameElement;
+  assert.equal(controlIframeMedia(docFallbackIframe, 'resume'), true);
+  assert.equal(fakeEndedMedia.currentTime, 0);
+  assert.equal(fakeEndedMedia.muted, false);
+  assert.equal(playCalls, 1);
 });
 
 test('resolveVerifiedProxyFrameUrl returns proxy path only when explicitly verified by backend', () => {

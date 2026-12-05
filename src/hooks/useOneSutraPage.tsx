@@ -28,11 +28,13 @@ import {
 } from '../services/app/activityContinuityService.ts';
 import {
   computeResumeIframeState,
+  computeResumeOutcome,
   resolveClientSutraProxyUrl,
   resolveEffectiveIframeUrl,
   resolveVerifiedProxyFrameUrl,
   supportsSameOriginMediaBridge,
 } from '../modules/sanctuary/oneSutraPauseUtils.ts';
+import { VI_COPY } from '../i18n/vi-VN.ts';
 import { useMindfulnessBellDeferral } from './useMindfulnessBell.tsx';
 
 export type EmbedCheckState = 'idle' | 'checking' | 'ready' | 'blocked';
@@ -59,6 +61,8 @@ interface OneSutraPageContextValue {
   isMinimized: boolean;
   isMiniPlayerTucked: boolean;
   isPaused: boolean;
+  isResumingMedia: boolean;
+  resumeNotice: string | null;
   selectedSourceId: string;
   allSources: readonly OneSutraSource[];
   customSources: readonly OneSutraSource[];
@@ -96,6 +100,10 @@ interface OneSutraPageContextValue {
   fallbackToDirectUrl: () => void;
   markIframeLoaded: () => void;
   markIframeError: () => void;
+  consumePendingResumeOnLoad: () => boolean;
+  reportIframeMediaState: (payload: { state?: string; ok?: boolean; reason?: string }) => void;
+  reportIframeHealth: (payload: { ready: boolean; reason?: string }) => void;
+  dismissResumeNotice: () => void;
 }
 
 function readStoredMode(): OneSutraMode | null {
@@ -203,6 +211,8 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const [retryNonce, setRetryNonce] = useState(0);
   const [inlineSlotEl, setInlineSlotEl] = useState<HTMLElement | null>(null);
   const [isSourceManagerOpen, setIsSourceManagerOpen] = useState(false);
+  const [isResumingMedia, setIsResumingMedia] = useState(false);
+  const [resumeNotice, setResumeNotice] = useState<string | null>(null);
 
   useSaveContinuitySnapshot(() => {
     if (!isActive) return;
@@ -218,6 +228,42 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
 
   const audioBridgeRef = useRef<OneSutraAudioBridge | null>(null);
   const frameMediaControllerRef = useRef<OneSutraFrameMediaController | null>(null);
+  const pendingResumeOnLoadRef = useRef(false);
+  const isResumingMediaRef = useRef(false);
+  const resumingTimeoutRef = useRef<number | null>(null);
+  const embedCheckCacheRef = useRef(
+    new Map<
+      string,
+      { embeddable?: boolean | 'unknown'; frameUrl?: string; expiresAt: number }
+    >()
+  );
+  const bypassEmbedCacheRef = useRef(false);
+  const autoHealthFallbackUsedRef = useRef(false);
+
+  const clearResumingTimeout = useCallback(() => {
+    if (resumingTimeoutRef.current !== null) {
+      window.clearTimeout(resumingTimeoutRef.current);
+      resumingTimeoutRef.current = null;
+    }
+  }, []);
+
+  const setResumingState = useCallback(
+    (next: boolean) => {
+      isResumingMediaRef.current = next;
+      setIsResumingMedia(next);
+      clearResumingTimeout();
+      if (next && typeof window !== 'undefined') {
+        resumingTimeoutRef.current = window.setTimeout(() => {
+          resumingTimeoutRef.current = null;
+          isResumingMediaRef.current = false;
+          setIsResumingMedia(false);
+        }, 3200);
+      }
+    },
+    [clearResumingTimeout]
+  );
+
+  useEffect(() => clearResumingTimeout, [clearResumingTimeout]);
 
   const activeSource = getOneSutraSourceById(selectedSourceId, allSources);
   const currentUrl =
@@ -288,6 +334,29 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
       return;
     }
 
+    const probeTargetUrl = isAllowlisted ? currentUrl : ONE_SUTRA_PAGE_CONFIG.urls.read;
+    const forceBypass = bypassEmbedCacheRef.current;
+    bypassEmbedCacheRef.current = false;
+
+    if (!forceBypass) {
+      const cached = embedCheckCacheRef.current.get(probeTargetUrl);
+      if (cached && Date.now() < cached.expiresAt) {
+        if (isAllowlisted && cached.embeddable === false) {
+          setProxiedFrameUrl(null);
+          setEmbedCheckState('blocked');
+          return;
+        }
+        const verifiedProxy = resolveVerifiedProxyFrameUrl(cached);
+        setProxiedFrameUrl(
+          verifiedProxy ? (isAllowlisted ? verifiedProxy : clientProxyPath) : null
+        );
+        setIframeLoaded(false);
+        setIframeError(false);
+        setEmbedCheckState('ready');
+        return;
+      }
+    }
+
     let cancelled = false;
     const controller = new AbortController();
     const timeoutId = window.setTimeout(() => {
@@ -299,7 +368,6 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
     setIframeLoaded(false);
     setIframeError(false);
 
-    const probeTargetUrl = isAllowlisted ? currentUrl : ONE_SUTRA_PAGE_CONFIG.urls.read;
     const checkUrl = `${ONE_SUTRA_PAGE_CONFIG.embedCheckEndpoint}?url=${encodeURIComponent(probeTargetUrl)}&frame=1`;
 
     fetch(checkUrl, {
@@ -315,6 +383,12 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
       })
       .then((data) => {
         if (cancelled) return;
+        if (data) {
+          embedCheckCacheRef.current.set(probeTargetUrl, {
+            ...data,
+            expiresAt: Date.now() + 30 * 60 * 1000,
+          });
+        }
         if (isAllowlisted && data?.embeddable === false) {
           setProxiedFrameUrl(null);
           setEmbedCheckState('blocked');
@@ -394,6 +468,9 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
 
   const closeSession = useCallback(() => {
     const hadSession = isActive;
+    pendingResumeOnLoadRef.current = false;
+    setResumingState(false);
+    setResumeNotice(null);
     frameMediaControllerRef.current?.pause();
     setIsActive(false);
     setIsMinimized(false);
@@ -406,7 +483,7 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
     if (hadSession) {
       audioBridgeRef.current?.onCloseAfterSession?.();
     }
-  }, [isActive]);
+  }, [isActive, setResumingState]);
 
   // Close session on screen lock
   useEffect(() => {
@@ -414,6 +491,64 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
     window.addEventListener('antam:lock-screen', handleLock);
     return () => window.removeEventListener('antam:lock-screen', handleLock);
   }, [closeSession]);
+
+  const resumeSessionInternal = useCallback(
+    (options?: { keepInline?: boolean }) => {
+      if (!isActive) return;
+      const keepInline = options?.keepInline ?? false;
+      const effectiveMinimized = keepInline ? false : isMinimized;
+      const invoked = iframeLoaded ? (frameMediaControllerRef.current?.resume() ?? false) : false;
+      const outcome = computeResumeOutcome({
+        supportsLiveMediaPause,
+        mode: selectedMode,
+        isMinimized: effectiveMinimized,
+        bridgeInvoked: invoked,
+        iframeLoaded,
+      });
+      const resumeState = computeResumeIframeState({
+        supportsLiveMediaPause,
+        wasMountedWhenPaused: supportsLiveMediaPause || selectedMode === 'read',
+        currentIframeLoaded: iframeLoaded,
+      });
+
+      pendingResumeOnLoadRef.current = outcome.pendingResumeOnLoad;
+      setIsPaused(outcome.nextPausedState);
+      if (resumeState.resetIframeLoaded) setIframeLoaded(false);
+      if (resumeState.resetIframeError) setIframeError(false);
+
+      if (outcome.awaitPlaybackConfirm) {
+        setResumingState(true);
+      } else {
+        setResumingState(false);
+      }
+
+      if (outcome.reason === 'no_media') {
+        setResumeNotice(VI_COPY.sanctuary.oneSutraPage.controls.resumePickTrackPrompt);
+      } else if (outcome.reason === 'cross_origin_listen') {
+        setResumeNotice(VI_COPY.sanctuary.oneSutraPage.controls.resumeTapPrompt);
+      } else {
+        setResumeNotice(null);
+      }
+
+      if (outcome.shouldAutoExpand) {
+        setIsMinimized(false);
+        setIsMiniPlayerTucked(false);
+        if (!isOnSutraTab) {
+          navigate('/sanctuary?tab=sutra');
+        }
+      }
+    },
+    [
+      iframeLoaded,
+      isActive,
+      isMinimized,
+      isOnSutraTab,
+      navigate,
+      selectedMode,
+      setResumingState,
+      supportsLiveMediaPause,
+    ]
+  );
 
   const startSession = useCallback(
     (mode: OneSutraMode) => {
@@ -423,19 +558,15 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
         setIsMinimized(false);
         setIsMiniPlayerTucked(false);
         if (isPaused) {
-          frameMediaControllerRef.current?.resume();
-          const resumeState = computeResumeIframeState({
-            supportsLiveMediaPause,
-            wasMountedWhenPaused: supportsLiveMediaPause || selectedMode === 'read',
-            currentIframeLoaded: iframeLoaded,
-          });
-          setIsPaused(false);
-          if (resumeState.resetIframeLoaded) setIframeLoaded(false);
-          if (resumeState.resetIframeError) setIframeError(false);
+          resumeSessionInternal({ keepInline: true });
         }
         return;
       }
 
+      autoHealthFallbackUsedRef.current = false;
+      pendingResumeOnLoadRef.current = false;
+      setResumingState(false);
+      setResumeNotice(null);
       setSelectedMode(mode);
       setRememberedMode(mode);
       writeStoredMode(mode);
@@ -446,13 +577,17 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
       setIsPaused(false);
       audioBridgeRef.current?.onModeSelected?.(mode);
     },
-    [activeSource, iframeLoaded, isActive, isPaused, selectedMode, supportsLiveMediaPause]
+    [activeSource, isActive, isPaused, resumeSessionInternal, selectedMode, setResumingState]
   );
 
   const switchMode = useCallback(
     (nextMode: OneSutraMode) => {
       if (nextMode === selectedMode && isActive) return;
       if (!getOneSutraSourceUrl(activeSource, nextMode)) return;
+      autoHealthFallbackUsedRef.current = false;
+      pendingResumeOnLoadRef.current = false;
+      setResumingState(false);
+      setResumeNotice(null);
       setSelectedMode(nextMode);
       setRememberedMode(nextMode);
       writeStoredMode(nextMode);
@@ -460,11 +595,15 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
       setRetryNonce((prev) => prev + 1);
       audioBridgeRef.current?.onModeSelected?.(nextMode);
     },
-    [activeSource, isActive, selectedMode]
+    [activeSource, isActive, selectedMode, setResumingState]
   );
 
   const selectSource = useCallback(
     (source: OneSutraSource) => {
+      autoHealthFallbackUsedRef.current = false;
+      pendingResumeOnLoadRef.current = false;
+      setResumingState(false);
+      setResumeNotice(null);
       setSelectedSourceId(source.id);
       writeStoredSourceId(source.id);
       setIsPaused(false);
@@ -482,7 +621,7 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
         setRetryNonce((prev) => prev + 1);
       }
     },
-    [isActive, selectedMode]
+    [isActive, selectedMode, setResumingState]
   );
 
   const addCustomSource = useCallback(
@@ -496,6 +635,10 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
       setCustomSources(nextCustom);
       writeStoredCustomSources(nextCustom);
 
+      autoHealthFallbackUsedRef.current = false;
+      pendingResumeOnLoadRef.current = false;
+      setResumingState(false);
+      setResumeNotice(null);
       setSelectedSourceId(built.source.id);
       writeStoredSourceId(built.source.id);
       setIsPaused(false);
@@ -515,7 +658,7 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
 
       return { ok: true };
     },
-    [customSources, isActive, selectedMode]
+    [customSources, isActive, selectedMode, setResumingState]
   );
 
   const removeCustomSource = useCallback(
@@ -526,6 +669,10 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
 
       if (selectedSourceId === sourceId) {
         const fallbackSource = ONE_SUTRA_SOURCES[0];
+        autoHealthFallbackUsedRef.current = false;
+        pendingResumeOnLoadRef.current = false;
+        setResumingState(false);
+        setResumeNotice(null);
         setSelectedSourceId(fallbackSource.id);
         writeStoredSourceId(fallbackSource.id);
         setIsPaused(false);
@@ -544,7 +691,7 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
         }
       }
     },
-    [customSources, isActive, selectedMode, selectedSourceId]
+    [customSources, isActive, selectedMode, selectedSourceId, setResumingState]
   );
 
   const minimizeSession = useCallback(() => {
@@ -563,22 +710,16 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
 
   const pauseSession = useCallback(() => {
     if (!isActive) return;
+    pendingResumeOnLoadRef.current = false;
+    setResumingState(false);
+    setResumeNotice(null);
     frameMediaControllerRef.current?.pause();
     setIsPaused(true);
-  }, [isActive]);
+  }, [isActive, setResumingState]);
 
   const resumeSession = useCallback(() => {
-    if (!isActive) return;
-    frameMediaControllerRef.current?.resume();
-    const resumeState = computeResumeIframeState({
-      supportsLiveMediaPause,
-      wasMountedWhenPaused: supportsLiveMediaPause || selectedMode === 'read',
-      currentIframeLoaded: iframeLoaded,
-    });
-    setIsPaused(false);
-    if (resumeState.resetIframeLoaded) setIframeLoaded(false);
-    if (resumeState.resetIframeError) setIframeError(false);
-  }, [iframeLoaded, isActive, selectedMode, supportsLiveMediaPause]);
+    resumeSessionInternal();
+  }, [resumeSessionInternal]);
 
   const togglePauseSession = useCallback(() => {
     if (!isActive) return;
@@ -594,39 +735,108 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
     setIsMinimized(false);
     setIsMiniPlayerTucked(false);
     if (isPaused) {
-      frameMediaControllerRef.current?.resume();
-      const resumeState = computeResumeIframeState({
-        supportsLiveMediaPause,
-        wasMountedWhenPaused: supportsLiveMediaPause || selectedMode === 'read',
-        currentIframeLoaded: iframeLoaded,
-      });
-      setIsPaused(false);
-      if (resumeState.resetIframeLoaded) setIframeLoaded(false);
-      if (resumeState.resetIframeError) setIframeError(false);
+      resumeSessionInternal({ keepInline: true });
     }
     if (!isOnSutraTab) {
       navigate('/sanctuary?tab=sutra');
     }
-  }, [iframeLoaded, isActive, isOnSutraTab, isPaused, navigate, selectedMode, supportsLiveMediaPause]);
+  }, [isActive, isOnSutraTab, isPaused, navigate, resumeSessionInternal]);
 
   const retryEmbed = useCallback(() => {
+    bypassEmbedCacheRef.current = true;
+    autoHealthFallbackUsedRef.current = false;
+    embedCheckCacheRef.current.clear();
+    pendingResumeOnLoadRef.current = false;
+    setResumingState(false);
+    setResumeNotice(null);
     setIsPaused(false);
     setRetryNonce((prev) => prev + 1);
-  }, []);
+  }, [setResumingState]);
 
   const fallbackToDirectUrl = useCallback(() => {
+    pendingResumeOnLoadRef.current = false;
+    setResumingState(false);
     setProxiedFrameUrl(null);
     setIframeLoaded(false);
     setIframeError(false);
-  }, []);
+  }, [setResumingState]);
 
   const markIframeLoaded = useCallback(() => {
     setIframeLoaded(true);
   }, []);
 
   const markIframeError = useCallback(() => {
+    pendingResumeOnLoadRef.current = false;
+    setResumingState(false);
     setIframeError(true);
+  }, [setResumingState]);
+
+  const consumePendingResumeOnLoad = useCallback(() => {
+    if (!pendingResumeOnLoadRef.current) return false;
+    pendingResumeOnLoadRef.current = false;
+    return true;
   }, []);
+
+  const dismissResumeNotice = useCallback(() => {
+    setResumeNotice(null);
+  }, []);
+
+  const reportIframeHealth = useCallback(
+    (payload: { ready: boolean; reason?: string }) => {
+      if (payload.ready) return;
+      if (supportsLiveMediaPause && !autoHealthFallbackUsedRef.current) {
+        autoHealthFallbackUsedRef.current = true;
+        fallbackToDirectUrl();
+        return;
+      }
+      pendingResumeOnLoadRef.current = false;
+      setResumingState(false);
+      setIframeError(true);
+    },
+    [fallbackToDirectUrl, setResumingState, supportsLiveMediaPause]
+  );
+
+  const reportIframeMediaState = useCallback(
+    (payload: { state?: string; ok?: boolean; reason?: string }) => {
+      if (payload.state === 'playing' && payload.ok !== false) {
+        pendingResumeOnLoadRef.current = false;
+        setResumingState(false);
+        setIsPaused(false);
+        setResumeNotice(null);
+        return;
+      }
+
+      if (payload.ok === false) {
+        pendingResumeOnLoadRef.current = false;
+        setResumingState(false);
+        setIsPaused(true);
+        setResumeNotice(
+          payload.reason === 'no_media'
+            ? VI_COPY.sanctuary.oneSutraPage.controls.resumePickTrackPrompt
+            : VI_COPY.sanctuary.oneSutraPage.controls.resumeTapPrompt
+        );
+        if (isMinimized) {
+          setIsMinimized(false);
+          setIsMiniPlayerTucked(false);
+          if (!isOnSutraTab) {
+            navigate('/sanctuary?tab=sutra');
+          }
+        }
+        return;
+      }
+
+      if (payload.state === 'ended' && payload.ok === true) {
+        setResumingState(false);
+        setIsPaused(true);
+        return;
+      }
+
+      if (payload.state === 'paused' && payload.ok === true && !isResumingMediaRef.current) {
+        setIsPaused(true);
+      }
+    },
+    [isMinimized, isOnSutraTab, navigate, setResumingState]
+  );
 
   const value = useMemo<OneSutraPageContextValue>(
     () => ({
@@ -634,6 +844,8 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
       isMinimized,
       isMiniPlayerTucked,
       isPaused,
+      isResumingMedia,
+      resumeNotice,
       selectedSourceId,
       allSources,
       customSources,
@@ -671,12 +883,18 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
       fallbackToDirectUrl,
       markIframeLoaded,
       markIframeError,
+      consumePendingResumeOnLoad,
+      reportIframeMediaState,
+      reportIframeHealth,
+      dismissResumeNotice,
     }),
     [
       isActive,
       isMinimized,
       isMiniPlayerTucked,
       isPaused,
+      isResumingMedia,
+      resumeNotice,
       selectedSourceId,
       allSources,
       customSources,
@@ -714,6 +932,10 @@ export const OneSutraPageProvider: React.FC<{ children: React.ReactNode }> = ({ 
       fallbackToDirectUrl,
       markIframeLoaded,
       markIframeError,
+      consumePendingResumeOnLoad,
+      reportIframeMediaState,
+      reportIframeHealth,
+      dismissResumeNotice,
     ]
   );
 

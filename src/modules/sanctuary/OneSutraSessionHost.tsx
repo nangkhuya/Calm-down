@@ -59,6 +59,8 @@ export const OneSutraSessionHost: React.FC = () => {
     isMinimized,
     isMiniPlayerTucked,
     isPaused,
+    isResumingMedia,
+    resumeNotice,
     allSources,
     activeSource,
     selectedMode,
@@ -85,12 +87,19 @@ export const OneSutraSessionHost: React.FC = () => {
     fallbackToDirectUrl,
     markIframeLoaded,
     markIframeError,
+    consumePendingResumeOnLoad,
+    reportIframeMediaState,
+    reportIframeHealth,
+    dismissResumeNotice,
   } = useOneSutraPage();
 
   const hostRef = useRef<HTMLDivElement | null>(null);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const readRadioRef = useRef<HTMLButtonElement | null>(null);
   const listenRadioRef = useRef<HTMLButtonElement | null>(null);
+  const isPausedRef = useRef(isPaused);
+  isPausedRef.current = isPaused;
+  const pendingLoadResumeTimerRef = useRef<number | null>(null);
   const [slotRect, setSlotRect] = useState<SlotRect | null>(null);
 
   const showInlineMode = isActive && !isMinimized && inlineSlotEl !== null;
@@ -102,6 +111,44 @@ export const OneSutraSessionHost: React.FC = () => {
     });
     return () => registerFrameMediaController(null);
   }, [registerFrameMediaController]);
+
+  useEffect(() => {
+    return () => {
+      if (pendingLoadResumeTimerRef.current !== null) {
+        window.clearTimeout(pendingLoadResumeTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isActive || typeof window === 'undefined') return;
+    const handleMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return;
+      if (iframeRef.current?.contentWindow && event.source !== iframeRef.current.contentWindow) {
+        return;
+      }
+      const data = event.data as
+        | { type?: unknown; state?: unknown; ok?: unknown; reason?: unknown; ready?: unknown }
+        | null
+        | undefined;
+      if (!data) return;
+      if (data.type === 'antam:sutra-frame-health') {
+        reportIframeHealth({
+          ready: Boolean(data.ready),
+          reason: typeof data.reason === 'string' ? data.reason : undefined,
+        });
+        return;
+      }
+      if (data.type !== 'antam:sutra-media-state') return;
+      reportIframeMediaState({
+        state: typeof data.state === 'string' ? data.state : undefined,
+        ok: typeof data.ok === 'boolean' ? data.ok : undefined,
+        reason: typeof data.reason === 'string' ? data.reason : undefined,
+      });
+    };
+    window.addEventListener('message', handleMessage);
+    return () => window.removeEventListener('message', handleMessage);
+  }, [isActive, reportIframeHealth, reportIframeMediaState]);
 
   useEffect(() => {
     registerSutraState(isActive && !showInlineMode, isMiniPlayerTucked);
@@ -225,6 +272,7 @@ export const OneSutraSessionHost: React.FC = () => {
         bottom: 0,
         width: '390px',
         height: '480px',
+        clipPath: 'inset(50%)',
       };
 
   return (
@@ -238,7 +286,7 @@ export const OneSutraSessionHost: React.FC = () => {
         className={
           showInlineMode
             ? 'zen-card fixed z-[25] flex flex-col overflow-hidden'
-            : 'pointer-events-none fixed right-0 bottom-0 z-[-1] flex translate-x-[calc(100%+4rem)] flex-col overflow-hidden opacity-0'
+            : 'pointer-events-none fixed right-0 bottom-0 z-[-1] flex flex-col overflow-hidden opacity-[0.001]'
         }
       >
         {/* Compact 2-Row Inline Reader Toolbar (Icon-only top row + Source & Add bar) */}
@@ -355,6 +403,24 @@ export const OneSutraSessionHost: React.FC = () => {
           </div>
         )}
 
+        {showInlineMode && resumeNotice && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="flex items-center justify-between gap-2 border-b border-sage/25 bg-mist/60 px-3 py-1.5 text-xs text-ink sm:px-4 dark:bg-white/8"
+          >
+            <span className="min-w-0 truncate">{resumeNotice}</span>
+            <button
+              type="button"
+              onClick={dismissResumeNotice}
+              aria-label={copy.controls.close}
+              className="inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-soft hover:bg-black/5 hover:text-ink dark:hover:bg-white/10"
+            >
+              <X className="h-3.5 w-3.5" strokeWidth={1.7} aria-hidden="true" />
+            </button>
+          </div>
+        )}
+
         {/* Persistent Iframe Viewport Shell — NEVER unmounted between Inline <-> Thu */}
         <div
           key="sutra-persistent-viewport-shell"
@@ -367,6 +433,7 @@ export const OneSutraSessionHost: React.FC = () => {
               key={`${activeSource.id}-${selectedMode}-${retryNonce}`}
               src={effectiveFrameUrl}
               title={`${copy.modes[selectedMode].iframeTitle} — ${activeSource.label}`}
+              tabIndex={isRenderableMinimized ? -1 : 0}
               referrerPolicy="strict-origin-when-cross-origin"
               loading="eager"
               allow="autoplay; fullscreen; clipboard-write"
@@ -380,8 +447,20 @@ export const OneSutraSessionHost: React.FC = () => {
                   return;
                 }
                 markIframeLoaded();
-                if (isPaused) {
+                if (isPausedRef.current) {
                   controlIframeMedia(iframeRef.current, 'pause');
+                  return;
+                }
+                if (consumePendingResumeOnLoad()) {
+                  if (pendingLoadResumeTimerRef.current !== null) {
+                    window.clearTimeout(pendingLoadResumeTimerRef.current);
+                  }
+                  pendingLoadResumeTimerRef.current = window.setTimeout(() => {
+                    pendingLoadResumeTimerRef.current = null;
+                    if (!isPausedRef.current) {
+                      controlIframeMedia(iframeRef.current, 'resume');
+                    }
+                  }, 280);
                 }
               }}
               onError={markIframeError}
@@ -495,16 +574,33 @@ export const OneSutraSessionHost: React.FC = () => {
               type="button"
               onClick={togglePauseSession}
               aria-pressed={isPaused}
-              aria-label={isPaused ? copy.controls.resume : copy.controls.pause}
-              title={isPaused ? copy.controls.resume : copy.controls.pause}
-              className={`inline-flex min-h-[38px] min-w-[36px] cursor-pointer items-center justify-center rounded-full transition-colors sm:min-h-[40px] sm:min-w-[38px] ${
-                isPaused
-                  ? 'bg-sage/15 text-sage-deep hover:bg-sage/25 dark:bg-white/12'
-                  : 'text-ink-soft hover:bg-black/5 hover:text-ink dark:hover:bg-white/10'
+              aria-busy={isResumingMedia || undefined}
+              aria-label={
+                isResumingMedia
+                  ? copy.controls.resuming
+                  : isPaused
+                    ? copy.controls.resume
+                    : copy.controls.pause
+              }
+              title={
+                isResumingMedia
+                  ? copy.controls.resuming
+                  : isPaused
+                    ? copy.controls.resume
+                    : copy.controls.pause
+              }
+              className={`inline-flex min-h-[38px] min-w-[40px] cursor-pointer items-center justify-center rounded-full transition-all active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--sage-deep)] sm:min-h-[40px] sm:min-w-[40px] ${
+                isResumingMedia
+                  ? 'bg-sage/12 text-sage-deep dark:bg-white/12'
+                  : isPaused
+                    ? 'bg-sage/18 text-sage-deep ring-1 ring-sage/30 hover:bg-sage/28 dark:bg-white/15 dark:ring-white/20'
+                    : 'text-ink-soft hover:bg-black/5 hover:text-ink dark:hover:bg-white/10'
               }`}
             >
-              {isPaused ? (
-                <Play className="h-4 w-4 translate-x-[0.5px]" strokeWidth={1.75} aria-hidden="true" />
+              {isResumingMedia ? (
+                <Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.85} aria-hidden="true" />
+              ) : isPaused ? (
+                <Play className="h-4 w-4 translate-x-[0.5px]" strokeWidth={1.85} aria-hidden="true" />
               ) : (
                 <Pause className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               )}

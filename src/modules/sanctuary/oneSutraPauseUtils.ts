@@ -2,9 +2,22 @@ export type SutraEmbedCheckState = 'idle' | 'checking' | 'ready' | 'blocked';
 
 export interface SutraBridgeWindow extends Window {
   __antamSutraBridge?: {
-    pause: () => void;
-    resume: () => void;
+    pause: () => void | boolean;
+    resume: () => void | boolean;
   };
+}
+
+export type SutraResumeOutcomeReason =
+  | 'cross_origin_listen'
+  | 'no_media'
+  | 'NotAllowedError';
+
+export interface SutraResumeOutcome {
+  shouldAutoExpand: boolean;
+  nextPausedState: boolean;
+  awaitPlaybackConfirm: boolean;
+  pendingResumeOnLoad: boolean;
+  reason?: SutraResumeOutcomeReason;
 }
 
 export const SUTRA_FRAME_PROXY_PREFIX = '/api/sutra-frame/nhuvaytoinghe';
@@ -114,6 +127,59 @@ export function computeResumeIframeState(options: {
   };
 }
 
+export function computeResumeOutcome(options: {
+  supportsLiveMediaPause: boolean;
+  mode: 'read' | 'listen';
+  isMinimized: boolean;
+  bridgeInvoked: boolean;
+  iframeLoaded: boolean;
+}): SutraResumeOutcome {
+  if (options.mode === 'read') {
+    return {
+      shouldAutoExpand: false,
+      nextPausedState: false,
+      awaitPlaybackConfirm: false,
+      pendingResumeOnLoad: false,
+    };
+  }
+
+  if (!options.supportsLiveMediaPause) {
+    return {
+      shouldAutoExpand: options.isMinimized,
+      nextPausedState: false,
+      awaitPlaybackConfirm: false,
+      pendingResumeOnLoad: false,
+      reason: options.isMinimized ? 'cross_origin_listen' : undefined,
+    };
+  }
+
+  if (!options.iframeLoaded) {
+    return {
+      shouldAutoExpand: false,
+      nextPausedState: false,
+      awaitPlaybackConfirm: true,
+      pendingResumeOnLoad: true,
+    };
+  }
+
+  if (!options.bridgeInvoked) {
+    return {
+      shouldAutoExpand: options.isMinimized,
+      nextPausedState: true,
+      awaitPlaybackConfirm: false,
+      pendingResumeOnLoad: false,
+      reason: 'no_media',
+    };
+  }
+
+  return {
+    shouldAutoExpand: false,
+    nextPausedState: false,
+    awaitPlaybackConfirm: true,
+    pendingResumeOnLoad: false,
+  };
+}
+
 export function controlIframeMedia(
   iframeEl: HTMLIFrameElement | null,
   action: 'pause' | 'resume'
@@ -124,12 +190,11 @@ export function controlIframeMedia(
   try {
     const win = iframeEl.contentWindow as SutraBridgeWindow | null;
     if (win?.__antamSutraBridge) {
-      if (action === 'pause') {
-        win.__antamSutraBridge.pause();
-      } else {
-        win.__antamSutraBridge.resume();
-      }
-      invoked = true;
+      const bridgeResult =
+        action === 'pause'
+          ? win.__antamSutraBridge.pause()
+          : win.__antamSutraBridge.resume();
+      invoked = bridgeResult !== false;
     }
 
     if (!invoked && iframeEl.contentDocument) {
@@ -143,11 +208,17 @@ export function controlIframeMedia(
             invoked = true;
           }
         } else if (
-          media.paused &&
-          !media.ended &&
+          (media.paused || media.ended) &&
           (media.dataset.antamPausedByHost === '1' || Boolean(media.currentSrc || media.src))
         ) {
           delete media.dataset.antamPausedByHost;
+          if (media.ended) {
+            try {
+              media.currentTime = 0;
+            } catch {
+              // Ignore seek errors on unseekable streams
+            }
+          }
           media.muted = false;
           void media.play().catch(() => {});
           invoked = true;

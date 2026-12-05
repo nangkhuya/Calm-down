@@ -1,7 +1,7 @@
 // Auto-maintained by scripts/releaseSnapshotSync.ts during Vite dev/build.
 import type { AppChangeEntry } from './appReleaseNotes.ts';
 
-export const RELEASE_SNAPSHOT_LAST_UPDATED_AT = "2026-12-02T10:47:47.515Z";
+export const RELEASE_SNAPSHOT_LAST_UPDATED_AT = "2026-12-05T13:33:20.694Z";
 
 export const AUTO_RELEASE_CHANGES: readonly AppChangeEntry[] = [
   {
@@ -548,6 +548,132 @@ export const AUTO_RELEASE_CHANGES: readonly AppChangeEntry[] = [
     "area": "Bình yên",
     "summary": "Cập nhật OneSutraInlineView, SanctuaryPage.",
     "date": "02/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796476956249-0-21935e",
+    "area": "Giao diện",
+    "summary": "Bổ sung companion, garden, home và 2 tệp khác; cập nhật NowClock, SystemIcons, index và 4 tệp khác.",
+    "date": "05/12/2026",
+    "level": "minor"
+  },
+  {
+    "id": "auto-1796476956249-1-cefe79",
+    "area": "Hệ thống",
+    "summary": "Bổ sung sutraFrameProxy; cập nhật server, embedCheck.",
+    "date": "05/12/2026",
+    "level": "minor"
+  },
+  {
+    "id": "auto-1796476956249-2-dcaef0",
+    "area": "Ứng dụng",
+    "summary": "Bổ sung floatingEdgeDockUtils, useFloatingEdgeDock, useSanctuaryAudio và 2 tệp khác; cập nhật App, FeedbackWidget, MindfulnessBellPopup và 11 tệp khác.",
+    "date": "05/12/2026",
+    "level": "minor"
+  },
+  {
+    "id": "auto-1796476956249-3-5eff84",
+    "area": "Cập nhật & PWA",
+    "summary": "Bổ sung activityContinuityService, appUpdateSoundService; cập nhật DailyWellbeingModal, PWAUpdatePrompt, useAppUpdate và 1 tệp khác.",
+    "date": "05/12/2026",
+    "level": "minor"
+  },
+  {
+    "id": "auto-1796476956249-4-8d8ace",
+    "area": "Đồng hành AI",
+    "summary": "Cập nhật CompanionPage.",
+    "date": "05/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796476956249-5-1d1696",
+    "area": "Trang chủ",
+    "summary": "Bổ sung HomeAvatarSwitcherModal, homeAvatarStorage; cập nhật HomePage, HomeTodayWidgetCard, PracticeDockGrid và 2 tệp khác.",
+    "date": "05/12/2026",
+    "level": "minor"
+  },
+  {
+    "id": "auto-1796476956249-6-b42355",
+    "area": "Thực tập",
+    "summary": "Cập nhật DailyMindfulnessGuide, PracticeExerciseCard, PracticePage.",
+    "date": "05/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796476956249-7-2259e6",
+    "area": "Riêng tư",
+    "summary": "Cập nhật PrivacyPage.",
+    "date": "05/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796476956249-8-95d73b",
+    "area": "Nhắc lịch",
+    "summary": "Cập nhật MindfulPauseModal, ReminderBanner, RemindersPage.",
+    "date": "05/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796476956249-9-ed4928",
+    "area": "Bình yên",
+    "summary": "Bổ sung OneSutraAddSourceModal, SanctuaryCustomAudioModals, BookshelfArtwork và 7 tệp khác; cập nhật OneSutraInlineView, OneSutraSessionHost, OneSutraSourceMenu và 2 tệp khác.",
+    "date": "05/12/2026",
+    "level": "minor"
+  },
+  {
+    "id": "auto-1796476956249-10-9ede29",
+    "area": "Vườn Tâm",
+    "summary": "Bổ sung MindGardenTreeCover, mindGardenTreeModels; cập nhật CareHubPage, EmotionSelectorPanel, QuickCheckInPage và 12 tệp khác.",
+    "date": "05/12/2026",
+    "level": "minor"
+  },
+  {
+    "id": "auto-1796476956249-11-ca9cad",
+    "area": "Hộp lo lắng",
+    "summary": "Cập nhật PaperFoldAnimation.",
+    "date": "05/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796477476570-0-1d1d12",
+    "area": "Hệ thống",
+    "summary": "Cập nhật sutraFrameProxy.",
+    "date": "05/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796477476570-1-8d4fc8",
+    "area": "Ứng dụng",
+    "summary": "Cập nhật vi-VN.",
+    "date": "05/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796477476570-2-0f7569",
+    "area": "Bình yên",
+    "summary": "Cập nhật oneSutraPauseUtils.",
+    "date": "05/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796477506884-0-437a92",
+    "area": "Ứng dụng",
+    "summary": "Cập nhật useOneSutraPage.",
+    "date": "05/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796477506884-1-60be4f",
+    "area": "Bình yên",
+    "summary": "Cập nhật OneSutraSessionHost.",
+    "date": "05/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796477600694-0-2dbd42",
+    "area": "Hệ thống",
+    "summary": "Cập nhật sutraFrameProxy.",
+    "date": "05/12/2026",
     "level": "patch"
   }
 ];
