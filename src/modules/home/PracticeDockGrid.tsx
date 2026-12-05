@@ -67,8 +67,8 @@ const PracticeDockCard: React.FC<PracticeDockCardProps> = ({
   });
 
   const smoothProximity = useSpring(proximity, DOCK_SPRING);
-  const scale = useTransform(smoothProximity, [0, 1], [1, 1.13]);
-  const y = useTransform(smoothProximity, [0, 1], [0, -6]);
+  const scale = useTransform(smoothProximity, [0, 1], [1, 1.09]);
+  const y = useTransform(smoothProximity, [0, 1], [0, -5]);
   const zIndex = useTransform(smoothProximity, (v) =>
     v > 0.55 ? 20 : v > 0.12 ? 10 : 1
   );
@@ -76,9 +76,9 @@ const PracticeDockCard: React.FC<PracticeDockCardProps> = ({
     if (v <= 0.04) {
       return '0 0px 0px 0px rgba(42, 42, 36, 0)';
     }
-    const offsetY = Math.round(6 + v * 12);
-    const blur = Math.round(14 + v * 18);
-    const alpha = (0.06 + v * 0.09).toFixed(3);
+    const offsetY = Math.round(6 + v * 10);
+    const blur = Math.round(14 + v * 16);
+    const alpha = (0.06 + v * 0.08).toFixed(3);
     return `0 ${offsetY}px ${blur}px -8px rgba(42, 42, 36, ${alpha})`;
   });
 
@@ -101,18 +101,17 @@ const PracticeDockCard: React.FC<PracticeDockCardProps> = ({
       >
         <Link
           to={`/practice?exercise=${exercise.id}`}
-          className={`group flex min-h-[126px] w-full flex-col justify-between rounded-[18px] border border-hairline p-3.5 transition-colors hover:border-sage/40 sm:min-h-[144px] sm:rounded-[20px] sm:p-5 ${visual.tileClass}`}
+          className={`group flex min-h-[116px] w-full flex-col items-center justify-between rounded-[20px] border border-hairline px-3 py-4 text-center transition-colors hover:border-sage/45 sm:min-h-[138px] sm:rounded-[22px] sm:px-4 sm:py-5 ${visual.tileClass}`}
         >
-          <Icon
-            className="h-5 w-5 text-sage-deep"
-            strokeWidth={1.5}
-            aria-hidden="true"
-          />
-          <div className="mt-4 sm:mt-5">
-            <span className="block font-serif-zen text-lg font-medium leading-snug text-ink sm:text-xl">
+          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-hairline/75 bg-surface/85 text-sage-deep transition-transform duration-200 group-hover:scale-105 sm:h-11 sm:w-11">
+            <Icon className="h-[19px] w-[19px]" strokeWidth={1.65} aria-hidden="true" />
+          </span>
+
+          <div className="mt-3 space-y-1 sm:mt-4">
+            <span className="block font-serif-zen text-[1.06rem] font-medium leading-snug text-ink sm:text-[1.15rem]">
               {exercise.title}
             </span>
-            <span className="mt-1 block font-mono-tabular text-xs text-ink-faint sm:mt-1.5">
+            <span className="block font-mono-tabular text-[11.5px] text-ink-faint">
               {exercise.durationMinutes} phút
             </span>
           </div>
@@ -170,7 +169,7 @@ export const PracticeDockGrid: React.FC<PracticeDockGridProps> = ({
         mouseX.set(Infinity);
         mouseY.set(Infinity);
       }}
-      className="grid grid-cols-2 gap-3 sm:gap-3.5 md:grid-cols-4 md:gap-4"
+      className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-3.5 lg:gap-4"
     >
       {exercises.map((exercise) => {
         const visual = visuals[exercise.id] ?? {

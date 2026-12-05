@@ -308,3 +308,60 @@ export function markBreathPulseClicked(
   }
 }
 
+export interface HomeGardenSummary {
+  totalActive: number;
+  flowerCount: number;
+  weedCount: number;
+  bloomingCount: number;
+  summaryLine: string;
+}
+
+export function summarizeMindGardenForHome(
+  plots: ReadonlyArray<{ type: 'flower' | 'weed'; stage: string } | null>
+): HomeGardenSummary {
+  let flowerCount = 0;
+  let weedCount = 0;
+  let bloomingCount = 0;
+
+  for (const item of plots) {
+    if (!item) continue;
+    if (item.type === 'flower') {
+      flowerCount += 1;
+      if (item.stage === 'blooming' || item.stage === 'fruiting') {
+        bloomingCount += 1;
+      }
+    } else if (item.type === 'weed') {
+      weedCount += 1;
+    }
+  }
+
+  const totalActive = flowerCount + weedCount;
+  if (totalActive === 0) {
+    return {
+      totalActive: 0,
+      flowerCount: 0,
+      weedCount: 0,
+      bloomingCount: 0,
+      summaryLine: 'Nơi cất giữ cảm xúc, hạt giống an lành và dòng chảy nhật ký của bạn.',
+    };
+  }
+
+  const parts: string[] = [];
+  if (flowerCount > 0) {
+    parts.push(`${flowerCount} mầm lành đang nuôi dưỡng`);
+  }
+  if (bloomingCount > 0) {
+    parts.push(`${bloomingCount} đã nở rộ`);
+  }
+  if (weedCount > 0) {
+    parts.push(`${weedCount} điều đang được nhận diện`);
+  }
+
+  return {
+    totalActive,
+    flowerCount,
+    weedCount,
+    bloomingCount,
+    summaryLine: parts.join(' · '),
+  };
+}

@@ -25,11 +25,11 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       <div className="relative z-10 flex w-full flex-1 md:items-stretch">
         <TabletSidebarNavigation />
         <div className="flex min-w-0 flex-1 flex-col">
-          <main className="mx-auto w-full max-w-[980px] flex-1 px-4 pb-28 pt-5 sm:px-6 sm:pt-8 md:px-7 md:pb-16 lg:px-12">
+          <main className="mx-auto w-full max-w-[980px] flex-1 px-4 pb-28 pt-5 sm:px-6 sm:pt-8 md:px-7 md:pb-16 lg:max-w-[1140px] lg:px-8">
             <BookPageTransition>{children}</BookPageTransition>
           </main>
           <footer className="hidden border-t border-hairline py-7 md:block">
-            <div className="mx-auto flex max-w-[980px] flex-wrap items-center justify-between gap-3 px-6 text-xs text-ink-faint md:px-7 lg:px-12">
+            <div className="mx-auto flex max-w-[980px] flex-wrap items-center justify-between gap-3 px-6 text-xs text-ink-faint md:px-7 lg:max-w-[1140px] lg:px-8">
               <span>AN TÂM · Một khoảng lặng dành cho tâm trí</span>
               <span>Dữ liệu cá nhân được lưu giữ riêng tư trên thiết bị của bạn</span>
             </div>

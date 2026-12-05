@@ -223,3 +223,25 @@ test('formatLatestCheckInLine caps emotion labels at 2 and returns null when emp
   );
 });
 
+import { summarizeMindGardenForHome } from './homeHelpers.ts';
+
+test('summarizeMindGardenForHome handles empty gardens and active flower/weed states', () => {
+  const empty = summarizeMindGardenForHome([null, null]);
+  assert.equal(empty.totalActive, 0);
+  assert.match(empty.summaryLine, /Nơi cất giữ cảm xúc/);
+
+  const populated = summarizeMindGardenForHome([
+    { type: 'flower', stage: 'blooming' },
+    { type: 'flower', stage: 'sprout' },
+    { type: 'weed', stage: 'weed-young' },
+    null,
+  ]);
+  assert.equal(populated.totalActive, 3);
+  assert.equal(populated.flowerCount, 2);
+  assert.equal(populated.bloomingCount, 1);
+  assert.equal(populated.weedCount, 1);
+  assert.equal(
+    populated.summaryLine,
+    '2 mầm lành đang nuôi dưỡng · 1 đã nở rộ · 1 điều đang được nhận diện'
+  );
+});

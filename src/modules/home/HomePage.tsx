@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowRight, Cloud, Feather, Heart, Wind } from 'lucide-react';
-import { GardenIcon, MeditationIcon, NowClock } from '../../components/artwork/index.ts';
+import { Cloud, Feather, Heart, Wind } from 'lucide-react';
+import { MeditationIcon } from '../../components/artwork/index.ts';
 import { DhammapadaModal } from '../../components/dhammapada/DhammapadaModal.tsx';
 import { getDailyDhammapadaVerse } from '../../data/dhammapada.ts';
 import {
@@ -16,9 +16,17 @@ import {
   writeContinuitySection,
 } from '../../services/app/activityContinuityService.ts';
 import { notifyServiceWorkerWidgetRefresh } from '../../services/app/pwaWidgetService.ts';
-import { listEmotionCheckIns } from '../../services/storage/therapyStorage.ts';
+import {
+  listEmotionCheckIns,
+  saveEmotionCheckIn,
+  updateEmotionCheckIn,
+} from '../../services/storage/therapyStorage.ts';
 import { PRACTICE_EXERCISES } from '../mindful-practice/practiceEngine.ts';
+import { loadMindGardenState } from '../self-care/mind-garden/gardenStorage.ts';
 import { HomeAvatarSwitcherModal } from './HomeAvatarSwitcherModal.tsx';
+import { HomeGardenSummaryCard } from './HomeGardenSummaryCard.tsx';
+import { HomeHeroFocusCard } from './HomeHeroFocusCard.tsx';
+import { HomeMoodCard } from './HomeMoodCard.tsx';
 import { HomeTodayWidgetCard } from './HomeTodayWidgetCard.tsx';
 import {
   PracticeDockGrid,
@@ -46,7 +54,13 @@ import {
   markDailyDhammapadaOpenedToday,
   pickGreeting,
   resolveGreetingDate,
+  summarizeMindGardenForHome,
 } from './homeHelpers.ts';
+import {
+  getQuickMoodById,
+  inferTodayQuickMood,
+  type QuickMoodId,
+} from './homeMoodQuickOptions.ts';
 
 const PRACTICE_VISUALS: Record<string, PracticeVisualConfig> = {
   'breathing-space': {
@@ -68,7 +82,7 @@ const PRACTICE_VISUALS: Record<string, PracticeVisualConfig> = {
 };
 
 function staggerStyle(step: number): React.CSSProperties {
-  return { ['--stagger-delay' as string]: `${step * 60}ms` };
+  return { ['--stagger-delay' as string]: `${step * 55}ms` };
 }
 
 export const HomePage: React.FC = () => {
@@ -79,6 +93,16 @@ export const HomePage: React.FC = () => {
   const restoredHome = restoredHomeRef.current;
 
   const [latestCheckInLine, setLatestCheckInLine] = useState<string | null>(null);
+  const [selectedMoodId, setSelectedMoodId] = useState<QuickMoodId | null>(null);
+  const [savingMood, setSavingMood] = useState(false);
+  const [justSavedFeedback, setJustSavedFeedback] = useState<string | null>(null);
+  const activeQuickCheckInIdRef = useRef<string | null>(null);
+  const savedFeedbackTimerRef = useRef<number | null>(null);
+
+  const [gardenSummary, setGardenSummary] = useState(() =>
+    summarizeMindGardenForHome(loadMindGardenState().plots)
+  );
+
   const [dhammapadaOpen, setDhammapadaOpen] = useState(
     () => restoredHome?.dhammapadaOpen ?? false
   );
@@ -138,7 +162,9 @@ export const HomePage: React.FC = () => {
 
   useEffect(() => {
     const syncNow = () => {
-      setNow(new Date());
+      const nextNow = new Date();
+      setNow(nextNow);
+      setGardenSummary(summarizeMindGardenForHome(loadMindGardenState(nextNow.getTime()).plots));
     };
     const interval = window.setInterval(syncNow, 60_000);
     const handleVisibilityChange = () => {
@@ -150,6 +176,14 @@ export const HomePage: React.FC = () => {
     return () => {
       window.clearInterval(interval);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (savedFeedbackTimerRef.current !== null) {
+        window.clearTimeout(savedFeedbackTimerRef.current);
+      }
     };
   }, []);
 
@@ -217,6 +251,7 @@ export const HomePage: React.FC = () => {
         if (!active) return;
         const latest = entries[0];
         setLatestCheckInLine(formatLatestCheckInLine(latest));
+        setSelectedMoodId(inferTodayQuickMood(latest));
       })
       .catch(() => {
         if (!active) return;
@@ -227,11 +262,50 @@ export const HomePage: React.FC = () => {
     };
   }, []);
 
+  const handleSelectQuickMood = async (moodId: QuickMoodId) => {
+    if (savingMood) return;
+    const option = getQuickMoodById(moodId);
+    setSelectedMoodId(moodId);
+    setSavingMood(true);
+
+    try {
+      const payload = {
+        emotions: [option.emotionId],
+        intensity: option.intensity,
+        contexts: [],
+        sleepHours: 7,
+        sleepQuality: 3,
+        mode: 'simple' as const,
+      };
+
+      const existingId = activeQuickCheckInIdRef.current;
+      const savedEntry = existingId
+        ? (await updateEmotionCheckIn(existingId, payload)) ??
+          (await saveEmotionCheckIn(payload))
+        : await saveEmotionCheckIn(payload);
+
+      activeQuickCheckInIdRef.current = savedEntry.id;
+      setLatestCheckInLine(formatLatestCheckInLine(savedEntry));
+      setJustSavedFeedback(`Đã ghi nhận · ${option.feedback}`);
+
+      if (savedFeedbackTimerRef.current !== null) {
+        window.clearTimeout(savedFeedbackTimerRef.current);
+      }
+      savedFeedbackTimerRef.current = window.setTimeout(() => {
+        setJustSavedFeedback(null);
+        savedFeedbackTimerRef.current = null;
+      }, 3600);
+    } catch {
+      setJustSavedFeedback(option.feedback);
+    } finally {
+      setSavingMood(false);
+    }
+  };
+
   return (
-    <div className="relative overflow-x-clip pb-8 sm:pb-14">
-      {/* Left-aligned main column within max-w-[980px] container */}
-      <div className="relative z-10 max-w-[740px] space-y-8 sm:space-y-14">
-        {/* 1. Lời chào theo giờ + Chú tiểu đồng hành (Widget 1) */}
+    <div className="relative overflow-x-clip pb-8 sm:pb-12">
+      <div className="relative z-10 space-y-6 sm:space-y-8 lg:space-y-9">
+        {/* 1. Lời chào theo giờ + Chú tiểu đồng hành + Câu quán niệm MN 10 */}
         <HomeTodayWidgetCard
           variant="hero"
           style={staggerStyle(0)}
@@ -248,123 +322,67 @@ export const HomePage: React.FC = () => {
           prefersReduced={prefersReduced}
         />
 
-        {/* 2. Thẻ tiêu điểm lớn "Điều nhỏ cho lúc này" */}
-        <div style={staggerStyle(1)} className="animate-stagger-enter">
+        {/* Responsive Bento Canvas:
+            - Mobile / Tablet: Hero Focus -> Practice Dock -> Mood Card -> Vườn Tâm
+            - Desktop (lg+): Row 1 [Hero Focus (7 cols) + Mood Card (5 cols)] -> Row 2 [Practice Dock (12 cols)] -> Row 3 [Vườn Tâm (12 cols)]
+        */}
+        <div className="grid grid-cols-1 gap-6 sm:gap-7 lg:grid-cols-12 lg:items-stretch lg:gap-7">
+          {/* 2. Thẻ tiêu điểm chính "Điều nhỏ cho lúc này" */}
+          <div className="order-1 lg:order-1 lg:col-span-7">
+            <HomeHeroFocusCard
+              style={staggerStyle(1)}
+              onStartBreathing={handleActivateHeroBreathing}
+            />
+          </div>
+
+          {/* 3. Nhóm "Thực tập" (4 thẻ nhanh) */}
           <section
-            aria-labelledby="hero-focus-heading"
-            className="hero-focus-card relative overflow-hidden rounded-[20px] border border-sage/20 bg-[color-mix(in_srgb,var(--mist)_56%,var(--surface))] sm:rounded-[24px]"
+            aria-labelledby="home-practice-heading"
+            style={staggerStyle(2)}
+            className="animate-stagger-enter order-2 space-y-3.5 lg:order-3 lg:col-span-12"
           >
-            <div className="hero-focus-grid">
-              <div className="hero-focus-content">
-                <p className="hero-focus-eyebrow zen-label">Điều nhỏ cho lúc này</p>
-
-                <h2 id="hero-focus-heading" className="hero-focus-title-wrap">
-                  <button
-                    type="button"
-                    onClick={handleActivateHeroBreathing}
-                    className="hero-focus-title-btn group font-serif-zen font-medium text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sage-deep)]"
-                  >
-                    <span>Trở về hơi thở</span>
-                    <ArrowRight
-                      className="h-4 w-4 shrink-0 text-sage-deep transition-transform duration-200 group-hover:translate-x-0.5 sm:h-[18px] sm:w-[18px]"
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                    />
-                  </button>
-                </h2>
-
-                <p className="hero-focus-desc text-ink-soft">
-                  Một phút dừng lại giữa guồng quay.
-                </p>
-              </div>
-
-              {/* Right artwork slot: Real-time hand-drawn "Now" clock */}
-              <div className="hero-focus-clock-slot">
-                <NowClock className="hero-focus-clock" />
-              </div>
-            </div>
-          </section>
-        </div>
-
-        {/* 3. Hàng mời check-in */}
-        <section
-          aria-label="Check-in cảm xúc"
-          style={staggerStyle(2)}
-          className="animate-stagger-enter border-y border-hairline py-6"
-        >
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h2 className="font-serif-zen text-2xl font-medium text-ink">
-                Lòng bạn đang thế nào?
+            <div className="flex items-baseline justify-between gap-4">
+              <h2
+                id="home-practice-heading"
+                className="zen-label inline-flex items-center gap-2 text-[13px] font-semibold tracking-[0.12em] text-[#7D1E2E] dark:text-[#DF7A84]"
+              >
+                <MeditationIcon className="h-[19px] w-[19px] shrink-0" />
+                <span>Thực tập</span>
               </h2>
-              {latestCheckInLine && (
-                <p className="mt-1.5 text-xs text-ink-faint">
-                  {latestCheckInLine}
-                </p>
-              )}
+              <Link
+                to="/practice"
+                className="zen-btn-link whitespace-nowrap px-0 text-xs sm:text-[13px]"
+              >
+                Xem tất cả thực tập
+              </Link>
             </div>
-            <Link
-              to="/care/check-in"
-              className="zen-btn-secondary w-fit shrink-0 text-sm"
-            >
-              Check-in 30 giây
-            </Link>
-          </div>
-        </section>
 
-        {/* 4. Nhóm "Thực tập" */}
-        <section
-          aria-labelledby="home-practice-heading"
-          style={staggerStyle(3)}
-          className="animate-stagger-enter space-y-4"
-        >
-          <div className="flex items-baseline justify-between gap-4">
-            <h2
-              id="home-practice-heading"
-              className="zen-label inline-flex items-center gap-2 text-[13px] font-semibold tracking-[0.12em] text-[#7D1E2E] dark:text-[#DF7A84]"
-            >
-              <MeditationIcon className="h-[19px] w-[19px] shrink-0" />
-              <span>Thực tập</span>
-            </h2>
-            <Link
-              to="/practice"
-              className="zen-btn-link px-0 text-xs"
-            >
-              Xem tất cả thực tập
-            </Link>
+            <PracticeDockGrid
+              exercises={PRACTICE_EXERCISES}
+              visuals={PRACTICE_VISUALS}
+            />
+          </section>
+
+          {/* 4. Thẻ tương tác cảm xúc "Lòng bạn hôm nay thế nào?" */}
+          <div className="order-3 lg:order-2 lg:col-span-5">
+            <HomeMoodCard
+              style={staggerStyle(3)}
+              selectedMoodId={selectedMoodId}
+              justSavedFeedback={justSavedFeedback}
+              latestCheckInLine={latestCheckInLine}
+              isSaving={savingMood}
+              onSelectMood={(id) => void handleSelectQuickMood(id)}
+            />
           </div>
 
-          <PracticeDockGrid
-            exercises={PRACTICE_EXERCISES}
-            visuals={PRACTICE_VISUALS}
-          />
-        </section>
-
-        {/* 5. "Vườn Tâm" */}
-        <section
-          aria-labelledby="home-garden-heading"
-          style={staggerStyle(4)}
-          className="animate-stagger-enter border-t border-hairline pt-6"
-        >
-          <h2
-            id="home-garden-heading"
-            className="zen-label inline-flex items-center gap-2 text-[13px] font-semibold tracking-[0.12em] text-[#7D1E2E] dark:text-[#DF7A84]"
-          >
-            <GardenIcon className="h-[19px] w-[19px] shrink-0" />
-            <span>Vườn Tâm</span>
-          </h2>
-          <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
-            <p className="text-base text-ink-soft">
-              Nơi cất giữ những khoảnh khắc của bạn.
-            </p>
-            <Link
-              to="/care/check-in?tab=trends"
-              className="zen-btn-link shrink-0 px-0 text-sm"
-            >
-              Xem xu hướng &amp; lịch sử
-            </Link>
+          {/* 5. Thẻ tóm tắt Vườn Tâm */}
+          <div className="order-4 lg:order-4 lg:col-span-12">
+            <HomeGardenSummaryCard
+              style={staggerStyle(4)}
+              summary={gardenSummary}
+            />
           </div>
-        </section>
+        </div>
       </div>
 
       <DhammapadaModal
