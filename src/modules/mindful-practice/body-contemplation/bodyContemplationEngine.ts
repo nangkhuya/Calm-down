@@ -20,7 +20,7 @@ export type GroupFilterMode = 'all' | BodyPartGroupId;
 export type GuidedPaceSeconds = 6 | 10 | 15 | 25;
 
 export interface BodyContemplationPersistedState {
-  schemaVersion: 1;
+  schemaVersion: 2;
   /** Canonical IDs (1..32) marked as contemplated in the current sitting round */
   contemplatedIds: number[];
   /** Number of full 32-part rounds the user has completed */
@@ -46,10 +46,22 @@ export interface ScanOrderOption {
 
 export const SCAN_ORDER_OPTIONS: readonly ScanOrderOption[] = [
   {
+    id: 'canonical-asc',
+    label: 'Theo kinh 1 → 32',
+    shortLabel: '1 → 32',
+    description: 'Trình tự thuận (Anuloma) theo Kinh Đại Niệm Xứ & Thanh Tịnh Đạo (mặc định).',
+  },
+  {
+    id: 'canonical-desc',
+    label: 'Quán ngược 32 → 1',
+    shortLabel: '32 → 1',
+    description: 'Trình tự nghịch (Paṭiloma) từ óc (32) ngược về tóc (1) để định tâm vững chắc.',
+  },
+  {
     id: 'head-to-toe',
     label: 'Từ đầu → chân',
     shortLabel: 'Đầu → Chân',
-    description: 'Quét thân tự nhiên từ đỉnh đầu (tóc, óc) xuống tận khớp gối và đầu móng.',
+    description: 'Quét thân theo vị trí giải phẫu từ đỉnh đầu xuống tận khớp gối và đầu móng.',
   },
   {
     id: 'outside-to-inside',
@@ -58,22 +70,10 @@ export const SCAN_ORDER_OPTIONS: readonly ScanOrderOption[] = [
     description: 'Bóc tách từng lớp từ bề mặt da → cơ gân → xương tủy → nội tạng sâu.',
   },
   {
-    id: 'canonical-asc',
-    label: 'Kinh điển 1 → 32',
-    shortLabel: '1 → 32',
-    description: 'Trình tự thuận (Anuloma) theo Kinh Đại Niệm Xứ & Thanh Tịnh Đạo.',
-  },
-  {
-    id: 'canonical-desc',
-    label: 'Quán ngược 32 → 1',
-    shortLabel: '32 → 1',
-    description: 'Trình tự nghịch (Paṭiloma) từ óc ngược về tóc để định tâm vững chắc.',
-  },
-  {
     id: 'taca-pancaka',
     label: '5 phần đầu',
     shortLabel: '5 phần đầu',
-    description: 'Ngũ phần da (Taca-pañcaka: tóc, lông, móng, răng, da) — gọn nhẹ cho người mới.',
+    description: 'Ngũ phần da (Taca-pañcaka: 1. Tóc, 2. Lông, 3. Móng, 4. Răng, 5. Da).',
   },
 ];
 
@@ -232,10 +232,10 @@ export function getNearestAnatomyLayer(depthPercent: number) {
 
 export function createInitialBodyContemplationState(): BodyContemplationPersistedState {
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     contemplatedIds: [],
     completedRounds: 0,
-    scanOrder: 'head-to-toe',
+    scanOrder: 'canonical-asc',
     paceSeconds: 10,
     bareNoting: false,
     bellEnabled: true,
@@ -244,10 +244,10 @@ export function createInitialBodyContemplationState(): BodyContemplationPersiste
 }
 
 const VALID_SCAN_ORDERS = new Set<ScanOrderMode>([
-  'head-to-toe',
-  'outside-to-inside',
   'canonical-asc',
   'canonical-desc',
+  'head-to-toe',
+  'outside-to-inside',
   'taca-pancaka',
 ]);
 
@@ -275,10 +275,13 @@ export function sanitizeBodyContemplationState(raw: unknown): BodyContemplationP
       ? Math.floor(obj.completedRounds)
       : 0;
 
-  const scanOrder: ScanOrderMode =
+  const isLegacyV1 = obj.schemaVersion === 1;
+  const rawOrder =
     typeof obj.scanOrder === 'string' && VALID_SCAN_ORDERS.has(obj.scanOrder as ScanOrderMode)
       ? (obj.scanOrder as ScanOrderMode)
       : fallback.scanOrder;
+  const scanOrder: ScanOrderMode =
+    isLegacyV1 && rawOrder === 'head-to-toe' ? 'canonical-asc' : rawOrder;
 
   const paceSeconds: GuidedPaceSeconds =
     typeof obj.paceSeconds === 'number' && VALID_PACES.has(obj.paceSeconds as GuidedPaceSeconds)
@@ -294,7 +297,7 @@ export function sanitizeBodyContemplationState(raw: unknown): BodyContemplationP
       : null;
 
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     contemplatedIds,
     completedRounds,
     scanOrder,

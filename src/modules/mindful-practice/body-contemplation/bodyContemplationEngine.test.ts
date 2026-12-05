@@ -134,8 +134,18 @@ test('toggle, mark, round completion, progress, and sanitization behave safely',
   });
   assert.deepEqual(recovered.contemplatedIds, [1, 5, 32]);
   assert.equal(recovered.completedRounds, 0);
-  assert.equal(recovered.scanOrder, 'head-to-toe');
+  assert.equal(recovered.scanOrder, 'canonical-asc');
   assert.equal(recovered.paceSeconds, 10);
   assert.equal(recovered.bellEnabled, false);
   assert.equal(recovered.bareNoting, true);
+
+  // Legacy v1 default migrates cleanly to canonical 1->32 while preserving progress
+  const migrated = sanitizeBodyContemplationState({
+    schemaVersion: 1,
+    contemplatedIds: [1, 2, 3],
+    scanOrder: 'head-to-toe',
+  });
+  assert.equal(migrated.schemaVersion, 2);
+  assert.equal(migrated.scanOrder, 'canonical-asc');
+  assert.deepEqual(migrated.contemplatedIds, [1, 2, 3]);
 });
