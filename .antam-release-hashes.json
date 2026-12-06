@@ -1,5 +1,5 @@
 {
-  "lastUpdatedAt": "2026-12-05T19:32:01.695Z",
+  "lastUpdatedAt": "2026-12-06T09:22:14.503Z",
   "autoChanges": [
     {
       "id": "auto-1796125049664-0-e73942",
@@ -749,6 +749,41 @@
       "summary": "Bổ sung GardenShearsIcon, gardenOvergrowth, gardenOvergrowth3D; cập nhật GardenCanvas3D, MindGardenSection, gardenAudio.",
       "date": "05/12/2026",
       "level": "minor"
+    },
+    {
+      "id": "auto-1796548825404-0-4a2b12",
+      "area": "Giao diện",
+      "summary": "Cập nhật index.",
+      "date": "06/12/2026",
+      "level": "patch"
+    },
+    {
+      "id": "auto-1796548825404-1-acfc0f",
+      "area": "Thực tập",
+      "summary": "Bổ sung BodyAtlasStage, BodyAtlasSvg, BodyContemplationSection và 4 tệp khác; cập nhật PracticePage.",
+      "date": "06/12/2026",
+      "level": "minor"
+    },
+    {
+      "id": "auto-1796548825404-2-4db5d8",
+      "area": "Cập nhật & PWA",
+      "summary": "Cập nhật vite.config.",
+      "date": "06/12/2026",
+      "level": "patch"
+    },
+    {
+      "id": "auto-1796548909295-0-47469e",
+      "area": "Vườn Tâm",
+      "summary": "Cập nhật breathingTimerUtils.",
+      "date": "06/12/2026",
+      "level": "patch"
+    },
+    {
+      "id": "auto-1796548934503-0-048e77",
+      "area": "Vườn Tâm",
+      "summary": "Cập nhật CareBreathingTimer.",
+      "date": "06/12/2026",
+      "level": "patch"
     }
   ],
   "fileHashes": {
@@ -828,7 +863,7 @@
     "src/hooks/useSanctuaryAudio.tsx": "1a890e308442",
     "src/hooks/useWelcome.tsx": "18ee3caee232",
     "src/i18n/vi-VN.ts": "e390474d23e5",
-    "src/index.css": "ee7b33355581",
+    "src/index.css": "4399685a18e7",
     "src/main.tsx": "30d02ee59cb6",
     "src/modules/ai-companion/CompanionPage.tsx": "85879cc78077",
     "src/modules/home/HomeAvatarSwitcherModal.tsx": "88b8acaef6fd",
@@ -848,7 +883,14 @@
     "src/modules/mindful-practice/MindfulnessJournalCard.tsx": "0be3dbce8816",
     "src/modules/mindful-practice/PostSessionJournalPrompt.tsx": "8927131875bb",
     "src/modules/mindful-practice/PracticeExerciseCard.tsx": "ff4d8c1be0c6",
-    "src/modules/mindful-practice/PracticePage.tsx": "2359befaa80a",
+    "src/modules/mindful-practice/PracticePage.tsx": "948bfdc60eec",
+    "src/modules/mindful-practice/body-contemplation/BodyAtlasStage.tsx": "46d96e9dea38",
+    "src/modules/mindful-practice/body-contemplation/BodyAtlasSvg.tsx": "44182f3e07dd",
+    "src/modules/mindful-practice/body-contemplation/BodyContemplationSection.tsx": "19e8b661a166",
+    "src/modules/mindful-practice/body-contemplation/MicroAnatomyLoupe.tsx": "f42a401ed3f1",
+    "src/modules/mindful-practice/body-contemplation/atlasViewport.ts": "fa99d4da99d4",
+    "src/modules/mindful-practice/body-contemplation/bodyContemplationData.ts": "6f488ae88017",
+    "src/modules/mindful-practice/body-contemplation/bodyContemplationEngine.ts": "c92d351c0936",
     "src/modules/mindful-practice/breathingCadence.ts": "56589969886d",
     "src/modules/mindful-practice/practiceEngine.ts": "1b2e45390346",
     "src/modules/mood-checkin/moodGauge.ts": "324a34e337bd",
@@ -886,7 +928,7 @@
     "src/modules/sanctuary/koi-pond/shaders/pondFloorShader.ts": "a215ad3b43fd",
     "src/modules/sanctuary/koi-pond/shaders/waterSurfaceShader.ts": "a47a8fe7f3f9",
     "src/modules/sanctuary/oneSutraPauseUtils.ts": "8bb70a3d00ba",
-    "src/modules/self-care/CareBreathingTimer.tsx": "a97fe4566491",
+    "src/modules/self-care/CareBreathingTimer.tsx": "c4b376644f23",
     "src/modules/self-care/CareHubPage.tsx": "96ba34e185d9",
     "src/modules/self-care/CareToolCard.tsx": "edd4b4912011",
     "src/modules/self-care/CheckInTrendsView.tsx": "286da959681f",
@@ -900,7 +942,7 @@
     "src/modules/self-care/behavioral-activation/BehavioralActivationPage.tsx": "498425b528ed",
     "src/modules/self-care/behavioral-activation/baUtils.ts": "9f323e06d9d9",
     "src/modules/self-care/behavioral-activation/behavioralActivationData.ts": "52b1d561e873",
-    "src/modules/self-care/breathingTimerUtils.ts": "c15e467aa66b",
+    "src/modules/self-care/breathingTimerUtils.ts": "36272883aca4",
     "src/modules/self-care/careToolsData.ts": "3eab74afbe55",
     "src/modules/self-care/cbt/CognitiveTrapSelector.tsx": "e5a73a9ce9e1",
     "src/modules/self-care/cbt/CognitiveTrapsPage.tsx": "ec26bb8b5857",
@@ -981,6 +1023,6 @@
     "src/utils/standaloneAssets.ts": "8ac3aa212313",
     "src/utils/vietnameseLunar.ts": "3fac2277e3bc",
     "src/vite-env.d.ts": "688d3217f267",
-    "vite.config.ts": "4eb7478d74cf"
+    "vite.config.ts": "c624253e95b8"
   }
 }

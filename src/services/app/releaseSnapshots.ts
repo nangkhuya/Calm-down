@@ -1,7 +1,7 @@
 // Auto-maintained by scripts/releaseSnapshotSync.ts during Vite dev/build.
 import type { AppChangeEntry } from './appReleaseNotes.ts';
 
-export const RELEASE_SNAPSHOT_LAST_UPDATED_AT = "2026-12-05T19:32:01.695Z";
+export const RELEASE_SNAPSHOT_LAST_UPDATED_AT = "2026-12-06T09:22:14.503Z";
 
 export const AUTO_RELEASE_CHANGES: readonly AppChangeEntry[] = [
   {
@@ -752,5 +752,40 @@ export const AUTO_RELEASE_CHANGES: readonly AppChangeEntry[] = [
     "summary": "Bổ sung GardenShearsIcon, gardenOvergrowth, gardenOvergrowth3D; cập nhật GardenCanvas3D, MindGardenSection, gardenAudio.",
     "date": "05/12/2026",
     "level": "minor"
+  },
+  {
+    "id": "auto-1796548825404-0-4a2b12",
+    "area": "Giao diện",
+    "summary": "Cập nhật index.",
+    "date": "06/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796548825404-1-acfc0f",
+    "area": "Thực tập",
+    "summary": "Bổ sung BodyAtlasStage, BodyAtlasSvg, BodyContemplationSection và 4 tệp khác; cập nhật PracticePage.",
+    "date": "06/12/2026",
+    "level": "minor"
+  },
+  {
+    "id": "auto-1796548825404-2-4db5d8",
+    "area": "Cập nhật & PWA",
+    "summary": "Cập nhật vite.config.",
+    "date": "06/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796548909295-0-47469e",
+    "area": "Vườn Tâm",
+    "summary": "Cập nhật breathingTimerUtils.",
+    "date": "06/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796548934503-0-048e77",
+    "area": "Vườn Tâm",
+    "summary": "Cập nhật CareBreathingTimer.",
+    "date": "06/12/2026",
+    "level": "patch"
   }
 ];

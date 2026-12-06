@@ -192,3 +192,16 @@ export function computeBreathingPhaseState(
     isComplete: false,
   };
 }
+
+export function formatBreathingTotalDuration(config: BreathingTimerConfig): string | null {
+  if (config.targetCycles <= 0) return null;
+  const inhaleSec = clampInhaleSeconds(config.inhaleSeconds);
+  const exhaleSec = clampExhaleSeconds(config.exhaleSeconds);
+  const totalSec = (inhaleSec + exhaleSec) * config.targetCycles;
+  if (totalSec < 60) {
+    return `${totalSec}s`;
+  }
+  const mins = Math.floor(totalSec / 60);
+  const secs = totalSec % 60;
+  return secs === 0 ? `${mins}p` : `${mins}p ${secs}s`;
+}

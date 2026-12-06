@@ -9,6 +9,7 @@ import {
   clampExhaleSeconds,
   clampInhaleSeconds,
   computeBreathingPhaseState,
+  formatBreathingTotalDuration,
   readBreathingTimerConfig,
   sanitizeBreathingConfig,
   saveBreathingTimerConfig,
@@ -88,4 +89,23 @@ test('readBreathingTimerConfig and saveBreathingTimerConfig sanitize and persist
     exhaleSeconds: BREATHING_EXHALE_MIN,
     targetCycles: DEFAULT_BREATHING_CONFIG.targetCycles,
   });
+});
+
+test('formatBreathingTotalDuration formats seconds, minutes, and open-ended mode cleanly', () => {
+  assert.equal(
+    formatBreathingTotalDuration({ inhaleSeconds: 4, exhaleSeconds: 6, targetCycles: 5 }),
+    '50s'
+  );
+  assert.equal(
+    formatBreathingTotalDuration({ inhaleSeconds: 5, exhaleSeconds: 7, targetCycles: 5 }),
+    '1p'
+  );
+  assert.equal(
+    formatBreathingTotalDuration({ inhaleSeconds: 5, exhaleSeconds: 7, targetCycles: 8 }),
+    '1p 36s'
+  );
+  assert.equal(
+    formatBreathingTotalDuration({ inhaleSeconds: 4, exhaleSeconds: 4, targetCycles: 0 }),
+    null
+  );
 });
