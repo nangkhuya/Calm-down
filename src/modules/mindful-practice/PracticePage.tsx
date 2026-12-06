@@ -6,6 +6,7 @@ import { Enso, MealIcon, MeditationIcon, Seal } from '../../components/artwork/i
 import { HorizontalCardCarousel } from '../../components/layout/HorizontalCardCarousel.tsx';
 import { useMindfulnessBellDeferral } from '../../hooks/useMindfulnessBell.tsx';
 import { usePreferences } from '../../hooks/usePreferences.tsx';
+import { useDeepReadingSurface } from '../../hooks/useReadingFocus.tsx';
 import {
   consumeContinuitySection,
   useSaveContinuitySnapshot,
@@ -74,6 +75,11 @@ export const PracticePage: React.FC = () => {
   );
 
   useMindfulnessBellDeferral('practice-guide', selected !== null || selectedDaily !== null);
+  useDeepReadingSurface(
+    'practice-session',
+    selected !== null || selectedDaily !== null,
+    selected?.title ?? selectedDaily?.title ?? 'Thực tập chánh niệm'
+  );
 
   useSystemRefreshPause({
     isActive: () => selected !== null && status === 'running',

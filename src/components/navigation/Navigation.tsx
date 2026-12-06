@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 import { NavLink, Link, useLocation } from 'react-router-dom';
 import {
   Bell,
+  BookOpenText,
   Check,
   Droplets,
   PanelLeftClose,
@@ -22,7 +23,9 @@ import { VI_COPY } from '../../i18n/vi-VN.ts';
 import { useNarrationSettings } from '../../hooks/useNarrationSettings.ts';
 import { usePreferences } from '../../hooks/usePreferences.tsx';
 import { useAppUpdate } from '../../hooks/useAppUpdate.tsx';
+import { useReadingFocus } from '../../hooks/useReadingFocus.tsx';
 import { useSanctuaryAudio } from '../../hooks/useSanctuaryAudio.tsx';
+import { READING_FOCUS_OPTIONS } from '../layout/readingFocusUtils.ts';
 import { formatPracticeTime } from '../../modules/mindful-practice/practiceEngine.ts';
 import { shareAppLink } from '../../services/app/appShareService.ts';
 import {
@@ -75,6 +78,13 @@ export const TopNavigation: React.FC = () => {
   const { resolvedTheme, updatePreferences } = usePreferences();
   const { settings: narrationSettings, toggleMute } = useNarrationSettings();
   const { hasUpdateAvailable } = useAppUpdate();
+  const {
+    mode: readingFocusMode,
+    effectiveMode: effectiveReadingFocus,
+    isDeepReadingContext,
+    isNavDimmed,
+    setMode: setReadingFocusMode,
+  } = useReadingFocus();
   const {
     masterVolume,
     setMasterVolume,
@@ -192,8 +202,17 @@ export const TopNavigation: React.FC = () => {
       ? 'Tươi mát'
       : 'Ngày';
 
+  const currentReadingFocusLabel =
+    READING_FOCUS_OPTIONS.find((item) => item.value === readingFocusMode)?.shortLabel ?? 'Tắt';
+
   return (
-    <header className="sticky top-0 z-30 border-b border-hairline bg-surface/92 backdrop-blur-md pt-safe">
+    <header
+      className={`sticky top-0 z-30 border-b border-hairline bg-surface/92 backdrop-blur-md pt-safe transition-opacity duration-300 ${
+        isNavDimmed && !menuOpen
+          ? 'opacity-20 hover:opacity-100 focus-within:opacity-100'
+          : 'opacity-100'
+      }`}
+    >
       <div className="mx-auto flex h-14 max-w-[1140px] items-center justify-between gap-2 px-3 sm:h-16 sm:gap-3 sm:px-5 md:max-w-none md:px-6 lg:max-w-[1140px] lg:gap-4 lg:px-8">
         {/* Brand Wordmark */}
         <Link
@@ -485,6 +504,69 @@ export const TopNavigation: React.FC = () => {
                   </span>
                 </button>
 
+                <div className="rounded-xl px-2.5 py-2 transition-colors hover:bg-paper/60 dark:hover:bg-white/[0.04]">
+                  <div className="flex min-h-[34px] items-center justify-between gap-2.5 text-xs font-medium text-ink">
+                    <span className="flex min-w-0 items-center gap-2.5">
+                      <span
+                        className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
+                          readingFocusMode === 'off'
+                            ? 'border border-hairline bg-paper/75 text-ink-soft'
+                            : 'zen-btn-glass-active'
+                        }`}
+                      >
+                        <BookOpenText className="h-4 w-4" strokeWidth={1.65} aria-hidden="true" />
+                      </span>
+                      <span className="truncate">Chế độ đọc sách</span>
+                    </span>
+                    <span
+                      className={`shrink-0 text-[11px] font-normal ${
+                        readingFocusMode === 'off' ? 'text-ink-faint' : 'text-sage-deep'
+                      }`}
+                    >
+                      {currentReadingFocusLabel}
+                    </span>
+                  </div>
+
+                  <div
+                    role="radiogroup"
+                    aria-label="Chọn Chế độ đọc sách"
+                    className="mt-2 grid grid-cols-3 gap-1 pl-[42px] pr-0.5"
+                  >
+                    {READING_FOCUS_OPTIONS.map((option) => {
+                      const selected = readingFocusMode === option.value;
+                      return (
+                        <button
+                          key={option.value}
+                          type="button"
+                          role="menuitemradio"
+                          aria-checked={selected}
+                          onClick={() => {
+                            setReadingFocusMode(option.value);
+                            if (option.value === 'hide' && isDeepReadingContext) {
+                              setMenuOpen(false);
+                            }
+                          }}
+                          className={`inline-flex min-h-[32px] cursor-pointer items-center justify-center whitespace-nowrap rounded-lg border px-1.5 text-[11px] font-medium transition-colors ${
+                            selected
+                              ? 'border-sage/55 bg-mist text-sage-deep'
+                              : 'border-hairline bg-surface text-ink-soft hover:border-sage/40 hover:text-ink'
+                          }`}
+                        >
+                          {option.shortLabel}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <p className="mt-1.5 pl-[42px] text-[10.5px] leading-snug text-ink-faint">
+                    {isDeepReadingContext
+                      ? effectiveReadingFocus === 'off'
+                        ? 'Làm mờ hoặc ẩn điều hướng khi đọc.'
+                        : 'Đang áp dụng cho trang đọc sâu này.'
+                      : 'Tự áp dụng khi mở trang đọc sâu.'}
+                  </p>
+                </div>
+
                 <div
                   aria-hidden="true"
                   className="mx-2 my-1 border-t border-hairline/75"
@@ -529,6 +611,7 @@ export const TopNavigation: React.FC = () => {
 export const TabletSidebarNavigation: React.FC = () => {
   const location = useLocation();
   const { hasAnyPlaying } = useSanctuaryAudio();
+  const { isNavDimmed } = useReadingFocus();
   const [collapsed, setCollapsed] = useState<boolean>(() => {
     if (typeof window === 'undefined' || !window.localStorage) return false;
     return window.localStorage.getItem(TABLET_SIDEBAR_STORAGE_KEY) === '1';
@@ -622,8 +705,10 @@ export const TabletSidebarNavigation: React.FC = () => {
   return (
     <aside
       aria-label="Thanh điều hướng bên máy tính bảng"
-      className={`sticky top-16 z-20 hidden h-[calc(100dvh-4rem)] shrink-0 flex-col border-r border-hairline bg-surface/82 backdrop-blur-md transition-[width] duration-200 md:flex lg:hidden ${
+      className={`sticky top-16 z-20 hidden h-[calc(100dvh-4rem)] shrink-0 flex-col border-r border-hairline bg-surface/82 backdrop-blur-md transition-[width,opacity] duration-300 md:flex lg:hidden ${
         collapsed ? 'w-[74px]' : 'w-[216px]'
+      } ${
+        isNavDimmed ? 'opacity-20 hover:opacity-100 focus-within:opacity-100' : 'opacity-100'
       }`}
     >
       {/* Header nhỏ gọn với nút thu gọn / mở rộng */}
@@ -806,11 +891,14 @@ export const TabletSidebarNavigation: React.FC = () => {
 export const MobileBottomNavigation: React.FC = () => {
   const location = useLocation();
   const { hasAnyPlaying } = useSanctuaryAudio();
+  const { isNavDimmed } = useReadingFocus();
 
   return (
     <nav
       aria-label="Thanh điều hướng di động"
-      className="fixed bottom-0 left-0 right-0 z-30 border-t border-hairline bg-surface/94 backdrop-blur-xl pb-safe md:hidden"
+      className={`fixed bottom-0 left-0 right-0 z-30 border-t border-hairline bg-surface/94 backdrop-blur-xl pb-safe transition-opacity duration-300 md:hidden ${
+        isNavDimmed ? 'opacity-20 hover:opacity-100 focus-within:opacity-100' : 'opacity-100'
+      }`}
     >
       <div className="mx-auto grid h-16 max-w-lg grid-cols-6 items-center gap-0.5 px-1.5">
         {MOBILE_TABS.map((tab) => {

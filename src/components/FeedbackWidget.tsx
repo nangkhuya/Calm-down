@@ -56,6 +56,8 @@ export const FeedbackWidget: React.FC<FeedbackWidgetProps> = ({
 }) => {
   const {
     showFloatingCorners,
+    readingNavDimmed,
+    readingNavHidden,
     feedbackTucked,
     setFeedbackTucked,
     setFeedbackModalOpen,
@@ -76,7 +78,7 @@ export const FeedbackWidget: React.FC<FeedbackWidgetProps> = ({
   const closeTimerRef = useRef<number | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
-  const effectiveVisible = visible && showFloatingCorners;
+  const effectiveVisible = visible && showFloatingCorners && (!readingNavHidden || open);
 
   useMindfulnessBellDeferral('feedback-modal', open);
 
@@ -342,7 +344,9 @@ export const FeedbackWidget: React.FC<FeedbackWidgetProps> = ({
           style={{ bottom: bottomCss }}
           aria-label="Mở rộng nút góp ý cho An Tâm"
           title="Góp ý"
-          className="fixed left-0 z-40 inline-flex h-11 cursor-pointer items-center gap-1 rounded-r-full border border-l-0 border-[#2B2A26]/12 bg-[#FDFBF7]/94 pl-2 pr-2.5 text-[#2B2A26] shadow-[0_10px_26px_-8px_rgba(43,42,38,0.22)] backdrop-blur-xl transition-transform duration-200 hover:translate-x-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sage-deep)] fresh:border-[#0F1C2E]/10 fresh:bg-[#F7FAFC]/94 fresh:text-[#111927] dark:border-white/15 dark:bg-[#2A2823]/94 dark:text-[#EDE6D8] dark:shadow-[0_12px_28px_-8px_rgba(0,0,0,0.65)]"
+          className={`fixed left-0 z-40 inline-flex h-11 cursor-pointer items-center gap-1 rounded-r-full border border-l-0 border-[#2B2A26]/12 bg-[#FDFBF7]/94 pl-2 pr-2.5 text-[#2B2A26] shadow-[0_10px_26px_-8px_rgba(43,42,38,0.22)] backdrop-blur-xl transition-[transform,opacity] duration-300 hover:translate-x-0.5 hover:opacity-100 focus-within:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sage-deep)] fresh:border-[#0F1C2E]/10 fresh:bg-[#F7FAFC]/94 fresh:text-[#111927] dark:border-white/15 dark:bg-[#2A2823]/94 dark:text-[#EDE6D8] dark:shadow-[0_12px_28px_-8px_rgba(0,0,0,0.65)] ${
+            readingNavDimmed && !open ? 'opacity-25' : 'opacity-100'
+          }`}
         >
           {!imgFailed ? (
             <img

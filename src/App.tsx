@@ -15,6 +15,7 @@ import {
 import { PreferencesProvider } from './hooks/usePreferences.tsx';
 import { FloatingEdgeDockProvider } from './hooks/useFloatingEdgeDock.tsx';
 import { OneSutraPageProvider } from './hooks/useOneSutraPage.tsx';
+import { ReadingFocusProvider } from './hooks/useReadingFocus.tsx';
 import { RemindersProvider } from './hooks/useReminders.tsx';
 import { SanctuaryAudioProvider } from './hooks/useSanctuaryAudio.tsx';
 import { WelcomeProvider, useWelcome } from './hooks/useWelcome.tsx';
@@ -242,7 +243,9 @@ export default function App() {
                 <OneSutraPageProvider>
                   <SanctuaryAudioProvider>
                     <WelcomeProvider>
-                      <AppRoutes />
+                      <ReadingFocusProvider>
+                        <AppRoutes />
+                      </ReadingFocusProvider>
                     </WelcomeProvider>
                   </SanctuaryAudioProvider>
                 </OneSutraPageProvider>

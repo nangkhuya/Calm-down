@@ -12,11 +12,14 @@ import {
   computeRightDockOffsets,
   shouldShowFloatingCorner,
 } from './floatingEdgeDockUtils.ts';
+import { useReadingFocus } from './useReadingFocus.tsx';
 
 interface FloatingEdgeDockContextValue {
   feedbackTucked: boolean;
   sosTucked: boolean;
   showFloatingCorners: boolean;
+  readingNavDimmed: boolean;
+  readingNavHidden: boolean;
   isKoiPondScreen: boolean;
   isDesktop: boolean;
   baseBottomPx: number;
@@ -45,6 +48,7 @@ export const FloatingEdgeDockProvider: React.FC<FloatingEdgeDockProviderProps> =
   children,
 }) => {
   const location = useLocation();
+  const { isNavDimmed: readingNavDimmed, isNavHidden: readingNavHidden } = useReadingFocus();
   const [feedbackTucked, setFeedbackTuckedState] = useState(true);
   const [sosTucked, setSosTuckedState] = useState(true);
   const [sutraState, setSutraState] = useState<{ active: boolean; tucked: boolean }>({
@@ -143,7 +147,7 @@ export const FloatingEdgeDockProvider: React.FC<FloatingEdgeDockProviderProps> =
   });
 
   const { baseBottomPx, sosBottomPx, sutraBottomPx } = computeRightDockOffsets({
-    sosActive: showFloatingCorners,
+    sosActive: showFloatingCorners && !readingNavHidden,
     sosExpanded: !sosTucked,
     sutraActive: sutraState.active,
     sutraTucked: sutraState.tucked,
@@ -156,6 +160,8 @@ export const FloatingEdgeDockProvider: React.FC<FloatingEdgeDockProviderProps> =
       feedbackTucked,
       sosTucked,
       showFloatingCorners,
+      readingNavDimmed,
+      readingNavHidden,
       isKoiPondScreen,
       isDesktop,
       baseBottomPx,
@@ -171,6 +177,8 @@ export const FloatingEdgeDockProvider: React.FC<FloatingEdgeDockProviderProps> =
       feedbackTucked,
       sosTucked,
       showFloatingCorners,
+      readingNavDimmed,
+      readingNavHidden,
       isKoiPondScreen,
       isDesktop,
       baseBottomPx,

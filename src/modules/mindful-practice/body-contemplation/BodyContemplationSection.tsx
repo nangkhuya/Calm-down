@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useMindfulnessBellDeferral } from '../../../hooks/useMindfulnessBell.tsx';
 import { usePreferences } from '../../../hooks/usePreferences.tsx';
+import { useDeepReadingSurface } from '../../../hooks/useReadingFocus.tsx';
 import { mindfulnessBellAudio } from '../../../services/bell/mindfulnessBellAudio.ts';
 import { recordPracticeSession } from '../../../services/storage/db.ts';
 import {
@@ -92,6 +93,11 @@ export const BodyContemplationSection: React.FC = () => {
 
   // Defer ambient bell while user runs guided contemplation or fullscreen sitting mode
   useMindfulnessBellDeferral('body-contemplation-32', isGuidedRunning || fullscreenOpen);
+  useDeepReadingSurface(
+    'body-contemplation-fullscreen',
+    fullscreenOpen,
+    'Quán niệm 32 thể trược'
+  );
 
   useEffect(() => {
     saveBodyContemplationState(persisted);

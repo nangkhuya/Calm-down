@@ -2,6 +2,8 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   BookOpen,
+  BookOpenText,
+  Check,
   ChevronLeft,
   ChevronRight,
   ExternalLink,
@@ -19,8 +21,10 @@ import {
   getOneSutraSourceUrl,
   type OneSutraMode,
 } from '../../config/oneSutraPageConfig.ts';
+import { READING_FOCUS_OPTIONS } from '../../components/layout/readingFocusUtils.ts';
 import { useFloatingEdgeDock } from '../../hooks/useFloatingEdgeDock.tsx';
 import { useOneSutraPage } from '../../hooks/useOneSutraPage.tsx';
+import { useDeepReadingSurface, useReadingFocus } from '../../hooks/useReadingFocus.tsx';
 import { VI_COPY } from '../../i18n/vi-VN.ts';
 import { OneSutraAddSourceModal } from './OneSutraAddSourceModal.tsx';
 import { SourceMenuDropdown } from './OneSutraSourceMenu.tsx';
@@ -97,12 +101,47 @@ export const OneSutraSessionHost: React.FC = () => {
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const readRadioRef = useRef<HTMLButtonElement | null>(null);
   const listenRadioRef = useRef<HTMLButtonElement | null>(null);
+  const focusMenuRef = useRef<HTMLDivElement | null>(null);
   const isPausedRef = useRef(isPaused);
   isPausedRef.current = isPaused;
   const pendingLoadResumeTimerRef = useRef<number | null>(null);
   const [slotRect, setSlotRect] = useState<SlotRect | null>(null);
+  const [focusMenuOpen, setFocusMenuOpen] = useState(false);
 
   const showInlineMode = isActive && !isMinimized && inlineSlotEl !== null;
+
+  const {
+    mode: readingFocusMode,
+    effectiveMode: effectiveReadingFocus,
+    isNavHidden,
+    setMode: setReadingFocusMode,
+  } = useReadingFocus();
+  useDeepReadingSurface('one-sutra-inline', showInlineMode, 'Một trang kinh');
+
+  useEffect(() => {
+    if (!showInlineMode) {
+      setFocusMenuOpen(false);
+    }
+  }, [showInlineMode]);
+
+  useEffect(() => {
+    if (!focusMenuOpen) return;
+    const handlePointerDown = (event: PointerEvent) => {
+      if (focusMenuRef.current?.contains(event.target as Node)) return;
+      setFocusMenuOpen(false);
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setFocusMenuOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [focusMenuOpen]);
 
   useEffect(() => {
     registerFrameMediaController({
@@ -206,7 +245,7 @@ export const OneSutraSessionHost: React.FC = () => {
       window.removeEventListener('scroll', scheduleSync, true);
       window.removeEventListener('resize', scheduleSync);
     };
-  }, [showInlineMode, inlineSlotEl]);
+  }, [showInlineMode, inlineSlotEl, isNavHidden]);
 
   if (!isActive) {
     return <OneSutraAddSourceModal />;
@@ -346,6 +385,61 @@ export const OneSutraSessionHost: React.FC = () => {
               </div>
 
               <div className="flex items-center gap-1.5 sm:gap-2">
+                <div ref={focusMenuRef} className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setFocusMenuOpen((prev) => !prev)}
+                    aria-haspopup="menu"
+                    aria-expanded={focusMenuOpen}
+                    aria-label="Chế độ đọc sách"
+                    title="Chế độ đọc sách"
+                    className={`inline-flex !min-h-[38px] !min-w-[38px] shrink-0 items-center justify-center !p-0 transition-colors ${
+                      effectiveReadingFocus !== 'off'
+                        ? 'zen-btn-glass-active'
+                        : 'zen-btn-glass text-ink-soft hover:text-ink'
+                    }`}
+                  >
+                    <BookOpenText className="h-4 w-4" strokeWidth={1.7} aria-hidden="true" />
+                  </button>
+
+                  {focusMenuOpen && (
+                    <div
+                      role="menu"
+                      aria-label="Chọn Chế độ đọc sách"
+                      className="animate-view-enter zen-notification-surface absolute right-0 top-full z-40 mt-2 w-[236px] rounded-2xl border p-1.5 shadow-[0_18px_42px_-12px_rgba(43,42,38,0.26)] dark:shadow-[0_18px_42px_-12px_rgba(0,0,0,0.68)]"
+                    >
+                      <div className="px-2.5 py-1 text-[11px] font-medium text-ink-faint">
+                        Chế độ đọc sách
+                      </div>
+                      {READING_FOCUS_OPTIONS.map((option) => {
+                        const selected = readingFocusMode === option.value;
+                        return (
+                          <button
+                            key={option.value}
+                            type="button"
+                            role="menuitemradio"
+                            aria-checked={selected}
+                            onClick={() => {
+                              setReadingFocusMode(option.value);
+                              setFocusMenuOpen(false);
+                            }}
+                            className={`flex min-h-[40px] w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-left text-xs transition-colors ${
+                              selected
+                                ? 'bg-mist/75 font-medium text-sage-deep dark:bg-white/10'
+                                : 'text-ink hover:bg-paper/80 dark:hover:bg-white/[0.06]'
+                            }`}
+                          >
+                            <span className="min-w-0 truncate">{option.label}</span>
+                            {selected && (
+                              <Check className="h-3.5 w-3.5 shrink-0 text-sage-deep" strokeWidth={2} aria-hidden="true" />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
                 <button
                   type="button"
                   onClick={minimizeSession}

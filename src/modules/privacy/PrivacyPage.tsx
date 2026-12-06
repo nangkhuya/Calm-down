@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import {
   ArrowUpRight,
+  BookOpenText,
   Check,
   CheckCircle2,
   ChevronDown,
@@ -24,8 +25,10 @@ import {
 } from 'lucide-react';
 import { useMindfulnessBell, useMindfulnessBellDeferral } from '../../hooks/useMindfulnessBell.tsx';
 import { usePreferences } from '../../hooks/usePreferences.tsx';
+import { useReadingFocus } from '../../hooks/useReadingFocus.tsx';
 import { useReminders } from '../../hooks/useReminders.tsx';
 import { useAppUpdate } from '../../hooks/useAppUpdate.tsx';
+import { READING_FOCUS_OPTIONS } from '../../components/layout/readingFocusUtils.ts';
 import {
   clearAllPersonalData,
   listMoodEntries,
@@ -89,6 +92,7 @@ import { NotificationSettingsCard } from '../reminders/NotificationSettingsCard.
 export const PrivacyPage: React.FC = () => {
   const { preferences, updatePreferences, resetAllPreferences, refreshPreferences } =
     usePreferences();
+  const { mode: readingFocusMode, setMode: setReadingFocusMode } = useReadingFocus();
   const { state: reminderState, clearRemindersData } = useReminders();
   const { resetBellSettings } = useMindfulnessBell();
 
@@ -933,6 +937,43 @@ export const PrivacyPage: React.FC = () => {
               >
                 <span className="zen-switch-thumb" aria-hidden="true" />
               </button>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-hairline pb-4">
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5 text-sm font-medium text-ink">
+                  <BookOpenText className="h-4 w-4 text-sage-deep" strokeWidth={1.5} aria-hidden="true" />
+                  <span>Chế độ đọc sách</span>
+                </div>
+                <p className="text-xs text-ink-soft">
+                  Làm mờ hoặc ẩn các thanh điều hướng khi bạn đang ở trong trang đọc sâu.
+                </p>
+              </div>
+              <div
+                role="radiogroup"
+                aria-label="Chọn Chế độ đọc sách"
+                className="zen-btn-glass inline-flex shrink-0 items-center gap-1 p-1"
+              >
+                {READING_FOCUS_OPTIONS.map((option) => {
+                  const selected = readingFocusMode === option.value;
+                  return (
+                    <button
+                      key={option.value}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      onClick={() => setReadingFocusMode(option.value)}
+                      className={`min-h-[38px] cursor-pointer whitespace-nowrap rounded-full px-3 text-xs font-medium transition-colors ${
+                        selected
+                          ? 'zen-btn-glass-active'
+                          : 'text-ink-soft hover:bg-mist/40 hover:text-ink'
+                      }`}
+                    >
+                      {option.shortLabel}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-hairline pb-4">

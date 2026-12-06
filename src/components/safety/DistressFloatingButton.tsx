@@ -8,6 +8,8 @@ export const DistressFloatingButton: React.FC = () => {
   const location = useLocation();
   const {
     showFloatingCorners,
+    readingNavDimmed,
+    readingNavHidden,
     sosTucked,
     setSosTucked,
     sosBottomPx,
@@ -15,7 +17,7 @@ export const DistressFloatingButton: React.FC = () => {
     notifyFloatingActionUsed,
   } = useFloatingEdgeDock();
 
-  if (!showFloatingCorners) {
+  if (!showFloatingCorners || readingNavHidden) {
     return null;
   }
 
@@ -41,7 +43,9 @@ export const DistressFloatingButton: React.FC = () => {
         style={{ bottom: bottomCss }}
         aria-label="Mở rộng nút đang khó chịu?"
         title="đang khó chịu?"
-        className="fixed right-0 z-40 inline-flex h-11 cursor-pointer items-center gap-1 rounded-l-full border border-r-0 border-[var(--seal-border)] bg-surface/94 pl-2 pr-1.5 shadow-[0_10px_26px_-8px_rgba(43,42,38,0.28)] backdrop-blur-xl transition-transform duration-200 hover:-translate-x-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--seal)] dark:border-white/15 dark:shadow-[0_12px_28px_-8px_rgba(0,0,0,0.65)]"
+        className={`fixed right-0 z-40 inline-flex h-11 cursor-pointer items-center gap-1 rounded-l-full border border-r-0 border-[var(--seal-border)] bg-surface/94 pl-2 pr-1.5 shadow-[0_10px_26px_-8px_rgba(43,42,38,0.28)] backdrop-blur-xl transition-[transform,opacity] duration-300 hover:-translate-x-0.5 hover:opacity-100 focus-within:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--seal)] dark:border-white/15 dark:shadow-[0_12px_28px_-8px_rgba(0,0,0,0.65)] ${
+          readingNavDimmed ? 'opacity-25' : 'opacity-100'
+        }`}
       >
         <ChevronLeft className="h-3.5 w-3.5 text-ink-soft" strokeWidth={1.8} aria-hidden="true" />
         <span className="zen-btn-seal inline-flex !min-h-[28px] !min-w-[28px] items-center justify-center !p-0">
