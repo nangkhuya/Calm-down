@@ -141,6 +141,7 @@ export const FloatingEdgeDockProvider: React.FC<FloatingEdgeDockProviderProps> =
   }, []);
 
   const showFloatingCorners = shouldShowFloatingCorner({
+    pathname: normalizedPathname,
     isLocked,
     isWelcomeVisible,
     isWidgetScreen,

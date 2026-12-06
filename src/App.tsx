@@ -222,7 +222,7 @@ function AppRoutes() {
       />
       {!isWelcomeVisible && <OneSutraSessionHost />}
       <FeedbackWidget
-        visible={!isWelcomeVisible && !isLocked && !isWidgetScreen}
+        visible={!isWelcomeVisible && !isLocked && !isWidgetScreen && normalizedPathname === '/'}
         positionMode={isKoiPondScreen ? 'above-bottom-bar' : 'default'}
         routeKey={`${location.pathname}${location.search}`}
       />

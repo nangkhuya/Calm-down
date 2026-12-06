@@ -21,7 +21,7 @@ interface MindGardenTreeCoverProps {
   reducedMotion?: boolean;
 }
 
-const GATEWAY_IMAGE_SRC = '/assets/aistudio/image_d27e3c37.png';
+const GATEWAY_IMAGE_SRC = '/assets/aistudio/image_d27e3c37.webp';
 const IMAGE_ASPECT = 736 / 977;
 
 // Scratch math objects at module scope (zero GC inside animation loop)

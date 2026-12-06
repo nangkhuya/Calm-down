@@ -32,6 +32,7 @@ const TRACKED_EXTENSIONS = new Set([
   '.html',
   '.json',
   '.png',
+  '.webp',
   '.svg',
 ]);
 const IGNORED_REL_PATHS = new Set([
@@ -146,7 +147,7 @@ function formatShortDate(date: Date): string {
 }
 
 function formatFileList(paths: string[]): string {
-  const names = paths.map((p) => path.basename(p).replace(/\.(tsx?|css|html|json|png|svg)$/, ''));
+  const names = paths.map((p) => path.basename(p).replace(/\.(tsx?|css|html|json|png|webp|svg)$/, ''));
   const unique = Array.from(new Set(names));
   if (unique.length <= 3) {
     return unique.join(', ');
@@ -216,6 +217,12 @@ export function readReleaseHashState(rootDir: string): ReleaseHashState {
   };
 }
 
+function atomicWriteUtf8(targetPath: string, content: string): void {
+  const tempPath = `${targetPath}.tmp-${process.pid}-${Date.now()}`;
+  fs.writeFileSync(tempPath, content, 'utf-8');
+  fs.renameSync(tempPath, targetPath);
+}
+
 function writeSnapshotTsModule(rootDir: string, state: ReleaseHashState): void {
   const targetPath = path.resolve(rootDir, SNAPSHOT_TS_REL_PATH);
   const content = [
@@ -231,7 +238,7 @@ function writeSnapshotTsModule(rootDir: string, state: ReleaseHashState): void {
     )};`,
     '',
   ].join('\n');
-  fs.writeFileSync(targetPath, content, 'utf-8');
+  atomicWriteUtf8(targetPath, content);
 }
 
 function syncPackageJsonVersion(rootDir: string, version: string): void {
@@ -242,7 +249,7 @@ function syncPackageJsonVersion(rootDir: string, version: string): void {
       const pkg = JSON.parse(pkgRaw) as { version?: string };
       if (pkg.version !== version) {
         pkg.version = version;
-        fs.writeFileSync(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`, 'utf-8');
+        atomicWriteUtf8(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`);
       }
     }
   } catch {
@@ -281,7 +288,7 @@ export function syncReleaseSnapshots(rootDir: string): SyncReleaseResult {
       autoChanges: state.autoChanges,
       fileHashes: currentHashes,
     };
-    fs.writeFileSync(statePath, `${JSON.stringify(initialized, null, 2)}\n`, 'utf-8');
+    atomicWriteUtf8(statePath, `${JSON.stringify(initialized, null, 2)}\n`);
     writeSnapshotTsModule(rootDir, initialized);
     syncPackageJsonVersion(rootDir, latestVersion);
     return {
@@ -379,7 +386,7 @@ export function syncReleaseSnapshots(rootDir: string): SyncReleaseResult {
     fileHashes: currentHashes,
   };
 
-  fs.writeFileSync(statePath, `${JSON.stringify(updatedState, null, 2)}\n`, 'utf-8');
+  atomicWriteUtf8(statePath, `${JSON.stringify(updatedState, null, 2)}\n`);
   writeSnapshotTsModule(rootDir, updatedState);
   syncPackageJsonVersion(rootDir, latestVersion);
 

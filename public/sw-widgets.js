@@ -21,17 +21,17 @@ const WIDGET_CAN = ['Giáp', 'Ất', 'Bính', 'Đinh', 'Mậu', 'Kỷ', 'Canh', 
 const WIDGET_CHI = ['Tý', 'Sửu', 'Dần', 'Mão', 'Thìn', 'Tỵ', 'Ngọ', 'Mùi', 'Thân', 'Dậu', 'Tuất', 'Hợi'];
 
 const WIDGET_MONKS = [
-  { src: '/assets/monks/monk-morning.png', alt: 'Chú tiểu quét lá buổi sáng' },
-  { src: '/assets/monks/monk-sunrise.png', alt: 'Chú tiểu đón ánh nắng bình an' },
-  { src: '/assets/monks/monk-namaste.png', alt: 'Chú tiểu chắp tay chào an lạc' },
-  { src: '/assets/monks/monk-bench.png', alt: 'Chú tiểu ngồi ghế đá ngắm mây' },
-  { src: '/assets/monks/monk-lotus-walk.png', alt: 'Chú tiểu bước nhẹ nâng đóa sen' },
-  { src: '/assets/monks/monk-tea.png', alt: 'Chú tiểu thảnh thơi rót trà' },
-  { src: '/assets/monks/monk-read.png', alt: 'Chú tiểu lặng lẽ đọc sách' },
-  { src: '/assets/monks/monk-lotus-sit.png', alt: 'Chú tiểu chắp tay tĩnh tọa' },
-  { src: '/assets/monks/monk-saffron.png', alt: 'Chú tiểu ngồi thiền trên lá sen' },
-  { src: '/assets/monks/monk-meditate.png', alt: 'Chú tiểu ngồi thiền bên hương trầm' },
-  { src: '/assets/monks/monk-night.png', alt: 'Chú tiểu nghỉ ngơi an yên' },
+  { src: '/assets/monks/monk-morning.webp', alt: 'Chú tiểu quét lá buổi sáng' },
+  { src: '/assets/monks/monk-sunrise.webp', alt: 'Chú tiểu đón ánh nắng bình an' },
+  { src: '/assets/monks/monk-namaste.webp', alt: 'Chú tiểu chắp tay chào an lạc' },
+  { src: '/assets/monks/monk-bench.webp', alt: 'Chú tiểu ngồi ghế đá ngắm mây' },
+  { src: '/assets/monks/monk-lotus-walk.webp', alt: 'Chú tiểu bước nhẹ nâng đóa sen' },
+  { src: '/assets/monks/monk-tea.webp', alt: 'Chú tiểu thảnh thơi rót trà' },
+  { src: '/assets/monks/monk-read.webp', alt: 'Chú tiểu lặng lẽ đọc sách' },
+  { src: '/assets/monks/monk-lotus-sit.webp', alt: 'Chú tiểu chắp tay tĩnh tọa' },
+  { src: '/assets/monks/monk-saffron.webp', alt: 'Chú tiểu ngồi thiền trên lá sen' },
+  { src: '/assets/monks/monk-meditate.webp', alt: 'Chú tiểu ngồi thiền bên hương trầm' },
+  { src: '/assets/monks/monk-night.webp', alt: 'Chú tiểu nghỉ ngơi an yên' },
 ];
 
 const WIDGET_MN10_LINES = [

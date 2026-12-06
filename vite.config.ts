@@ -9,6 +9,7 @@ import {
   syncReleaseSnapshots,
 } from './scripts/releaseSnapshotSync.ts';
 import { pruneUnusedReferenceAssets } from './scripts/referenceMediaCleanup.ts';
+import { optimizeStaticImagesToWebp } from './scripts/imageWebpOptimizer.ts';
 import {
   calculateVersionSummary,
   compareSemverVersions,
@@ -155,6 +156,33 @@ function referenceMediaCleanupPlugin(rootDir: string): Plugin {
   };
 }
 
+function autoWebpAssetPlugin(rootDir: string): Plugin {
+  const runOptimize = () => {
+    try {
+      optimizeStaticImagesToWebp(rootDir, {
+        removeSource: true,
+        rewriteRefs: true,
+        logger: (msg) => console.info(msg),
+      });
+    } catch (err) {
+      console.warn(
+        '[antam-webp] Không thể tự động chuyển WebP:',
+        err instanceof Error ? err.message : err
+      );
+    }
+  };
+
+  return {
+    name: 'antam-auto-webp-assets',
+    buildStart() {
+      runOptimize();
+    },
+    configureServer() {
+      runOptimize();
+    },
+  };
+}
+
 export default defineConfig(() => {
   const syncRes = syncReleaseSnapshots(__dirname);
   const summary = getBuildVersionSummary(syncRes.latestVersion);
@@ -168,6 +196,7 @@ export default defineConfig(() => {
     },
     plugins: [
       referenceMediaCleanupPlugin(__dirname),
+      autoWebpAssetPlugin(__dirname),
       react(),
       tailwindcss(),
       appVersionManifestPlugin(appBuildTime),
@@ -179,14 +208,14 @@ export default defineConfig(() => {
           'pwa-192x192.png',
           'pwa-512x512.png',
           'pwa-maskable-512x512.png',
-          'assets/icons/koi.png',
-          'assets/icons/meditation.png',
-          'assets/icons/tea.png',
-          'assets/icons/garden.png',
-          'assets/icons/meal.png',
-          'assets/icons/home.png',
-          'assets/icons/companion.png',
-          'assets/icons/menu.png',
+          'assets/icons/koi.webp',
+          'assets/icons/meditation.webp',
+          'assets/icons/tea.webp',
+          'assets/icons/garden.webp',
+          'assets/icons/meal.webp',
+          'assets/icons/home.webp',
+          'assets/icons/companion.webp',
+          'assets/icons/menu.webp',
           'sw-widgets.js',
           'widgets/mindful-today-template.json',
           'widgets/mindful-today-data.json',
@@ -300,7 +329,7 @@ export default defineConfig(() => {
         },
         workbox: {
           importScripts: ['/sw-widgets.js'],
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,json,mp3,woff,woff2}'],
+          globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,webp,json,mp3,woff,woff2}'],
           globIgnores: ['assets/aistudio/**/*.mp3', 'version.json', 'widgets/mindful-today-data.json'],
           maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
           navigateFallback: '/index.html',

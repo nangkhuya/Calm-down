@@ -350,7 +350,7 @@ export const FeedbackWidget: React.FC<FeedbackWidgetProps> = ({
         >
           {!imgFailed ? (
             <img
-              src={resolveAssetSrc('/customer.png')}
+              src={resolveAssetSrc('/customer.webp')}
               alt=""
               aria-hidden="true"
               referrerPolicy="no-referrer"
@@ -381,7 +381,7 @@ export const FeedbackWidget: React.FC<FeedbackWidgetProps> = ({
           >
             {!imgFailed ? (
               <img
-                src={resolveAssetSrc('/customer.png')}
+                src={resolveAssetSrc('/customer.webp')}
                 alt=""
                 aria-hidden="true"
                 referrerPolicy="no-referrer"
@@ -427,7 +427,7 @@ export const FeedbackWidget: React.FC<FeedbackWidgetProps> = ({
                 <div className="flex items-center gap-2.5">
                   {!imgFailed ? (
                     <img
-                      src={resolveAssetSrc('/customer.png')}
+                      src={resolveAssetSrc('/customer.webp')}
                       alt=""
                       aria-hidden="true"
                       referrerPolicy="no-referrer"

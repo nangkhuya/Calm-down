@@ -82,7 +82,7 @@ test('switchHomeAvatarDisplayMode toggles cleanly between monk and custom avatar
 
 test('resolveActiveHomeVisual switches rendered asset between monk sequence and custom avatar', () => {
   const monk = {
-    src: '/assets/monks/monk-morning.png',
+    src: '/assets/monks/monk-morning.webp',
     alt: 'Chú tiểu quét lá buổi sáng',
   };
   const customState = sanitizeHomeAvatarState({

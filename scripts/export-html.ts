@@ -22,23 +22,24 @@ function toDataUri(filePath: string, mimeType: string): string {
   return `data:${mimeType};base64,${bytes.toString('base64')}`;
 }
 
+function getImageMimeType(fileName: string): string | null {
+  const lower = fileName.toLowerCase();
+  if (lower.endsWith('.webp')) return 'image/webp';
+  if (lower.endsWith('.jpg') || lower.endsWith('.jpeg')) return 'image/jpeg';
+  if (lower.endsWith('.png')) return 'image/png';
+  return null;
+}
+
 function collectEmbeddedAssets(): Record<string, string> {
   const assets: Record<string, string> = {};
 
-  // Embed sanctuary background images
+  // Embed sanctuary & modal background images
   const imagesDir = path.join(ROOT_DIR, 'src/assets/images');
   if (fs.existsSync(imagesDir)) {
     for (const file of fs.readdirSync(imagesDir)) {
-      if (file.endsWith('.jpg') || file.endsWith('.jpeg')) {
-        assets[`/src/assets/images/${file}`] = toDataUri(
-          path.join(imagesDir, file),
-          'image/jpeg'
-        );
-      } else if (file.endsWith('.png')) {
-        assets[`/src/assets/images/${file}`] = toDataUri(
-          path.join(imagesDir, file),
-          'image/png'
-        );
+      const mime = getImageMimeType(file);
+      if (mime) {
+        assets[`/src/assets/images/${file}`] = toDataUri(path.join(imagesDir, file), mime);
       }
     }
   }
@@ -57,9 +58,19 @@ function collectEmbeddedAssets(): Record<string, string> {
   const iconsDir = path.join(ROOT_DIR, 'public/assets/icons');
   if (fs.existsSync(iconsDir)) {
     for (const file of fs.readdirSync(iconsDir)) {
-      if (file.endsWith('.png')) {
-        assets[`/assets/icons/${file}`] = toDataUri(path.join(iconsDir, file), 'image/png');
+      const mime = getImageMimeType(file);
+      if (mime) {
+        assets[`/assets/icons/${file}`] = toDataUri(path.join(iconsDir, file), mime);
       }
+    }
+  }
+
+  // Embed feedback & bookshelf decorative images
+  for (const rel of ['customer.webp', 'customer.png', 'assets/bookshelf-plant.webp', 'assets/bookshelf-plant.png']) {
+    const abs = path.join(ROOT_DIR, 'public', rel);
+    const mime = getImageMimeType(rel);
+    if (mime && fs.existsSync(abs)) {
+      assets[`/${rel}`] = toDataUri(abs, mime);
     }
   }
 

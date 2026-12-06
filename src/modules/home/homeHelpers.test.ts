@@ -167,12 +167,12 @@ test('resolveGreetingDate applies ?hour=HH:MM test simulation cleanly', () => {
 });
 
 test('getHomeMonkByHour maps morning, noon, afternoon, evening, night, and late-night correctly', () => {
-  assert.equal(getHomeMonkByHour(7).src, '/assets/monks/monk-morning.png');
-  assert.equal(getHomeMonkByHour(12).src, '/assets/monks/monk-night.png');
-  assert.equal(getHomeMonkByHour(15).src, '/assets/monks/monk-meditate.png');
-  assert.equal(getHomeMonkByHour(19).src, '/assets/monks/monk-meditate.png');
-  assert.equal(getHomeMonkByHour(22).src, '/assets/monks/monk-night.png');
-  assert.equal(getHomeMonkByHour(2).src, '/assets/monks/monk-meditate.png');
+  assert.equal(getHomeMonkByHour(7).src, '/assets/monks/monk-morning.webp');
+  assert.equal(getHomeMonkByHour(12).src, '/assets/monks/monk-night.webp');
+  assert.equal(getHomeMonkByHour(15).src, '/assets/monks/monk-meditate.webp');
+  assert.equal(getHomeMonkByHour(19).src, '/assets/monks/monk-meditate.webp');
+  assert.equal(getHomeMonkByHour(22).src, '/assets/monks/monk-night.webp');
+  assert.equal(getHomeMonkByHour(2).src, '/assets/monks/monk-meditate.webp');
 });
 
 test('HOME_MONK_SEQUENCE rotates sequentially every 5 minutes across all 12 visuals', () => {
@@ -181,7 +181,7 @@ test('HOME_MONK_SEQUENCE rotates sequentially every 5 minutes across all 12 visu
 
   const uniqueSrcs = new Set(HOME_MONK_SEQUENCE.map((m) => m.src));
   assert.equal(uniqueSrcs.size, 12);
-  assert.equal(uniqueSrcs.has('/assets/monks/monk-teapot.png'), true);
+  assert.equal(uniqueSrcs.has('/assets/monks/monk-teapot.webp'), true);
 
   assert.equal(getNextHomeMonkIndex(0), 1);
   assert.equal(getNextHomeMonkIndex(HOME_MONK_SEQUENCE.length - 1), 0);

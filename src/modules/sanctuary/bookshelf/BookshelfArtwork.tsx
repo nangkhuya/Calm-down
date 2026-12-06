@@ -194,7 +194,7 @@ export const WoodenShelfPlank: React.FC = () => {
 };
 
 /**
- * Background-removed potted Monstera plant artwork (/assets/bookshelf-plant.png) with resilient SVG fallback.
+ * Background-removed potted Monstera plant artwork (/assets/bookshelf-plant.webp) with resilient SVG fallback.
  */
 export const PottedPlantArt: React.FC<{ className?: string }> = ({
   className = 'h-[104px] w-[88px] sm:h-[120px] sm:w-[102px]',
@@ -212,7 +212,7 @@ export const PottedPlantArt: React.FC<{ className?: string }> = ({
 
   return (
     <img
-      src={resolveAssetSrc('/assets/bookshelf-plant.png')}
+      src={resolveAssetSrc('/assets/bookshelf-plant.webp')}
       alt=""
       aria-hidden="true"
       draggable={false}

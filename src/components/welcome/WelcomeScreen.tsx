@@ -318,7 +318,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onEnter, onPrepare
           >
             {!imageFailed ? (
               <img
-                src="/assets/aistudio/image_b190c639.png"
+                src="/assets/aistudio/image_b190c639.webp"
                 alt="Hình minh họa nhân vật ngồi thiền an nhiên với làn hơi thở nhẹ nhàng"
                 referrerPolicy="no-referrer"
                 onError={() => setImageFailed(true)}

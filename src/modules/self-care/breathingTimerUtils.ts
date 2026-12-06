@@ -205,3 +205,12 @@ export function formatBreathingTotalDuration(config: BreathingTimerConfig): stri
   const secs = totalSec % 60;
   return secs === 0 ? `${mins}p` : `${mins}p ${secs}s`;
 }
+
+export function formatBreathingSummary(config: BreathingTimerConfig): string {
+  const inhaleSec = clampInhaleSeconds(config.inhaleSeconds);
+  const exhaleSec = clampExhaleSeconds(config.exhaleSeconds);
+  const cyclesPart = config.targetCycles > 0 ? `${config.targetCycles} nhịp` : 'Tự do';
+  const totalDuration = formatBreathingTotalDuration(config);
+  const base = `Hít ${inhaleSec}s · Thở ${exhaleSec}s · ${cyclesPart}`;
+  return totalDuration ? `${base} (${totalDuration})` : base;
+}

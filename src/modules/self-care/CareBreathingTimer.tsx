@@ -1,5 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Minus, Pause, Play, Plus, RotateCcw, Wind } from 'lucide-react';
+import {
+  ChevronDown,
+  Minus,
+  Pause,
+  Play,
+  Plus,
+  RotateCcw,
+  SlidersHorizontal,
+  Wind,
+} from 'lucide-react';
 import { usePreferences } from '../../hooks/usePreferences.tsx';
 import {
   BREATHING_CYCLE_TARGETS,
@@ -11,6 +20,7 @@ import {
   clampExhaleSeconds,
   clampInhaleSeconds,
   computeBreathingPhaseState,
+  formatBreathingSummary,
   formatBreathingTotalDuration,
   readBreathingTimerConfig,
   saveBreathingTimerConfig,
@@ -33,6 +43,7 @@ export const CareBreathingTimer: React.FC = () => {
   const [config, setConfig] = useState<BreathingTimerConfig>(() => readBreathingTimerConfig());
   const [isRunning, setIsRunning] = useState(false);
   const [elapsedMs, setElapsedMs] = useState(0);
+  const [controlsOpen, setControlsOpen] = useState(false);
   const [announcement, setAnnouncement] = useState('');
 
   const accumulatedMsRef = useRef(0);
@@ -48,6 +59,7 @@ export const CareBreathingTimer: React.FC = () => {
   const isIdleAtZero = !isRunning && elapsedMs === 0;
   const totalCycleMs = (config.inhaleSeconds + config.exhaleSeconds) * 1000;
   const totalDurationLabel = useMemo(() => formatBreathingTotalDuration(config), [config]);
+  const summaryLabel = useMemo(() => formatBreathingSummary(config), [config]);
 
   const activePreset = useMemo(
     () =>
@@ -156,6 +168,7 @@ export const CareBreathingTimer: React.FC = () => {
       accumulatedMsRef.current = 0;
       startedAtRef.current = null;
       setElapsedMs(0);
+      setControlsOpen(false);
       setIsRunning(true);
       return;
     }
@@ -170,6 +183,7 @@ export const CareBreathingTimer: React.FC = () => {
       return;
     }
 
+    setControlsOpen(false);
     setIsRunning(true);
   };
 
@@ -206,50 +220,48 @@ export const CareBreathingTimer: React.FC = () => {
   return (
     <section
       aria-labelledby="care-breathing-heading"
-      className="zen-card p-3.5 sm:p-5 lg:p-6"
+      className="zen-card p-4 sm:p-5 lg:p-6"
     >
       <div className="sr-only" aria-live="polite">
         {announcement}
       </div>
 
-      {/* Responsive single-viewport layout:
-          Mobile (<md): Header -> Orb -> Controls in one compact screen.
-          Tablet/Desktop (md+): Left Orb Stage (rows 1-2) | Right Header (row 1) + Controls (row 2). */}
-      <div className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-12 md:items-center md:gap-x-6 md:gap-y-3 lg:gap-x-8">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-12 md:items-center md:gap-x-7 md:gap-y-4 lg:gap-x-9">
         {/* Header Zone */}
-        <div className="min-w-0 space-y-1 md:col-span-7 md:col-start-6 md:row-start-1">
-          <div className="flex items-center justify-between gap-2">
+        <div className="min-w-0 space-y-1.5 text-center md:col-span-7 md:col-start-6 md:row-start-1 md:text-left">
+          <div className="flex flex-col items-center gap-1 md:flex-row md:flex-wrap md:items-center md:gap-x-2">
             <p className="zen-label inline-flex items-center gap-1.5 text-[10.5px] font-semibold tracking-[0.14em] text-[#7D1E2E] dark:text-[#DF7A84] sm:text-[11px]">
               <Wind className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span>Tiếp đất nhanh</span>
             </p>
-            <span className="font-mono-tabular text-[11px] text-ink-soft md:hidden">
-              Hít {config.inhaleSeconds}s · Thở {config.exhaleSeconds}s
-              {totalDurationLabel ? ` · ${totalDurationLabel}` : ''}
+            <span aria-hidden="true" className="hidden text-ink-faint md:inline">
+              ·
+            </span>
+            <span className="font-mono-tabular text-[11px] text-ink-soft sm:text-xs">
+              {summaryLabel}
             </span>
           </div>
 
           <h2
             id="care-breathing-heading"
-            className="font-serif-zen text-[1.25rem] font-medium leading-tight text-ink sm:text-[1.45rem] lg:text-[1.55rem]"
+            className="font-serif-zen text-[1.3rem] font-medium leading-tight text-ink sm:text-[1.45rem] lg:text-[1.6rem]"
           >
             Nhịp thở tùy chỉnh
           </h2>
 
-          <p className="text-xs leading-snug text-ink-soft sm:text-[13px]">
-            Điều chỉnh số giây hít vào, thở ra để ổn định nhịp tim và đưa tâm trí về hiện tại.
+          <p className="mx-auto max-w-md text-xs leading-relaxed text-ink-soft sm:text-[13px] md:mx-0">
+            Theo dõi vòng thở nhẹ nhàng để ổn định nhịp tim; mở phần tùy chỉnh khi bạn muốn đổi nhịp.
           </p>
         </div>
 
-        {/* Visual Breath Stage */}
+        {/* Dominant Visual Anchor: Breathing Orb Stage */}
         <div className="flex flex-col items-center justify-center md:col-span-5 md:col-start-1 md:row-span-2 md:row-start-1 md:self-center">
-          <div className="relative flex h-[146px] w-[146px] shrink-0 items-center justify-center sm:h-[176px] sm:w-[176px] lg:h-[208px] lg:w-[208px]">
+          <div className="relative flex h-[176px] w-[176px] shrink-0 items-center justify-center sm:h-[196px] sm:w-[196px] lg:h-[214px] lg:w-[214px]">
             <svg
               viewBox={`0 0 ${SVG_SIZE} ${SVG_SIZE}`}
               className="pointer-events-none absolute inset-0 h-full w-full -rotate-90"
               aria-hidden="true"
             >
-              {/* Outer Dial Track */}
               <circle
                 cx={SVG_CENTER}
                 cy={SVG_CENTER}
@@ -258,7 +270,6 @@ export const CareBreathingTimer: React.FC = () => {
                 stroke="var(--hairline)"
                 strokeWidth={3.5}
               />
-              {/* Inner Dashed Compass Hairline */}
               <circle
                 cx={SVG_CENTER}
                 cy={SVG_CENTER}
@@ -267,15 +278,13 @@ export const CareBreathingTimer: React.FC = () => {
                 stroke="var(--hairline)"
                 strokeWidth={1}
                 strokeDasharray="2 6"
-                opacity={0.7}
+                opacity={0.65}
               />
-              {/* Cardinal Orientation Ticks */}
               <line x1={SVG_CENTER} y1={4} x2={SVG_CENTER} y2={11} stroke="var(--ink-faint)" strokeWidth={1.5} strokeLinecap="round" opacity={0.45} />
               <line x1={SVG_SIZE - 4} y1={SVG_CENTER} x2={SVG_SIZE - 11} y2={SVG_CENTER} stroke="var(--ink-faint)" strokeWidth={1.5} strokeLinecap="round" opacity={0.45} />
               <line x1={SVG_CENTER} y1={SVG_SIZE - 4} x2={SVG_CENTER} y2={SVG_SIZE - 11} stroke="var(--ink-faint)" strokeWidth={1.5} strokeLinecap="round" opacity={0.45} />
               <line x1={4} y1={SVG_CENTER} x2={11} y2={SVG_CENTER} stroke="var(--ink-faint)" strokeWidth={1.5} strokeLinecap="round" opacity={0.45} />
 
-              {/* Progress Sweep */}
               <circle
                 cx={SVG_CENTER}
                 cy={SVG_CENTER}
@@ -290,7 +299,6 @@ export const CareBreathingTimer: React.FC = () => {
               />
             </svg>
 
-            {/* Expanding / Contracting Breath Sphere (Compositor-only transform) */}
             <div
               aria-hidden="true"
               style={{
@@ -309,12 +317,11 @@ export const CareBreathingTimer: React.FC = () => {
               />
             </div>
 
-            {/* Central Readout */}
             <div className="pointer-events-none relative z-10 flex flex-col items-center justify-center px-3 text-center">
-              <span className="whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.14em] text-sage-deep sm:text-[11px]">
+              <span className="whitespace-nowrap text-[10.5px] font-semibold uppercase tracking-[0.14em] text-sage-deep sm:text-[11px]">
                 {displayTitle}
               </span>
-              <span className="mt-0.5 font-mono-tabular text-[1.75rem] font-semibold leading-none tracking-tight text-ink sm:mt-1 sm:text-[2.15rem] lg:text-[2.45rem]">
+              <span className="mt-0.5 font-mono-tabular text-[2rem] font-semibold leading-none tracking-tight text-ink sm:mt-1 sm:text-[2.3rem] lg:text-[2.5rem]">
                 {displayCountdown}
               </span>
               <span className="mt-1 whitespace-nowrap font-mono-tabular text-[11px] text-ink-soft sm:text-xs">
@@ -323,236 +330,62 @@ export const CareBreathingTimer: React.FC = () => {
             </div>
           </div>
 
-          {/* Unboxed Session Metadata + Subtle Cycle Progress Strip */}
-          <div className="mt-1.5 flex flex-col items-center gap-1.5 md:mt-2.5">
-            <p className="hidden font-mono-tabular text-xs text-ink-soft md:block">
-              Hít {config.inhaleSeconds}s · Thở {config.exhaleSeconds}s
-              {totalDurationLabel ? ` · Tổng ${totalDurationLabel}` : ''}
-            </p>
-
-            {config.targetCycles > 0 && (
-              <div
-                aria-hidden="true"
-                className="flex w-28 items-center gap-1 sm:w-36"
-              >
-                {Array.from({ length: config.targetCycles }, (_, index) => {
-                  const isDone =
-                    phaseState.isComplete || index < phaseState.completedCycles;
-                  const isCurrent =
-                    !isIdleAtZero &&
-                    !phaseState.isComplete &&
-                    index === phaseState.completedCycles;
-                  return (
-                    <span
-                      key={index}
-                      className={`h-1 flex-1 rounded-full transition-colors duration-200 ${
-                        isDone
-                          ? 'bg-sage-deep'
-                          : isCurrent
-                            ? 'bg-sage/55'
-                            : 'bg-hairline'
-                      }`}
-                    />
-                  );
-                })}
-              </div>
-            )}
-          </div>
+          {config.targetCycles > 0 && (
+            <div
+              aria-hidden="true"
+              className="mt-2.5 flex w-32 items-center gap-1 sm:w-36"
+            >
+              {Array.from({ length: config.targetCycles }, (_, index) => {
+                const isDone =
+                  phaseState.isComplete || index < phaseState.completedCycles;
+                const isCurrent =
+                  !isIdleAtZero &&
+                  !phaseState.isComplete &&
+                  index === phaseState.completedCycles;
+                return (
+                  <span
+                    key={index}
+                    className={`h-1 flex-1 rounded-full transition-colors duration-200 ${
+                      isDone
+                        ? 'bg-sage-deep'
+                        : isCurrent
+                          ? 'bg-sage/55'
+                          : 'bg-hairline'
+                    }`}
+                  />
+                );
+              })}
+            </div>
+          )}
         </div>
 
-        {/* Controls Zone */}
-        <div className="min-w-0 space-y-2.5 sm:space-y-3 md:col-span-7 md:col-start-6 md:row-start-2">
-          {/* Quick Presets Segmented Control */}
-          <div className="space-y-1">
-            <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="font-medium text-ink-soft">Nhịp gợi ý</span>
-              <span className="text-[11px] text-ink-faint">
-                {activePreset ? activePreset.label : 'Tùy chỉnh riêng'}
-              </span>
-            </div>
-            <div
-              role="group"
-              aria-label="Nhịp gợi ý"
-              className="grid grid-cols-3 gap-1 rounded-xl border border-hairline bg-paper/75 p-1"
-            >
-              {BREATHING_PRESETS.map((preset) => {
-                const isSelected = activePreset?.id === preset.id;
-                return (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    aria-pressed={isSelected}
-                    onClick={() =>
-                      updateConfig((prev) => ({
-                        ...prev,
-                        inhaleSeconds: preset.inhaleSeconds,
-                        exhaleSeconds: preset.exhaleSeconds,
-                      }))
-                    }
-                    className={`min-h-[40px] min-w-0 cursor-pointer truncate rounded-lg border px-1.5 text-[11px] font-medium whitespace-nowrap transition-colors sm:px-2.5 sm:text-xs ${
-                      isSelected
-                        ? 'border-sage-deep/45 bg-surface text-sage-deep shadow-[0_1px_2px_rgba(0,0,0,0.05)]'
-                        : 'border-transparent text-ink-soft hover:text-ink'
-                    }`}
-                  >
-                    {preset.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Side-by-Side Inhale / Exhale Steppers on ALL viewports */}
-          <div className="grid grid-cols-2 gap-2 sm:gap-3">
-            <div className="min-w-0 rounded-xl border border-hairline bg-paper/75 px-2.5 py-2 sm:px-3 sm:py-2.5">
-              <div className="flex items-center justify-between gap-1 text-[11px] sm:text-xs">
-                <span className="font-medium text-ink">Hít vào</span>
-                <span className="font-mono-tabular text-ink-faint">
-                  {BREATHING_INHALE_MIN}–{BREATHING_INHALE_MAX}s
-                </span>
-              </div>
-              <div className="mt-1.5 flex items-center justify-between gap-1">
-                <button
-                  type="button"
-                  aria-label="Giảm thời gian hít vào"
-                  disabled={config.inhaleSeconds <= BREATHING_INHALE_MIN}
-                  onClick={() =>
-                    updateConfig((prev) => ({
-                      ...prev,
-                      inhaleSeconds: clampInhaleSeconds(prev.inhaleSeconds - 1),
-                    }))
-                  }
-                  className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-hairline bg-surface text-ink transition-colors hover:border-sage/50 disabled:cursor-not-allowed disabled:opacity-40 sm:h-10 sm:w-10"
-                >
-                  <Minus className="h-3.5 w-3.5 sm:h-4 sm:w-4" strokeWidth={1.75} aria-hidden="true" />
-                </button>
-                <span className="min-w-[3ch] text-center font-mono-tabular text-base font-semibold text-ink sm:text-lg">
-                  {config.inhaleSeconds}s
-                </span>
-                <button
-                  type="button"
-                  aria-label="Tăng thời gian hít vào"
-                  disabled={config.inhaleSeconds >= BREATHING_INHALE_MAX}
-                  onClick={() =>
-                    updateConfig((prev) => ({
-                      ...prev,
-                      inhaleSeconds: clampInhaleSeconds(prev.inhaleSeconds + 1),
-                    }))
-                  }
-                  className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-hairline bg-surface text-ink transition-colors hover:border-sage/50 disabled:cursor-not-allowed disabled:opacity-40 sm:h-10 sm:w-10"
-                >
-                  <Plus className="h-3.5 w-3.5 sm:h-4 sm:w-4" strokeWidth={1.75} aria-hidden="true" />
-                </button>
-              </div>
-            </div>
-
-            <div className="min-w-0 rounded-xl border border-hairline bg-paper/75 px-2.5 py-2 sm:px-3 sm:py-2.5">
-              <div className="flex items-center justify-between gap-1 text-[11px] sm:text-xs">
-                <span className="font-medium text-ink">Thở ra</span>
-                <span className="font-mono-tabular text-ink-faint">
-                  {BREATHING_EXHALE_MIN}–{BREATHING_EXHALE_MAX}s
-                </span>
-              </div>
-              <div className="mt-1.5 flex items-center justify-between gap-1">
-                <button
-                  type="button"
-                  aria-label="Giảm thời gian thở ra"
-                  disabled={config.exhaleSeconds <= BREATHING_EXHALE_MIN}
-                  onClick={() =>
-                    updateConfig((prev) => ({
-                      ...prev,
-                      exhaleSeconds: clampExhaleSeconds(prev.exhaleSeconds - 1),
-                    }))
-                  }
-                  className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-hairline bg-surface text-ink transition-colors hover:border-sage/50 disabled:cursor-not-allowed disabled:opacity-40 sm:h-10 sm:w-10"
-                >
-                  <Minus className="h-3.5 w-3.5 sm:h-4 sm:w-4" strokeWidth={1.75} aria-hidden="true" />
-                </button>
-                <span className="min-w-[3ch] text-center font-mono-tabular text-base font-semibold text-ink sm:text-lg">
-                  {config.exhaleSeconds}s
-                </span>
-                <button
-                  type="button"
-                  aria-label="Tăng thời gian thở ra"
-                  disabled={config.exhaleSeconds >= BREATHING_EXHALE_MAX}
-                  onClick={() =>
-                    updateConfig((prev) => ({
-                      ...prev,
-                      exhaleSeconds: clampExhaleSeconds(prev.exhaleSeconds + 1),
-                    }))
-                  }
-                  className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-hairline bg-surface text-ink transition-colors hover:border-sage/50 disabled:cursor-not-allowed disabled:opacity-40 sm:h-10 sm:w-10"
-                >
-                  <Plus className="h-3.5 w-3.5 sm:h-4 sm:w-4" strokeWidth={1.75} aria-hidden="true" />
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Cycle Target Segmented Control */}
-          <div className="space-y-1">
-            <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="font-medium text-ink-soft">Số nhịp thực hành</span>
-              <span className="font-mono-tabular text-[11px] text-ink-faint">
-                {totalDurationLabel ? `Khoảng ${totalDurationLabel}` : 'Không giới hạn'}
-              </span>
-            </div>
-            <div
-              role="group"
-              aria-label="Số nhịp thực hành"
-              className="grid grid-cols-4 gap-1 rounded-xl border border-hairline bg-paper/75 p-1"
-            >
-              {BREATHING_CYCLE_TARGETS.map((target) => {
-                const isSelected = config.targetCycles === target;
-                return (
-                  <button
-                    key={target}
-                    type="button"
-                    aria-pressed={isSelected}
-                    onClick={() =>
-                      updateConfig((prev) => ({
-                        ...prev,
-                        targetCycles: target,
-                      }))
-                    }
-                    className={`min-h-[40px] min-w-0 cursor-pointer truncate rounded-lg border px-1.5 font-mono-tabular text-[11px] font-medium whitespace-nowrap transition-colors sm:text-xs ${
-                      isSelected
-                        ? 'border-sage-deep/45 bg-surface text-sage-deep shadow-[0_1px_2px_rgba(0,0,0,0.05)]'
-                        : 'border-transparent text-ink-soft hover:text-ink'
-                    }`}
-                  >
-                    {target === 0 ? 'Tự do' : `${target} nhịp`}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Primary Action Bar */}
-          <div className="flex items-center gap-2.5 pt-0.5">
+        {/* Actions + Collapsible Controls Zone */}
+        <div className="min-w-0 space-y-3.5 md:col-span-7 md:col-start-6 md:row-start-2">
+          {/* Primary Action Bar + Quiet Toggle */}
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={handleTogglePlayPause}
-              className="zen-btn-primary min-h-[44px] flex-1 justify-center px-5 text-sm sm:flex-none sm:min-w-[152px]"
+              className="zen-btn-primary min-h-[44px] flex-1 justify-center whitespace-nowrap px-5 text-sm sm:flex-none sm:min-w-[148px]"
             >
               {phaseState.isComplete ? (
                 <>
-                  <RotateCcw className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                  <RotateCcw className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   <span>Thở lại từ đầu</span>
                 </>
               ) : isRunning ? (
                 <>
-                  <Pause className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                  <Pause className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   <span>Tạm dừng</span>
                 </>
               ) : elapsedMs > 0 ? (
                 <>
-                  <Play className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                  <Play className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   <span>Tiếp tục</span>
                 </>
               ) : (
                 <>
-                  <Play className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                  <Play className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   <span>Bắt đầu</span>
                 </>
               )}
@@ -562,12 +395,209 @@ export const CareBreathingTimer: React.FC = () => {
               type="button"
               onClick={stopAndResetTimer}
               disabled={isIdleAtZero}
-              className="zen-btn-secondary min-h-[44px] shrink-0 px-4 text-sm disabled:cursor-not-allowed disabled:opacity-45"
+              aria-label="Đặt lại nhịp thở"
+              className="zen-btn-secondary min-h-[44px] shrink-0 whitespace-nowrap px-3.5 text-xs sm:px-4 sm:text-sm disabled:cursor-not-allowed disabled:opacity-45"
             >
-              <RotateCcw className="h-4 w-4 text-sage-deep" strokeWidth={1.75} aria-hidden="true" />
+              <RotateCcw className="h-4 w-4 shrink-0 text-sage-deep" strokeWidth={1.75} aria-hidden="true" />
               <span>Đặt lại</span>
             </button>
+
+            <button
+              type="button"
+              onClick={() => setControlsOpen((prev) => !prev)}
+              aria-expanded={controlsOpen}
+              aria-controls="care-breathing-controls"
+              className={`inline-flex min-h-[44px] w-full shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border px-4 text-xs font-medium whitespace-nowrap transition-colors sm:w-auto ${
+                controlsOpen
+                  ? 'border-sage-deep/40 bg-mist text-sage-deep'
+                  : 'border-hairline bg-paper/75 text-ink-soft hover:border-sage/40 hover:text-ink'
+              }`}
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <span>{controlsOpen ? 'Ẩn tùy chỉnh' : 'Tùy chỉnh'}</span>
+              <ChevronDown
+                className={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 ${
+                  controlsOpen ? 'rotate-180' : ''
+                }`}
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+            </button>
           </div>
+
+          {/* Collapsible Options Panel (hidden by default so breath stage stays calm & uncluttered) */}
+          {controlsOpen && (
+            <div
+              id="care-breathing-controls"
+              className="animate-view-enter space-y-3.5 border-t border-hairline pt-3.5"
+            >
+              {/* Quick Presets Segmented Control */}
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="font-medium text-ink-soft">Nhịp gợi ý</span>
+                  <span className="text-[11px] text-ink-faint">
+                    {activePreset ? activePreset.label : 'Tùy chỉnh riêng'}
+                  </span>
+                </div>
+                <div
+                  role="group"
+                  aria-label="Nhịp gợi ý"
+                  className="grid grid-cols-3 gap-1 rounded-xl bg-paper/80 p-1"
+                >
+                  {BREATHING_PRESETS.map((preset) => {
+                    const isSelected = activePreset?.id === preset.id;
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        aria-pressed={isSelected}
+                        onClick={() =>
+                          updateConfig((prev) => ({
+                            ...prev,
+                            inhaleSeconds: preset.inhaleSeconds,
+                            exhaleSeconds: preset.exhaleSeconds,
+                          }))
+                        }
+                        className={`min-h-[44px] min-w-0 cursor-pointer truncate rounded-lg px-1 text-[10.5px] font-medium whitespace-nowrap transition-colors sm:px-2 sm:text-xs ${
+                          isSelected
+                            ? 'bg-surface text-sage-deep shadow-[0_1px_2px_rgba(0,0,0,0.06)] ring-1 ring-sage-deep/30'
+                            : 'text-ink-soft hover:text-ink'
+                        }`}
+                      >
+                        {preset.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Inhale / Exhale Steppers separated cleanly by whitespace & hairline */}
+              <div className="grid grid-cols-2 gap-3 border-t border-hairline/70 pt-3">
+                <div className="min-w-0 space-y-1.5">
+                  <div className="flex items-center justify-between gap-1 text-[11px] sm:text-xs">
+                    <span className="font-medium text-ink">Hít vào</span>
+                    <span className="font-mono-tabular text-ink-faint">
+                      {BREATHING_INHALE_MIN}–{BREATHING_INHALE_MAX}s
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-1 rounded-xl bg-paper/80 p-1">
+                    <button
+                      type="button"
+                      aria-label="Giảm thời gian hít vào"
+                      disabled={config.inhaleSeconds <= BREATHING_INHALE_MIN}
+                      onClick={() =>
+                        updateConfig((prev) => ({
+                          ...prev,
+                          inhaleSeconds: clampInhaleSeconds(prev.inhaleSeconds - 1),
+                        }))
+                      }
+                      className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-surface text-ink shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-colors hover:text-sage-deep disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <Minus className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                    </button>
+                    <span className="min-w-[3ch] text-center font-mono-tabular text-base font-semibold text-ink sm:text-lg">
+                      {config.inhaleSeconds}s
+                    </span>
+                    <button
+                      type="button"
+                      aria-label="Tăng thời gian hít vào"
+                      disabled={config.inhaleSeconds >= BREATHING_INHALE_MAX}
+                      onClick={() =>
+                        updateConfig((prev) => ({
+                          ...prev,
+                          inhaleSeconds: clampInhaleSeconds(prev.inhaleSeconds + 1),
+                        }))
+                      }
+                      className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-surface text-ink shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-colors hover:text-sage-deep disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <Plus className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="min-w-0 space-y-1.5">
+                  <div className="flex items-center justify-between gap-1 text-[11px] sm:text-xs">
+                    <span className="font-medium text-ink">Thở ra</span>
+                    <span className="font-mono-tabular text-ink-faint">
+                      {BREATHING_EXHALE_MIN}–{BREATHING_EXHALE_MAX}s
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-1 rounded-xl bg-paper/80 p-1">
+                    <button
+                      type="button"
+                      aria-label="Giảm thời gian thở ra"
+                      disabled={config.exhaleSeconds <= BREATHING_EXHALE_MIN}
+                      onClick={() =>
+                        updateConfig((prev) => ({
+                          ...prev,
+                          exhaleSeconds: clampExhaleSeconds(prev.exhaleSeconds - 1),
+                        }))
+                      }
+                      className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-surface text-ink shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-colors hover:text-sage-deep disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <Minus className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                    </button>
+                    <span className="min-w-[3ch] text-center font-mono-tabular text-base font-semibold text-ink sm:text-lg">
+                      {config.exhaleSeconds}s
+                    </span>
+                    <button
+                      type="button"
+                      aria-label="Tăng thời gian thở ra"
+                      disabled={config.exhaleSeconds >= BREATHING_EXHALE_MAX}
+                      onClick={() =>
+                        updateConfig((prev) => ({
+                          ...prev,
+                          exhaleSeconds: clampExhaleSeconds(prev.exhaleSeconds + 1),
+                        }))
+                      }
+                      className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-surface text-ink shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-colors hover:text-sage-deep disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <Plus className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Cycle Target Segmented Control */}
+              <div className="space-y-1.5 border-t border-hairline/70 pt-3">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="font-medium text-ink-soft">Số nhịp thực hành</span>
+                  <span className="font-mono-tabular text-[11px] text-ink-faint">
+                    {totalDurationLabel ? `Khoảng ${totalDurationLabel}` : 'Không giới hạn'}
+                  </span>
+                </div>
+                <div
+                  role="group"
+                  aria-label="Số nhịp thực hành"
+                  className="grid grid-cols-4 gap-1 rounded-xl bg-paper/80 p-1"
+                >
+                  {BREATHING_CYCLE_TARGETS.map((target) => {
+                    const isSelected = config.targetCycles === target;
+                    return (
+                      <button
+                        key={target}
+                        type="button"
+                        aria-pressed={isSelected}
+                        onClick={() =>
+                          updateConfig((prev) => ({
+                            ...prev,
+                            targetCycles: target,
+                          }))
+                        }
+                        className={`min-h-[44px] min-w-0 cursor-pointer truncate rounded-lg px-1.5 font-mono-tabular text-[11px] font-medium whitespace-nowrap transition-colors sm:text-xs ${
+                          isSelected
+                            ? 'bg-surface text-sage-deep shadow-[0_1px_2px_rgba(0,0,0,0.06)] ring-1 ring-sage-deep/30'
+                            : 'text-ink-soft hover:text-ink'
+                        }`}
+                      >
+                        {target === 0 ? 'Tự do' : `${target} nhịp`}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </section>

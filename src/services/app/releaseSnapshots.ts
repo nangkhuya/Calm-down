@@ -1,7 +1,7 @@
 // Auto-maintained by scripts/releaseSnapshotSync.ts during Vite dev/build.
 import type { AppChangeEntry } from './appReleaseNotes.ts';
 
-export const RELEASE_SNAPSHOT_LAST_UPDATED_AT = "2026-12-06T09:22:14.503Z";
+export const RELEASE_SNAPSHOT_LAST_UPDATED_AT = "2026-12-06T11:04:54.906Z";
 
 export const AUTO_RELEASE_CHANGES: readonly AppChangeEntry[] = [
   {
@@ -785,6 +785,139 @@ export const AUTO_RELEASE_CHANGES: readonly AppChangeEntry[] = [
     "id": "auto-1796548934503-0-048e77",
     "area": "Vườn Tâm",
     "summary": "Cập nhật CareBreathingTimer.",
+    "date": "06/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796554701905-0-40f0e3",
+    "area": "Ứng dụng",
+    "summary": "Bổ sung useReadingFocus; cập nhật App, FeedbackWidget, DistressFloatingButton và 1 tệp khác.",
+    "date": "06/12/2026",
+    "level": "minor"
+  },
+  {
+    "id": "auto-1796554701905-1-d65f72",
+    "area": "Giao diện",
+    "summary": "Bổ sung readingFocusUtils; cập nhật AppShell, Navigation.",
+    "date": "06/12/2026",
+    "level": "minor"
+  },
+  {
+    "id": "auto-1796554701905-2-e2fdb9",
+    "area": "Thực tập",
+    "summary": "Cập nhật PracticePage, BodyContemplationSection.",
+    "date": "06/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796554701905-3-ffa653",
+    "area": "Riêng tư",
+    "summary": "Cập nhật PrivacyPage.",
+    "date": "06/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796554701905-4-f2f117",
+    "area": "Bình yên",
+    "summary": "Cập nhật OneSutraSessionHost.",
+    "date": "06/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796554969861-0-39f704",
+    "area": "Cập nhật & PWA",
+    "summary": "Cập nhật vite.config.",
+    "date": "06/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796554994888-0-87625b",
+    "area": "Ứng dụng",
+    "summary": "Cập nhật FeedbackWidget, DhammapadaModal, WelcomeScreen và 3 tệp khác.",
+    "date": "06/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796554994888-1-404a61",
+    "area": "Giao diện",
+    "summary": "Cập nhật SystemIcons; tinh gọn companion, garden, home và 5 tệp khác.",
+    "date": "06/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796554994888-2-4c6cb5",
+    "area": "Trang chủ",
+    "summary": "Cập nhật homeHelpers.",
+    "date": "06/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796554994888-3-47bbae",
+    "area": "Bình yên",
+    "summary": "Cập nhật BookshelfArtwork.",
+    "date": "06/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796554994888-4-098551",
+    "area": "Vườn Tâm",
+    "summary": "Cập nhật MindGardenSection, MindGardenTreeCover.",
+    "date": "06/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796555044863-0-666762",
+    "area": "Ứng dụng",
+    "summary": "Cập nhật App, floatingEdgeDockUtils, useFloatingEdgeDock.",
+    "date": "06/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796555044863-1-5f960c",
+    "area": "Vườn Tâm",
+    "summary": "Cập nhật breathingTimerUtils.",
+    "date": "06/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796555069860-0-120c74",
+    "area": "Vườn Tâm",
+    "summary": "Cập nhật CareBreathingTimer.",
+    "date": "06/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796555090843-0-dde712",
+    "area": "Giao diện",
+    "summary": "Bổ sung companion, garden, home và 5 tệp khác.",
+    "date": "06/12/2026",
+    "level": "minor"
+  },
+  {
+    "id": "auto-1796555090843-1-f365e4",
+    "area": "Ứng dụng",
+    "summary": "Bổ sung dhammapada_sheet_bg_1796062751009, sanctuary_bamboo_night_1795995823293, sanctuary_forest_stream_1795995823530 và 2 tệp khác.",
+    "date": "06/12/2026",
+    "level": "minor"
+  },
+  {
+    "id": "auto-1796555090843-2-d12754",
+    "area": "Vườn Tâm",
+    "summary": "Cập nhật CareBreathingTimer.",
+    "date": "06/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796555094906-0-18a60c",
+    "area": "Giao diện",
+    "summary": "Tinh gọn companion.webp, garden.webp, home.webp và 5 tệp khác.",
+    "date": "06/12/2026",
+    "level": "patch"
+  },
+  {
+    "id": "auto-1796555094906-1-f43d84",
+    "area": "Ứng dụng",
+    "summary": "Tinh gọn dhammapada_sheet_bg_1796062751009.webp, sanctuary_bamboo_night_1795995823293.webp, sanctuary_forest_stream_1795995823530.webp và 2 tệp khác.",
     "date": "06/12/2026",
     "level": "patch"
   }

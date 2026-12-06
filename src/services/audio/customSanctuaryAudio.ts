@@ -53,7 +53,7 @@ export interface UnifiedShadeOption {
 export const SANCTUARY_CUSTOM_TRACKS_STORAGE_KEY = 'antam:sanctuary-custom-tracks:v1';
 export const SANCTUARY_CUSTOM_SHADES_STORAGE_KEY = 'antam:sanctuary-custom-shades:v1';
 export const SANCTUARY_SELECTED_SHADES_STORAGE_KEY = 'antam:sanctuary-selected-shades:v1';
-export const DEFAULT_SANCTUARY_TRACK_ICON_SRC = '/assets/icons/tea.png';
+export const DEFAULT_SANCTUARY_TRACK_ICON_SRC = '/assets/icons/tea.webp';
 
 const VIDEO_EXTENSIONS = ['.mp4', '.m4v', '.webm', '.mov', '.ogv'];
 const AUDIO_EXTENSIONS = ['.mp3', '.wav', '.ogg', '.m4a', '.aac', '.flac', '.opus', '.m3u8'];

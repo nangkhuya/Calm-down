@@ -2,14 +2,14 @@ import React from 'react';
 import { resolveAssetSrc } from '../../utils/standaloneAssets.ts';
 
 export const APP_ICON_ASSETS = {
-  koi: '/assets/icons/koi.png',
-  meditation: '/assets/icons/meditation.png',
-  tea: '/assets/icons/tea.png',
-  garden: '/assets/icons/garden.png',
-  meal: '/assets/icons/meal.png',
-  home: '/assets/icons/home.png',
-  companion: '/assets/icons/companion.png',
-  menu: '/assets/icons/menu.png',
+  koi: '/assets/icons/koi.webp',
+  meditation: '/assets/icons/meditation.webp',
+  tea: '/assets/icons/tea.webp',
+  garden: '/assets/icons/garden.webp',
+  meal: '/assets/icons/meal.webp',
+  home: '/assets/icons/home.webp',
+  companion: '/assets/icons/companion.webp',
+  menu: '/assets/icons/menu.webp',
 } as const;
 
 export interface SystemIconProps {

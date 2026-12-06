@@ -6,17 +6,40 @@ import {
   shouldShowFloatingCorner,
 } from './floatingEdgeDockUtils.ts';
 
-test('shouldShowFloatingCorner shows across all routes whenever app is active and unlocked', () => {
+test('shouldShowFloatingCorner shows only on Home (/) when app is active and unlocked', () => {
   assert.equal(
     shouldShowFloatingCorner({
+      pathname: '/',
       isLocked: false,
       isWelcomeVisible: false,
       isWidgetScreen: false,
     }),
     true
   );
+  for (const nonHomePath of [
+    '/care',
+    '/care/',
+    '/practice',
+    '/sanctuary',
+    '/companion',
+    '/companion/stabilize',
+    '/reminders',
+    '/privacy',
+  ]) {
+    assert.equal(
+      shouldShowFloatingCorner({
+        pathname: nonHomePath,
+        isLocked: false,
+        isWelcomeVisible: false,
+        isWidgetScreen: false,
+      }),
+      false,
+      `Expected false for ${nonHomePath}`
+    );
+  }
   assert.equal(
     shouldShowFloatingCorner({
+      pathname: '/',
       isLocked: true,
       isWelcomeVisible: false,
       isWidgetScreen: false,
@@ -25,6 +48,7 @@ test('shouldShowFloatingCorner shows across all routes whenever app is active an
   );
   assert.equal(
     shouldShowFloatingCorner({
+      pathname: '/',
       isLocked: false,
       isWelcomeVisible: true,
       isWidgetScreen: false,
@@ -33,6 +57,7 @@ test('shouldShowFloatingCorner shows across all routes whenever app is active an
   );
   assert.equal(
     shouldShowFloatingCorner({
+      pathname: '/',
       isLocked: false,
       isWelcomeVisible: false,
       isWidgetScreen: true,

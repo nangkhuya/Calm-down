@@ -9,6 +9,7 @@ import {
   clampExhaleSeconds,
   clampInhaleSeconds,
   computeBreathingPhaseState,
+  formatBreathingSummary,
   formatBreathingTotalDuration,
   readBreathingTimerConfig,
   sanitizeBreathingConfig,
@@ -107,5 +108,16 @@ test('formatBreathingTotalDuration formats seconds, minutes, and open-ended mode
   assert.equal(
     formatBreathingTotalDuration({ inhaleSeconds: 4, exhaleSeconds: 4, targetCycles: 0 }),
     null
+  );
+});
+
+test('formatBreathingSummary builds a concise single-line rhythm summary', () => {
+  assert.equal(
+    formatBreathingSummary({ inhaleSeconds: 4, exhaleSeconds: 6, targetCycles: 5 }),
+    'Hít 4s · Thở 6s · 5 nhịp (50s)'
+  );
+  assert.equal(
+    formatBreathingSummary({ inhaleSeconds: 5, exhaleSeconds: 7, targetCycles: 0 }),
+    'Hít 5s · Thở 7s · Tự do'
   );
 });

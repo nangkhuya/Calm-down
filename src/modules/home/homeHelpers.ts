@@ -99,52 +99,52 @@ export const HOME_MONK_ROTATION_INTERVAL_MS = 5 * 60 * 1000;
 
 export const HOME_MONK_SEQUENCE: readonly HomeMonkGalleryItem[] = [
   {
-    src: '/assets/monks/monk-morning.png',
+    src: '/assets/monks/monk-morning.webp',
     alt: 'Chú tiểu quét lá buổi sáng',
   },
   {
-    src: '/assets/monks/monk-sunrise.png',
+    src: '/assets/monks/monk-sunrise.webp',
     alt: 'Chú tiểu đón ánh nắng bình an',
   },
   {
-    src: '/assets/monks/monk-namaste.png',
+    src: '/assets/monks/monk-namaste.webp',
     alt: 'Chú tiểu chắp tay chào an lạc',
   },
   {
-    src: '/assets/monks/monk-bench.png',
+    src: '/assets/monks/monk-bench.webp',
     alt: 'Chú tiểu ngồi ghế đá ngắm mây',
   },
   {
-    src: '/assets/monks/monk-lotus-walk.png',
+    src: '/assets/monks/monk-lotus-walk.webp',
     alt: 'Chú tiểu bước nhẹ nâng đóa sen',
   },
   {
-    src: '/assets/monks/monk-tea.png',
+    src: '/assets/monks/monk-tea.webp',
     alt: 'Chú tiểu thảnh thơi rót trà',
   },
   {
-    src: '/assets/monks/monk-teapot.png',
+    src: '/assets/monks/monk-teapot.webp',
     alt: 'Ấm trà tĩnh lặng rót vào chén',
     darkInvert: true,
   },
   {
-    src: '/assets/monks/monk-read.png',
+    src: '/assets/monks/monk-read.webp',
     alt: 'Chú tiểu lặng lẽ đọc sách',
   },
   {
-    src: '/assets/monks/monk-lotus-sit.png',
+    src: '/assets/monks/monk-lotus-sit.webp',
     alt: 'Chú tiểu chắp tay tĩnh tọa',
   },
   {
-    src: '/assets/monks/monk-saffron.png',
+    src: '/assets/monks/monk-saffron.webp',
     alt: 'Chú tiểu ngồi thiền trên lá sen',
   },
   {
-    src: '/assets/monks/monk-meditate.png',
+    src: '/assets/monks/monk-meditate.webp',
     alt: 'Chú tiểu ngồi thiền bên hương trầm',
   },
   {
-    src: '/assets/monks/monk-night.png',
+    src: '/assets/monks/monk-night.webp',
     alt: 'Chú tiểu nghỉ ngơi an yên',
   },
 ];
@@ -177,7 +177,7 @@ export function getHomeMonkByHour(hour: number): HomeMonkIllustration {
   // Sáng (05:00 - 10:59): hình 3 (quét lá)
   if (normalized >= 5 && normalized < 11) {
     return {
-      src: '/assets/monks/monk-morning.png',
+      src: '/assets/monks/monk-morning.webp',
       alt: 'Chú tiểu quét lá buổi sáng',
       period: 'morning',
     };
@@ -186,7 +186,7 @@ export function getHomeMonkByHour(hour: number): HomeMonkIllustration {
   // Trưa (11:00 - 13:59): hình 1 (nghỉ trưa yên tĩnh)
   if (normalized >= 11 && normalized < 14) {
     return {
-      src: '/assets/monks/monk-night.png',
+      src: '/assets/monks/monk-night.webp',
       alt: 'Chú tiểu nghỉ trưa yên bình',
       period: 'noon',
     };
@@ -195,7 +195,7 @@ export function getHomeMonkByHour(hour: number): HomeMonkIllustration {
   // Chiều (14:00 - 17:59): hình 4 (ngồi thiền tĩnh tại)
   if (normalized >= 14 && normalized < 18) {
     return {
-      src: '/assets/monks/monk-meditate.png',
+      src: '/assets/monks/monk-meditate.webp',
       alt: 'Chú tiểu ngồi thiền buổi chiều',
       period: 'afternoon',
     };
@@ -204,7 +204,7 @@ export function getHomeMonkByHour(hour: number): HomeMonkIllustration {
   // Tối (18:00 - 21:59): hình 4 (ngồi thiền buổi tối)
   if (normalized >= 18 && normalized < 22) {
     return {
-      src: '/assets/monks/monk-meditate.png',
+      src: '/assets/monks/monk-meditate.webp',
       alt: 'Chú tiểu ngồi thiền buổi tối',
       period: 'evening',
     };
@@ -213,7 +213,7 @@ export function getHomeMonkByHour(hour: number): HomeMonkIllustration {
   // Đêm (22:00 - 23:59): hình 1 (chú tiểu gục đầu nghỉ yên)
   if (normalized >= 22) {
     return {
-      src: '/assets/monks/monk-night.png',
+      src: '/assets/monks/monk-night.webp',
       alt: 'Chú tiểu nghỉ ngơi đêm yên',
       period: 'night',
     };
@@ -221,7 +221,7 @@ export function getHomeMonkByHour(hour: number): HomeMonkIllustration {
 
   // Khuya (00:00 - 04:59): hình 4 (tĩnh tọa đêm khuya)
   return {
-    src: '/assets/monks/monk-meditate.png',
+    src: '/assets/monks/monk-meditate.webp',
     alt: 'Chú tiểu tĩnh tọa đêm khuya',
     period: 'late-night',
   };

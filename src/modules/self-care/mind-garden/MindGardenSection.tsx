@@ -1237,7 +1237,7 @@ export const MindGardenSection: React.FC = () => {
                 </div>
                 <div className="flex min-h-0 flex-1 items-center justify-center bg-paper/45 p-2 sm:p-2.5">
                   <img
-                    src="/assets/aistudio/image_79617c88.png"
+                    src="/assets/aistudio/image_79617c88.webp"
                     alt="Sơ đồ Tâm thức: ngũ căn (sắc, âm thanh, mùi, vị, xúc chạm), Ý thức (1–5%), Tiềm thức / Mạt-na thức (~50–60%), Vô thức / Bhavaṅga / A-lại-da thức (~35–40%) và Chánh Niệm"
                     className="max-h-[242px] w-auto max-w-full rounded-xl object-contain sm:max-h-[302px] md:max-h-[338px]"
                   />
@@ -1912,7 +1912,7 @@ export const MindGardenSection: React.FC = () => {
               </div>
               <div className="max-h-[78dvh] overflow-y-auto bg-paper/45 p-3 sm:p-4 zen-scrollbar">
                 <img
-                  src="/assets/aistudio/image_79617c88.png"
+                  src="/assets/aistudio/image_79617c88.webp"
                   alt="Sơ đồ Tâm thức: ngũ căn (sắc, âm thanh, mùi, vị, xúc chạm), Ý thức (1–5%), Tiềm thức / Mạt-na thức (~50–60%), Vô thức / Bhavaṅga / A-lại-da thức (~35–40%) và Chánh Niệm"
                   className="mx-auto max-h-[68dvh] w-auto max-w-full rounded-xl object-contain"
                 />

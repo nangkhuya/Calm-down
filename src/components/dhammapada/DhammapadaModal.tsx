@@ -43,7 +43,7 @@ export const DhammapadaModal: React.FC<DhammapadaModalProps> = ({
       <div className="animate-view-enter relative inline-block overflow-hidden rounded-[28px] border border-hairline shadow-2xl">
         {/* Background letter sheet & pen artwork, harmonized softly for light/dark modes */}
         <img
-          src="/src/assets/images/dhammapada_sheet_bg_1796062751009.jpg"
+          src="/src/assets/images/dhammapada_sheet_bg_1796062751009.webp"
           alt=""
           aria-hidden="true"
           referrerPolicy="no-referrer"

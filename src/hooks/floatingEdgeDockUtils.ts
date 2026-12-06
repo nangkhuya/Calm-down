@@ -52,10 +52,23 @@ export function computeRightDockOffsets(input: RightDockSlotInput): RightDockOff
   };
 }
 
+export function isHomePathname(pathname: string): boolean {
+  const trimmed = pathname.trim();
+  if (!trimmed || trimmed === '/') return true;
+  const normalized = trimmed.length > 1 ? trimmed.replace(/\/+$/, '') : trimmed;
+  return normalized === '/';
+}
+
 export function shouldShowFloatingCorner(options: {
+  pathname: string;
   isLocked: boolean;
   isWelcomeVisible: boolean;
   isWidgetScreen: boolean;
 }): boolean {
-  return !options.isLocked && !options.isWelcomeVisible && !options.isWidgetScreen;
+  return (
+    !options.isLocked &&
+    !options.isWelcomeVisible &&
+    !options.isWidgetScreen &&
+    isHomePathname(options.pathname)
+  );
 }
